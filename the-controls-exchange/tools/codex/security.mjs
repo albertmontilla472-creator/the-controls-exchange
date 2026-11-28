@@ -7,6 +7,11 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // OPC UA folder (edition 5.52): OPC Foundation site and newsletter, Prosys OPC homepage and manual, reviewed November 28, 2026.
+ 'opcfoundation.org',
+ 'opcconnect.opcfoundation.org',
+ 'downloads.prosysopc.com',
+ 'prosysopc.com',
  // Forest Rock knowledge base (Niagara Network version rule), reviewed November 27, 2026.
  'docs.forestrock.co.uk',
  // BAS coming up (edition 5.48): official event and webinar pages, reviewed November 27, 2026.
@@ -166,7 +171,7 @@ export function validatePublicData(data){
   record(item,'item');uniqueId(item.id,resourceId,items,'items.'+index+'.id');
   if(item.track==='niagara'&&(!Array.isArray(item.niagaraVersions)||!item.niagaraVersions.length||new Set(item.niagaraVersions).size!==item.niagaraVersions.length||item.niagaraVersions.some(version=>!generations.has(version))))throw Error('Invalid Niagara generation membership: '+item.id);
   if(item.serviceModules!==undefined&&(!Array.isArray(item.serviceModules)||!item.serviceModules.length||new Set(item.serviceModules).size!==item.serviceModules.length||item.serviceModules.some(id=>!slugId.test(id)||reservedIds.has(id))))throw Error('Invalid station service module membership: '+item.id);
-  if(item.protocols!==undefined&&(!Array.isArray(item.protocols)||!item.protocols.length||new Set(item.protocols).size!==item.protocols.length||item.protocols.some(protocol=>!['wireless','bacnet','modbus','lon','n2'].includes(protocol))))throw Error('Invalid communication protocol membership: '+item.id);
+  if(item.protocols!==undefined&&(!Array.isArray(item.protocols)||!item.protocols.length||new Set(item.protocols).size!==item.protocols.length||item.protocols.some(protocol=>!['wireless','bacnet','modbus','lon','n2','opcua'].includes(protocol))))throw Error('Invalid communication protocol membership: '+item.id);
   if(item.plcs!==undefined&&(!Array.isArray(item.plcs)||!item.plcs.length||new Set(item.plcs).size!==item.plcs.length||item.plcs.some(plc=>!['honeywell-qronox'].includes(plc))))throw Error('Invalid PLC membership: '+item.id);
   if(item.protocolSections!==undefined&&(!Array.isArray(item.protocolSections)||!item.protocolSections.length||new Set(item.protocolSections).size!==item.protocolSections.length||item.protocolSections.some(section=>!PROTOCOL_SECTIONS.includes(section)||!item.protocols?.includes(section.split('-')[0]))))throw Error('Invalid communication protocol section: '+item.id);
   if(item.platformSections!==undefined&&(!Array.isArray(item.platformSections)||!item.platformSections.length||new Set(item.platformSections).size!==item.platformSections.length||item.platformSections.some(section=>!['commissioning','software-manager','station-copier','application-director','tcp-ip','administration','backup'].includes(section))||item.track!=='niagara'||item.tool!=='Niagara platform'))throw Error('Invalid Niagara platform scope: '+item.id);

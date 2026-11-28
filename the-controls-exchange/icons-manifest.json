@@ -196,6 +196,11 @@
    "width": 192,
    "height": 72
   },
+  "icons/protocol-opcua.png": {
+   "sha256": "6942af492db4a394578157379681724c0fb28a8a5277bfb652165aac0fdf9c12",
+   "width": 128,
+   "height": 128
+  },
   "icons/protocol-wireless.png": {
    "sha256": "5c609f254203521cc1fc65a7b9897688c4cff71141b09d0fd89664f4dd6d528c",
    "width": 128,
