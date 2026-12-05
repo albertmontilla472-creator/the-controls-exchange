@@ -192,6 +192,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - Each item: `id` (`EV-…`, permanent), `title`, `organizer`, `start`/`end` (`YYYY-MM-DD`), `time`, `format` (`Online`, `In person` or `Hybrid`), `location`, `cost` (as the organizer states it, e.g. "Free with registration", "Paid"), `topics`, `summary`, `url` (the organizer's own page, on an approved host), `checked`. Optional `sessions` (title, date within the event, time, room, type) with `sessionsLabel`, and `links` (`[name, url]` pairs). `security.mjs` validates all of it.
 - **Past events drop off by themselves**: the page, Home and search only show items whose `end` is today or later in the visitor's own time zone; past sessions inside an event drop off too. Old entries can be pruned in the weekly review.
 - Home shows a small "Coming up" link under "New to BAS?" with the next event. Search finds the page ("BAS coming up", "events", "webinars", "calendar", "trade shows") and every upcoming event by title.
+- **The weekly check** runs Mondays at 5:37 a.m. Eastern as a scheduled task that resumes Albert's main Claude session, which has this repository attached. The first version started a fresh session without the repository and could not push (November 30, 2026), so keep it bound to a session with the repo.
 - Only dates read on the organizer's own page go in. If a page shows no date, leave the event out. Albert approves new items before they go live (weekly check, preview first).
 
 
