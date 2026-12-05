@@ -77,3 +77,5 @@ Edition 5.51 adds a Niagara Network folder under Niagara N4 for connecting a JAC
 Edition 5.52 adds an OPC UA folder as the last family under Communication protocols: 10 free videos and 5 guides from the OPC Foundation, Prosys OPC, RealPars and Forest Rock on OPC UA basics, security and certificates, subscriptions, free test tools, BACnet-to-OPC UA mapping and Niagara’s OPC UA client. The OPC Foundation and Prosys OPC join the credited creators. The library now lists 441 free resources (306 direct videos, 123 documentation references) from 42 credited publishers.
 
 Edition 5.53 makes the desktop workbench about 25% larger on screens 1200 pixels and wider, matching the earlier view at 125% browser zoom. Narrower windows and phones are unchanged, as are all 441 resources, IDs, notes and addition dates.
+
+Edition 5.54 adds five upcoming events to BAS coming up: a Nexus Labs NexusCast and two KNX webinars in December, Realcomm IBcon 2027 in Tampa and IBS 2027 in Paris, each linked to the organizer’s own page.
