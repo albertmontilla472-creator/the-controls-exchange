@@ -79,3 +79,5 @@ Edition 5.52 adds an OPC UA folder as the last family under Communication protoc
 Edition 5.53 makes the desktop workbench about 25% larger on screens 1200 pixels and wider, matching the earlier view at 125% browser zoom. Narrower windows and phones are unchanged, as are all 441 resources, IDs, notes and addition dates.
 
 Edition 5.54 adds five upcoming events to BAS coming up: a Nexus Labs NexusCast and two KNX webinars in December, Realcomm IBcon 2027 in Tampa and IBS 2027 in Paris, each linked to the organizer’s own page.
+
+Edition 5.55 adds four upcoming events to BAS coming up: Light + Intelligent Building North America (Las Vegas), Smart Buildings Show (London), NexusCon (Austin) and Smart Building Expo (Milan), plus one more free BAS seminar at AHR Expo 2027.
