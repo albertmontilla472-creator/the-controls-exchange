@@ -81,3 +81,5 @@ Edition 5.53 makes the desktop workbench about 25% larger on screens 1200 pixels
 Edition 5.54 adds five upcoming events to BAS coming up: a Nexus Labs NexusCast and two KNX webinars in December, Realcomm IBcon 2027 in Tampa and IBS 2027 in Paris, each linked to the organizer’s own page.
 
 Edition 5.55 adds four upcoming events to BAS coming up: Light + Intelligent Building North America (Las Vegas), Smart Buildings Show (London), NexusCon (Austin) and Smart Building Expo (Milan), plus one more free BAS seminar at AHR Expo 2027.
+
+Edition 5.56 makes search understand everyday wording: it matches common word forms, so “heating” finds “heat” and “alarms” finds “alarm”, and it skips small words such as “how”, “not” and “the”. A search like “VAV not heating” or “what is BACnet” now finds the right lessons in the top search, folder filters and collection pages. All 441 resources, IDs, notes and addition dates are unchanged.

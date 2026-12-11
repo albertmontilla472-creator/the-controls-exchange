@@ -18,9 +18,19 @@ export function normalizeControlsSearch(value){
   .replace(/\bftt[\s-]*10a?\b/g,'ft10').replace(/\blon[\s-]+works\b/g,'lonworks').replace(/\bnode[\s-]+util\b/g,'nodeutil')
   .replace(/\blon[\s-]+scanner\b/g,'lonscanner').replace(/\bopen[\s-]+ldv\b/g,'openldv').replace(/\bu[\s-]+10\b/g,'u10')
   .replace(/\//g,' ')
+  .replace(/[\u2018\u2019`]/g,"'")
+  .replace(/(^|[^a-z0-9'])(?:a|an|the|to|how|do|does|doesn'?t|don'?t|i|my|is|isn'?t|not|won'?t|wont|can'?t|cant|for|of|with|what|why|when|where|which)(?=$|[^a-z0-9'])/g,'$1 ')
   .replace(/\s+/g,' ').trim();
 }
 
 export function controlsTermMatches(text,term,focusedText=text){
- return ['irm','cct','gfx','jci','vav','pid','ax','n4','n5','nrio','io'].includes(term)?focusedText.split(/[^a-z0-9]+/).includes(term):text.includes(term);
+ if(['irm','cct','gfx','jci','vav','pid','ax','n4','n5','nrio','io'].includes(term))return focusedText.split(/[^a-z0-9]+/).includes(term);
+ if(text.includes(term))return true;
+ if(!/^[a-z]{4,}$/.test(term))return false;
+ const forms=[];
+ if(/ies$/.test(term))forms.push(term.slice(0,-3)+'y');
+ for(const ending of ['ing','ed']){if(term.endsWith(ending)){const base=term.slice(0,-ending.length);forms.push(base,base+'e');if(/([b-df-hj-np-tv-z])\1$/.test(base))forms.push(base.slice(0,-1));}}
+ if(/[sxz]es$|[cs]hes$/.test(term))forms.push(term.slice(0,-2));
+ if(/[^s]s$/.test(term))forms.push(term.slice(0,-1));
+ return forms.some(form=>form.length>=3&&form!==term&&new RegExp('(?:^|[^a-z0-9])'+form+'(?:e|s|es|d|ed|ing|er|ers)?(?![a-z0-9])').test(text));
 }
