@@ -196,6 +196,14 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - Only dates read on the organizer's own page go in. If a page shows no date, leave the event out. Albert approves new items before they go live (weekly check, preview first).
 
 
+## 7c. Search (edition 5.56)
+
+One shared pair of functions drives every search box (top "Find by name", folder filters, collection pages): `normalizeControlsSearch` and `controlsTermMatches` in `the-controls-exchange/tools/codex/search-matching.mjs`. The same source is copied into `index.html` and each collection page; edit the module and the copies together (`generate-public.mjs --check` reports drift).
+
+- Every typed word must match (any order). Spelling variants (MSTP, Cipher, Niagara 4 → n4 and so on) live in the normalizer.
+- Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
+- Word forms (Albert, December 11, 2026): a word of four or more letters that doesn't match as typed also tries its base form as a whole word (heating → heat, alarms → alarm, boxes → box, batteries → battery, trending → trend). Short codes such as VAV, IRM, CCT and IO still need an exact word.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
