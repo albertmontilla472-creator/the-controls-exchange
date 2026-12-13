@@ -189,6 +189,8 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - **Check both themes** after any visual change: the axe pass must be clean in light and dark (set the storage key to `dark` before loading to test dark).
 
 
+- **Tools menu holds settings only** (edition 5.60): Theme… and Dark mode, nothing else. Albert's rule: Tools is for things that change the website itself, not shortcuts to lessons. Programming paths, the Beginner study sequence and Software & worksheets are reached from the Nav tree (Config > Programming, Config > Beginner study sequence, Files > Software & worksheets), the Learning shortcuts and the top search.
+
 ## 7a2. Looks: Tools > Theme… (edition 5.59)
 
 - **Five looks, each with a regular and a dark mode:** Optimizer (the default: red menu bar, light gray panes), Lucid (classic Niagara Workbench: khaki panes, blue highlights), Zebra (white and gray panes, dark drop-down menus, blue highlights), Distech (slate bars, navy location field, Distech green) and Nordomatic (indigo rounded menu bar with the crimson-to-orange stripe, purple frame, the Nordomatic logo beside the CX title; lavender accent in dark). Albert's rules: no other looks for now, icons stay the same in every look, the CX logo stays in every look, and Distech is colors only.
