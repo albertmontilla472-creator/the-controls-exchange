@@ -7,7 +7,7 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
- // ASHRAE folder (edition 5.58): public Guideline 36 report, Berkeley Lab OpenBuildingControl and open223 docs, reviewed December 13, 2026.
+ // ASHRAE folder (edition 5.57): public Guideline 36 report, Berkeley Lab OpenBuildingControl and open223 docs, reviewed December 13, 2026.
  'www.energy.ca.gov',
  'obc.lbl.gov',
  'docs.open223.info',
