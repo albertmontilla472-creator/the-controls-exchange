@@ -17,7 +17,7 @@ The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu
 | File | What it is |
 | --- | --- |
 | `index.html` (~1.2 MB) | The whole learning workbench app: inline CSS, an inline JSON data block with every resource, and one inline app script. |
-| `collections.html` | Index of the 10 shareable collection pages. |
+| `collections.html` | Index of the 14 shareable collection pages. |
 | `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
 | `privacy.html`, `terms.html` | Static notices. Their text mirrors `publicSite.privacy` / `publicSite.terms` in the data (keep both in sync). Since 5.48 their `<style>` is `the-controls-exchange/tools/codex/legal.css` (only the rules these pages use, about 6 KB). No scripts. |
 | `404.html` | Workbench-style "not found" page that GitHub Pages serves for any missing address. Links are absolute (`/the-controls-exchange/…`) and the CX mark is inline because the page can appear at any depth. No scripts. |
@@ -64,7 +64,7 @@ Top-level keys:
 
 | Key | Purpose |
 | --- | --- |
-| `groups` (9) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`, `carrier`, `alc`. Name, intro, main source, note. |
+| `groups` (10) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`, `isma`, `carrier`, `alc`. Name, intro, main source, note. |
 | `items` (411) | Every learning resource (see below). |
 | `sessions` (7) | Beginner study sequence blocks (Home "New to BAS?" route). |
 | `programming` (6) | Programming paths: `kitcontrol`, `niagara-program-objects`, `irm`, `classic-spyder`, `cct`, `gfx`. Each lists resource ids in order. |
@@ -106,7 +106,7 @@ Top-level keys:
 
 Rules:
 
-- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, `V` carrier (i-Vu), `A` alc (Automated Logic WebCTRL), then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
+- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, `V` carrier (i-Vu), `A` alc (Automated Logic WebCTRL), `I` isma (iSMA CONTROLLI), then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
 - The **flat fields duplicate `metadata`** (`provider`, `tool`, `generation`, `stage`, `version`, `format`, `topic`, plus `niagaraVersions`, `ciperModels`, `serviceModules`, `platformSections`, `publishedAt` when present). Keep both identical; the checker enforces it.
 - `trackName` must equal the matching `groups[].name`.
 - `checked` is the date the link was verified, written like `October 30, 2026`.

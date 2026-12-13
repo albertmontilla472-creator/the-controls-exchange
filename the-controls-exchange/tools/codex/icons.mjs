@@ -81,6 +81,7 @@ export const ICON_ART=Object.freeze({
   "creator-tridium": "<img class=\"logo-image\" src=\"icons/creator-tridium.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-johnson-controls": "<img class=\"logo-image\" src=\"icons/creator-johnson-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-distech-controls": "<img class=\"logo-image\" src=\"icons/creator-distech-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-isma-controlli": "<img class=\"logo-image\" src=\"icons/creator-isma-controlli.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-carrier": "<img class=\"logo-image\" src=\"icons/creator-carrier.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-automated-logic": "<img class=\"logo-image\" src=\"icons/creator-automated-logic.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-stromquist-control-room": "<img class=\"logo-image\" src=\"icons/creator-stromquist-control-room.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
@@ -124,6 +125,7 @@ export const CREATOR_ICON_KEYS=Object.freeze({
   "Tridium": "creator-tridium",
   "Johnson Controls": "creator-johnson-controls",
   "Distech Controls": "creator-distech-controls",
+  "iSMA CONTROLLI": "creator-isma-controlli",
   "Carrier Commercial HVAC": "creator-carrier",
   "Carrier": "creator-carrier",
   "The Control Room · Stromquist & Company": "creator-stromquist-control-room",
@@ -273,6 +275,11 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 128,
     "height": 128,
     "sha256": "134383b0776c5550bfac4df885184d5d9c4c966a5ccb8ca1fc8d27639bd7ce1f"
+  },
+  "icons/creator-isma-controlli.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "b6500a2ba96764971bef5d1eb3ac9f4573312e50bc89712fe52bbb3af3f97ced"
   },
   "icons/creator-carrier.png": {
     "width": 128,
