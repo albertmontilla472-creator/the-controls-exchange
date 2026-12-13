@@ -411,6 +411,16 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 192,
     "height": 64,
     "sha256": "28ee679a9cf4b159792558e4f80a1faa241801d403b966fa108902d9755d165b"
+  },
+  "icons/brand-nordomatic.png": {
+    "width": 432,
+    "height": 80,
+    "sha256": "45482e24c609d39385473d0f5355cc128dc5db613a2581e83e0c26399b0493d2"
+  },
+  "icons/brand-nordomatic-white.png": {
+    "width": 432,
+    "height": 80,
+    "sha256": "6b1e5ca0ee2fa7215346615761981be2eccc7be1aa7c9ab2d20b1feb63e77146"
   }
 }).map(([file,metadata])=>[file,Object.freeze(metadata)])));
 export function validateIconAsset(file,bytes){
