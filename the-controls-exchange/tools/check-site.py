@@ -24,7 +24,8 @@ from urllib.parse import urlparse
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MANIFEST = os.path.join(ROOT, "the-controls-exchange", "icons-manifest.json")
 TRACK_PREFIX = {"niagara": "N", "optimizer": "H", "spyder": "S", "ciper": "C",
-                "jci": "J", "distech": "D", "bas": "B", "carrier": "V", "alc": "A", "isma": "I"}
+                "jci": "J", "distech": "D", "bas": "B", "carrier": "V", "alc": "A", "isma": "I",
+                "schneider": "E", "siemens": "G", "trane": "T", "delta": "L", "kmc": "K"}
 ALWAYS_PRESENT = ["id", "title", "url", "type", "access", "duration", "focus", "note", "track",
                   "trackName", "tool", "generation", "provider", "stage", "version", "format",
                   "accessLabel", "minutes", "topic", "checked", "source", "cue", "publicFree",
@@ -359,7 +360,7 @@ def main(argv):
         print("Next free ids: " + ", ".join(
             "%s%02d" % (p, max([int(r["id"][1:]) for r in items if r["id"][0] == p]
                               + [int(x[1:]) for x in data.get("retiredResourceIds", []) if x[0] == p]) + 1)
-            for p in "NHSCJDBVAI"))
+            for p in "NHSCJDBVAIEGTLK"))
     check_icons(index_html)
 
     for w in warnings:

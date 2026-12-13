@@ -56,6 +56,11 @@
    "width": 128,
    "height": 128
   },
+  "icons/creator-delta-controls.png": {
+   "sha256": "d3d07b8e3a904ae97f3b9ac5662a2b11f2fbf5afb1c7fc1038692ea33dabae2e",
+   "width": 128,
+   "height": 128
+  },
   "icons/creator-distech-controls.png": {
    "sha256": "134383b0776c5550bfac4df885184d5d9c4c966a5ccb8ca1fc8d27639bd7ce1f",
    "width": 128,
@@ -88,6 +93,11 @@
   },
   "icons/creator-johnson-controls.png": {
    "sha256": "9fea4765d3a4d0de2887a62d6f236ad86ece4dad2a1fb7b77345b71d7fc36f6f",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-kmc-controls.png": {
+   "sha256": "2ebcf46daa5783f951cf5f824e4d28d3afd2af8f8c6b238ff529e00b717152db",
    "width": 128,
    "height": 128
   },
@@ -131,6 +141,16 @@
    "width": 128,
    "height": 128
   },
+  "icons/creator-schneider-electric.png": {
+   "sha256": "b43cb465bc6e5337a0b414dc1079404bfd60681f55c522978e338bc329227c6c",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-siemens.png": {
+   "sha256": "e89401197687d998b2f4689b036399df32f7118f0c4d794f134a9835652c1fce",
+   "width": 128,
+   "height": 128
+  },
   "icons/creator-smart-buildings-academy.png": {
    "sha256": "5a13d5bc399a59435896b2521d7b4049570f4ef77e75ee2fc82db39cd75ea0aa",
    "width": 128,
@@ -163,6 +183,11 @@
   },
   "icons/creator-tony-kelly.png": {
    "sha256": "a02394de838c1b16acf9019cb8940edcbf550d9b41fa1775d04ddeab92d131d8",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-trane.png": {
+   "sha256": "872532639de1a45f65b7e869680ae1bbce95f4b196de1c97579e51cc6bc09596",
    "width": 128,
    "height": 128
   },
