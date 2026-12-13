@@ -253,7 +253,7 @@ export const LOOKS = {
   lucid: { name: 'Lucid', accent: '#105ccd', neutralHue: 100, neutralChroma: 0.5, surfaceChroma: 0.024, darkHue: 95, darkChroma: 1.2 },
   zebra: { name: 'Zebra', accent: '#105ccd', neutralChroma: 0, darkChroma: 0 },
   distech: { name: 'Distech', accent: '#007139', neutralHue: 258, neutralChroma: 0.55, blueHue: 262, darkHue: 262, darkChroma: 2 },
-  nordomatic: { name: 'Nordomatic', accent: '#250d61', neutralHue: 295, neutralChroma: 0.5, blueHue: 292, darkHue: 292, darkChroma: 2.6 },
+  nordomatic: { name: 'Nordomatic', accent: '#250d61', neutralHue: 295, neutralChroma: 0.5, blueHue: 292, darkHue: 292, darkChroma: 2.6, darkAccentChroma: 0.13 },
 };
 const BASE_RED = rgbToOklch(hexToRgb('#a82821').slice(0, 3));
 const rad = d => d * Math.PI / 180;
