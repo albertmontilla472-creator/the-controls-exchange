@@ -81,6 +81,10 @@ export const ICON_ART=Object.freeze({
   "creator-tridium": "<img class=\"logo-image\" src=\"icons/creator-tridium.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-johnson-controls": "<img class=\"logo-image\" src=\"icons/creator-johnson-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-distech-controls": "<img class=\"logo-image\" src=\"icons/creator-distech-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-isma-controlli": "<img class=\"logo-image\" src=\"icons/creator-isma-controlli.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-ashrae": "<img class=\"logo-image\" src=\"icons/creator-ashrae.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-carrier": "<img class=\"logo-image\" src=\"icons/creator-carrier.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-automated-logic": "<img class=\"logo-image\" src=\"icons/creator-automated-logic.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-stromquist-control-room": "<img class=\"logo-image\" src=\"icons/creator-stromquist-control-room.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-teddy-kenworthy": "<img class=\"logo-image\" src=\"icons/creator-teddy-kenworthy.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-honeywell": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><g transform=\"translate(-43.25 -.7) scale(.48)\"><path d=\"M92.249 35.144V4H101.911V17.0565H111.494V4H121.156V35.144H111.494V21.0489H101.911V35.144H92.249Z\" fill=\"#E20100\"/></g></svg>",
@@ -122,6 +126,10 @@ export const CREATOR_ICON_KEYS=Object.freeze({
   "Tridium": "creator-tridium",
   "Johnson Controls": "creator-johnson-controls",
   "Distech Controls": "creator-distech-controls",
+  "iSMA CONTROLLI": "creator-isma-controlli",
+  "ASHRAE RAL": "creator-ashrae",
+  "Carrier Commercial HVAC": "creator-carrier",
+  "Carrier": "creator-carrier",
   "The Control Room · Stromquist & Company": "creator-stromquist-control-room",
   "Stromquist": "creator-stromquist-control-room",
   "Teddy Kenworthy": "creator-teddy-kenworthy",
@@ -269,6 +277,26 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 128,
     "height": 128,
     "sha256": "134383b0776c5550bfac4df885184d5d9c4c966a5ccb8ca1fc8d27639bd7ce1f"
+  },
+  "icons/creator-isma-controlli.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "b6500a2ba96764971bef5d1eb3ac9f4573312e50bc89712fe52bbb3af3f97ced"
+  },
+  "icons/creator-ashrae.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "e7a1355e24593870e9058fd7f90b6c8acc59d4ab4455fb325724ef52de0c81c5"
+  },
+  "icons/creator-carrier.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "a25eca84e3fde2e6157254972c729c1baacc2c3d7986bbfd56b49d2dae96205c"
+  },
+  "icons/creator-automated-logic.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "55b83bc3abea128c2ceae3941630d92b5ef25ce5de8c699bfc6a70bd6bc60112"
   },
   "icons/creator-stromquist-control-room.png": {
     "width": 128,

@@ -11,6 +11,16 @@
    "width": 128,
    "height": 128
   },
+  "icons/creator-ashrae.png": {
+   "sha256": "e7a1355e24593870e9058fd7f90b6c8acc59d4ab4455fb325724ef52de0c81c5",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-automated-logic.png": {
+   "sha256": "55b83bc3abea128c2ceae3941630d92b5ef25ce5de8c699bfc6a70bd6bc60112",
+   "width": 128,
+   "height": 128
+  },
   "icons/creator-broudy-precision.png": {
    "sha256": "7dc1059d5ef81326a48dcc32a31ac1dea35792e6af660ca6be96f45f8b4f43db",
    "width": 128,
@@ -18,6 +28,11 @@
   },
   "icons/creator-building-controls-solutions.png": {
    "sha256": "271b9c82cf9b45991bb69a70ff419d3ce0a5e7c53634fc98ed185ab678f15d40",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-carrier.png": {
+   "sha256": "a25eca84e3fde2e6157254972c729c1baacc2c3d7986bbfd56b49d2dae96205c",
    "width": 128,
    "height": 128
   },
@@ -63,6 +78,11 @@
   },
   "icons/creator-insight-control-system.png": {
    "sha256": "e264d274e5b8bf598667c101fd8806c0424108af293620f5dae90031635435f2",
+   "width": 128,
+   "height": 128
+  },
+  "icons/creator-isma-controlli.png": {
+   "sha256": "b6500a2ba96764971bef5d1eb3ac9f4573312e50bc89712fe52bbb3af3f97ced",
    "width": 128,
    "height": 128
   },
