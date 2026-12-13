@@ -61,6 +61,8 @@ SCRIPT_RE = re.compile(r"<script([^>]*)>(.*?)</script>", re.S)
 STYLE_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.S)
 # Pages built by the generator append a dark theme after this marker (tools/codex/theme.mjs).
 DARK_MARK = "/* Dark theme: generated from the light rules by tools/codex/theme.mjs. Do not edit by hand. */"
+# Generated look twins (edition 5.59), the same pattern as LOOK_TWIN in tools/codex/theme.mjs.
+LOOK_TWIN = re.compile(r'(?::where\(:root\[data-look="[a-z]+"\]\)|html:where\(\[data-look="[a-z]+"\]\))[^{}]*\{[^{}]*\}')
 CSP_RE = re.compile(r'(http-equiv="Content-Security-Policy" content=")([^"]*)(")')
 
 
@@ -189,7 +191,7 @@ def check_pages(data):
     legal_css = os.path.join(ROOT, "the-controls-exchange", "tools", "codex", "legal.css")
     legal_style = [open(legal_css, encoding="utf-8").read()] if os.path.exists(legal_css) else index_style
     for page in ("privacy.html", "terms.html"):
-        found = [b.split(DARK_MARK)[0].rstrip() for b in STYLE_RE.findall(read(page))] if os.path.exists(os.path.join(ROOT, page)) else None
+        found = [LOOK_TWIN.sub("", b.split(DARK_MARK)[0]).rstrip() for b in STYLE_RE.findall(read(page))] if os.path.exists(os.path.join(ROOT, page)) else None
         if found is not None and found != [b.rstrip() for b in legal_style]:
             err("%s: its <style> must be an exact copy of the-controls-exchange/tools/codex/legal.css" % page)
     if data:

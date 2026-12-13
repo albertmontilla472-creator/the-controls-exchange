@@ -1,6 +1,16 @@
 {
  "note": "SHA-256 fingerprints and pixel dimensions of every reviewed file in icons/. Regenerate only after reviewing a new or changed logo.",
  "files": {
+  "icons/brand-nordomatic-white.png": {
+   "sha256": "6b1e5ca0ee2fa7215346615761981be2eccc7be1aa7c9ab2d20b1feb63e77146",
+   "width": 432,
+   "height": 80
+  },
+  "icons/brand-nordomatic.png": {
+   "sha256": "45482e24c609d39385473d0f5355cc128dc5db613a2581e83e0c26399b0493d2",
+   "width": 432,
+   "height": 80
+  },
   "icons/brand-vykon.png": {
    "sha256": "135357ac92a30b81e7b75ce90c7caf1a294ed2cd5e25cc0b6e221c2e10264828",
    "width": 128,
