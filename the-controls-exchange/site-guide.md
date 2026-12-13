@@ -4,7 +4,7 @@ Reference for anyone (Claude or a person) changing the site. It describes the si
 
 ## 1. What the site is
 
-A free, independent directory of BAS (building automation) training: videos, playlists and public documentation for Niagara AX/N4/N5, Honeywell Optimizer/IRM, Classic Spyder, Spyder Model 5/7, CIPer Model 30/50, JCI Facility Explorer/CCT, Distech EC-gfxProgram, Carrier i-Vu, Automated Logic WebCTRL, VYKON Pro and general BAS learning. It links to the original creators and never rehosts their material.
+A free, independent directory of BAS (building automation) training: videos, playlists and public documentation for Niagara AX/N4/N5, Honeywell Optimizer/IRM, Classic Spyder, Spyder Model 5/7, CIPer Model 30/50, JCI Facility Explorer/CCT, Distech EC-gfxProgram, Carrier i-Vu, Automated Logic WebCTRL, iSMA CONTROLLI, Schneider Electric EcoStruxure, Siemens Desigo and APOGEE, Trane Tracer, Delta Controls, KMC Controls, VYKON Pro and general BAS learning. It links to the original creators and never rehosts their material.
 
 - Live site: https://albertmontilla472-creator.github.io/the-controls-exchange/
 - Hosting: GitHub Pages, published from the **`main` branch, repository root**. Whatever is on `main` is live. There is no build step on the server (`.nojekyll` is present, so every file is served as-is).
@@ -17,8 +17,8 @@ The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu
 | File | What it is |
 | --- | --- |
 | `index.html` (~1.2 MB) | The whole learning workbench app: inline CSS, an inline JSON data block with every resource, and one inline app script. |
-| `collections.html` | Index of the 14 shareable collection pages. |
-| `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
+| `collections.html` | Index of the 19 shareable collection pages. |
+| `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html`, `isma-controlli.html`, `schneider-ecostruxure.html`, `siemens-desigo-apogee.html`, `trane-tracer.html`, `delta-controls.html`, `kmc-controls.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
 | `privacy.html`, `terms.html` | Static notices. Their text mirrors `publicSite.privacy` / `publicSite.terms` in the data (keep both in sync). Since 5.48 their `<style>` is `the-controls-exchange/tools/codex/legal.css` (only the rules these pages use, about 6 KB). No scripts. |
 | `404.html` | Workbench-style "not found" page that GitHub Pages serves for any missing address. Links are absolute (`/the-controls-exchange/…`) and the CX mark is inline because the page can appear at any depth. No scripts. |
 | `*-worksheet.html`, `*-workbook.html`, `*-checkout.html`, `*-checklist.html` | Printable pages for each `downloads/*.md` worksheet, made by `the-controls-exchange/tools/render-worksheets.py` (run it after editing a worksheet or bumping the edition). |
@@ -64,7 +64,7 @@ Top-level keys:
 
 | Key | Purpose |
 | --- | --- |
-| `groups` (10) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`, `isma`, `carrier`, `alc`. Name, intro, main source, note. |
+| `groups` (15) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`, `isma`, `carrier`, `alc`, `schneider`, `siemens`, `trane`, `delta`, `kmc`. Name, intro, main source, note. |
 | `items` (411) | Every learning resource (see below). |
 | `sessions` (7) | Beginner study sequence blocks (Home "New to BAS?" route). |
 | `programming` (6) | Programming paths: `kitcontrol`, `niagara-program-objects`, `irm`, `classic-spyder`, `cct`, `gfx`. Each lists resource ids in order. |
@@ -74,7 +74,7 @@ Top-level keys:
 | `software` (8), `downloads` (4) | Free tools and the original worksheets. |
 | `sources` (10), `learningCards` (3) | Sources & updates page and Home cards. |
 | `niagaraGenerations` (3) | `ax`, `n4`, `n5` labels and descriptions. |
-| `collectionPages` (11) | Static page file → workbench folder id. |
+| `collectionPages` (19) | Static page file → workbench folder id. |
 | `release` | `version`, `updated`, `changes` of the current edition. |
 | `maintenance` (65) | Full release history, newest first: `version`, `date`, `review`, `changes`. Shown on Sources & updates. |
 | `publicSite` | Brand, title, description, repo URLs, `updated`, and the privacy/terms text. |
@@ -106,7 +106,7 @@ Top-level keys:
 
 Rules:
 
-- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, `V` carrier (i-Vu), `A` alc (Automated Logic WebCTRL), `I` isma (iSMA CONTROLLI), then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
+- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, `V` carrier (i-Vu), `A` alc (Automated Logic WebCTRL), `I` isma (iSMA CONTROLLI), `E` schneider (Schneider Electric EcoStruxure), `G` siemens (Siemens Desigo / APOGEE), `T` trane (Trane Tracer), `L` delta (Delta Controls), `K` kmc (KMC Controls), then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
 - The **flat fields duplicate `metadata`** (`provider`, `tool`, `generation`, `stage`, `version`, `format`, `topic`, plus `niagaraVersions`, `ciperModels`, `serviceModules`, `platformSections`, `publishedAt` when present). Keep both identical; the checker enforces it.
 - `trackName` must equal the matching `groups[].name`.
 - `checked` is the date the link was verified, written like `October 30, 2026`.
@@ -121,14 +121,14 @@ Rules:
 
 The app script builds the folder tree from the data at load time (`addFolder(...)` calls). You rarely edit the tree directly:
 
-- `Drivers` → `Communication protocols` (first; see below), `Niagara` (→ AX / N4 / N5 → Videos & collections → per-tool → per-topic folders, plus Documentation), `Honeywell` (→ Optimizer/IRM, Spyder, CIPer → Model 30 / Model 50), `JCI`, `Distech`, `Carrier i-Vu`, `Automated Logic WebCTRL` (edition 5.57, Albert's placement: directly above PLC), `PLC` (last; see below). Each distinct `tool` in a track gets its own folder, and a tool folder gets topic subfolders when its resources span more than one `topic`. (For Niagara, tool folders are built from videos only and sit under each generation's Videos & collections.)
+- `Drivers` → `Communication protocols` (first; see below), `Niagara` (→ AX / N4 / N5 → Videos & collections → per-tool → per-topic folders, plus Documentation), `Honeywell` (→ Optimizer/IRM, Spyder, CIPer → Model 30 / Model 50), `JCI`, `Distech`, `Carrier i-Vu`, `iSMA CONTROLLI` (edition 5.57, directly below Distech), `Carrier i-Vu`, `Automated Logic WebCTRL` (edition 5.57), then the edition 5.58 US brand folders in this order: `Schneider EcoStruxure`, `Siemens Desigo / APOGEE` (one folder with Desigo and APOGEE tool subfolders), `Trane Tracer`, `Delta Controls`, `KMC Controls` (Albert's placement: below Automated Logic), and `PLC` (always last; see below). Each brand folder uses the manufacturer's official logo (`icons/creator-<brand>.png`) and a `trackSearch` label so search finds it by brand and product names. Each distinct `tool` in a track gets its own folder, and a tool folder gets topic subfolders when its resources span more than one `topic`. (For Niagara, tool folders are built from videos only and sit under each generation's Videos & collections.)
 - `Services` → Alarms, Histories, Schedules, Security, Tags / queries (by `topic`), and VYKON Pro (by `serviceModules`).
 - `Platform` → Commissioning Wizard, Software Manager, TCP/IP Configuration, Backup & restore (by `platformSections`), Documentation.
 - `Communication protocols` (first under `Drivers`) → Wireless (LoRaWAN, LoRa radio, LumenRadio), BACnet (General, IP, MS/TP), Modbus (General, TCP, RTU), Lon (General, FT-10, IP-852) N2 and OPC UA (last, edition 5.52; flat like N2, protocol value `opcua`, icon `protocol-opcua` = the OPC Foundation's square "OPC" site-icon mark, also used as the OPC Foundation creator icon). Membership comes from `protocols` (the family) and `protocolSections` (one of `wireless-lorawan`, `wireless-lora-radio`, `wireless-lumenradio`, `bacnet-general`, `bacnet-ip`, `bacnet-mstp`, `modbus-general`, `modbus-tcp`, `modbus-rtu`, `lon-general`, `lon-ft10`, `lon-ip852`). `*-general` holds resources that cover both connection types or don't say which. Each folder lists its resources directly, videos first; a section folder appears only when it has resources. N2 has no sections. Every protocol folder uses the protocol owner's mark (`nodeIcon` fixed map). Old `protocol-*-videos` / `-docs` links redirect to their protocol folder. Shared lessons retain one id.
 - `PLC` (last under `Drivers`, edition 5.46) → `Honeywell QronoX` (`plc-honeywell-qronox`, Honeywell mark; the folder icon `plc` is an original Lucid DIN-rail PLC). Membership comes from `plcs` (like `protocols`); `plcsOnly`/`plcFamily` in `folderAllows`. PLC lessons live in track `bas` with their own `tool` (`QronoX PLC`, `IEC 61131-3 programming`), so they stay out of BAS fundamentals/advanced and `bas-fundamentals.html` (`excludePlcs`). QronoX material comes first; general IEC 61131-3 / CODESYS lessons follow and are labeled general in `generation`, `version` and `note` (Albert, November 14, 2026). The search label is `QronoX PLC (Honeywell, Saia PCD3.M6893)` so plain “QronoX” finds the folder first. A new PLC family needs a new `plcs` value, a folder in the app and the `security.mjs` allowlist.
 - `Niagara N4` → `Niagara Network` (`niagara-n4-network`, edition 5.51, after Videos & collections and Documentation): every N4 resource with topic `Niagara Network` (JACE-to-Supervisor connections), videos first, then guides. The auto topic folder for that topic under the Niagara station tool is skipped so it appears once. Search label "Niagara Network: JACE to Supervisor"; the search normalizer joins "Niagara network" and "NiagaraNetwork".
 - `General BAS Learning` → `BAS advanced` (track `bas`, tool `General BAS learning`, newest `publishedAt` first) and `BAS fundamentals` (tool `BAS fundamentals`).
-- `General BAS Learning` → `ASHRAE` (folder id `general-bas-ashrae`, edition 5.57; track `bas`, tool `ASHRAE standards and guidelines`, in id order: Guideline 36 videos, then other standards, then documents). Uses ASHRAE’s official logo (`icons/creator-ashrae.png`). Only free explainers and public documents; ASHRAE’s standards and guidelines themselves are paid and never linked. Search maps Guideline 36, Standard 36, GL36 and G 36 to `g36`.
+- `Controls Standard` (folder id `controls-standard`, edition 5.58) sits directly below `General BAS Learning` under Config, as its own folder (Albert: "Below General learning"). It holds the `ASHRAE` folder (folder id `general-bas-ashrae` kept from edition 5.57 so links and notes still work; track `bas`, tool `ASHRAE standards and guidelines`, in id order: Guideline 36 videos, then other standards, then documents). Uses ASHRAE’s official logo (`icons/creator-ashrae.png`). Only free explainers and public documents; ASHRAE’s standards and guidelines themselves are paid and never linked. Search maps Guideline 36, Standard 36, GL36 and G 36 to `g36`.
 - Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
 - Topic folders Wall modules, Backup / restore and Software modules have their own icons (`wall-module`, `backup`, `software`); brand subfolders keep their owner's mark.
 - `Programming` → one folder per `programming[]` path (six since 5.46; `Niagara Program Objects` sits directly below kitControl at Albert’s request and uses the Niagara mark).

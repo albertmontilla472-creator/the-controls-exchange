@@ -11,6 +11,15 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.energy.ca.gov',
  'obc.lbl.gov',
  'docs.open223.info',
+ // US brand folders (edition 5.58): Schneider Electric downloads and WebHelp, Siemens public document hosts, Trane's public literature library and KMC's site, reviewed December 13, 2026.
+ 'www.se.com',
+ 'download.se.com',
+ 'ecostruxure-building-help.se.com',
+ 'cache.industry.siemens.com',
+ 'sid.siemens.com',
+ 'elibrary.tranetechnologies.com',
+ 'kmccontrols.com',
+ 'www.kmccontrols.com',
  // Carrier i-Vu section (edition 5.57): Carrier product pages and the public guide PDFs they link, reviewed December 13, 2026.
  'brandportal.carrier.com',
  'www.carrier.com',

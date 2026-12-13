@@ -85,6 +85,11 @@ export const ICON_ART=Object.freeze({
   "creator-ashrae": "<img class=\"logo-image\" src=\"icons/creator-ashrae.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-carrier": "<img class=\"logo-image\" src=\"icons/creator-carrier.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-automated-logic": "<img class=\"logo-image\" src=\"icons/creator-automated-logic.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-schneider-electric": "<img class=\"logo-image\" src=\"icons/creator-schneider-electric.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-siemens": "<img class=\"logo-image\" src=\"icons/creator-siemens.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-trane": "<img class=\"logo-image\" src=\"icons/creator-trane.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-delta-controls": "<img class=\"logo-image\" src=\"icons/creator-delta-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-kmc-controls": "<img class=\"logo-image\" src=\"icons/creator-kmc-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-stromquist-control-room": "<img class=\"logo-image\" src=\"icons/creator-stromquist-control-room.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-teddy-kenworthy": "<img class=\"logo-image\" src=\"icons/creator-teddy-kenworthy.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-honeywell": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><g transform=\"translate(-43.25 -.7) scale(.48)\"><path d=\"M92.249 35.144V4H101.911V17.0565H111.494V4H121.156V35.144H111.494V21.0489H101.911V35.144H92.249Z\" fill=\"#E20100\"/></g></svg>",
@@ -130,6 +135,15 @@ export const CREATOR_ICON_KEYS=Object.freeze({
   "ASHRAE RAL": "creator-ashrae",
   "Carrier Commercial HVAC": "creator-carrier",
   "Carrier": "creator-carrier",
+  "Schneider Electric": "creator-schneider-electric",
+  "Siemens Buildings Product Academy": "creator-siemens",
+  "Siemens Knowledge Hub": "creator-siemens",
+  "Siemens": "creator-siemens",
+  "Trane Commercial Education and Training": "creator-trane",
+  "Trane Commercial HVAC North America": "creator-trane",
+  "Trane": "creator-trane",
+  "Delta Intelligent Building Technologies": "creator-delta-controls",
+  "KMC Controls": "creator-kmc-controls",
   "The Control Room · Stromquist & Company": "creator-stromquist-control-room",
   "Stromquist": "creator-stromquist-control-room",
   "Teddy Kenworthy": "creator-teddy-kenworthy",
@@ -297,6 +311,31 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 128,
     "height": 128,
     "sha256": "55b83bc3abea128c2ceae3941630d92b5ef25ce5de8c699bfc6a70bd6bc60112"
+  },
+  "icons/creator-schneider-electric.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "b43cb465bc6e5337a0b414dc1079404bfd60681f55c522978e338bc329227c6c"
+  },
+  "icons/creator-siemens.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "e89401197687d998b2f4689b036399df32f7118f0c4d794f134a9835652c1fce"
+  },
+  "icons/creator-trane.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "872532639de1a45f65b7e869680ae1bbce95f4b196de1c97579e51cc6bc09596"
+  },
+  "icons/creator-delta-controls.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "d3d07b8e3a904ae97f3b9ac5662a2b11f2fbf5afb1c7fc1038692ea33dabae2e"
+  },
+  "icons/creator-kmc-controls.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "2ebcf46daa5783f951cf5f824e4d28d3afd2af8f8c6b238ff529e00b717152db"
   },
   "icons/creator-stromquist-control-room.png": {
     "width": 128,
