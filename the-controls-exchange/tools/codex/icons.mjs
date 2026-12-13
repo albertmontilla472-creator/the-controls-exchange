@@ -82,6 +82,7 @@ export const ICON_ART=Object.freeze({
   "creator-johnson-controls": "<img class=\"logo-image\" src=\"icons/creator-johnson-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-distech-controls": "<img class=\"logo-image\" src=\"icons/creator-distech-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-isma-controlli": "<img class=\"logo-image\" src=\"icons/creator-isma-controlli.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
+  "creator-ashrae": "<img class=\"logo-image\" src=\"icons/creator-ashrae.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-carrier": "<img class=\"logo-image\" src=\"icons/creator-carrier.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-automated-logic": "<img class=\"logo-image\" src=\"icons/creator-automated-logic.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
   "creator-stromquist-control-room": "<img class=\"logo-image\" src=\"icons/creator-stromquist-control-room.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
@@ -126,6 +127,7 @@ export const CREATOR_ICON_KEYS=Object.freeze({
   "Johnson Controls": "creator-johnson-controls",
   "Distech Controls": "creator-distech-controls",
   "iSMA CONTROLLI": "creator-isma-controlli",
+  "ASHRAE RAL": "creator-ashrae",
   "Carrier Commercial HVAC": "creator-carrier",
   "Carrier": "creator-carrier",
   "The Control Room · Stromquist & Company": "creator-stromquist-control-room",
@@ -280,6 +282,11 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 128,
     "height": 128,
     "sha256": "b6500a2ba96764971bef5d1eb3ac9f4573312e50bc89712fe52bbb3af3f97ced"
+  },
+  "icons/creator-ashrae.png": {
+    "width": 128,
+    "height": 128,
+    "sha256": "e7a1355e24593870e9058fd7f90b6c8acc59d4ab4455fb325724ef52de0c81c5"
   },
   "icons/creator-carrier.png": {
     "width": 128,

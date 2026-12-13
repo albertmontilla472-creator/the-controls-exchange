@@ -11,6 +11,11 @@
    "width": 128,
    "height": 128
   },
+  "icons/creator-ashrae.png": {
+   "sha256": "e7a1355e24593870e9058fd7f90b6c8acc59d4ab4455fb325724ef52de0c81c5",
+   "width": 128,
+   "height": 128
+  },
   "icons/creator-automated-logic.png": {
    "sha256": "55b83bc3abea128c2ceae3941630d92b5ef25ce5de8c699bfc6a70bd6bc60112",
    "width": 128,

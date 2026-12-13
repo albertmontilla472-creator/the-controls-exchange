@@ -41,6 +41,7 @@ These override anything in the *(inferred)* sections below. Claude follows them.
 - **Only free, easy-to-access content** (December 11 and 13, 2026). Albert wants only free material that anyone can reach, with nothing that could cause legal trouble; no paid courses or login-gated documents.
 - **Official manufacturer logos are fine** (December 13, 2026). Albert wants the manufacturers' official logos on their folders because they make the page look good; no separate logo-terms check is needed.
 - **Carrier i-Vu and Automated Logic WebCTRL under Drivers, above PLC** (December 13, 2026). Albert placed both directly above PLC and chose two separate folders rather than one Carrier folder. PLC stays last under Drivers.
+- **ASHRAE folder inside General BAS Learning** (December 13, 2026). Albert asked for an ASHRAE section on "standard 36" (Guideline 36) and other controls-related ASHRAE topics, with free YouTube explainers and free documents, and chose ASHRAE’s official logo for it.
 - **iSMA CONTROLLI in its own Drivers folder, directly below Distech** (December 13, 2026). Albert: "Not for the distech, I meant below the folder." He chose to ship it in the same edition as the Carrier folders (5.57), with iSMA’s official logo.
 - **Preview first** (November 3, 2026). For any website change, show desktop and phone screenshots and a short summary. Nothing goes live until Albert says "publish". After that, the assistant publishes for him; he doesn't want to do the GitHub steps himself.
 
