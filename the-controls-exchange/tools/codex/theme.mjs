@@ -322,7 +322,20 @@ function lookDarkTwins(n, resolve) {
 
 // A look's dark color: the generic dark mapping of the look's light color, with dark surfaces tinted toward the look's hue.
 export function lookDark(look, hex, role) {
-  return tintDark(look, darkColor(lookColor(look, hex, role), role), role);
+  const light = lookColor(look, hex, role);
+  return accentDark(look, light, tintDark(look, darkColor(light, role), role), role);
+}
+
+// A deep accent (Nordomatic indigo) lightens to near white in dark mode; this keeps it a clear brand lavender there.
+function accentDark(look, light, out, role) {
+  const spec = LOOKS[look];
+  if (!spec || !spec.darkAccentChroma || role !== 'fg') return out;
+  const [, lC, lh] = rgbToOklch(hexToRgb(light).slice(0, 3));
+  const [, aC, ah] = rgbToOklch(hexToRgb(spec.accent).slice(0, 3));
+  const near = Math.abs(((lh - ah) * 180 / Math.PI + 540) % 360 - 180) < 25;
+  if (lC < 0.08 || aC < 0.08 || !near) return out;
+  const rgba = hexToRgb(out), [L, C] = rgbToOklch(rgba.slice(0, 3));
+  return toHex(Math.min(L, 0.8), Math.max(C, spec.darkAccentChroma), ah, rgba[3]);
 }
 
 // Tints a dark background gray toward the look's hue. Hand rules for one look (selectors with data-look) get only this.
