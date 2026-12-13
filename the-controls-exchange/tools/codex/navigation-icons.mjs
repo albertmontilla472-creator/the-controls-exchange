@@ -7,7 +7,7 @@ export function resolveFolderIcon(node={}){
   station:'station',home:'home',config:'config',services:'services','service-vykon-pro':'vykon-pro',drivers:'drivers',honeywell:'honeywell',
   'track-bas':'bas','general-bas':'bas','general-bas-sba':'bas','communication-protocols':'protocol-communications',plc:'plc','plc-honeywell-qronox':'honeywell','programming-niagara-program-objects':'niagara','protocol-wireless':'protocol-wireless','protocol-wireless-lorawan':'protocol-lorawan','protocol-wireless-lora-radio':'protocol-lora','protocol-wireless-lumenradio':'creator-lumenradio','protocol-bacnet':'protocol-bacnet','protocol-bacnet-general':'protocol-bacnet','protocol-bacnet-ip':'protocol-bacnet','protocol-bacnet-mstp':'protocol-bacnet','protocol-modbus':'protocol-modbus','protocol-modbus-general':'protocol-modbus','protocol-modbus-tcp':'protocol-modbus','protocol-modbus-rtu':'protocol-modbus','protocol-lon':'protocol-lon','protocol-lon-general':'protocol-lon','protocol-lon-ft10':'protocol-lon','protocol-lon-ip852':'protocol-lon','protocol-n2':'creator-johnson-controls','protocol-opcua':'protocol-opcua','track-niagara':'niagara','niagara-ax':'niagara-ax','niagara-n4':'niagara-n4','niagara-n5':'niagara-n5',
   'track-optimizer':'irm','track-spyder':'spyder','track-ciper':'honeywell','ciper-30':'ciper-30','ciper-50':'ciper-50',
-  'track-jci':'fx','track-distech':'creator-distech-controls',programming:'program','programming-kitcontrol':'niagara','programming-cct':'cct','study-route':'route',files:'files',documentation:'document',
+  'track-jci':'fx','track-distech':'creator-distech-controls','track-carrier':'creator-carrier','track-alc':'creator-automated-logic',programming:'program','programming-kitcontrol':'niagara','programming-cct':'cct','study-route':'route',files:'files',documentation:'document',
   downloads:'software',history:'history',news:'news','release-watch':'release',updates:'info',bookmarks:'bookmark',notes:'notes',recommended:'collection'
  };
  if(fixed[id])return fixed[id];
@@ -33,7 +33,8 @@ export function resolveFolderIcon(node={}){
   'Honeywell suite':'honeywell','IRM':'irm','Optimizer Advanced':'optimizer','Optimizer Essential':'optimizer',
   'Honeywell BMS Startup':'honeywell','Classic Spyder':'spyder','CIPer Model 30':'ciper-30','CIPer Model 50':'ciper-50','WEB-HMI':'honeywell',
   'APLT':'cct','FX system':'fx','FX Workbench':'fx','CCT':'cct','MAP Gateway':'cct','FX controller firmware':'fx',
-  'Distech engineering':'engineering','EC-gfxProgram':'distech','Xpressgfx Points':'points','ECLYPSE tools':'eclypse','ECLYPSE / ENVYSION':'graphics'
+  'Distech engineering':'engineering','EC-gfxProgram':'distech','Xpressgfx Points':'points','ECLYPSE tools':'eclypse','ECLYPSE / ENVYSION':'graphics',
+  'i-Vu':'creator-carrier','Open controllers & networks':'drivers','WebCTRL':'creator-automated-logic'
  };
  if(tools[tool])return tools[tool];
  // Known subject families still get a meaningful symbol when new topic labels arrive.
@@ -52,6 +53,6 @@ export function resolveFolderIcon(node={}){
  if(/migrat|compatib/.test(subject))return 'route';
  if(/fundamental|foundation/.test(subject))return 'bas';
  if(tool&&/optimizer/.test(tool.toLowerCase()))return 'optimizer';
- const family={bas:'bas',niagara:'niagara',optimizer:'irm',spyder:'spyder',ciper:'honeywell',jci:'fx',distech:'engineering'};
+ const family={bas:'bas',niagara:'niagara',optimizer:'irm',spyder:'spyder',ciper:'honeywell',jci:'fx',distech:'engineering',carrier:'creator-carrier',alc:'creator-automated-logic'};
  return family[track]||(node.content==='videos'?'video':'collection');
 }

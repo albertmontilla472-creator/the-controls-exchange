@@ -4,7 +4,7 @@ Reference for anyone (Claude or a person) changing the site. It describes the si
 
 ## 1. What the site is
 
-A free, independent directory of BAS (building automation) training: videos, playlists and public documentation for Niagara AX/N4/N5, Honeywell Optimizer/IRM, Classic Spyder, Spyder Model 5/7, CIPer Model 30/50, JCI Facility Explorer/CCT, Distech EC-gfxProgram, VYKON Pro and general BAS learning. It links to the original creators and never rehosts their material.
+A free, independent directory of BAS (building automation) training: videos, playlists and public documentation for Niagara AX/N4/N5, Honeywell Optimizer/IRM, Classic Spyder, Spyder Model 5/7, CIPer Model 30/50, JCI Facility Explorer/CCT, Distech EC-gfxProgram, Carrier i-Vu, Automated Logic WebCTRL, VYKON Pro and general BAS learning. It links to the original creators and never rehosts their material.
 
 - Live site: https://albertmontilla472-creator.github.io/the-controls-exchange/
 - Hosting: GitHub Pages, published from the **`main` branch, repository root**. Whatever is on `main` is live. There is no build step on the server (`.nojekyll` is present, so every file is served as-is).
@@ -18,7 +18,7 @@ The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu
 | --- | --- |
 | `index.html` (~1.2 MB) | The whole learning workbench app: inline CSS, an inline JSON data block with every resource, and one inline app script. |
 | `collections.html` | Index of the 10 shareable collection pages. |
-| `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
+| `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
 | `privacy.html`, `terms.html` | Static notices. Their text mirrors `publicSite.privacy` / `publicSite.terms` in the data (keep both in sync). Since 5.48 their `<style>` is `the-controls-exchange/tools/codex/legal.css` (only the rules these pages use, about 6 KB). No scripts. |
 | `404.html` | Workbench-style "not found" page that GitHub Pages serves for any missing address. Links are absolute (`/the-controls-exchange/…`) and the CX mark is inline because the page can appear at any depth. No scripts. |
 | `*-worksheet.html`, `*-workbook.html`, `*-checkout.html`, `*-checklist.html` | Printable pages for each `downloads/*.md` worksheet, made by `the-controls-exchange/tools/render-worksheets.py` (run it after editing a worksheet or bumping the edition). |
@@ -64,7 +64,7 @@ Top-level keys:
 
 | Key | Purpose |
 | --- | --- |
-| `groups` (7) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`. Name, intro, main source, note. |
+| `groups` (9) | One per track: `niagara`, `optimizer`, `spyder`, `jci`, `distech`, `ciper`, `bas`, `carrier`, `alc`. Name, intro, main source, note. |
 | `items` (411) | Every learning resource (see below). |
 | `sessions` (7) | Beginner study sequence blocks (Home "New to BAS?" route). |
 | `programming` (6) | Programming paths: `kitcontrol`, `niagara-program-objects`, `irm`, `classic-spyder`, `cct`, `gfx`. Each lists resource ids in order. |
@@ -106,7 +106,7 @@ Top-level keys:
 
 Rules:
 
-- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
+- **Ids are permanent.** Prefix by track: `N` niagara, `H` optimizer, `S` spyder, `C` ciper, `J` jci, `D` distech, `B` bas, `V` carrier (i-Vu), `A` alc (Automated Logic WebCTRL), then a number. Use the next free number (`check-site.py` prints them). Never renumber, never reuse a retired id. Browser study notes are keyed by id.
 - The **flat fields duplicate `metadata`** (`provider`, `tool`, `generation`, `stage`, `version`, `format`, `topic`, plus `niagaraVersions`, `ciperModels`, `serviceModules`, `platformSections`, `publishedAt` when present). Keep both identical; the checker enforces it.
 - `trackName` must equal the matching `groups[].name`.
 - `checked` is the date the link was verified, written like `October 30, 2026`.
@@ -121,7 +121,7 @@ Rules:
 
 The app script builds the folder tree from the data at load time (`addFolder(...)` calls). You rarely edit the tree directly:
 
-- `Drivers` → `Communication protocols` (first; see below), `Niagara` (→ AX / N4 / N5 → Videos & collections → per-tool → per-topic folders, plus Documentation), `Honeywell` (→ Optimizer/IRM, Spyder, CIPer → Model 30 / Model 50), `JCI`, `Distech`, `PLC` (last; see below). Each distinct `tool` in a track gets its own folder, and a tool folder gets topic subfolders when its resources span more than one `topic`. (For Niagara, tool folders are built from videos only and sit under each generation's Videos & collections.)
+- `Drivers` → `Communication protocols` (first; see below), `Niagara` (→ AX / N4 / N5 → Videos & collections → per-tool → per-topic folders, plus Documentation), `Honeywell` (→ Optimizer/IRM, Spyder, CIPer → Model 30 / Model 50), `JCI`, `Distech`, `Carrier i-Vu`, `Automated Logic WebCTRL` (edition 5.57, Albert's placement: directly above PLC), `PLC` (last; see below). Each distinct `tool` in a track gets its own folder, and a tool folder gets topic subfolders when its resources span more than one `topic`. (For Niagara, tool folders are built from videos only and sit under each generation's Videos & collections.)
 - `Services` → Alarms, Histories, Schedules, Security, Tags / queries (by `topic`), and VYKON Pro (by `serviceModules`).
 - `Platform` → Commissioning Wizard, Software Manager, TCP/IP Configuration, Backup & restore (by `platformSections`), Documentation.
 - `Communication protocols` (first under `Drivers`) → Wireless (LoRaWAN, LoRa radio, LumenRadio), BACnet (General, IP, MS/TP), Modbus (General, TCP, RTU), Lon (General, FT-10, IP-852) N2 and OPC UA (last, edition 5.52; flat like N2, protocol value `opcua`, icon `protocol-opcua` = the OPC Foundation's square "OPC" site-icon mark, also used as the OPC Foundation creator icon). Membership comes from `protocols` (the family) and `protocolSections` (one of `wireless-lorawan`, `wireless-lora-radio`, `wireless-lumenradio`, `bacnet-general`, `bacnet-ip`, `bacnet-mstp`, `modbus-general`, `modbus-tcp`, `modbus-rtu`, `lon-general`, `lon-ft10`, `lon-ip852`). `*-general` holds resources that cover both connection types or don't say which. Each folder lists its resources directly, videos first; a section folder appears only when it has resources. N2 has no sections. Every protocol folder uses the protocol owner's mark (`nodeIcon` fixed map). Old `protocol-*-videos` / `-docs` links redirect to their protocol folder. Shared lessons retain one id.
@@ -157,7 +157,7 @@ Count badges show immediate contents. They are computed, never hand-typed.
 - Wide wordmarks (Modbus, LoRaWAN, LoRa) are 192×72 files shown in a 40×18 slot via `.wb-icon-protocol-*` CSS rules; square marks use the normal 16×16 slot. White-only official marks sit on their owner's background color (LoRaWAN on LoRa Alliance blue #009FE3, LoRa on dark).
 - Video rows show the **creator's logo** via `creatorIconByProvider` (provider name → icon key). The key is either an `iconArt` entry or `icons/<key>.png`. Documents always show the document icon. Unknown or unverified creators show the generic video icon. Don't guess a logo.
 - New logo: verify it is the creator's real mark, save it as a 128×128 PNG in `icons/`, add the mapping, then run `check-site.py --write-icon-manifest` to pin it.
-- Manufacturer marks (Honeywell, Niagara AX/N4/N5, Facility Explorer, EC-gfxProgram, VYKON, JCI, Distech) are used only to identify products. Terms & notices says they imply no endorsement.
+- Manufacturer marks (Honeywell, Niagara AX/N4/N5, Facility Explorer, EC-gfxProgram, VYKON, JCI, Distech, Carrier, Automated Logic) are used only to identify products. Terms & notices says they imply no endorsement.
 
 ## 7. Browser storage (never break it)
 
