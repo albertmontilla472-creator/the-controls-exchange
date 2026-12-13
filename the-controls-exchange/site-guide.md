@@ -20,7 +20,7 @@ The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu
 | `collections.html` | Index of the 19 shareable collection pages. |
 | `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html`, `isma-controlli.html`, `schneider-ecostruxure.html`, `siemens-desigo-apogee.html`, `trane-tracer.html`, `delta-controls.html`, `kmc-controls.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
 | `privacy.html`, `terms.html` | Static notices. Their text mirrors `publicSite.privacy` / `publicSite.terms` in the data (keep both in sync). Since 5.48 their `<style>` is `the-controls-exchange/tools/codex/legal.css` (only the rules these pages use, about 6 KB). No scripts. |
-| `404.html` | Workbench-style "not found" page that GitHub Pages serves for any missing address. Links are absolute (`/the-controls-exchange/…`) and the CX mark is inline because the page can appear at any depth. No scripts. |
+| `404.html` | Workbench-style "not found" page that GitHub Pages serves for any missing address. Links are absolute (`/the-controls-exchange/…`) and the CX mark is inline because the page can appear at any depth. Its only script is the theme head script (edition 5.59), so it opens in the visitor's look and mode. |
 | `*-worksheet.html`, `*-workbook.html`, `*-checkout.html`, `*-checklist.html` | Printable pages for each `downloads/*.md` worksheet, made by `the-controls-exchange/tools/render-worksheets.py` (run it after editing a worksheet or bumping the edition). |
 | `controls-exchange-mark.svg`, `-logo.svg`, `-icon.svg`, `favicon.svg`, `controls-exchange-share.png` | Brand artwork (the red "CX" mark, Home logo, social share image 1200×630). |
 | `controls-exchange-logo-dark.svg`, `controls-exchange-mark-clear-dark.svg` | Light-gray twins of the Home logo and the clear mark, shown only in the dark theme (edition 5.48). The red X stays the same. |
@@ -168,7 +168,8 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `albert-ame-controls-study-v1` | Legacy key, read as a fallback when the current key is empty. Cleared together with it. |
 | `controls-exchange-sidebar-width-v1` | Sidebar width preference. |
 | `hvac-smarty-pants-explorer-split-v1` | Tree/palette split (legacy name, kept on purpose). |
-| `controls-exchange-theme-v1` | `dark` when the visitor chose Tools > Dark theme (edition 5.48); removed when they switch back. Read by the head script on every page. |
+| `controls-exchange-theme-v1` | `dark` when the visitor chose Dark mode (edition 5.48); removed when they switch back. Read by the head script on every page. |
+| `controls-exchange-look-v1` | `lucid`, `zebra`, `distech` or `nordomatic` when the visitor chose that look under Tools > Theme… (edition 5.59); removed for Optimizer, the default. Read by the head script on every page. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -178,7 +179,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 
 ## 7a. Dark theme (edition 5.48)
 
-- **Tools > Dark theme** toggles it (`data-command="theme"`, `aria-pressed`, "On" when active). Search finds it as "Dark theme" (also "dark mode", "theme"), and choosing that result toggles it.
+- **Tools > Dark mode** (named Dark theme before 5.59) toggles it, as does the Dark switch in the title bar (`data-command="theme"`, `aria-pressed`, "On" when active). Search finds it as "Dark theme" (also "dark mode", "theme"), and choosing that result toggles it.
 - **The dark rules are generated, never hand-written.** `tools/codex/theme.mjs` reads the light stylesheet and writes a twin rule under `:root[data-theme="dark"]` for every color declaration, after the marker comment `/* Dark theme: generated … */`. Colors are mapped by job: backgrounds go dark, text goes light, lines go mid-gray; saturated colors used as backgrounds (menu red, red buttons, selection blue) stay as they are; colored text gets a lighter tint of the same hue. The generator runs it for `index.html`, the collection pages and privacy/terms; `render-worksheets.py` calls `tools/codex/theme-cli.mjs` for the worksheet pages. `404.html` is static: if its CSS changes, rebuild its style with `node the-controls-exchange/tools/codex/theme-cli.mjs dark` and run `check-site.py --fix-hashes`.
 - **Every border, background, outline, box-shadow and text-color declaration gets a dark twin** (edition 5.49), including ones with no color such as `border:0` or `background:none`. The twins carry more specificity than the light rules, so a later light "reset" with no twin would lose to an earlier rule's twin. That is what drew boxes around the tree arrows in 5.48.
 - **Dark surfaces** (5.49): grays share one cool tint (hue 255°). Pale light-theme surfaces step up from the page (`#1e2023`), so headers, hover and selection read clearly. Pale blue tints keep their blue, so search, menu and list highlights look selected. Dark-only polish lives at the end of the light source as `:root[data-theme="dark"] …` rules: rounded logo tiles, softer link underlines and a slightly dimmed Home graphic.
@@ -186,6 +187,15 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - **No flash:** a tiny head script (`THEME_BOOT`, `<script id="theme-boot">` in `index.html`) sets `data-theme` before the page paints; its hash is in every page's CSP.
 - **Logos:** images that are charcoal on light have a `theme-light`/`theme-dark` pair; CSS hides the one that doesn't match.
 - **Check both themes** after any visual change: the axe pass must be clean in light and dark (set the storage key to `dark` before loading to test dark).
+
+
+## 7a2. Looks: Tools > Theme… (edition 5.59)
+
+- **Five looks, each with a regular and a dark mode:** Optimizer (the default: red menu bar, light gray panes), Lucid (classic Niagara Workbench: khaki panes, blue highlights), Zebra (white and gray panes, dark drop-down menus, blue highlights), Distech (slate bars, navy location field, Distech green) and Nordomatic (indigo rounded menu bar with the crimson-to-orange stripe, purple frame, the Nordomatic logo beside the CX title; lavender accent in dark). Albert's rules: no other looks for now, icons stay the same in every look, the CX logo stays in every look, and Distech is colors only.
+- **Where:** Tools > Theme… opens a small dialog (Look and Mode); Tools > Dark mode and the **Dark** switch at the right of the title bar toggle dark in any look. Search "lucid theme", "zebra theme" and so on switches looks; "dark mode" still toggles dark.
+- **How it works:** the head script sets `data-look` on `:root` from `controls-exchange-look-v1` (Optimizer sets none) and `data-theme="dark"` as before. `tools/codex/theme.mjs` holds the `LOOKS` table (each look's colors and how dark mode tints them) and writes a light and a dark twin for every color rule, as it does for dark mode: light `:where(:root[data-look="x"]) …`, dark `:where(:root[data-look="x"]):root[data-theme="dark"] …`. Hand rules for a look go in `styles.css` as `:root[data-look="x"] …` (frame, location field, tabs, Nordomatic pills and gradient); their dark twins are made automatically. A one-off dark fix goes as `html:root[data-look="x"][data-theme="dark"] …`. Nordomatic's `darkAccentChroma` keeps its accent text lavender in dark.
+- **Nordomatic logo:** `icons/brand-nordomatic.png` (light) and `icons/brand-nordomatic-white.png` (dark), shown only in the Nordomatic look, in the title bar after the CX title.
+- **Check every look** in both modes, desktop and phone, after any visual change. `404.html` carries the look CSS: after changing `theme.mjs`, rebuild it and run `check-site.py --fix-hashes`.
 
 ## 7b. BAS coming up (edition 5.48)
 
