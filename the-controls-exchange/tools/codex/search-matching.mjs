@@ -11,7 +11,7 @@ export function normalizeControlsSearch(value){
   .replace(/\bfacility\s+explorer\b|\bjohnson\s+controls\b/g,'jci')
   .replace(/\bcontroller\s+configuration\s+tool\b/g,'cct')
   .replace(/\bkit[\s-]*control\b/g,'kitcontrol').replace(/\bn[\s-]+rio\b/g,'nrio')
-  .replace(/\bopc[\s-]*unified[\s-]*architecture\b|\bopc[\s-]*ua\b/g,'opcua').replace(/\bua[\s-]+expert\b/g,'uaexpert').replace(/\bms[\s/-]*tp\b/g,'mstp').replace(/\bft[\s-]*10\b/g,'ft10').replace(/\bip[\s-]*852\b/g,'ip852').replace(/\blora[\s-]+wan\b/g,'lorawan')
+  .replace(/\bopc[\s-]*unified[\s-]*architecture\b|\bopc[\s-]*ua\b/g,'opcua').replace(/\bua[\s-]+expert\b/g,'uaexpert').replace(/\bms[\s/-]*tp\b/g,'mstp').replace(/\bft[\s-]*10\b/g,'ft10').replace(/\bip[\s-]*852\b/g,'ip852').replace(/\blora[\s-]+wan\b/g,'lorawan').replace(/\bcontrols[\s-]+con\b/g,'controlscon')
   .replace(/\bi[\s-]*sma\b/g,'isma').replace(/\bi[\s-]*c[\s-]+tool\b/g,'ictool').replace(/\bnano[\s-]*edge[\s-]*engine\b|\bnee\b/g,'nanoedgeengine')
   .replace(/\bashrae[\s-]*36\b/g,'ashrae g36').replace(/\b(?:guide[\s-]*line|standard|std|gl)[\s-]*36\b|\bg[\s-]+36\b/g,'g36').replace(/\bi[\s-]*vu\b/g,'ivu').replace(/\bweb[\s-]*(?:ctrl|cntrl|control)\b/g,'webctrl').replace(/\bautomated[\s-]+logic\b/g,'alc')
   .replace(/\b(?:schneider|schnieder|scheider|shneider)\b/g,'schneider').replace(/\beco[\s-]+struxure\b/g,'ecostruxure').replace(/\becostruxure\s+building\s+operation\b/g,'ecostruxure building operation ebo').replace(/\bsmart[\s-]+x\b/g,'smartx').replace(/\bspace[\s-]+logic\b/g,'spacelogic').replace(/\bcyber[\s-]+station\b/g,'cyberstation')

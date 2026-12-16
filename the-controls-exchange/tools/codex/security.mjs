@@ -7,6 +7,10 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // BAS coming up weekly update (edition 5.62): Controls-Con, ACREX India and SMA Building event pages, reviewed December 14, 2026.
+ 'www.controlscon.com',
+ 'acrex.in',
+ 'secutech.tw.messefrankfurt.com',
  // ASHRAE folder (edition 5.57): public Guideline 36 report, Berkeley Lab OpenBuildingControl and open223 docs, reviewed December 13, 2026.
  'www.energy.ca.gov',
  'obc.lbl.gov',

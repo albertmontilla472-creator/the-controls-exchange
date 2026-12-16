@@ -206,7 +206,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - **Past events drop off by themselves**: the page, Home and search only show items whose `end` is today or later in the visitor's own time zone; past sessions inside an event drop off too. Old entries can be pruned in the weekly review.
 - Home shows a small "Coming up" link under "New to BAS?" with the next event. Search finds the page ("BAS coming up", "events", "webinars", "calendar", "trade shows") and every upcoming event by title.
 - **The weekly check** runs Mondays at 5:37 a.m. Eastern as a scheduled task that resumes Albert's main Claude session, which has this repository attached. The first version started a fresh session without the repository and could not push (November 30, 2026), so keep it bound to a session with the repo.
-- Only dates read on the organizer's own page go in. If a page shows no date, leave the event out. Albert approves new items before they go live (weekly check, preview first).
+- Only dates read on the organizer's own page go in. If a page shows no date, leave the event out. Since December 16, 2026 the weekly check publishes without waiting (Albert: "These updates you can publish without asking"): once `check-site.py`, `generate-public.mjs --check` and `smoke-test.js` pass, it opens the pull request, merges it, checks the live site and then sends Albert the screenshots and a summary. Every other change still waits for "publish".
 
 
 ## 7c. Search (edition 5.56)
