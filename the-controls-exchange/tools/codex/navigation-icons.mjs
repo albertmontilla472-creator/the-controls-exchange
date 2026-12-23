@@ -35,7 +35,7 @@ export function resolveFolderIcon(node={}){
   'Honeywell BMS Startup':'honeywell','Classic Spyder':'spyder','CIPer Model 30':'ciper-30','CIPer Model 50':'ciper-50','WEB-HMI':'honeywell',
   'APLT':'cct','FX system':'fx','FX Workbench':'fx','CCT':'cct','MAP Gateway':'cct','FX controller firmware':'fx',
   'Distech engineering':'engineering','EC-gfxProgram':'distech','Xpressgfx Points':'points','ECLYPSE tools':'eclypse','ECLYPSE / ENVYSION':'graphics',
-  'nano EDGE ENGINE (iC Tool / nE2 Link)':'creator-isma-controlli','MAC36 / RAC18 (Niagara)':'niagara','AAC20 & iSMA Tool (Sedona)':'creator-isma-controlli','I/O modules':'points',
+  'Wall modules':'wall-module','nano EDGE ENGINE (iC Tool / nE2 Link)':'creator-isma-controlli','MAC36 / RAC18 (Niagara)':'niagara','AAC20 & iSMA Tool (Sedona)':'creator-isma-controlli','I/O modules':'points',
   'i-Vu':'creator-carrier','Open controllers & networks':'drivers','WebCTRL':'creator-automated-logic','ASHRAE standards and guidelines':'creator-ashrae',
   'EcoStruxure Building Operation (EBO)':'creator-schneider-electric','SmartX & SpaceLogic controllers':'controller','Andover Continuum':'creator-schneider-electric','Desigo':'creator-siemens','APOGEE':'creator-siemens',
   'Tracer SC+ & Tracer apps':'creator-trane','Symbio & UC controllers':'controller','enteliWEB & enteliVIZ':'creator-delta-controls','GCL+ programming':'program','Delta systems & devices':'controller',

@@ -7,6 +7,8 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Distech Controls documentation center (edition 5.66): Allure and ECLYPSE I/O documents, reviewed December 22, 2026.
+ 'docs.distech-controls.com',
  // BAS coming up weekly update (edition 5.62): Controls-Con, ACREX India and SMA Building event pages, reviewed December 14, 2026.
  'www.controlscon.com',
  'acrex.in',
