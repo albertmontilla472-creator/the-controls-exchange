@@ -12,6 +12,7 @@ export function resolveFolderIcon(node={}){
  };
  if(fixed[id])return fixed[id];
  if(node.wallModule||node.wallModuleBrand)return 'wall-module';
+ if(node.ioModule||node.ioModuleBrand)return 'points';
  // A format branch identifies what opens there; its parent retains the subject icon.
  if(id.endsWith('-videos'))return 'video';
  if(node.view==='docs'||id.endsWith('-docs'))return 'document';
