@@ -7,6 +7,8 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Schneider Electric document portal (edition 5.68): Andover Continuum xP data sheet, reviewed December 23, 2026.
+ 'iportal.se.com',
  // Distech Controls documentation center (edition 5.66): Allure and ECLYPSE I/O documents, reviewed December 22, 2026.
  'docs.distech-controls.com',
  // BAS coming up weekly update (edition 5.62): Controls-Con, ACREX India and SMA Building event pages, reviewed December 14, 2026.
@@ -202,6 +204,8 @@ export function validatePublicData(data){
   if(item.track==='niagara'&&(!Array.isArray(item.niagaraVersions)||!item.niagaraVersions.length||new Set(item.niagaraVersions).size!==item.niagaraVersions.length||item.niagaraVersions.some(version=>!generations.has(version))))throw Error('Invalid Niagara generation membership: '+item.id);
   if(item.serviceModules!==undefined&&(!Array.isArray(item.serviceModules)||!item.serviceModules.length||new Set(item.serviceModules).size!==item.serviceModules.length||item.serviceModules.some(id=>!slugId.test(id)||reservedIds.has(id))))throw Error('Invalid station service module membership: '+item.id);
   if(item.protocols!==undefined&&(!Array.isArray(item.protocols)||!item.protocols.length||new Set(item.protocols).size!==item.protocols.length||item.protocols.some(protocol=>!['wireless','bacnet','modbus','lon','n2','opcua'].includes(protocol))))throw Error('Invalid communication protocol membership: '+item.id);
+  // Edition 5.68: a resource that also appears in a Siemens or Schneider module folder.
+  if(item.moduleFolders!==undefined&&(!Array.isArray(item.moduleFolders)||!item.moduleFolders.length||new Set(item.moduleFolders).size!==item.moduleFolders.length||item.moduleFolders.some(id=>!['tool-siemens-i-o-modules-tx-i-o-modules','tool-schneider-wall-modules-se8000-room-controllers'].includes(id))))throw Error('Invalid module folder membership: '+item.id);
   // Edition 5.67: I/O-module membership (Honeywell > I/O modules).
   if(item.ioModules!==undefined&&(!Array.isArray(item.ioModules)||!item.ioModules.length||new Set(item.ioModules).size!==item.ioModules.length||item.ioModules.some(id=>!['honeywell-optimizer-advanced','honeywell-panel-bus','honeywell-ciper30','honeywell-sylk'].includes(id))))throw Error('Invalid I/O module membership: '+item.id);
   // Edition 5.65: wall-module membership (Honeywell > Wall modules).
