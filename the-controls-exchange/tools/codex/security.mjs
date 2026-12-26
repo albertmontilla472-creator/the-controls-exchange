@@ -7,6 +7,8 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Public PPCL introduction of a college instructor (edition 5.78): linked from the Help of the PPCL simulator, reviewed December 26, 2026.
+ 'www.quia.com',
  // Carrier document library and Automated Logic educator site (edition 5.73): sources of the Snap simulator Help, reviewed December 26, 2026.
  'www.shareddocs.com',
  'eikonforeducators.automatedlogic.com',
