@@ -15,11 +15,11 @@ function program(kind){
 }
 let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console.log('FAIL '+text);}};
 (async()=>{
- const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{});
+ const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{}),url=await require('./serve-page.js')(file);
  async function open(name,opts={}){
   const context=await browser.newContext({viewport:{width:1440,height:900},...opts}),p=await context.newPage();p.setDefaultTimeout(6000);
   p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});
-  await p.goto('file://'+file);await p.waitForSelector('#nav-tree .row',{state:'attached'});
+  await p.goto(url);await p.waitForSelector('#nav-tree .row',{state:'attached'});
   const t={p,context,
    blk:n=>p.locator('#blocks .blk').filter({has:p.locator('.bh b',{hasText:new RegExp('^'+n+'$')})}),
    row:(n,l)=>t.blk(n).locator('.br').filter({has:p.locator('.l',{hasText:new RegExp('^'+l+'$')})}),
@@ -190,7 +190,7 @@ let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console
   async bars(){
    const real=await chromium.launch({...(exe?{executablePath:exe}:{}),ignoreDefaultArgs:['--hide-scrollbars']});
    try{await Promise.all([['empty',1440,900,1],['empty',1536,730,1.25],['vav',1280,620,1.5],['cooling',1440,900,1.1]].map(async([kind,width,height,deviceScaleFactor])=>{
-    const p=await real.newPage({viewport:{width,height},deviceScaleFactor});await p.goto('file://'+file);await p.waitForSelector('#nav-tree .row');if(kind!=='empty'){await p.setInputFiles('#file',{name:'a.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(program(kind)))});await p.waitForSelector('#blocks .blk');}
+    const p=await real.newPage({viewport:{width,height},deviceScaleFactor});await p.goto(url);await p.waitForSelector('#nav-tree .row');if(kind!=='empty'){await p.setInputFiles('#file',{name:'a.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(program(kind)))});await p.waitForSelector('#blocks .blk');}
     const found=await p.evaluate(async empty=>{const s=document.getElementById('scroll'),v=document.getElementById('sheet-view'),c=document.getElementById('canvas'),wrong=[],frames=async n=>{for(let k=0;k<n;k++)await new Promise(requestAnimationFrame);},tool=n=>document.querySelector('[data-tool='+n+']').click(),look=()=>[c.style.width,c.style.height,s.clientWidth,s.clientHeight].join();let tries=0;
      for(const keep of [...document.querySelectorAll('#nav-tree .row')].filter(r=>/program|On board IO|Alarms/.test(r.textContent)).map(r=>r.dataset.key))for(const add of [0,.3,.5,.8])for(const zoom of [0,-1,-3,1]){
       document.querySelector('#nav-tree [data-key="'+keep+'"]').click();if(v.hidden)continue;Object.assign(v.style,{flex:'none',width:700+add+'px',height:430+add+'px'});for(let k=0;k<Math.abs(zoom);k++)tool(zoom<0?'zoomout':'zoomin');await frames(3);const first=look();let moved=0;for(let k=0;k<6;k++){await frames(1);if(look()!==first)moved++;}tries++;

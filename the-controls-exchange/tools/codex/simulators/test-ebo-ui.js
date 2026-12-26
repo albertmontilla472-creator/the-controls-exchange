@@ -6,10 +6,10 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const file=path.resolve(process.argv[2]||path.join(__dirname,'../../../../schneider-ebo-simulator.html')),KEY='controls-exchange-ebo-sim-v1',AXE=process.env.CONTROLS_EXCHANGE_AXE;
 let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console.log('FAIL '+text);}},exact=s=>new RegExp('^'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$');
 (async()=>{
- const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{});
+ const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{}),url=await require('./serve-page.js')(file);
  async function open(name,opts={}){
   const {dark,...more}=opts,context=await browser.newContext({viewport:{width:1440,height:900},...more}),p=await context.newPage();p.setDefaultTimeout(5000);if(dark)await p.addInitScript(()=>localStorage.setItem('controls-exchange-theme-v1','dark'));
-  p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});await p.goto('file://'+file);await p.waitForSelector('#ws-tree .trow',{state:'attached'});
+  p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});await p.goto(url);await p.waitForSelector('#ws-tree .trow',{state:'attached'});
   const t={p,context,eq:(a,b,text)=>say(JSON.stringify(a)===JSON.stringify(b),name+', '+text+': '+JSON.stringify(a)+' is not '+JSON.stringify(b)),ok:(v,text)=>say(!!v,name+', '+text),
    row:n=>p.locator('#ws-tree .trow').filter({has:p.locator('.tn',{hasText:exact(n)})}).first(),
    item:(n,sub)=>p.locator((sub?'#submenu':'#menu')+' button').filter({has:p.locator('.ml',{hasText:n instanceof RegExp?n:exact(n)})}).first(),

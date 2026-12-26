@@ -44,6 +44,7 @@ const SimEngine=(()=>{
  function placement(lib,program,type,sheet){
   const def=lib.blocks[type],root=rootOf(lib,program,sheet);
   if(!root)return 'Open a program sheet first.';
+  const own=lib.place?.(program,type,sheet);if(own)return own;
   const shut=lib.sheets.find(s=>s.id===root).locked;if(shut)return shut;
   if(def.any)return '';
   if(def.physical&&root!==lib.ioSheet)return lib.messages.physical;
@@ -59,7 +60,7 @@ const SimEngine=(()=>{
   if(!s||s.k!=='out'||s.noLink)return 'Start the link at an output.';
   if(!t||t.k!=='in'||t.noLink)return 'End the link at an input.';
   if(program.links.some(l=>l.to[0]===to[0]&&l.to[1]===to[1]))return b.name+' '+t.label+' already has a link. Delete that link first.';
-  return '';
+  return lib.linkRule?.(program,a,from,b,to)||'';
  }
  function addLink(lib,program,from,to){
   const why=linkProblem(lib,program,from,to);if(why)throw Error(why);
@@ -101,7 +102,7 @@ const SimEngine=(()=>{
    for(const s of def.slots){
     if(s.k!=='par'||!b.params||!Object.hasOwn(b.params,s.id))continue;
     const v=b.params[s.id];
-    if(s.t==='s')block.params[s.id]=typeof v==='string'?v.split('\n').map(x=>text(x,200)).join('\n').slice(0,200):'';
+    if(s.t==='s')block.params[s.id]=typeof v==='string'?v.split('\n').map(x=>text(x,s.max||200)).join('\n').slice(0,s.max||200):'';
     else if(v===null&&s.nan)block.params[s.id]=null;
     else if(typeof v==='number'&&Number.isFinite(v)&&(s.t!=='e'||typeof s.opts!=='object'||s.opts.some(([n])=>n===v)))block.params[s.id]=v;
    }
@@ -182,7 +183,7 @@ const SimEngine=(()=>{
    const dt=this.lib.cycle;this.tick++;this.time+=dt;this.clock+=dt*1000;this.found=null;
    this.lib.schedule(this,dt);
    this.error=this.found||{code:0,exec:0};
-   if(this.plant)this.plant.step(dt);
+   this.plant?.step?.(dt);
   }
   output(id,slot){const cell=this.cells.get(id);return cell?cell.o[slot]??null:null;}
   input(id,slot){const cell=this.cells.get(id);return cell?cell.i[slot]??null:null;}

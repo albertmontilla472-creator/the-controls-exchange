@@ -35,8 +35,15 @@ const server = http.createServer((req, res) => {
   const executablePath = process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   let failures = 0;
+  // Three pages at a time (edition 5.71). Each job returns its lines, so the report keeps its order.
+  const pool = async jobs => {
+    const out = []; let next = 0;
+    await Promise.all([0, 1, 2].map(async () => { while (next < jobs.length) { const k = next++; out[k] = await jobs[k](); } }));
+    for (const lines of out) for (const line of lines) console.log(line);
+  };
+  const loads = [];
   for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
-    for (const file of pages) {
+    for (const file of pages) loads.push(async () => {
       const page = await browser.newPage({ viewport });
       const problems = [];
       page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); });
@@ -56,21 +63,23 @@ const server = http.createServer((req, res) => {
         if (shotDir) await page.screenshot({ path: path.join(shotDir, `home-${label}.png`) });
       }
       if (problems.length) failures++;
-      console.log(`${problems.length ? 'FAIL' : 'ok  '} ${label.padEnd(7)} ${file}${detail}`);
-      for (const p of problems) console.log('      ' + p);
       await page.close();
-    }
+      return [`${problems.length ? 'FAIL' : 'ok  '} ${label.padEnd(7)} ${file}${detail}`, ...problems.map(p => '      ' + p)];
+    });
   }
+  await pool(loads);
   const axePath = process.env.CONTROLS_EXCHANGE_AXE;
   if (axePath) {
     // Separate context: axe is injected, so CSP is bypassed only here, never in the load checks above.
     const axe = fs.readFileSync(axePath, 'utf8');
     const views = ['index.html#library/home', 'index.html#library/protocol-lon-ft10', 'index.html#news/news', 'index.html#events/events',
       'index.html#software/downloads', 'index.html#recommended/recommended', 'index.html#programming/programming',
-      'niagara-4.html', 'privacy.html', 'lon-ft10-field-checklist.html', '404.html', 'honeywell-irm-simulator.html', 'schneider-ebo-simulator.html'];
+      'niagara-4.html', 'privacy.html', 'lon-ft10-field-checklist.html', '404.html', 'honeywell-irm-simulator.html', 'schneider-ebo-simulator.html', 'honeywell-spyder-simulator.html'];
+    const audits = [], contexts = [];
     for (const [label, viewport, isMobile] of [['desktop', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
       const context = await browser.newContext({ viewport, isMobile, hasTouch: isMobile, bypassCSP: true });
-      for (const view of views) {
+      contexts.push(context);
+      for (const view of views) audits.push(async () => {
         const page = await context.newPage();
         await page.goto(base + view, { waitUntil: 'networkidle' });
         await page.waitForTimeout(300);
@@ -78,12 +87,12 @@ const server = http.createServer((req, res) => {
         const violations = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }))
           .violations.map(v => `${v.id} ×${v.nodes.length}: ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')}`));
         if (violations.length) failures++;
-        console.log(`${violations.length ? 'FAIL' : 'ok  '} a11y ${label.padEnd(7)} ${view}`);
-        for (const v of violations) console.log('      ' + v);
         await page.close();
-      }
-      await context.close();
+        return [`${violations.length ? 'FAIL' : 'ok  '} a11y ${label.padEnd(7)} ${view}`, ...violations.map(v => '      ' + v)];
+      });
     }
+    await pool(audits);
+    for (const context of contexts) await context.close();
   }
   await browser.close();
   server.close();

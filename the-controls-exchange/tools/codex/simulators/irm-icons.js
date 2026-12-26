@@ -87,5 +87,5 @@ const SimIcons=(()=>{
   const svg=make('svg',{viewBox:'0 0 18 18',class:('bd bd-'+kind+' '+extra).trim(),'aria-hidden':'true',focusable:'false'});
   svg.append(make('path',{d:'M9 1.6 17 16H1z',class:'tri'}),make('path',{d:'M9 6.4v4.4M9 13.2v.4',class:'bang'}));return svg;
  }
- return {make,icon,badge,warn,NS};
+ return {make,icon,badge,warn,art,NS};
 })();

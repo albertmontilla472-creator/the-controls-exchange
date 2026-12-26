@@ -136,7 +136,7 @@ The app script builds the folder tree from the data at load time (`addFolder(...
 - Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation, Program Simulators (counts its simulators) (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
 - Topic folders Wall modules, Backup / restore and Software modules have their own icons (`wall-module`, `backup`, `software`); brand subfolders keep their owner's mark.
 - `Programming` → one folder per `programming[]` path (six since 5.46; `Niagara Program Objects` sits directly below kitControl at Albert’s request and uses the Niagara mark).
-- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`, and since edition 5.70 `simulator-schneider` > `simulator-schneider-ebo`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
+- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`, and `simulator-honeywell-spyder`; since edition 5.70 `simulator-schneider` > `simulator-schneider-ebo`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
 - `Files` → Documentation, Recommended resources, Software & worksheets. `History` → Controls news, Release watch, Sources & updates.
 
 So a new `tool` or `topic` value creates a new folder. Reuse existing values unless a new folder is intended. Folder icons come from `nodeIcon` (topic → tool → keyword fallbacks).
@@ -178,6 +178,7 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `controls-exchange-look-v1` | `lucid`, `zebra`, `distech` or `nordomatic` when the visitor chose that look under Tools > Theme… (edition 5.59); removed for Optimizer, the default. Read by the head script on every page. |
 | `controls-exchange-irm-sim-v1` | IRM simulator (edition 5.69): the practice program with its points, the taught program, values written to points and objects, hand-set inputs, the last snapshot, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 | `controls-exchange-ebo-sim-v1` | EBO simulator (edition 5.70): the practice server with its programs, points, values, schedules, alarms, bindings and binding templates, unsaved drafts, the user's macros, and the open windows and pane sizes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
+| `controls-exchange-spyder-sim-v1` | Spyder simulator (edition 5.71): the practice device with its program, the downloaded program, forced values, hand-set inputs, the visitor's library, Watch Window, simulation settings, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -225,7 +226,7 @@ One shared pair of functions drives every search box (top "Find by name", folder
 - Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
 - Word forms (Albert, December 11, 2026): a word of four or more letters that doesn't match as typed also tries its base form as a whole word (heating → heat, alarms → alarm, boxes → box, batteries → battery, trending → trend). Short codes such as VAV, IRM, CCT and IO still need an exact word.
 
-## 7d. Program simulators (editions 5.69 and 5.70)
+## 7d. Program simulators (since edition 5.69)
 
 ### Honeywell IRM
 
@@ -266,6 +267,29 @@ node the-controls-exchange/tools/codex/simulators/test-ebo-ui.js
 
 - **Not simulated:** Type Binding Templates, more than one on period a day in a schedule, the BACnet interface, graphics, trends as server objects, and real `.AUT` or export files (practice files are JSON). There is no building behind the points: the visitor sets the inputs on the I/O tab.
 - **Wires.** Both simulators use `irm-route.js`. The EBO diagram passes `clear`, which keeps wires of different outputs from touching at corners or running end to end, and moves all wires of one output together so they keep one trunk. The IRM wire sheet does not pass it, so its drawing is unchanged. `test-ebo-blocks.mjs` fails if any sample, macro or Help diagram has touching wires.
+
+### The shared Workbench shell (`wb-*.js`, edition 5.71)
+
+Simulators of tools that run inside Niagara Workbench share one shell, so a new one only needs its block library and its own windows. The IRM page is older and stays separate.
+
+- `wb-core.js` (dialogs, menus, forms, splitters) · `wb-ui.js` (Nav tree, palette, tabs, wire sheet, copy and paste, undo, Reorder, Pin Slots, Composite, saved work) · `wb-side.js` (right side: clock, I/O tab and Help pages with a worked example that the engine runs) · `wb.css` on top of `irm-sim.css` · `wb-page.mjs` (joins the files into one page) · `wb-test.js` (browser test harness).
+- A tool calls `Workbench(wb => T)` and returns `T`: block library, storage key, views, menus, palettes, what a row shows, and what happens when a program is opened or changed. The list of what `T` must have is at the top of `wb-ui.js`. `T.locked()` returns a text when the program may not be changed.
+
+### Honeywell Spyder (edition 5.71)
+
+- `honeywell-spyder-simulator.html` is generated by `spy-page.mjs`. **Files:** `spy-models.js` (21 controller models, sensor types, units) · `spy-blocks.js` (57 types, terminals, validation) · `spy-programs.js` (library applications and macros) · `spy-dialogs.js` (Configure Properties, Schedule, wall modules, Force Values, download, calibrate) · `spy-views.js` (device views, objects and NVs) · `spy-side.js` (inputs set by hand) · `spy-help.js` · `spy-icons.js` · `spy-ui.js` (menus, toolbar, modes, practice controller).
+- **Source:** Honeywell's public Spyder User Guide 31-00089 (S10). Help pages give its page numbers. The guide does not show the Configure Properties window of function blocks, so that window is our own layout of the same settings; “About this simulator” says so. Correct it when Albert can show the real one.
+- **Rules that are easy to break:** a new device opens empty in Engineering Mode; a program can only be changed in Engineering Mode; Force Values work on the running simulation or controller and leaving asks what to do with overridden ones; an unconnected input is not the same as an invalid one, and each block says what it does with both; a point without a terminal is a warning, not an error.
+- **To add a library item:** write it in `spy-programs.js` in execution order, and give it a test in `test-spy-programs.mjs`.
+- **Tests:**
+
+```bash
+node the-controls-exchange/tools/codex/simulators/test-spy-blocks.mjs
+node the-controls-exchange/tools/codex/simulators/test-spy-programs.mjs
+node the-controls-exchange/tools/codex/simulators/test-spy-ui.js
+```
+
+- **Not simulated:** Flow Balancing, network management (Discover, commissioning, bindings to other devices), alarms sent to a station, Spyder Model 5 and 7 as a separate tool, and real `.bog` or library files.
 
 ## 8. Static collection pages
 
