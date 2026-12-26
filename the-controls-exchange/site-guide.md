@@ -136,7 +136,7 @@ The app script builds the folder tree from the data at load time (`addFolder(...
 - Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation, Program Simulators (counts its simulators) (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
 - Topic folders Wall modules, Backup / restore and Software modules have their own icons (`wall-module`, `backup`, `software`); brand subfolders keep their owner's mark.
 - `Programming` → one folder per `programming[]` path (six since 5.46; `Niagara Program Objects` sits directly below kitControl at Albert’s request and uses the Niagara mark).
-- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`, and `simulator-honeywell-spyder`; since edition 5.70 `simulator-schneider` > `simulator-schneider-ebo`; since 5.72 `simulator-niagara` > `simulator-niagara-kitcontrol`; since 5.73 `simulator-carrier` > `simulator-carrier-snap`, shown as Carrier/ALC > Snap/EIKON since 5.74). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
+- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`, and `simulator-honeywell-spyder`; since edition 5.70 `simulator-schneider` > `simulator-schneider-ebo`; since 5.72 `simulator-niagara` > `simulator-niagara-kitcontrol`; since 5.73 `simulator-carrier` > `simulator-carrier-snap`, shown as Carrier/ALC > Snap/EIKON since 5.74; since 5.76 `simulator-jci` > `simulator-jci-cct`; since 5.77 `simulator-distech` > `simulator-distech-gfx`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
 - `Files` → Documentation, Recommended resources, Software & worksheets. `History` → Controls news, Release watch, Sources & updates.
 
 So a new `tool` or `topic` value creates a new folder. Reuse existing values unless a new folder is intended. Folder icons come from `nodeIcon` (topic → tool → keyword fallbacks).
@@ -181,6 +181,8 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `controls-exchange-spyder-sim-v1` | Spyder simulator (edition 5.71): the practice device with its program, the downloaded program, forced values, hand-set inputs, the visitor's library, Watch Window, simulation settings, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 | `controls-exchange-kitcontrol-sim-v1` | kitControl simulator (edition 5.72): the practice station with its program, overrides, sensor values and status set on the I/O tab, the clock, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 | `controls-exchange-snap-sim-v1` | Snap/EIKON simulator (edition 5.73): the open control program with its undo-free last state, input values, favorites, options and panes. Programs saved before the redraw of 5.74 still open; only their zoom, grid and palette family start new. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
+| `controls-exchange-cct-sim-v1` | CCT simulator (edition 5.76): the open system with its controller, the systems saved by name in this browser, custom modules, simulation options, break conditions, favorites and pane sizes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
+| `controls-exchange-gfx-sim-v1` | EC-gfxProgram simulator (edition 5.77): the open project with its device, resources and I/O settings, projects and pieces of code saved by name in this browser, watch list, view options and pane sizes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -328,6 +330,42 @@ node the-controls-exchange/tools/codex/simulators/test-snap-ui.js
 ```
 
 - **Not simulated:** downloads, a real i-Vu server, graphics, `.equipment` and `.logic-symbol` files, and network devices (their values are set on the I/O tab).
+
+### Johnson Controls CCT (edition 5.76)
+
+- `jci-cct-simulator.html` is generated by `cct-page.mjs`. **Files:** `cct-lib.js` (logic blocks, enumeration sets, palette folders) · `cct-stage.js` (sequencers and stagers) · `cct-expr.js` (the short text language the modules are written in) · `cct-engine.js` (one second of a system) · `cct-fsm.js` (state machines) · `cct-build.js` (lays out a drawing) · `cct-modules.js` (57 library modules) · `cct-systems.js` (wizard and sample systems) · `cct-draw.js` (diagram) · `cct-help.js` (Help and worked examples) · `cct-icons.js` · `cct-state.js` (open system, undo, saving) · `cct-ops.js` (connect, delete, terminals) · `cct-control.js`, `cct-logic.js`, `cct-features.js`, `cct-details.js`, `cct-dialogs.js` (the parts of the window) · `cct-ui.js` (menus, simulation, I/O) · `cct.css`.
+- **How it runs:** once per second, in the order inputs, setpoints and other, state generation, output controllers, outputs. Last Value modules run at the end; when one changes, the logic runs again in the same second, at most 25 times. State tables rank from top to bottom: `*` passes to the next table, `X` can't be changed. An unreliable input keeps its last value.
+- **Modules:** the logic inside each module is written by us from Johnson Controls' public descriptions, in the text language of `cct-expr.js`. Autocalibration and the pulses of the Multi-State Controller are our own models; their Help pages say so. PRAC tuning, the Box Flow Test and the second pickup gain are not included.
+- **Look:** the steel title bars, tan module rows, the state table with its green winning cells and the block shapes follow the pictures in the public help. The tool has no undo and no tabs, so Ctrl+Z works without a menu entry and Ctrl+click opens nothing. Entries that exist in the tool but do nothing here are gray.
+- **Sources:** the free Controller Tool Help on docs.johnsoncontrols.com, plus the CCT records in the library. Nothing is copied from it.
+- **Rules that are easy to break:** a click redraws the list, so double-clicks are read from `event.detail`; `find` and `name` are also window functions, so helpers need other names; type ids, port names and enumeration set ids never change, because saved systems use them.
+- **Tests:**
+
+```bash
+node the-controls-exchange/tools/codex/simulators/test-cct-blocks.mjs
+node the-controls-exchange/tools/codex/simulators/test-cct-programs.mjs
+node the-controls-exchange/tools/codex/simulators/test-cct-ui.js
+```
+
+- **Not simulated:** Commission and Sideloop, transfers, the Display and Advanced tabs, printing, N2 mapping, packages and the other system types of the wizard. They are shown in gray.
+
+### Distech Controls EC-gfxProgram (edition 5.77)
+
+- `distech-gfx-simulator.html` is generated by `gfx-page.mjs` (`distech-gfx.html` is the older collection page of Distech records). **Files:** `gfx-engine.js` (projects, links, checks, one scan) · `gfx-blocks.js` (119 block types in 15 families, devices, resources) · `gfx-draw.js` (the look of the blocks) · `gfx-icons.js` · `gfx-programs.js` (preset programs and the VAV project) · `gfx-help.js` (Help and worked examples) · `gfx-state.js` (open project, undo, saving) · `gfx-board.js` (the sheet) · `gfx-panels.js` (Toolbox, Properties, Project Explorer, I/O, Help, output panes) · `gfx-dialogs.js` (Resources Configuration and the other windows) · `gfx-ui.js` (ribbon, search, debugging) · `gfx.css`.
+- **How it runs:** a scan every 0.25 s. Sheets run in the order of the Project Explorer; on a sheet a block runs after the blocks that feed it, else from top to bottom; in a feedback one block uses the value of the scan before. A custom block runs its whole code at its turn, a For Loop up to 500 times. Points have 16 priorities; the program writes at 16 and an override uses 8.
+- **Our own rules:** null handling, the exact order and the math inside the blocks are not published by Distech Controls. The Help pages say that these are the rules of the simulator, and say how sure the ports of each block are.
+- **Look:** the slate title bar, the green File button, light docks with their tabs at the bottom, the ribbon groups and the colors of the block families follow public pictures and videos. The sheet stays white in the dark theme.
+- **Sources:** free guides and videos of Distech Controls and its partners, plus the Distech records in the library. `docs.distech-controls.com` doesn't allow automated reading, so it is only linked. Nothing is copied.
+- **Rules that are easy to break:** block type ids, port names and resource kinds never change, because saved projects use them; moving the focus from code must not change the selection (`V.quiet`); every constant has its own number.
+- **Tests:**
+
+```bash
+node the-controls-exchange/tools/codex/simulators/test-gfx-blocks.mjs
+node the-controls-exchange/tools/codex/simulators/test-gfx-programs.mjs
+node the-controls-exchange/tools/codex/simulators/test-gfx-ui.js
+```
+
+- **Not simulated:** real controllers, .gfx files, Work Offline, nLight, wireless sensors, notification classes, the LCD screen, Toolbox Builder and Configuration Assistant. They are gray or not shown.
 
 ## 8. Static collection pages
 
