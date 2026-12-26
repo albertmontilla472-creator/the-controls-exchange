@@ -13,36 +13,37 @@ const SnapBoard=(()=>{
   const s=$('scroll');W=Math.max(w+160,Math.floor(s.clientWidth/z));H=Math.max(ht+120,Math.floor(s.clientHeight/z));const b=$('board');b.setAttribute('width',W*z);b.setAttribute('height',H*z);b.setAttribute('viewBox',`0 0 ${W} ${H}`);b.classList.toggle('live',run);$('dots').setAttribute('visibility',S.opt.grid?'visible':'hidden');
   V.paths=D.paths(p,pg,V.built);const glow=new Map();if(V.hl)for(const q of V.hl)for(const x of V.built.of(q.id)?.wires||[])glow.set(x.id,q.color);
   $('figs').innerHTML=list.filter(i=>L.types[i.t].figure).map(i=>D.draw(p,i,opt(i))).join('');
-  $('wires').innerHTML=p.wires.filter(x=>x.page===pg).map(x=>{const d=D.line(V.paths.get(x.id)),k=G.kindOf(V.built.of(x.id)),hue=glow.get(x.id);return `<g class="w${V.sel.has(x.id)?' sel':''}${badWire.has(x.id)?' bad':''}" data-wire="${x.id}"><path class="line ${k||'n'}${hue?' hl':''}" d="${d}"${hue?` stroke="${hue}"`:''}/><path class="fat" d="${d}"/>${run?'':['a','z'].map(e=>G.isPin(x[e])?'':`<circle class="loose" data-end="${e}" cx="${x[e].x}" cy="${x[e].y}" r="4"/>`).join('')+(V.sel.has(x.id)&&x.pts?x.pts.map((q,n)=>`<rect class="joint" data-joint="${n}" x="${q[0]-4}" y="${q[1]-4}" width="8" height="8"/>`).join(''):'')}</g>`;}).join('');
+  $('wires').innerHTML=p.wires.filter(x=>x.page===pg).map(x=>{const d=D.line(V.paths.get(x.id)),k=G.kindOf(V.built.of(x.id)),hue=glow.get(x.id);return `<g class="w${V.sel.has(x.id)?' sel':''}${badWire.has(x.id)?' bad':''}" data-wire="${x.id}"><path class="line ${k||'n'}${hue?' hl':''}" d="${d}"${hue?` stroke="${hue}"`:''}/><path class="fat" d="${d}"/>${run?'':['a','z'].map(e=>G.isPin(x[e])?'':`<circle class="loose" data-end="${e}" cx="${x[e].x+0.5}" cy="${x[e].y+0.5}" r="3"/>`).join('')+(V.sel.has(x.id)&&x.pts?x.pts.map((q,n)=>`<rect class="joint" data-joint="${n}" x="${q[0]-2}" y="${q[1]-2}" width="5" height="5"/>`).join(''):'')}</g>`;}).join('')+D.joints(p,pg,V.built,V.paths).map(([x,y])=>`<rect class="tie" x="${x-1}" y="${y-1}" width="3" height="3"/>`).join('');
   $('blocks').innerHTML=list.filter(i=>!L.types[i.t].figure).map(i=>D.draw(p,i,opt(i))).join('');if(held)$('blocks').querySelector(`[data-id="${held}"]`)?.focus({preventScroll:true});
   crumbs();ghost();if(run)values();
  }
- const soon=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;render();});},lockedIn=i=>{const p=G.params(L,i);return !!(p.lock||((i.t==='block'||i.t==='alock')&&p.on));};
+ const soon=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;render();});},lockedIn=i=>{const p=G.params(L,i);return !!(p.lock||p.lsp||p.lpos||((i.t==='block'||i.t==='alock')&&p.on));};
  // The way back out of a custom microblock.
  function crumbs(){const c=$('crumbs'),list=[];for(let id=page();id;id=G.get(prog(),id).page)list.unshift(id);c.hidden=!list.length;const key=list.join()+list.map(id=>G.get(prog(),id).name).join();if(c.dataset.key===key)return;c.dataset.key=key;c.replaceChildren(h('button',{type:'button',onclick:()=>go('')},'Control Program'),...list.map((id,k)=>k===list.length-1?h('b',{},G.get(prog(),id).name):h('button',{type:'button',onclick:()=>go(id)},G.get(prog(),id).name)));}
  function go(id){doc().page=id;V.sel.clear();V.arm=null;ui.refresh();$('scroll').scrollTo(0,0);}
  function select(ids=[],add){if(!add)V.sel.clear();for(const id of ids)V.sel.add(id);ui.refresh();}
  // Shows an item in the middle of the workspace, inside its custom microblock when it has to.
- function show(id){const i=id[0]==='w'?wireOf(id):G.get(prog(),id);if(!i)return;if(i.page!==page()){doc().page=i.page;}V.arm=null;V.sel.clear();V.sel.add(id);ui.refresh();ui.pane('sheet');const p=id[0]==='w'?V.paths.get(id)?.[0]||[0,0]:[i.x+40,i.y+12],s=$('scroll');s.scrollTo(p[0]*z-s.clientWidth/2,p[1]*z-s.clientHeight/2);}
+ function show(id){const i=id[0]==='w'?wireOf(id):G.get(prog(),id);if(!i)return;if(i.page!==page()){doc().page=i.page;}V.arm=null;V.sel.clear();V.sel.add(id);ui.refresh();ui.pane('sheet');const p=id[0]==='w'?V.paths.get(id)?.[0]||[0,0]:[i.x+30,i.y+12],s=$('scroll');s.scrollTo(p[0]*z-s.clientWidth/2,p[1]*z-s.clientHeight/2);}
  // ---- Live values ----
  function values(){
   const s=ui.sim.s;if(!s)return;
   for(const t of $('blocks').querySelectorAll('.val')){const [id,pin]=t.dataset.val.split('.'),i=G.get(prog(),id),v=pin==='pv'?s.cells.get(id)?.o.pv:s.value(id,pin),k=pin==='pv'?L.types[i.t].ins?.[0]?.[1]||'a':G.kindAt(s,id+'.'+pin),text=s.count?G.show(v,L.types[i.t].custom||L.types[i.t].port?k:pin==='pv'?i.t==='alarm'||i.t==='setcolorif'?'':typeName(i,'in',k):typeName(i,pin,k)):'?';const say=i.t==='alarm'?s.count?s.cells.get(id).s.state==='Normal'?'':s.cells.get(id).s.state||'':'':text;if(t.textContent!==say)t.textContent=say;}
-  for(const g of $('blocks').querySelectorAll('.k-setpt')){const v=s.cells.get(g.dataset.id)?.o.color,c=L.COLORS.find(([n])=>n===v)?.[2],b=g.querySelector('.hue');if(b)b.style.fill=c||'';}
+  for(const b of $('blocks').querySelectorAll('.hue')){const v=s.cells.get(b.closest('.mb').dataset.id)?.o.color;b.style.fill=v?L.COLORS.find(([n])=>n===v)?.[2]||'':'';}
+  for(const g of $('blocks').querySelectorAll('.k-sw'))g.classList.toggle('on',!!s.cells.get(g.dataset.id)?.i.sw);
   for(const g of $('blocks').querySelectorAll('.k-alarm')){const c=s.cells.get(g.dataset.id);g.querySelector('.sq').classList.toggle('hot',!!c?.o.pv);}
   for(const g of $('blocks').querySelectorAll('.mb')){const c=s.cells.get(g.dataset.id);g.classList.toggle('warned',!!(c&&(c.warn||c.s.err||(c.s.state&&!/^(Normal|Disabled)$/.test(c.s.state)))));}
  }
  const typeName=(i,pin,k)=>{const d=L.types[i.t],p=G.params(L,i),q=[...G.call(d.outs,p),...G.call(d.ins,p)].find(x=>x[0]===pin);return q?.[1]||k;};
  // ---- Finding things under the pointer ----
- function nearPin(x,y,r,not){let best=null,d=r;for(const i of here())if(!L.types[i.t].figure)for(const q of Object.values(D.box(prog(),i).pins)){if(not&&not.i===i.id&&not.p===q.id)continue;const e=Math.hypot(i.x+q.x+(q.side==='l'?3:-3)-x,i.y+q.y-y);if(e<d){d=e;best={i:i.id,p:q.id,x:i.x+q.x,y:i.y+q.y};}}return best;}
+ function nearPin(x,y,r,not){let best=null,d=r;for(const i of here())if(!L.types[i.t].figure)for(const q of Object.values(D.box(prog(),i).pins)){if(not&&not.i===i.id&&not.p===q.id)continue;const e=Math.hypot(i.x+q.x+(q.side==='l'?1:-1)-x,i.y+q.y-y);if(e<d){d=e;best={i:i.id,p:q.id,x:i.x+q.x,y:i.y+q.y};}}return best;}
  // Joining a wire means joining the microblock that feeds it.
  function joinWire(id){const n=V.built.of(id),q=[...n.sources,...n.through,...n.sinks].find(q=>q.item.page===page());return q?{i:q.item.id,p:q.pin.id}:null;}
  const under=(e,what)=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.(what)).find(Boolean);
  // ---- Wiring ----
  function startWire(e,from,old){
   const p=prog(),was=JSON.stringify(p),a=G.isPin(from)?D.spot(p,from):from,turns=[];let to=at(e),hit=null,moved=false;V.busy=true;
-  const draw=()=>{const end=hit||to,pts=D.legs([[a.x,a.y],...turns,[end.x,end.y]]);$('over').innerHTML=`<path class="rubber" d="${D.line(pts)}"/>${hit?`<circle class="ring" cx="${hit.x}" cy="${hit.y}" r="6"/>`:''}`;};
-  track(e,ev=>{to=at(ev);if(ev.button===2&&ev.buttons&2){turns.push([snap(to.x),snap(to.y-4)+4]);return draw();}if(!moved&&Math.hypot(to.x-a.x,to.y-a.y)<5)return;moved=true;hit=ev.ctrlKey?null:nearPin(to.x,to.y,ev.pointerType==='touch'?16:10,G.isPin(from)?from:null);if(!hit&&!ev.ctrlKey){const w=under(ev,'[data-wire]');if(w&&w.dataset.wire!==old?.w.id){const j=joinWire(w.dataset.wire);if(j&&!(j.i===from.i&&j.p===from.p))hit={...j,x:snap(to.x),y:to.y};}}draw();},(ev,lost)=>{
+  const draw=()=>{const end=hit||to,pts=D.legs([[a.x,a.y],...turns,[end.x,end.y]]);$('over').innerHTML=`<path class="rubber" d="${D.line(pts)}"/>${hit?`<circle class="ring" cx="${hit.x}" cy="${hit.y+0.5}" r="4"/>`:''}`;};
+  track(e,ev=>{to=at(ev);if(ev.button===2&&ev.buttons&2){turns.push([snap(to.x),snap(to.y-4)+4]);return draw();}if(!moved&&Math.hypot(to.x-a.x,to.y-a.y)<5)return;moved=true;hit=ev.ctrlKey?null:nearPin(to.x,to.y,ev.pointerType==='touch'?14:8,G.isPin(from)?from:null);if(!hit&&!ev.ctrlKey){const w=under(ev,'[data-wire]');if(w&&w.dataset.wire!==old?.w.id){const j=joinWire(w.dataset.wire);if(j&&!(j.i===from.i&&j.p===from.p))hit={...j,x:snap(to.x),y:to.y};}}draw();},(ev,lost)=>{
    $('over').innerHTML='';setTimeout(()=>{V.busy=false;},0);if(lost)return render();if(!moved){if(G.isPin(from))select([from.i]);else if(old)select([old.w.id]);return;}
    const end=hit?{i:hit.i,p:hit.p}:{x:Math.max(0,snap(to.x)),y:Math.max(4,snap(to.y-4)+4)};
    if(old){const w=wireOf(old.w.id),other=w[old.end==='a'?'z':'a'];if(G.isPin(end)&&G.isPin(other)&&end.i===other.i&&end.p===other.p)return render();w[old.end]=end;V.sel.clear();V.sel.add(w.id);}
@@ -68,7 +69,7 @@ const SnapBoard=(()=>{
  function arm(what){if(live())return toast('Close the simulator to change the drawing.',true);V.arm=what;over='';ui.pane('sheet');ui.refresh();ui.note(what.t==='wire'?'Drag from a nib to another nib. Esc ends it.':what.t==='label'?'Click the workspace to place the label. O: output label, I: input label.':'Click the workspace to place '+(what.name||L.types[what.t].name)+'. Hold Shift to place more. Esc ends it.');}
  function disarm(){if(!V.arm)return;V.arm=null;$('over').innerHTML='';over='';ui.note('');ui.refresh();}
  let mouse=null;
- const size=a=>{if(a.clip){const top=a.clip.items.filter(i=>!i.page),x=Math.min(...top.map(i=>i.x)),y=Math.min(...top.map(i=>i.y));return {w:Math.max(...top.map(i=>i.x+100))-x,h:Math.max(...top.map(i=>i.y+24))-y};}const p=G.blank(L);return D.box(p,G.add(L,p,a.t,0,0,'',a.p||{}));};
+ const size=a=>{if(a.clip){const top=a.clip.items.filter(i=>!i.page),x=Math.min(...top.map(i=>i.x)),y=Math.min(...top.map(i=>i.y));return {w:Math.max(...top.map(i=>i.x+80))-x,h:Math.max(...top.map(i=>i.y+24))-y};}const p=G.blank(L);return D.box(p,G.add(L,p,a.t,0,0,'',a.p||{}));};
  const spotFor=(a,q)=>{const b=size(a);return a.clip?[snap(q.x),snap(q.y)]:[Math.max(0,snap(q.x-Math.min(b.w,160)/2)),Math.max(0,snap(q.y-b.h/2))];};
  function ghost(){const a=V.arm,o=$('over');if(!a||a.t==='wire'||!mouse||L.types[a.t]?.figure){if(over){o.innerHTML='';over='';}return;}const [x,y]=spotFor(a,mouse),key=x+','+y+(a.p?.dir||'');if(key===over&&o.firstChild)return;over=key;if(a.clip){const b=size(a);o.innerHTML=`<rect class="frame" x="${x}" y="${y}" width="${b.w}" height="${b.h}"/>`;return;}const p=G.blank(L),i=G.add(L,p,a.t,x,y,'',a.p||{});o.innerHTML='<g class="ghosted">'+D.draw(p,i,{still:true})+'</g>';}
  function place(a,q,keep,sizeTo){
@@ -76,7 +77,7 @@ const SnapBoard=(()=>{
    if(a.clip){made=G.pour(L,p,a.clip,snap(q.x),snap(q.y),page());return;}
    const d=L.types[a.t];let [x,y]=d.figure?[q.x,q.y].map(v=>S.opt.fig?snap(v):Math.round(v)):spotFor(a,q),more={...a.p};if(sizeTo)Object.assign(more,sizeTo);made=[G.add(L,p,a.t,x,y,page(),more).id];
    const i=G.get(p,made[0]);if(d.io&&!d.custom){const used=new Set(p.items.filter(o=>o.id!==i.id&&L.types[o.t].io===d.io).map(o=>G.params(L,o).num));let n=1;while(used.has(n))n++;i.p.num=n;if(a.t==='motor'){let m=n+1;while(used.has(m))m++;i.p.num2=m;}}
-   if(a.t==='timeclock'){const cats=new Set(p.items.filter(o=>o.id!==i.id&&o.t==='timeclock').map(o=>G.params(L,o).cat));if(cats.has('Occupancy')){let n=2;while(cats.has('Occupancy '+n))n++;i.p.cat='Occupancy '+n;}}
+   const cat=G.params(L,i).cat;if(cat){const cats=new Set(p.items.filter(o=>o.id!==i.id).map(o=>G.params(L,o).cat));if(cats.has(cat)){let n=2;while(cats.has(cat+' '+n))n++;i.p.cat=cat+' '+n;}}
   });
   V.sel=new Set(made);if(keep)V.arm.keep=true;else V.arm=null;over='';$('over').innerHTML='';ui.refresh();if(!keep){ui.note('');if(!Wb.small())ui.edit(a.t==='label'||a.t==='note');}
   return made;
@@ -91,7 +92,7 @@ const SnapBoard=(()=>{
    if(e.target.dataset.joint!==undefined&&wire){e.preventDefault();return startJoint(e,wire.dataset.wire,+e.target.dataset.joint);}
    if(e.target.dataset.grip&&item&&e.target.classList.contains('size')){e.preventDefault();return startSize(e,item.dataset.id,e.target.dataset.grip);}
    if(grab&&item){e.preventDefault();return startWire(e,{i:item.dataset.id,p:grab.dataset.pin});}
-   if(e.pointerType==='touch'){const n=nearPin(q.x,q.y,12);if(n&&(item||wire)){e.preventDefault();return startWire(e,{i:n.i,p:n.p});}}
+   if(e.pointerType==='touch'){const n=nearPin(q.x,q.y,7);if(n&&(item||wire)){e.preventDefault();return startWire(e,{i:n.i,p:n.p});}}
   }
   if(item){
    const id=item.dataset.id,add=e.shiftKey||e.ctrlKey||e.metaKey;if(e.pointerType==='mouse')e.preventDefault();item.focus?.({preventScroll:true});
@@ -135,11 +136,11 @@ const SnapBoard=(()=>{
   menu(e.clientX,e.clientY,[page()?{label:'Control Program',icon:'back',run:()=>go('')}:null,'-',{label:'Paste',icon:'paste',key:'Ctrl+V',run:S.clip?edit(()=>paste(q)):undefined},{label:'Select All',key:'Ctrl+A',run:()=>select(here().map(i=>i.id))}]);
  }
  function zoom(to,e){const s=$('scroll'),r=s.getBoundingClientRect(),cx=e?e.clientX-r.left:s.clientWidth/2,cy=e?e.clientY-r.top:s.clientHeight/2,x=(s.scrollLeft+cx)/z,y=(s.scrollTop+cy)/z;S.opt.zoom=to;ui.refresh();s.scrollTo(x*z-cx,y*z-cy);}
- const ZOOMS=[50,75,100,125,150,200];
+ const ZOOMS=[50,100,150,200,300];
  function start(app){
   ui=app;const s=$('scroll'),b=$('board');on(b,'pointerdown',down);on(b,'contextmenu',context);
   on(b,'pointermove',e=>{const q=at(e);if(e.pointerType==='mouse'){mouse=q;$('cursor').textContent=`(${Math.round(q.x)},${Math.round(q.y)})`;if(V.arm)ghost();tip(e);}});on(b,'pointerleave',()=>{mouse=null;clearTimeout(tipAt);$('tip').hidden=true;$('cursor').textContent='(--,--)';ghost();});
-  on(b,'touchstart',e=>{if(e.touches.length!==1||live())return;const q=at(e.touches[0]),g=e.target.closest('.grab,.loose,.joint,.size,.mb.sel')||(e.target.closest('.mb,[data-wire]')&&nearPin(q.x,q.y,12))||(V.arm&&(V.arm.t==='wire'||(L.types[V.arm.t]?.figure&&V.arm.t!=='note')));if(g&&e.cancelable)e.preventDefault();},{passive:false});
+  on(b,'touchstart',e=>{if(e.touches.length!==1||live())return;const q=at(e.touches[0]),g=e.target.closest('.grab,.loose,.joint,.size,.mb.sel')||(e.target.closest('.mb,[data-wire]')&&nearPin(q.x,q.y,7))||(V.arm&&(V.arm.t==='wire'||(L.types[V.arm.t]?.figure&&V.arm.t!=='note')));if(g&&e.cancelable)e.preventDefault();},{passive:false});
   on(b,'dblclick',e=>{if(e.target.closest('.mb'))ui.edit(false,true);});
   on(s,'wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const k=ZOOMS.indexOf(S.opt.zoom)+(e.deltaY<0?1:-1);if(ZOOMS[k])zoom(ZOOMS[k],e);},{passive:false});
   on(b,'focusin',e=>{const g=e.target.closest?.('.mb');if(g&&g.matches(':focus-visible')&&!V.busy&&!V.sel.has(g.dataset.id))select([g.dataset.id]);});

@@ -17,7 +17,7 @@ const SnapEngine=(()=>{
   const show=([,,,opt])=>!opt||p[opt];return [...call(d.ins,p).filter(show).map(row('in')),...call(d.outs,p).filter(show).map(row('out'))];
  }
  const nextId=prog=>'m'+(++prog.seq);
- const blank=(lib,name='Untitled 1')=>({tool:lib.id,v:1,name,ctype:'open',metric:false,seq:0,items:[],wires:[],sim:{},setup:{...lib.setup}});
+ const blank=(lib,name='Untitled 1')=>({tool:lib.id,v:lib.v,name,ctype:'open',metric:false,seq:0,items:[],wires:[],sim:{},setup:{...lib.setup}});
  // Snap makes the reference name from the display name: small letters, no spaces, unique.
  function refName(prog,name,self){const base=(name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'mb').slice(0,28),used=new Set(prog.items.filter(i=>i.id!==self).map(i=>i.ref));let r=base,n=1;while(used.has(r))r=base+'_'+(++n);return r;}
  function add(lib,prog,t,x,y,page='',p={},name){
@@ -35,6 +35,8 @@ const SnapEngine=(()=>{
   const same=(p,q)=>isPin(p)&&isPin(q)&&p.i===q.i&&p.p===q.p;if(same(a,z))return null;if(isPin(a)&&isPin(z)&&prog.wires.some(w=>(same(w.a,a)&&same(w.z,z))||(same(w.a,z)&&same(w.z,a))))return null;
   const w={id:'w'+(++prog.seq),a:{...a},z:{...z},page,...more};prog.wires.push(w);return w;
  }
+ // Wires go when the nib they hang on is gone.
+ function prune(lib,prog,item){const has=new Set(pins(lib,prog,item).map(q=>q.id));prog.wires=prog.wires.filter(w=>![w.a,w.z].some(e=>isPin(e)&&e.i===item.id&&!has.has(e.p)));}
  // ---- Nets ----
  function nets(lib,prog){
   const up=new Map(),find=k=>{if(!up.has(k))up.set(k,k);let r=k;while(up.get(r)!==r)r=up.get(r);while(up.get(k)!==r){const n=up.get(k);up.set(k,r);k=n;}return r;},join=(a,b)=>{up.set(find(a),find(b));},all=new Map(),list=new Map();
@@ -65,8 +67,10 @@ const SnapEngine=(()=>{
   const live=prog.items.filter(i=>!lib.types[i.t].figure&&!lib.types[i.t].label),twice=(list,of,text)=>{const seen=new Map();for(const i of list){const k=of(i);if(k===null)continue;if(seen.has(k))add('D',i,text(i,seen.get(k)));else seen.set(k,i);}};
   twice(live,i=>i.ref||null,(a,b)=>nm(a)+' and '+nm(b)+' have the same reference name.');
   twice(live.filter(i=>lib.types[i.t].io),i=>{const p=params(lib,i);return p.num?lib.types[i.t].io+':'+p.exp+':'+p.num:null;},(a,b)=>nm(a)+' and '+nm(b)+' use the same '+(/i$/.test(lib.types[a.t].io)?'input':'output')+' number.');
-  twice(live.filter(i=>i.t==='timeclock'),i=>params(lib,i).cat,(a,b)=>'Two Time Clocks have the schedule category “'+params(lib,a).cat+'”. Each one needs its own.');
-  const colors=live.filter(i=>i.t==='setpoint'||i.t==='setcolor');if(colors.length>1||(colors.length&&live.some(i=>i.t==='setcolorif')))add('C',colors.at(-1),'A control program sends one color. Keep one Setpoint, one Set Color, or only Set Color If True.');
+  twice(live.filter(i=>lib.types[i.t].look==='clock'),i=>params(lib,i).cat,(a,b)=>nm(a)+' and '+nm(b)+' have the schedule category “'+params(lib,a).cat+'”. Each one needs its own.');
+  twice(live.filter(i=>lib.types[i.t].single),i=>i.t,a=>'A control program has one '+lib.types[a.t].name+'.');
+  for(const i of live){const bad=lib.types[i.t].trouble?.(params(lib,i));if(bad)add('O',i,nm(i)+', line '+bad.line+': '+bad.text);}
+  const colors=live.filter(i=>lib.types[i.t].look==='setpt'||i.t==='setcolor');if(colors.length>1||(colors.length&&live.some(i=>i.t==='setcolorif')))add('C',colors.at(-1),'A control program sends one color. Keep one Setpoint, one Set Color, or only Set Color If True.');
   const seen=new Set();return out.filter(e=>{const k=e.code+e.id+(e.pin||'')+e.text;if(seen.has(k))return false;seen.add(k);return true;});
  }
  // ---- One calculation runs every microblock once, from source to destination. In a loop, a microblock with memory uses the value of the calculation before. ----
@@ -92,6 +96,8 @@ const SnapEngine=(()=>{
      timer:(name,on)=>{if(!on){delete s[name];return -1;}s[name]=s[name]===undefined?0:s[name]+dt;return s[name];},
      // On in the calculation in which a value turns on. A value that is on from the start is no change.
      rise:(name,v)=>{const was=s['_'+name];s['_'+name]=!!v;return !!v&&was===false;},
+     // The other microblocks of the program, and the color it sends.
+     peers:types=>sim.prog.items.filter(q=>lib.types[q.t].run&&(!types||types.includes(q.t))).map(q=>({item:q,p:params(lib,q),s:sim.cells.get(q.id)?.s||{},sim:simOf(lib,sim.prog,q)})),color:()=>{let n=0;for(const q of sim.cells.values())if(q.o.color)n=q.o.color;return n;},
      warn:t=>{cell.warn=t;},alarm:(state,text)=>{sim.log.unshift({clock:sim.clock,id,name:item.name,state,text});if(sim.log.length>60)sim.log.pop();}};
     cell.cmd=null;def.run(c);
     for(const k in cell.o){const v=cell.o[k];cell.o[k]=typeof v==='boolean'?+v:Number.isFinite(v)?v:0;}
@@ -123,19 +129,19 @@ const SnapEngine=(()=>{
  }
  function sanitize(lib,raw){
   if(!raw||typeof raw!=='object'||raw.tool!==lib.id||!Array.isArray(raw.items)||!Array.isArray(raw.wires))throw Error('This is not a program of this simulator.');
-  const text=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.min(8000,Math.round(v))):0,prog=blank(lib,text(raw.name,60)||'Untitled 1'),ids=new Set();
+  const early=!(raw.v>1),text=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.min(8000,Math.round(v))):0,prog=blank(lib,text(raw.name,60)||'Untitled 1'),ids=new Set();
   if(lib.ctypes.some(([k])=>k===raw.ctype))prog.ctype=raw.ctype;prog.metric=!!raw.metric;
   for(const f of lib.setupFields)if(raw.setup&&Object.hasOwn(raw.setup,f.id)){const v=clean(lib,f,raw.setup[f.id]);if(v!==undefined)prog.setup[f.id]=v;}
-  const wait=raw.items.slice(0,1500);for(let pass=0;pass<8&&wait.length;pass++)for(let k=0;k<wait.length;k++){
+  const wait=raw.items.slice(0,1500).map(i=>early&&i&&lib.types[i.t]&&typeof i.id==='string'?lib.upgrade(i,raw):i);for(let pass=0;pass<8&&wait.length;pass++)for(let k=0;k<wait.length;k++){
    const i=wait[k],d=lib.types[i?.t];if(!d||typeof i.id!=='string'||!/^m\d{1,6}$/.test(i.id)||ids.has(i.id)){wait.splice(k--,1);continue;}
    if(i.page&&!prog.items.some(o=>o.id===i.page&&lib.types[o.t].custom))continue;if(d.port&&!i.page){wait.splice(k--,1);continue;}wait.splice(k--,1);ids.add(i.id);prog.seq=Math.max(prog.seq,+i.id.slice(1));
    const item={id:i.id,t:i.t,x:num(i.x),y:num(i.y),page:i.page||'',p:{}};for(const f of d.par||[])if(i.p&&Object.hasOwn(i.p,f.id)){const v=clean(lib,f,i.p[f.id]);if(v!==undefined)item.p[f.id]=v;}
    if(!d.figure&&!d.label){item.name=text(i.name,60)||d.name;item.ref=refName(prog,text(i.ref,28)||item.name,item.id);if(i.desc)item.desc=text(i.desc,200);}
-   prog.items.push(item);const s=raw.sim?.[i.id];if(s&&typeof s==='object')for(const f of call(d.sim,params(lib,item)))if(Object.hasOwn(s,f.id)){const v=clean(lib,f,s[f.id]);if(v!==undefined)(prog.sim[i.id]??={})[f.id]=v;}
+   prog.items.push(item);const s=i.sim||raw.sim?.[i.id];if(s&&typeof s==='object')for(const f of call(d.sim,params(lib,item)))if(Object.hasOwn(s,f.id)){const v=clean(lib,f,s[f.id]);if(v!==undefined)(prog.sim[i.id]??={})[f.id]=v;}
   }
   const known=new Set(prog.items.flatMap(i=>pins(lib,prog,i).map(q=>key(i.id,q.id)))),end=e=>isPin(e)?known.has(key(e.i,String(e.p)))?{i:e.i,p:String(e.p)}:null:e&&Number.isFinite(e.x)&&Number.isFinite(e.y)?{x:num(e.x),y:num(e.y)}:null;
   for(const w of raw.wires.slice(0,4000)){const a=end(w?.a),z=end(w?.z),page=w?.page&&ids.has(w.page)?w.page:'';if(!a||!z||[a,z].some(e=>isPin(e)&&get(prog,e.i).page!==page))continue;const n=wire(prog,a,z,page);if(n&&Array.isArray(w.pts)){const pts=w.pts.slice(0,30).filter(q=>Array.isArray(q)&&q.every(Number.isFinite)).map(q=>[num(q[0]),num(q[1])]);if(pts.length)n.pts=pts;}}
   return prog;
  }
- return {clone,key,isPin,get,call,params,simOf,pins,blank,add,remove,wire,inside,refName,nets,kindOf,kindAt,errors,compile,Sim,show,pick,pour,sanitize,clean};
+ return {clone,key,isPin,get,call,params,simOf,pins,blank,add,remove,wire,prune,inside,refName,nets,kindOf,kindAt,errors,compile,Sim,show,pick,pour,sanitize,clean};
 })();
