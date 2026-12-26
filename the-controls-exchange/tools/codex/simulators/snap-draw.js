@@ -1,77 +1,179 @@
-// Draws microblocks, labels, figures and wires as SVG. Our own drawings: a color for each kind, solid nibs for analog and dashed ones for binary.
-// Boxes sit on a grid of 8. The x of a microblock is the tip of its left nibs, and every nib is 4 below a grid line, where the wire router runs.
+// Draws microblocks, palette pictures, labels, figures and wires as SVG, pixel by pixel, the way the tool shows them. Our own drawings and our own lettering.
+// Everything sits on a grid of 8. The x of a microblock is the tip of its left nibs. The first row of nibs is 12 below its y, and the next rows are 8 apart.
 const SnapDraw=(()=>{
- const G=SnapEngine,L=SNAP,U=8,esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),up=v=>Math.ceil(v/U)*U,wide=(t,s=5.7)=>String(t).length*s;
+ const G=SnapEngine,L=SNAP,U=8,esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),up=v=>Math.ceil(v/U)*U;
  const num=v=>String(Number(Number(v).toFixed(2))),mm=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;},hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
- const PILL=/^(point|net|rnet|sys|par|const|stat|text|port|log|alarm)$/;
- // The words a microblock shows: a tag, and one or two lines with its settings.
- function words(item){
-  const d=L.types[item.t],p=G.params(L,item),two=[];
-  if(/^if..c$/.test(item.t)){two.push(d.tag+' '+num(p.trip));if(p.hyst)two.push('hys '+num(p.hyst));}
-  else if(/^if..v$/.test(item.t)){two.push('1 '+d.tag+' 2');if(p.hyst)two.push('hys '+num(p.hyst));}
-  else if(item.t==='lin')two.push(num(p.a)+' = '+num(p.x),num(p.b)+' = '+num(p.y));
-  else if(item.t==='swvar')two.push('on '+num(p.c));else if(item.t==='swcon')two.push('off '+num(p.c));
-  else if(d.look==='math'&&d.par.some(f=>f.id==='c'))two.push(d.tag+' '+num(p.c));else if(d.look==='lim'&&d.par.some(f=>f.id==='c'))two.push(d.tag,num(p.c));
-  else if(item.t==='minonoff')two.push('on '+mm(p.on),'off '+mm(p.off));else if(item.t==='cduty')two.push(num(p.pct)+' %',mm(p.cycle));else if(item.t==='vduty')two.push(mm(p.cycle));
-  else if(item.t==='runmon')two.push(num(p.lim)+' h');else if(item.t==='proof')two.push(mm(p.t));else if(/^(dom|dob|maxon)$/.test(item.t))two.push(mm(p.t));
-  else if(item.t==='ramp')two.push(num(p.up)+' / '+mm(p.upt));else if(item.t==='pid')two.push(p.type==='direct'?'direct':'reverse','P '+num(p.kp)+' I '+num(p.ki));
-  else if(item.t==='setpoint')two.push(num(p.hs)+' - '+num(p.cs),num(p.uh)+' - '+num(p.uc));else if(item.t==='setcolorif')two.push(d.note(p));else if(item.t==='lead'&&p.byrun)two.push(num(p.hours)+' h');else if(/^(block|alock)$/.test(item.t))two.push(p.on?item.t==='block'?p.v?'On':'Off':num(p.v):'off');
-  return two;
+ // A number as a microblock shows it: four characters.
+ const fit=v=>{v=Number(v)||0;const a=Math.abs(v),s=v.toFixed(a<9.995?2:a<99.95?1:0);return v<0&&s.length>5?v.toFixed(a<9.95?1:0):s;};
+ // ---- Lettering ----
+ // Each letter is a list of rows, top to bottom, five pixels wide, written in base 32. Big letters are 7 rows high and hang 2 rows down, small ones are 5 rows high and 4 pixels wide.
+ const BIG={A:'4ahhvhh',B:'uhhuhhu',C:'ehggghe',D:'sihhhis',E:'vgguggv',F:'vgguggg',G:'ehgnhhf',H:'hhhvhhh',I:'v44444v',J:'72222ic',K:'hikokih',L:'ggggggv',M:'hrllhhh',N:'hplljhh',O:'ehhhhhe',P:'uhhuggg',Q:'ehhhlid',R:'uhhukih',S:'fgge11u',T:'v444444',U:'hhhhhhe',V:'hhhhha4',W:'hhhllla',X:'hha4ahh',Y:'hhha444',Z:'v1248gv',
+  a:'00e1fhf',b:'ggmphhu',c:'00egghe',d:'11djhhf',e:'00ehvge',f:'698s888',g:'00fhhhf1e',h:'ggmphhh',i:'40c444e',j:'2062222ic',k:'889aca9',l:'c44444e',m:'00qllhh',n:'00mphhh',o:'00ehhhe',p:'00uhhhugg',q:'00fhhhf11',r:'00mpggg',s:'00fge1u',t:'88s8896',u:'00hhhjd',v:'00hhha4',w:'00hhlla',x:'00ha4ah',y:'00hhhhf1e',z:'00v248v',
+  0:'ehhjlpe',1:'4c4444e',2:'eh1248v',3:'v2421he',4:'26aiv22',5:'vgu11he',6:'68guhhe',7:'v124888',8:'ehhehhe',9:'ehhf12c','.':'00000cc',':':'0cc0cc0',',':'00000c48','-':'000v000','+':'044v440','=':'00v0v00','?':'eh12404','!':'4444404','/':'01248g0','%':'op248j3','(':'2488842',')':'8422248','>':'8421248','<':'248g842','#':'aavavaa','&':'cik8lid',"'":'c48','"':'aaa','*':'04lel40','_':'000000v','°':'6996','@':'eh1dlle','[':'e88888e',']':'e22222e','|':'4444444',';':'0cc0c48','$':'4fke5u4','≠':'02v4v8','×':'00ha4ah','÷':'040v04','√':'76644l4'},
+  LOW={A:'69f99',B:'e9e9e',C:'78887',D:'e999e',E:'f8e8f',F:'f8e88',G:'78b97',H:'99f99',I:'e444e',J:'11196',K:'9aca9',L:'8888f',M:'9ff99',N:'9db99',O:'69996',P:'e9e88',Q:'699b7',R:'e9ea9',S:'7861e',T:'e4444',U:'99996',V:'999a4',W:'99ff9',X:'99699',Y:'aa444',Z:'f168f',
+  a:'07997',b:'8e99e',c:'07887',d:'17997',e:'06f87',f:'34e44',g:'079716',h:'8e999',i:'40444',j:'20222c',k:'89e99',l:'c444e',m:'0af99',n:'0e999',o:'06996',p:'0e99e8',q:'079971',r:'0bc88',s:'07c3e',t:'4e443',u:'09997',v:'099a4',w:'099f6',x:'09669',y:'099716',z:'0f24f',
+  0:'6bd96',1:'4c44e',2:'e168f',3:'e161e',4:'99f11',5:'f8e1e',6:'68e96',7:'f1244',8:'69696',9:'69716','.':'00004',':':'04040',',':'00048','-':'00e00','+':'04e40','=':'0e0e0','?':'e1604','!':'44404','/':'11248','%':'91689','(':'24442',')':'42224','>':'84248','<':'24842','#':'5f5f5','&':'4a4a5',"'":'44','"':'aa','*':'a4a','_':'0000f','°':'4a4','≠':'2e4e8'};
+ const plain=s=>String(s).replace(/[^≠]+/g,t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')),wide=(s,small)=>Math.max(0,plain(s).length*(small?5:6)-1);
+ // Collects pixels, one path for each run of a color.
+ function pen(){
+  const out=[];let color='',d='',solid=false;const flush=()=>{if(d)out.push(solid?`<path fill="${color}" d="${d}"/>`:`<path stroke="${color}" d="${d}"/>`);d='';},to=(c,s)=>{if(c!==color||s!==solid){flush();color=c;solid=s;}};
+  const k={
+   dot(x,y,n,c){to(c,false);d+=`M${x} ${y+0.5}h${n}`;return k;},
+   rect(x,y,w,h,c){to(c,true);d+=`M${x} ${y}h${w}v${h}h${-w}z`;return k;},
+   shape(path,c){to(c,true);d+=path;return k;},
+   raw(s){flush();out.push(s);return k;},
+   // Runs written as "x y length", or "x y" for one pixel, one after another with a bar between them.
+   px(x,y,s,c){for(const r of s.split('|')){const [a,b,n=1]=r.split(' ').map(Number);k.dot(x+a,y+b,n,c);}return k;},
+   text(x,y,s,c,small){let at=x;for(const ch of plain(s)){const g=(small?LOW:BIG)[ch]||(ch===' '?'':small?'f999f':'vhhhhhv');[...g].forEach((r,q)=>{let v=parseInt(r,32),run=0;const n=small?4:5;for(let b=n-1;b>=-1;b--){const lit=b>=0&&v>>b&1;if(lit)run++;else if(run){k.dot(at+n-1-b-run,y+q,run,c);run=0;}}});at+=small?5:6;}return k;},
+   mid(x,w,y,s,c,small){return k.text(x+Math.floor((w-wide(s,small))/2),y,s,c,small);},
+   end(x,y,s,c,small){return k.text(x-wide(s,small),y,s,c,small);},
+   out(){flush();return out.join('');},
+  };return k;
  }
- // The text of a pill: constants and parameters show their value, points their name.
- function pill(item){
-  const d=L.types[item.t],p=G.params(L,item);if(d.look==='const')return item.t==='bcon'?p.v?'On':'Off':item.t==='tcon'?hm(p.v):num(p.v);
-  if(item.t==='text')return p.kind==='line'?'Separator':(p.text||'Text').split('\n')[0];if(item.t==='version')return p.text;return d.note?d.note(p):item.name;
+ // ---- Colors: face, top, left, right, bottom ----
+ const C={cmp:['#60a898','#94fce8','#78d0c0','#487c70','#2c5048'],lim:['#50a880','#7cfcc4','#64d0a0','#3c7c60','#28503c'],sel:['#a89450','#fce078','#d0bc64','#7c6c38','#504824'],grn:['#54a854','#80fc80','#68d068','#3c7c3c','#285028'],sw:['#a8a854','#fcfc80','#d0d068','#7c7c3c','#505028'],log:['#7c64a8','#bc98fc','#9c7cd0','#5c487c','#3c3050'],math:['#a8706c','#fcaca4','#d09088','#7c5450','#503834'],pid:['#a85448','#fc8070','#d06858','#7c3c34','#502824'],hist:['#a85438','#fc8054','#d06844','#7c3c28','#502818'],run:['#00a858','#00fc88','#00d070','#007c40','#005028'],tan:['#a89074','#fcdcb0','#d0b890','#7c6c54','#504438'],spt:['#607ca8','#94bcfc','#789cd0','#485c7c','#2c3c50'],lin:['#a87040','#fcac60','#d09050','#7c5430','#503820'],air:['#74a840','#b0fc64','#90d054','#547c30','#385020'],sun:['#a8a800','#fcfc00','#d0d000','#7c7c00','#505000'],grey:['#a8a8a8','#fcfcfc','#d0d0d0','#7c7c7c','#505050'],car:['#00407c','#0088fc','#0068c4','#002c58','#001c38'],bind:['#006600','#00cc00','#009900','#004c00','#003300'],trg:['#b05a00','#ff8800','#d67300','#7b4200','#522900'],rs:['#a8a8a8','#d4d4d4','#cccccc','#787878','#505050'],flow:['#787878','#cccccc','#b0b0b0','#505050','#3c3c3c'],cust:['#3c3050','#7c64a8','#5c487c','#2a2138','#1d1727'],lcd:['#487c70','#78d0c0','#60a898','#2c5048','#94bcfc']};
+ // Pills: face, light edge, dark edge, tag, text.
+ const P={pt:['#3c3c3c','#545454','#242424','#a8a8a8','#a8a8a8'],net:['#504438','#7c6c54','#30281f','#d0b890','#a8a8a8'],rnet:['#006600','#009900','#003c00','#d6d3d6','#d6d3d6'],agg:['#002850','#00407c','#001830','#00d0d0','#00d0d0'],var:['#3c3050','#5c487c','#241c30','#bc98fc','#a8a8a8'],stat:['#505000','#7c7c00','#303000','#d0d068','#a8a8a8'],par:['#004c4c','#007c7c','#002c2c','#78d0c0','#a8a8a8'],con:['#4c4c4c','#7c7c7c','#2c2c2c','#d0d0d0','#a8a8a8'],prime:['#385020','#547c30','#203010','#90d054','#90d054'],car:['#00407c','#005bb0','#002850','#fcfcfc','#d6d3d6'],trend:['#ad5a00','#d67300','#522900','#fcac60','#fcac60'],port:['#844400','#bc6200','#5c3000','#fc8800','#a8a8a8']};
+ const INK='#000',GREY='#a8a8a8',YEL='#fce078',CYAN='#00d0d0',AQUA='#78d0c0',HUE=['','#a8a8a8','#fc0000','#0000fc','#00fcfc','#00fc88','#88fc00','#fcfc00','#fc8800','#fc0000','#fcfcfc'],BAR=[1,10,2,3,4,5,6,7,8,9];
+ // ---- Parts ----
+ const bevel=(k,x,y,w,h,c)=>k.rect(x,y,w,h,c[0]).shape(`M${x} ${y}h1v1h1v1h1v${h-5}h-1v1h-1v1h-1z`,c[2]).shape(`M${x+w} ${y}h-1v1h-1v1h-1v${h-5}h1v1h1v1h1z`,c[3]).shape(`M${x+1} ${y}h${w-2}v1h-1v1h-1v1h${6-w}v-1h-1v-1h-1z`,c[1]).shape(`M${x+2} ${y+h-3}h${w-4}v1h1v1h1v1h${-w}v-1h1v-1h1z`,c[4]);
+ const CUT=[5,3,2,1,1,0,0,0,0,0,1,1,2,3,5];
+ function pill(k,x,y,w,c,h=15){const cut=q=>q<7?CUT[q]:q>h-8?CUT[14-(h-1-q)]:0;for(let q=0;q<h;q++)k.dot(x+cut(q),y+q,w-2*cut(q),q===h-1?c[2]:c[0]);k.dot(x+5,y,w-10,c[1]);for(let q=1;q<h/2;q++)k.dot(x+cut(q),y+q,q<3?2:1,c[1]);for(let q=Math.ceil(h/2)+1;q<h-1;q++)k.dot(x+w-1-cut(q),y+q,1,c[2]);return k;}
+ const therm=(k,x,y)=>k.dot(x+1,y,1,INK).rect(x,y+1,3,5,INK).rect(x,y+5,3,7,'#fc0000').dot(x+1,y+12,1,'#fc0000'),contact=(k,x,y)=>k.px(x,y,'3 0 3|0 1 6|8 0 3|8 1 6','#fcfc80'),arrow=(k,x,y,c='#d0d0d0')=>k.px(x,y,'2 0|3 1|0 2 5|3 3|2 4',c),train=(k,x,y,c,n=4)=>{let s='0 6 3';for(let q=0;q<n;q++){const a=2+q*4;s+=`|${a} 0 3|${a} 1 1|${a} 2 1|${a} 3 1|${a} 4 1|${a} 5 1|${a+2} 1 1|${a+2} 2 1|${a+2} 3 1|${a+2} 4 1|${a+2} 5 1|${a+2} 6 ${q===n-1?4:3}`;}return k.px(x,y,s,c);};
+ // A clock face. A slice shows a schedule, hands show elapsed time.
+ function clock(k,cx,cy,r,slice,face='#fcfcfc'){
+  for(let y=-r;y<=r;y++){let run=null;const put=x=>{if(run&&run[1])k.dot(cx+run[0],cy+y,x-run[0],run[1]);};for(let x=-r;x<=r+1;x++){const d=Math.hypot(x,y),edge=d>r-0.55,axis=(x===0||y===0)&&d>r-2.6&&r>5,tick=axis||(Math.abs(x)===Math.abs(y)&&Math.abs(x)===Math.round((r-1.4)*0.72));let c=d>r+0.45||x>r?'':edge||tick?INK:face;if(c===face){if(slice&&x>=0&&y<=0&&x<=-y)c=x===0||x===-y?INK:'#fc0000';if(!slice&&((x===0&&y<=0&&y>-r+3)||(x===y&&x>0&&x<r-2)||(x===-y&&x>0&&x<3&&r>5)))c=INK;}if(!run||c!==run[1]){put(x);run=[x,c];}}}
+  return k;
  }
- // Size and nib places, measured from the corner of the item.
+ const pulse=(k,x,y,a,b)=>k.px(x,y,b?`3 4 ${a-2}|${a} 0 ${b-a+1}|${a} 1|${a} 2|${a} 3|${b} 1|${b} 2|${b} 3|${b} 4 ${27-b}`:`3 4 ${a-2}|${a} 1|${a} 2|${a} 3|${a} 0 ${27-a}`,INK),
+  bent=(k,x,y,n=19)=>k.px(x,y,`0 6 ${n}|${n-1} 0|${n-2} 1 3|${n-3} 2|${n-1} 2|${n+1} 2|${n-1} 3|${n-1} 4|${n-1} 5`,'#1c1c1c'),
+  low=(k,x,y)=>k.px(x,y,'0 10 24|4 9 6|3 0|3 1|4 2|4 3|5 4|5 5|6 6|6 7|7 8 1|11 8|11 7|12 6|12 5|13 4|13 3|14 2|15 1 2|17 0 3|20 1|21 2 3|5 11|9 11|13 11|17 11|21 11|4 12|8 12|12 12|16 12|20 12',INK),
+  high=(k,x,y)=>k.px(x,y,'5 0|9 0|13 0|17 0|21 0|4 1|8 1|12 1|16 1|20 1|0 2 24|4 3 6|4 4|3 5|3 6|2 7|2 8|1 9|1 10|0 11|11 4|11 5|12 6|12 7|13 8|13 9|14 10|15 11 2|17 12 3|20 11|21 10 3',INK),
+  wave=(k,x,y,flip)=>{const s='0 11|1 10|1 9|2 8|2 7|3 6|3 5|4 4|4 3|5 2|6 1|7 0 3|10 1|11 2|11 3|12 4|12 5|13 6|13 7|14 8|15 9|16 10 2|18 9 2|20 8 3';return k.px(x,y,flip?s.split('|').map(r=>{const [a,b,n=1]=r.split(' ');return `${a} ${11-b} ${n}`;}).join('|'):s,INK).px(x,y,flip?'11 11 2|14 11 2|17 11 2|20 11 2':'11 0 2|14 0 2|17 0 2|20 0 2','#d0b890');},
+  colors=(k,x,y,list,w=1)=>{k.rect(x,y,list.length*(w+1)+2,7,'#3c3c3c');list.forEach((n,q)=>k.rect(x+1+q*(w+1)+(w>2?0:0),y+1,w,5,HUE[n]||n));return k;},
+  lock=(k,x,y,shut)=>k.px(x,y,(shut?'2 1|1 2|1 3|1 4|2 0 6|8 1|9 2|9 3|9 4':'1 2|1 1|2 0 5|7 1|8 2|1 3|1 4')+'|0 5 11|0 6|10 6|2 7 7|0 7|10 7|0 8|10 8|2 9 7|0 9|10 9|0 10|10 10|0 11 11','#3c3c3c');
+ // ---- What each microblock looks like: [width / 8, rows, rows of the left nibs, rows of the right nibs, colors, drawing] ----
+ // The drawing gets the pen, the settings, the corner x and y, and the item.
+ const two=(sym,v)=>(k,p,x,y)=>k.mid(x,30,y+3,sym,INK).mid(x,30,y+11,fit(p[v]),INK),stack=(s,c,top,step=8)=>(k,p,x,y)=>[...s].forEach((ch,q)=>k.text(x+5,y+top+q*step,ch,c)),sym=(s,y0)=>(k,p,x,y)=>k.text(x+5,y+y0,s,INK),fn=s=>[3,1,'0','0','math',(k,p,x,y)=>k.mid(x,23,y+2,s,INK)],
+  F={
+  ifeqc:[4,2,'0','0','cmp',two('if=','trip')],ifgtc:[4,2,'0','0','cmp',two('if>','trip')],ifltc:[4,2,'0','0','cmp',two('if<','trip')],
+  ...Object.fromEntries([['ifeqv','if='],['ifgtv','if>'],['ifltv','if<']].map(([t,s])=>[t,[4,2,'01','0','cmp',(k,p,x,y)=>bent(k.text(x+3,y+3,s,INK),x+5,y+9)]])),
+  a2d:[3,2,'0','0','grey',(k,p,x,y)=>k.mid(x,24,y+3,'if',INK).mid(x,24,y+11,'≠0',INK)],d2a:[4,2,'0','0','grey',(k,p,x,y)=>k.text(x+3,y+4,'on',INK).text(x+15,y+4,'=',INK).text(x+22,y+4,'1',INK).text(x+3,y+12,'off',INK,1).text(x+17,y+12,'=0',INK,1)],
+  chsel:[4,2,'0','0','sel',two('high','c')],clsel:[4,2,'0','0','sel',two('low','c')],vhsel:[3,3,'02','1','sel',(k,p,x,y)=>k.mid(x,24,y+11,'hi',INK)],vlsel:[3,3,'02','1','sel',(k,p,x,y)=>k.mid(x,24,y+11,'lo',INK)],
+  cllim:[4,3,'0','0','lim',(k,p,x,y)=>low(k,x+3,y+4).mid(x,30,y+18,fit(p.c),INK)],chlim:[4,3,'2','2','lim',(k,p,x,y)=>high(k.mid(x,30,y+4,fit(p.c),INK),x+3,y+12)],vllim:[4,2,'01','0','lim',(k,p,x,y)=>low(k,x+3,y+4)],vhlim:[4,2,'01','1','lim',(k,p,x,y)=>high(k,x+3,y+4)],
+  ramp:[4,3,'02','1','lim',(k,p,x,y)=>k.px(x,y,'3 8 5|7 4 14|7 5|7 6|7 7|20 5|20 6|20 7|20 8 7|3 15 6|9 14 3|12 13 3|15 12 2|17 11 3|20 10|21 12|22 13|22 14|23 15 4','#3c3c3c').text(x+4,y+17,'go',INK)],
+  cduty:[4,3,'0','1','grn',(k,p,x,y)=>train(k.text(x+5,y+2,'go',INK),x+6,y+10,INK).end(x+28,y+19,Math.round(p.pct)+'%',INK)],vduty:[4,2,'0','1','grn',(k,p,x,y)=>train(k.text(x+7,y+2,'%',INK).px(x,y,'14 4 8|21 5|21 6|19 7|21 7|23 7|20 8 3|21 9','#303030'),x+6,y+11,INK)],
+  dom:[4,2,'0','1','grn',(k,p,x,y)=>pulse(pulse(k,x,y+4,7,23),x,y+12,16,23)],dob:[4,2,'0','1','grn',(k,p,x,y)=>pulse(pulse(k,x,y+4,7,15),x,y+12,7,23)],maxon:[4,2,'0','1','grn',(k,p,x,y)=>pulse(pulse(k,x,y+4,9),x,y+12,9,15)],minonoff:[4,2,'0','1','grn',(k,p,x,y)=>k.mid(x,30,y+3,'min',INK).text(x+3,y+12,'ON',INK,1).text(x+14,y+12,'OFF',INK,1)],
+  latch:[5,2,'01','0','grn',(k,p,x,y)=>k.text(x+4,y+2,'latch',INK).text(x+4,y+11,'clr',INK)],toggle:[5,2,'01','0','grn',(k,p,x,y)=>k.text(x+2,y+2,'toggle',INK).text(x+4,y+11,'clr',INK)],
+  lead:[7,5,'1234','134','grn',(k,p,x,y)=>k.text(x+2,y+2,'lead',INK).text(x+25,y+2,'/',INK).text(x+30,y+2,'stby',INK).text(x+4,y+11,'go',INK).text(x+4,y+19,'swap',INK).text(x+4,y+27,'a1',INK).text(x+4,y+35,'a2',INK).end(x+52,y+11,'lstat',INK).end(x+52,y+27,'o1',INK).end(x+52,y+35,'o2',INK)],
+  swvar:[4,4,'23','2','sw',(k,p,x,y,i,on)=>k.mid(x,30,y+4,fit(p.c),INK).rect(x+18,y+13,3,3,INK).rect(x+10,y+21,3,3,INK).rect(x+18,y+21,3,3,INK).dot(x+18,y+22,10,INK).dot(x+3,y+22,8,INK).raw(on?`<path class="arm" d="M${x+19} ${y+15}v6"/><path class="arm rest" d="M${x+12} ${y+22.5}h6"/>`:'').rect(x+(on?0:13),y+22,on?0:5,1,INK).text(x+4,y+26,'sw',INK)],
+  swcon:[4,4,'23','2','sw',(k,p,x,y,i,on)=>k.mid(x,30,y+4,fit(p.c),INK).rect(x+18,y+13,3,3,INK).rect(x+10,y+21,3,3,INK).rect(x+18,y+21,3,3,INK).dot(x+18,y+22,10,INK).dot(x+3,y+22,8,INK).raw(on?`<path class="arm rest" d="M${x+19.5} ${y+11}v10"/><path class="arm" d="M${x+12} ${y+22.5}h6"/>`:'').rect(x+19,y+11,on?0:1,on?0:10,INK).text(x+4,y+26,'sw',INK)],
+  sw2:[4,3,'012','1','sw',(k,p,x,y,i,on)=>k.dot(x+3,y+6,16,INK).rect(x+18,y+5,3,3,INK).dot(x+3,y+14,8,INK).rect(x+10,y+13,3,3,INK).rect(x+18,y+13,3,3,INK).dot(x+20,y+14,8,INK).raw(on?`<path class="arm rest" d="M${x+19.5} ${y+7}v6"/><path class="arm" d="M${x+12} ${y+14.5}h6"/>`:'').rect(x+19,y+7,on?0:1,on?0:6,INK).text(x+4,y+18,'sw',INK)],
+  block:[3,2,'0','0','grey',(k,p,x,y)=>lock(k,x+6,y+5,p.on)],alock:[3,2,'0','0','grey',(k,p,x,y)=>lock(k,x+6,y+5,p.on)],
+  and2:[2,3,'02','0','log',stack('and',CYAN,2)],and3:[2,3,'012','0','log',stack('and',CYAN,2)],and4:[2,4,'0123','0','log',stack('and',CYAN,5)],and5:[2,5,'01234','0','log',stack('and',CYAN,9)],or2:[2,2,'01','0','log',stack('or',CYAN,1)],or3:[2,3,'012','0','log',stack('or',CYAN,5)],or4:[2,4,'0123','0','log',stack('or',CYAN,9)],or5:[2,5,'01234','0','log',stack('or',CYAN,13)],xor:[2,3,'02','0','log',stack('xor',CYAN,2)],not:[3,1,'0','0','log',(k,p,x,y)=>k.mid(x,23,y+2,'not',AQUA)],
+  addc:[4,2,'0','0','math',two('+','c')],subc:[4,2,'0','0','math',two('-','c')],mulc:[4,2,'0','0','math',two('×','c')],divc:[4,2,'0','0','math',two('÷','c')],modc:[5,2,'0','0','math',(k,p,x,y)=>k.mid(x,39,y+4,'MODULO',INK,1).mid(x,38,y+11,fit(p.c),INK)],
+  add2:[2,3,'02','1','math',sym('+',11)],add3:[2,3,'012','1','math',sym('+',11)],add4:[2,4,'0123','1','math',sym('+',15)],sub:[2,3,'02','1','math',sym('-',11)],mul:[2,3,'02','1','math',sym('×',10)],div:[2,3,'02','1','math',sym('÷',11)],mod:[5,2,'01','0','math',(k,p,x,y)=>bent(k.mid(x,39,y+3,'MODULO',INK,1),x+5,y+9,15)],avg:[2,3,'02','1','math',stack('avg',INK,1)],neg:fn('chs'),abs:fn('abs'),
+  sin:fn('sin'),cos:fn('cos'),tan:fn('tan'),ln:fn('ln'),log:fn('log'),round:fn('rnd'),trunc:fn('trn'),exp:[3,2,'01','1','math',(k,p,x,y)=>k.text(x+5,y+9,'x',INK).text(x+12,y+2,'y',INK)],sqrt:[2,1,'0','0','math',(k,p,x,y)=>k.px(x,y,'6 3 6|6 4|6 5|3 6 2|6 6|4 7|6 7|5 8 2|5 9',INK)],integ:[3,3,'02','0','math',(k,p,x,y)=>k.px(x,y,'11 4 2|10 5|13 5|10 6|10 7|10 8|10 9|10 10|10 11|7 12|10 12|8 13 2',INK).mid(x,23,y+18,'clr',INK)],
+  proof:[4,4,'01','23','tan',(k,p,x,y)=>k.text(x+4,y+2,'do',INK).text(x+4,y+10,'di',INK).px(x,y,'17 7 10|18 6 3|18 8 3|20 5|20 9|26 8|26 9|26 10|26 11|26 12|26 13|23 14 4|17 12 4|17 14 4','#780000').text(x+4,y+19,'alrm',INK).text(x+4,y+27,'hand',INK)],
+  counter:[4,3,'012','0','lin',(k,p,x,y)=>k.text(x+4,y+2,'inc',YEL).text(x+4,y+10,'dec',YEL).text(x+4,y+18,'clr',INK)],
+  sun:[7,4,'','023','sun',(k,p,x,y)=>k.end(x+52,y+2,'daylight',INK).end(x+52,y+19,'sunrise',INK).end(x+52,y+27,'sunset',INK)],
+  runmon:[9,2,'0','0','run',(k,p,x,y)=>clock(k,x+12,y+10,6,false,'#d0d0d0').text(x+21,y+7,'runtime',INK)],runacc:[3,3,'02','0','run',(k,p,x,y)=>clock(k,x+11,y+10,7).mid(x,23,y+19,'clr',INK)],
+  alarm:[9,3,'2','','tan',(k,p,x,y)=>k.raw(`<rect class="sq" x="${x+5}" y="${y+5}" width="10" height="10"/>`).mid(x+16,51,y+6,'ALARM','#780000').text(x+4,y+19,'ACTIVATE',INK,1)],
+  hist:[4,4,'02','03','hist',(k,p,x,y)=>k.text(x+4,y+4,'HIST','#d0b890').text(x+4,y+18,'rec',INK).text(x+4,y+26,'prev',INK)],hpeak:[4,5,'023','04','hist',(k,p,x,y)=>wave(k,x+4,y+5).text(x+4,y+18,'rset',INK).text(x+4,y+26,'rec',INK).text(x+4,y+34,'prev',INK)],lpeak:[4,5,'023','14','hist',(k,p,x,y)=>wave(k,x+4,y+4,true).text(x+4,y+18,'rset',INK).text(x+4,y+26,'rec',INK).text(x+4,y+34,'prev',INK)],
+  setcolor:[4,3,'01','2','tan',(k,p,x,y)=>k.text(x+4,y+2,'alrm',INK).text(x+4,y+10,'run',INK).raw(hue(x+6,y+19,19,6))],setcolorif:[3,1,'0','','tan',(k,p,x,y)=>k.rect(x+3,y+3,17,7,'#1c1c1c').rect(x+4,y+4,4,5,HUE[p.color]||'#a8a8a8')],ifcolor:[6,1,'0','0','tan',(k,p,x,y)=>{k.rect(x+3,y+3,41,7,'#3c3c3c');BAR.forEach((n,q)=>k.rect(x+4+q*4,y+4,3,5,p['c'+n]?HUE[n]:INK));return k;}],
+  spopt:[4,3,'12','0','spt',(k,p,x,y)=>k.text(x+4,y+4,'STPT',YEL).text(x+4,y+11,'req',INK).text(x+4,y+18,'go',INK)],
+  pidda:[4,4,'012','1','pid',(k,p,x,y)=>k.text(x+4,y+3,'sp',INK).text(x+4,y+11,'go',INK).text(x+4,y+19,'in',INK).text(x+21,y+3,'p','#50d090').text(x+21,y+11,'i','#50d090').text(x+21,y+19,'d','#50d090').mid(x,31,y+27,'(da)','#d0d068')],pidra:[4,4,'123','2','pid',(k,p,x,y)=>k.mid(x,31,y+3,'(ra)','#d0d068').text(x+4,y+11,'in',INK).text(x+4,y+19,'go',INK).text(x+4,y+27,'sp',INK).text(x+21,y+11,'p','#50d090').text(x+21,y+19,'i','#50d090').text(x+21,y+27,'d','#50d090')],
+  zonec:[9,5,'01234','13','pid',(k,p,x,y)=>k.text(x+27,y+4,'ZONE','#d0d068')],
+  lin:[4,4,'0','3','lin',(k,p,x,y)=>k.text(x+3,y+3,num(p.a).slice(0,5),INK,wide(num(p.a))>25).text(x+3,y+11,num(p.b).slice(0,5),INK,wide(num(p.b))>25).end(x+28,y+19,num(p.x).slice(0,5),INK,wide(num(p.x))>25).end(x+28,y+27,num(p.y).slice(0,5),INK,wide(num(p.y))>25)],linv:[4,6,'01234','5','lin',(k,p,x,y)=>k.text(x+4,y+11,'a',INK).text(x+4,y+18,'b',INK).end(x+28,y+27,'x',INK).end(x+28,y+35,'y',INK)],
+  ...Object.fromEntries([['enth','ent'],['dew','dp'],['wetb','wb']].map(([t,s])=>[t,[4,3,'02','1','air',(k,p,x,y)=>k.text(x+4,y+3,'db',INK).end(x+27,y+10,s,INK).text(x+4,y+17,'hum',INK)]])),
+  btrig:[4,2,'01','','trg',(k,p,x,y)=>k.text(x+4,y+3,'TRND','#d6bd94').text(x+4,y+11,'rec','#d6bd94')],atrig:[4,2,'01','','trg',(k,p,x,y)=>k.text(x+4,y+3,'TRND','#d6bd94').text(x+4,y+11,'rec','#d6bd94')],
+  binder:[9,3,'','2','bind',(k,p,x,y)=>k.text(x+4,y+4,'Sensor','#d6d3d6').text(x+4,y+14,'Binder','#d6d3d6').end(x+67,y+19,'ALARM',GREY,1)],
+  ccn:[6,3,'','2','car',(k,p,x,y)=>k.text(x+3,y+4,'Carrier',GREY).end(x+43,y+18,'comm',GREY)],calarm:[9,3,'','2','car',(k,p,x,y)=>k.text(x+21,y+7,'ALARM',GREY).end(x+67,y+18,'active',GREY)],
+  csched:[3,3,'','012','car',(k,p,x,y)=>clock(k.text(x+3,y+3,'occ',GREY),x+11,y+18,8,true)],cschedo:[3,4,'','013','car',(k,p,x,y)=>clock(k.text(x+3,y+3,'occ',GREY),x+11,y+18,8,true).text(x+3,y+27,'ovr',GREY)],msclock:[3,3,'','01','run',(k,p,x,y)=>clock(k.text(x+3,y+3,'MSV',INK),x+11,y+18,8,true)],
+  ccnspc:[6,10,'1234','06789','car',(k,p,x,y)=>k.text(x+5,y+43,'CCNSPC',YEL).raw(hue(x+29,y+5,10,10))],
+  rs:[10,16,'','','rs',(k,p,x,y)=>bevel(k,x+11,y+11,57,34,C.lcd)],rsf:[10,17,'','','rs',(k,p,x,y)=>bevel(k,x+9,y+11,60,36,C.lcd)],
+  airflow:[8,17,'','','flow',(k,p,x,y)=>k.mid(x,63,y+8,'AIRFLOW','#fcfc60')],airpd:[10,22,'','','flow',(k,p,x,y)=>k.mid(x,79,y+8,'AIRFLOW_PD','#fcfc60')],bypass:[10,14,'','','flow',(k,p,x,y)=>k.mid(x,79,y+8,'BYPASS','#fcfc60')],
+ },hue=(x,y,w,h)=>`<rect class="hue" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+ // Rows of the nibs of the tall microblocks, by nib. A nib with a line through the block is drawn on both sides.
+ const AT={rs:{ht:10,cl:11,occ:12,oat:13,alrm:14,zt:12,adj:13,ovr:14},rsf:{ht:6,cl:7,occ:8,fan:9,oat:10,alrm:11,ai1:12,ai2:13,bi1:14,bi2:15,zt:10,adj:11,ovr:12,fano:13,mode:14},airflow:{occ:3,hm:4,clg:6,htg:8,fan:10,auxin:11,fano:10,aux:11,flow:13,sp:14,pos:15},airpd:{clg:3,htg:5,rh:7,iaq:8,ahu:10,tt:11,ht:12,vav:13,fan:15,auxin:16,fano:15,aux:16,tm:18,am:19,he:20,pos:21},bypass:{cmd:3,lat:4,ahu:5,move:6,duct:8,wsp:9,pos:10,sp:11,max:12,cal:13}};
+ // Pills: [width / 8, colors, tag, sign, what the middle shows]
+ const val=(i,p)=>i.t==='mtext'?'Text':p.v===undefined?'':/^b(bvp|par|con)$/.test(i.t)?state(p,p.v):/^t/.test(i.t)?hm(p.v):fit(p.v),state=(p,v)=>({onoff:['Off','On'],yesno:['No','Yes'],occ:['Unocc','Occ'],open:['Closed','Open'],alarm:['Normal','Alarm'],run:['Stopped','Running']}[p.text]||['Off','On'])[v?1:0];
+ const M={ai:[14,'pt','AI','therm'],bi:[14,'pt','BI','contact'],tlo:[14,'pt','tlo','both'],pulse:[14,'pt','','pulse'],ao:[14,'pt','AO','therm'],bo:[14,'pt','BO','contact'],motor:[14,'pt','','motor'],pwm:[14,'pt','','pwm'],ani:[14,'net','ANI','therm'],ani2:[14,'net','ANI2','therm'],bni:[14,'net','BNI','contact'],bni2:[14,'net','BNI2','contact'],ano:[14,'net','ANO','therm'],ano2:[14,'net','ANO2','therm'],bno:[14,'net','BNO','contact'],bno2:[14,'net','BNO2','contact'],asvi:[14,'rnet','ASVI','therm'],bsvi:[14,'rnet','BSVI','contact'],cbv:[14,'car','CBV'],cav:[14,'car','CAV'],cbp:[14,'car','CBP'],cap:[14,'car','CAP'],ctext:[7,'car','','','CText'],atot:[14,'agg','','','Total'],aavg:[14,'agg','','','Average'],amin:[14,'agg','','','Minimum'],amax:[14,'agg','','','Maximum'],
+  sysvar:[14,'var','','',(i,p,d)=>d.note(p)],sysstat:[14,'stat','','',(i,p,d)=>d.note(p)],bpar:[5,'par','','',val],apar:[6,'par','','',val],tpar:[7,'par','','clock',val],bcon:[5,'con','','',val],acon:[6,'con','','',val],tcon:[7,'con','','clock',val],bbvp:[7,'par','BV','',val],bavp:[8,'par','AV','',val],bmsvp:[8,'par','MSV','',(i,p)=>String(p.v)],
+  prime:[6,'prime','','','Prime'],bsta:[5,'stat','','',(i,p)=>state(p,0)],asta:[6,'stat','','','0.00'],tsta:[7,'stat','','clock','0:00'],bbvs:[7,'stat','BV','',(i,p)=>state(p,0)],bavs:[8,'stat','AV','','0.00'],bmsvs:[8,'stat','MSV','','1'],mtext:[8,'stat','','','M-Text'],text:[6,'con','','',(i,p)=>p.kind==='line'?'------':'Text'],version:[6,'con','','',(i,p)=>'Ver '+p.text],
+  cia:[14,'port','AI','therm'],cib:[14,'port','BI','contact'],coa:[14,'port','AO','therm'],cob:[14,'port','BO','contact']};
+ // ---- Size and nib places, measured from the corner of the item ----
  const memo=new WeakMap();
  function box(prog,item){
   const d=L.types[item.t],stamp=JSON.stringify([item.p,item.name,d.custom?prog.items.filter(i=>i.page===item.id).map(i=>[i.t,i.name]):0]),old=memo.get(item);if(old?.stamp===stamp)return old.box;
-  const list=G.pins(L,prog,item),ins=list.filter(q=>q.k==='in'),outs=list.filter(q=>q.k==='out'),n=Math.max(ins.length,outs.length),pins={},at=(side,qs,w,y)=>qs.forEach((q,k)=>{pins[q.id]={...q,x:side==='l'?0:w,y:y(k,qs.length),side};});let w,h;
-  if(d.figure){const p=G.params(L,item);if(item.t==='note'){const lines=p.text.split('\n');w=Math.max(16,...lines.map(t=>wide(t,p.size*0.56)));h=lines.length*p.size*1.25+4;}else{w=p.w;h=p.h;}}
-  else if(d.label){w=up(28+wide(item.p.text||'?',6.4));h=24;for(const q of list)pins[q.id]={...q,x:q.k==='in'?0:w,y:12,side:q.k==='in'?'l':'r'};}
-  else if(PILL.test(d.look)){const labels=list.some(q=>q.label);h=n>1?up(8+16*n):24;w=up(Math.min(264,Math.max(d.look==='const'?56:d.look==='port'?64:80,34+wide(d.tag,6.4)+wide(pill(item),d.look==='const'?6.6:5.9)+(d.look==='alarm'?18:0)+(labels?(outs.some(q=>q.label)?36:0)+(ins.some(q=>q.label)?wide(ins[0].label,5.6)+8:0):0))));at('l',ins,w,k=>12+16*k);at('r',outs,w,k=>12+16*k);}
+  const list=G.pins(L,prog,item),p=G.params(L,item),ins=list.filter(q=>q.k==='in'),outs=list.filter(q=>q.k==='out'),pins={},f=F[item.t],m=M[item.t];let w,h,rows=1;
+  const put=(q,row,side=q.k==='in'?'l':'r')=>{pins[q.id]={...q,x:side==='l'?0:w,y:12+8*row,row,side};};
+  if(d.figure){if(item.t==='note'){const lines=p.text.split('\n');w=Math.max(16,...lines.map(t=>t.length*p.size*0.56));h=lines.length*p.size*1.25+4;}else{w=p.w;h=p.h;}}
+  else if(d.label){w=up(8+wide(item.p.text||'?',1));h=24;for(const q of list)put(q,0);}
+  else if(d.look==='log'){w=up(18+wide(item.name));h=24;ins.forEach(q=>put(q,0));}
+  else if(m){const n=Math.max(1,ins.length,outs.length),t=typeof m[4]==='function'?m[4](item,p,d):m[4]||'';w=8*m[0];if(typeof m[4]==='function')w=up(Math.max(w,wide(t)+(m[2]?wide(m[2])+6:0)+(m[3]?14:0)+9));h=8+16*n;[ins,outs].forEach(s=>s.forEach((q,k)=>put(q,2*k)));}
+  else if(d.look==='link'){w=104;h=32;}
   else{
-   const t=words(item),left=Math.max(0,...ins.map(q=>wide(q.label,5.3))),right=Math.max(0,...outs.map(q=>wide(q.label,5.3))),head=/^(setpt|clock|custom|ctrl|pid|color|peak|mem)$/.test(d.look)&&(n>1||left+right>0),mid=Math.max(glyph[item.t]||(d.look==='math'&&t.length)?0:wide(d.look==='custom'?item.name:d.look==='conv'&&item.t==='lin'||d.look==='cmp'?'':d.tag,6.6),...t.map(q=>wide(q,5.5)),d.look==='time'?20:14)+(glyph[item.t]&&t.length===2?24:0);
-   if(head){w=up(Math.max(left+right+(t.length?mid:0)+34,mid+30));h=up(24+16*Math.max(1,n,t.length));at('l',ins,w,k=>28+16*k);at('r',outs,w,k=>28+16*k);}
-   else{w=up(left+right+mid+(left&&right?34:left||right?32:26));const g=!!glyph[item.t],rows=Math.max(n,g?t.length?2:1:d.look==='math'||d.look==='gate'?1:t.length,1);h=up(8+16*rows);const y=(k,q)=>q===1?12+8*Math.floor((h-24)/16):12+16*k;at('l',ins,w,y);at('r',outs,w,y);}
+   if(item.t==='setpoint'||item.t==='csp'){w=56;let r=ins[0].id==='oat'?0:1,z=3;for(const q of ins){if(q.id==='for')r++;put(q,r);if(q.id==='zone')z=r;r++;}let k=z+4;for(const q of outs)put(q,q.id==='color'?0:q.id==='ht'?z:q.id==='cl'?z+2:k++);rows=Math.max(r,...Object.values(pins).map(q=>q.row+1));}
+   else if(item.t==='timeclock'){w=24;let r=0;for(const q of ins)if(q.id==='tlo')put(q,r++);const top=r;for(const q of outs)put(q,q.id==='occ'?top:q.id==='for'?top+1:top+3);r=top+(p.ovro?4:3);for(const q of ins)if(q.id!=='tlo')put(q,r++);rows=r;}
+   else if(item.t==='pid'){w=72;ins.forEach((q,k)=>put(q,4+k));outs.forEach(q=>put(q,4));rows=4+ins.length;}
+   else if(d.custom||d.code){const head=d.custom?item.name:d.read(p).title,short=q=>d.code?q.label.slice(0,4).toUpperCase():q.label,l=Math.max(0,...ins.map(q=>wide(short(q),1))),r=Math.max(0,...outs.map(q=>wide(short(q),1)));w=up(Math.max(48,wide(head)+12,l+r+16));ins.forEach((q,k)=>put(q,1+k+(d.custom?1:0)));outs.forEach((q,k)=>put(q,1+k+(d.custom?1:0)));rows=Math.max(2,1+(d.custom?1:0)+Math.max(ins.length,outs.length));}
+   else if(f){w=8*f[0];rows=f[1];const at=AT[item.t];if(at){for(const q of list)put(q,at[q.id]);}else{ins.forEach((q,k)=>put(q,+f[2][k]));outs.forEach((q,k)=>put(q,+f[3][k]));}}
+   else{w=72;rows=Math.max(ins.length,outs.length,2);ins.forEach((q,k)=>put(q,k));outs.forEach((q,k)=>put(q,k));}
+   h=8*rows+16;
   }
-  const out={w,h,pins};memo.set(item,{stamp,box:out});return out;
+  const b={w,h,rows,pins};memo.set(item,{stamp,box:b});return b;
  }
- const glyph={dom:'M0 9h6V2h12',dob:'M0 2h10v7h8',maxon:'M0 9h4V2h8v7h6',minonoff:'M0 9h4V2h6v7h4V2h4',cduty:'M0 9h3V2h5v7h4V2h5',vduty:'M0 9h3V2h5v7h4V2h5',proof:'M0 9h5V2h13M9 9V5h9',runmon:'M9 1a5 5 0 1 0 .01 0M9 3.5V6l2.2 1.4',runacc:'M9 1a5 5 0 1 0 .01 0M9 3.5V6l2.2 1.4',ramp:'M0 9h3l8-7h7'};
- const text=(x,y,t,c='',a='middle')=>`<text x="${x}" y="${y}"${a==='start'?'':` text-anchor="${a}"`}${c?` class="${c}"`:''}>${esc(t)}</text>`,fit=(t,w,s=5.7)=>{t=String(t);const n=Math.max(1,Math.floor(w/s));return t.length>n?t.slice(0,Math.max(1,n-1))+'…':t;};
- function body(prog,item,b){
-  const d=L.types[item.t],p=G.params(L,item),{w,h}=b,x=U,bw=w-2*U,out=[],list=Object.values(b.pins);
-  if(d.figure){
-   const c=p.color,sw=p.sw??1;if(item.t==='note')return p.text.split('\n').map((t,k)=>`<text x="0" y="${(k+1)*p.size*1.25-3}" fill="${c}" font-size="${p.size}"${p.bold?' font-weight="700"':''}${p.ital?' font-style="italic"':''}>${esc(t)}</text>`).join('');
-   const X=Math.min(0,w),Y=Math.min(0,h),A=Math.abs(w),B=Math.abs(h);if(item.t==='line')return `<path class="fat" d="M0 0L${w} ${h}"/><path d="M0 0L${w} ${h}" stroke="${c}" stroke-width="${sw}" fill="none"/>`;
-   const st=`fill="${p.fill||'none'}" stroke="${sw?c:'none'}" stroke-width="${sw}"`;return (p.fill?'':item.t==='rect'?`<rect class="fat" x="${X}" y="${Y}" width="${A}" height="${B}"/>`:`<ellipse class="fat" cx="${w/2}" cy="${h/2}" rx="${A/2}" ry="${B/2}"/>`)+(item.t==='rect'?`<rect x="${X}" y="${Y}" width="${A}" height="${B}" ${st}/>`:`<ellipse cx="${w/2}" cy="${h/2}" rx="${A/2}" ry="${B/2}" ${st}/>`);
+ // ---- The body of a microblock ----
+ function body(prog,item,b,o){
+  const d=L.types[item.t],p=G.params(L,item),k=pen(),m=M[item.t],f=F[item.t],list=Object.values(b.pins);
+  if(d.figure)return figure(item,p,b);
+  if(d.label){const lo=p.dir==='in',t=item.p.text||'?';k.rect(lo?b.w-2:-1,11,3,3,GREY);return (lo?k.end(b.w-7,10,t,'#b4b4b4',1):k.text(8,10,t,'#b4b4b4',1)).out();}
+  if(d.look==='log')return k.rect(-1,11,3,3,GREY).text(6,9,'T:','#fc8800').text(17,9,item.name,'#b4b4b4').out();
+  if(m){
+   const c=P[m[1]],n=Math.max(1,list.length),W=b.w-1,right=d.ins&&!d.outs||d.port==='out',mid=typeof m[4]==='function'?m[4](item,p,d):m[4];let s=1,e=1+W;pill(k,1,5,W,c);
+   const tag=m[2],len=wide(tag);
+   if(mid===undefined){ // A point: its picture at one end, its name in the middle. Long names are cut, as in the tool.
+    const net=tag.length>2;
+    if(right){const tx=W-2-Math.max(len,m[3]==='motor'||m[3]==='pwm'?19:0),q=m[3];if(q==='contact'){k.text(tx,7,tag,c[3]);contact(k,tx+Math.floor((len-13)/2),16);e=tx-1;}else if(q==='motor'){therm(k,tx-3,6);arrow(k,tx+2,10);k.px(tx+9,7,'3 0|2 1 3|1 2 5|0 3 7','#00fc88').px(tx+9,13,'0 0 7|1 1 5|2 2 3|3 3','#fc8070');e=tx-4;}else if(q==='pwm'){therm(k,tx-3,6);arrow(k,tx+1,10);k.rect(tx+7,9,4,7,'#bc98fc').rect(tx+12,9,3,7,'#bc98fc').rect(tx+16,9,2,7,'#bc98fc').rect(tx+19,9,1,7,'#bc98fc');e=tx-4;}else{k.text(tx,9,tag,c[3]);therm(k,tx-5,6);e=tx-6;}s=5;}
+    else{const q=m[3];let tx=net?5:7;if(q==='contact'){k.text(tx,7,tag,c[3]);contact(k,tx+Math.max(0,Math.floor((len-13)/2)),16);s=tx+Math.max(len,14)+2;}else if(q==='both'){k.text(tx=5,7,tag,c[3]);contact(k,5,16);therm(k,24,6);s=28;}else if(q==='pulse'){train(k,3,8,'#bc98fc',3);arrow(k,18,10);therm(k,24,6);s=28;}else if(q==='therm'){k.text(tx,9,tag,c[3]);const at=Math.max(24,tx+len+2);therm(k,at,6);s=at+4;}else{k.text(tx,9,tag,c[3]);s=tx+len+4;}e=W-2;}
+    const room=Math.floor((e-s+1)/6),name=item.name.slice(0,room);k.mid(s,e-s+1,9,name,c[4]);
+   }else{if(m[3]==='clock'){clock(k,10,12,6,false,'#c8c8c8');s=17;}else if(tag&&right){k.end(W-3,9,tag,c[3]);e=W-4-len;s=4;}else if(tag){k.text(6,9,tag,c[3]);s=7+len;}const col=/^(agg|prime)$/.test(m[1])?c[3]:m[1]==='car'?c[3]:c[4];k.mid(s,e-s,9,mid,col);}
+   if(n>1&&list.some(q=>q.row===2)){pill(k,1,21,W,c);k.mid(1,W,25,list.find(q=>q.row===2).label,/^(net|rnet)$/.test(m[1])?c[3]:c[4]);}
+   return k.out();
   }
-  if(d.label){const o=p.dir==='out',t=item.p.text||'?';return `<path class="fc lab ${o?'lo':'li'}" d="${o?`M${U} 4H${w-10}L${w-2} 12L${w-10} 20H${U}Z`:`M2 4H${w-U-8}L${w-U} 12L${w-U-8} 20H2Z`}"/>`+text(o?(w-2)/2+2:(w-U)/2-2,15.5,t,'lt');}
-  if(PILL.test(d.look)){
-   const tw=d.tag?wide(d.tag,6.3)+8:0,rx=d.look==='par'||d.look==='const'||d.look==='stat'?2:Math.min(10,h/2-2),ri=list.some(q=>q.side==='r'&&q.label)?34:0,le=list.some(q=>q.side==='l'&&q.label)?wide(list.find(q=>q.side==='l').label,5.6)+6:0,sq=d.look==='alarm'?14:0;
-   out.push(`<rect class="fc" x="${x}" y="2" width="${bw}" height="${h-4}" rx="${rx}"/>`);if(d.tag)out.push(text(x+5+le,h/2+3.5,d.tag,'tag','start'));out.push(text(x+tw+4+le,h/2+3.5,fit(pill(item),bw-tw-6-ri-le-sq),'',"start"));
-   if(d.look==='alarm')out.push(`<rect class="sq${p.alOn?'':' dead'}" x="${w-U-11}" y="${h/2-4}" width="7" height="7"/>`);
-  }else{
-   const t=words(item),head=Object.values(b.pins).some(q=>q.y===28)&&/^(setpt|clock|custom|ctrl|pid|color|peak|mem)$/.test(d.look),name=d.look==='custom'?item.name:d.tag,mid=()=>{const l=Math.max(0,...list.filter(q=>q.side==='l').map(q=>wide(q.label,5.3))),r=Math.max(0,...list.filter(q=>q.side==='r').map(q=>wide(q.label,5.3)));return x+bw/2+(l-r)/2;};
-   out.push(d.look==='gate'&&item.t!=='not'?`<path class="fc" d="M${x} 2H${x+bw-9}Q${x+bw} 2 ${x+bw} 11V${h-11}Q${x+bw} ${h-2} ${x+bw-9} ${h-2}H${x}Z"/>`:`<rect class="fc" x="${x}" y="2" width="${bw}" height="${h-4}" rx="3"/>`);
-   if(head){out.push(`<path class="rule" d="M${x} 17.5H${x+bw}"/>`,text(x+bw/2,13.5,fit(name,bw-(d.look==='setpt'?24:4),6.4),'tag'));if(d.look==='setpt')out.push(`<rect class="hue" x="${w-U-14}" y="5" width="9" height="9"/>`);t.forEach((q,k)=>out.push(text(mid(),31.5+k*13,q,'two')));}
-   else{
-    const g=glyph[item.t],two=g&&t.length===2,m=mid()+(two?12:0);
-    if(g)out.push(`<path class="gl" transform="translate(${two?m-12-wide(t[1],5.5)/2-12:m-9} ${two?14.5:t.length?8:6})" d="${g}"/>`);const rows=g?t:d.look==='math'&&t.length||d.look==='cmp'||item.t==='lin'?t:[d.tag,...t.filter(q=>q!==d.tag)],y0=g&&!two?30:h/2+3.6-(rows.length-1)*6.5;rows.forEach((q,k)=>out.push(text(m,y0+k*13,q,k||g?'two':'tag')));
-   }
-   if(item.t==='not')out.push(`<circle class="fc" cx="${w-U+0.5}" cy="12" r="3"/>`);
-  }
-  for(const q of list)if(q.label)out.push(text(q.side==='l'?x+4:w-U-4,q.y+3.5,q.label,'pl',q.side==='l'?'start':'end'));
-  return out.join('');
+  if(d.look==='link'){pill(k,1,5,b.w-1,P.net,24);k.text(9,8,d.tag,P.net[3]).text(9,18,(p.app||'Application').slice(0,15),'#d0d0d0');return k.out();}
+  const c=C[f?.[4]]||(item.t==='setpoint'?C.spt:item.t==='csp'?C.car:item.t==='timeclock'?C.run:item.t==='pid'?C.pid:d.custom?C.cust:C.grey),x=1,y=6,W=b.w-1,H=8*b.rows+5;bevel(k,x,y,W,H,c);
+  for(const q of list)k.rect(q.side==='l'?x-2:x+W-2,q.y-2,4,5,c[0]);
+  if(f)f[5]?.(k,p,x,y,item,o.sim);
+  const text=item.t==='csp'||f?.[4]==='car'?GREY:INK,small=(q,s=q.label)=>s&&(q.side==='l'?k.text(x+4,q.y-2,s,text,1):k.end(x+W-3,q.y-2,s,text,1));
+  if(AT[item.t]){for(const q of list){const other=list.find(r=>r.side!==q.side&&r.row===q.row&&r.label===q.label);if(!other)small(q);else if(q.side==='l'){const n=wide(q.label,1),a=x+Math.floor((W-n)/2),dash=q.t==='b';for(let u=x;u<a-3;u+=dash?6:1)k.dot(u,q.y,dash?Math.min(4,a-3-u):1,INK);for(let u=a+n+3;u<x+W;u+=dash?6:1)k.dot(u,q.y,dash?Math.min(4,x+W-u):1,INK);k.text(a,q.y-2,q.label,INK,1);}}}
+  else if(item.t==='zonec'||item.t==='ccnspc'){for(const q of list)if(q.id!=='color')small(q);}
+  else if(item.t==='setpoint'||item.t==='csp'){for(const q of list)if(q.id!=='color')small(q);const row=b.pins.for.row-1;k.text(x+4,y+8*row+3,'SETPOINT',YEL).raw(hue(x+39,y+5,10,10));}
+  else if(item.t==='timeclock'){const t=b.pins.occ.row;if(b.pins.tlo)k.text(x+3,y+3,'ovr',INK);clock(k.text(x+3,y+8*t+2,'OCC',INK),x+11,y+8*t+18,8,true);if(b.pins.ovr)k.text(x+3,b.pins.ovr.y-3,'ovr',INK);for(const s of ['ext','cmd'])if(b.pins[s])k.text(x+3,b.pins[s].y-3,s,INK);}
+  else if(item.t==='pid'){k.text(x+4,y+4,'BACnet PID',AQUA).mid(x,W,y+15,p.type==='direct'?'direct':'reverse',AQUA);for(const q of list)small(q);}
+  else if(d.custom){k.mid(x,W,y+4,item.name,GREY);for(const q of list)q.side==='l'?k.text(x+4,q.y-2,q.label,'#bc98fc',1):k.end(x+W-3,q.y-2,q.label,'#bc98fc',1);}
+  else if(d.code){if(list.length)k.mid(x,W,y+3,d.read(p).title.slice(0,8),'#780000');for(const q of list)small(q,q.label.slice(0,4).toUpperCase());}
+  return k.out();
  }
- // One item. o: {bad:Set of pins with a red dot, sel, sim, wrong, hue}
+ function figure(item,p,b){
+  const at=`stroke="${p.color}" stroke-width="${p.sw||1}"`,w=p.w,h=p.h;
+  if(item.t==='note')return `<rect class="hit" x="-2" width="${b.w+4}" height="${b.h}" fill="#000"/>`+p.text.split('\n').map((t,k)=>`<text class="fig" x="0" y="${(p.size*1.02+k*p.size*1.25).toFixed(1)}" font-size="${p.size}" fill="${p.color}"${p.bold?' font-weight="700"':''}${p.ital?' font-style="italic"':''}>${esc(t)}</text>`).join('');
+  if(item.t==='line')return `<path class="hit" d="M0 0L${w} ${h}" stroke="transparent" stroke-width="10"/><path d="M0 0L${w} ${h}" ${at}/>`;
+  const fill=p.fill||'none',X=Math.min(0,w),Y=Math.min(0,h),aw=Math.abs(w),ah=Math.abs(h);
+  if(item.t==='ellipse')return `<ellipse cx="${w/2}" cy="${h/2}" rx="${aw/2}" ry="${ah/2}" fill="${fill}" ${p.sw?at:''}/><ellipse class="hit" cx="${w/2}" cy="${h/2}" rx="${aw/2}" ry="${ah/2}" fill="none" stroke="transparent" stroke-width="8"/>`;
+  return `<rect x="${X}" y="${Y}" width="${aw}" height="${ah}" fill="${fill}" ${p.sw?at:''}/><rect class="hit" x="${X}" y="${Y}" width="${aw}" height="${ah}" fill="none" stroke="transparent" stroke-width="8"/>`;
+ }
+ // One item. o: {bad:Set of pins with a red mark, sel, sim, wrong, odd, still}
+ const look=new WeakMap();
  function draw(prog,item,o={}){
-  const d=L.types[item.t],b=box(prog,item),nibs=Object.values(b.pins).map(q=>{const r=q.side==='r',x=r?b.w-U:0;return `<path class="nib ${q.t||'n'}" d="M${x} ${q.y}h${U}"/>${o.bad?.has(q.id)?`<circle class="dot" cx="${q.x}" cy="${q.y}" r="3"/>`:''}${o.sim&&q.k==='out'?`<text class="val" data-val="${esc(item.id+'.'+q.id)}" x="${b.w-U+3}" y="${q.y-3.5}"></text>`:''}${o.sim||o.still?'':`<rect class="grab" data-pin="${esc(q.id)}" x="${q.x-(r?6:8)}" y="${q.y-7}" width="14" height="14"/>`}`;}).join(''),neat=o.sel&&!o.still?corners(b,d.figure):'';
-  return `<g class="mb k-${d.look}${o.sel?' sel':''}${o.wrong?' wrong':''}${o.odd?' odd':''}" data-id="${item.id}" transform="translate(${item.x} ${item.y})"${o.still?'':` tabindex="${d.figure?-1:0}" role="group" aria-label="${esc(title(item))}"`}>${(body(prog,item,b)+nibs).replace(/<text /g,'<text aria-hidden="true" ')}${o.sim&&d.look!=='figure'&&!Object.values(b.pins).some(q=>q.k==='out')&&d.run?`<text aria-hidden="true" class="val" data-val="${esc(item.id)}.pv" x="${b.w-U+3}" y="9"></text>`:''}${neat}</g>`;
+  const d=L.types[item.t],b=box(prog,item),key=memo.get(item).stamp+(o.sim?1:0),old=look.get(item);let art=old?.key===key?old.art:null;if(art===null){art=body(prog,item,b,o);look.set(item,{key,art});}
+  const pins=Object.values(b.pins),marks=pins.map(q=>`${o.bad?.has(q.id)?`<circle class="dot" cx="${q.x+(q.side==='l'?-1:1)}" cy="${q.y+0.5}" r="3.4"/>`:''}${o.sim&&q.k==='out'?`<text class="val" aria-hidden="true" data-val="${esc(item.id+'.'+q.id)}" x="${q.x+3}" y="${q.y-1.5}"></text>`:''}${o.sim||o.still?'':`<rect class="grab" data-pin="${esc(q.id)}" x="${q.x-(q.side==='r'?3:6)}" y="${q.y-3.5}" width="9" height="8"/>`}`).join('');
+  const edge=d.figure?'':`<rect class="edge" x="0" y="4" width="${b.w+1}" height="${Math.max(17,b.h-7)}"/>`,cover=d.label?`<rect class="cover" x="-2" y="8.5" width="${b.w+4}" height="8"/>`:d.look==='log'?`<rect class="cover" x="-2" y="6" width="${b.w+4}" height="13"/>`:'',shown=o.sim&&!d.figure&&d.run&&!pins.some(q=>q.k==='out');
+  return `<g class="mb k-${d.look}${o.sel?' sel':''}${o.wrong?' wrong':''}${o.odd?' odd':''}" data-id="${item.id}" transform="translate(${item.x} ${item.y})"${o.still?'':` tabindex="${d.figure?-1:0}" role="group" aria-label="${esc(title(item))}"`}>${cover}<g fill="none"${d.figure?'':' shape-rendering="crispEdges"'} aria-hidden="true">${art}</g>${edge}${marks}${shown?`<text aria-hidden="true" class="val" data-val="${esc(item.id)}.pv" x="${b.w-2}" y="4" text-anchor="end"></text>`:''}${o.sel&&!o.still?corners(b,d.figure):''}</g>`;
  }
  const title=i=>{const d=L.types[i.t];return d.label?'Label '+(i.p.text||''):d.figure?d.name:i.name===d.name?d.name:i.name+', '+d.name;};
- const corners=(b,fig)=>{const x=Math.min(0,b.w),y=Math.min(0,b.h),X=Math.max(0,b.w),Y=Math.max(0,b.h),g=(a,c,k)=>`<rect class="grip${fig?' size':''}" data-grip="${k}" x="${a-2.5}" y="${c-2.5}" width="5" height="5"/>`;return g(x,y,'nw')+g(X,y,'ne')+g(x,Y,'sw')+g(X,Y,'se');};
+ const corners=(b,fig)=>{const x=fig?Math.min(0,b.w):0,y=fig?Math.min(0,b.h):5,X=Math.max(0,b.w),Y=fig?Math.max(0,b.h):b.h-4,g=(a,c,k)=>`<rect class="grip${fig?' size':''}" data-grip="${k}" x="${a-2}" y="${c-2}" width="4" height="4"/>`;return g(x,y,'nw')+g(X,y,'ne')+g(x,Y,'sw')+g(X,Y,'se');};
  // ---- Wires ----
  const spot=(prog,e)=>{if(!G.isPin(e))return {x:e.x,y:e.y,side:''};const i=G.get(prog,e.i),q=i&&box(prog,i).pins[e.p];return q?{x:i.x+q.x,y:i.y+q.y,side:q.side}:{x:0,y:0,side:''};};
  // Right angles through the corners the visitor made. The last leg arrives level.
@@ -82,14 +184,59 @@ const SnapDraw=(()=>{
    let a=spot(prog,w.a),z=spot(prog,w.z),turned=false;if(z.side==='r'||(a.side==='l'&&z.side!=='l')){[a,z]=[z,a];turned=true;}
    if(w.pts?.length){const pts=turned?[...w.pts].reverse():w.pts;out.set(w.id,legs([[a.x,a.y],...pts,[z.x,z.y]]));}
    else if(a.side==='l'&&z.side==='l'){const x=Math.min(a.x,z.x)-12;out.set(w.id,[[a.x,a.y],[x,a.y],[x,z.y],[z.x,z.y]]);}
+   else if(a.side==='r'&&z.side==='l'&&a.y===z.y&&z.x>=a.x&&z.x-a.x<=U)out.set(w.id,[[a.x,a.y],[z.x,z.y]]);
    else{const n=built.of(w.id);auto.push({id:w.id,source:n?.sources[0]?n.sources[0].item.id+'.'+n.sources[0].pin.id:w.id,x1:a.x,y1:a.y,x2:z.x,y2:z.y});}
   }
   if(auto.length)for(const [id,pts]of WireRouter.route(walls,auto,U,true))out.set(id,pts);return out;
  }
- const line=pts=>'M'+pts.map(p=>p.join(' ')).join('L');
- // A picture of one microblock by itself, for the Help pages and the palette panel.
- function face(type,p={},name){const prog=G.blank(L),d=L.types[type],item=G.add(L,prog,type,0,0,'',p,name||d.name);if(d.label&&!p.text)item.p.text='ZONE';if(d.custom){for(const [t,n]of [['cia','Temp'],['cib','Enable'],['coa','Valve']])G.add(L,prog,t,0,0,item.id,{},n);item.name='Reheat';}return picture(prog,item);}
- const picture=(prog,at)=>{const item={...at,x:0,y:0},b=box(prog,item);return `<svg class="mini" viewBox="-6 -4 ${Math.abs(b.w)+12} ${Math.abs(b.h)+8}" width="${(Math.abs(b.w)+12)*1.25}" height="${(Math.abs(b.h)+8)*1.25}" aria-hidden="true">${draw(prog,item,{still:true})}</svg>`;};
- const chip=t=>{const d=L.types[t],k=/^(and|or)(\d)$/.exec(t);return k?k[1].toUpperCase()+' '+k[2]:({ifeqc:'= c',ifgtc:'> c',ifltc:'< c',ifeqv:'= v',ifgtv:'> v',ifltv:'< v',addc:'+ c',subc:'- c',mulc:'x c',divc:'/ c',modc:'MOD c',add2:'+ 2',add3:'+ 3',add4:'+ 4',lin:'LIN c',linv:'LIN v',chsel:'HI SEL c',clsel:'LO SEL c',chlim:'HI LIM c',cllim:'LO LIM c',cduty:'DUTY c',vduty:'DUTY v',swvar:'SW NC v',swcon:'SW NC c',sw2:'SW 2',btrend:'T bin',atrend:'T ana',block:'LOCK b',alock:'LOCK a',bbvp:'BBV',minonoff:'MIN',sysstat:'STAT',setcolorif:'COLOR if',ifcolor:'IF color',spopt:'T & R',airflow:'FLOW',setcolor:'COLOR',setpoint:'SETPT',timeclock:'CLOCK',note:'Abc',line:'Line',rect:'Rect',ellipse:'Ellipse',lead:'LEAD',binder:'BIND',toggle:'TOGGLE',counter:'COUNT',version:'VER',mtext:'M-TEXT',enth:'ENTH',dew:'DEW',wetb:'WET B'})[t]||d.tag;};
- return {box,draw,paths,legs,line,spot,face,picture,chip,title,mm,hm,num,esc,words,pill};
+ // Places where wires of one connection meet: a small square, as in the tool.
+ function joints(prog,page,built,all){
+  const seen=new Map();for(const w of prog.wires)if(w.page===page){const net=built.of(w.id),pts=all.get(w.id);if(!net||!pts)continue;let m=seen.get(net);if(!m)seen.set(net,m=new Map());for(let k=1;k<pts.length;k++){const [a,b]=[pts[k-1],pts[k]],len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]),dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]),bit=dx>0?1:dx<0?2:dy>0?4:8,back=dx>0?2:dx<0?1:dy>0?8:4;for(let s=0;s<=len;s+=4){const q=(a[0]+dx*s)+','+(a[1]+dy*s),v=m.get(q)||0;m.set(q,v|(s<len?bit:0)|(s>0?back:0));}}}
+  const out=[];for(const m of seen.values())for(const [q,v]of m)if((v&1)+(v>>1&1)+(v>>2&1)+(v>>3&1)>2)out.push(q.split(',').map(Number));return out;
+ }
+ const line=pts=>'M'+pts.map(p=>(p[0]+0.5)+' '+(p[1]+0.5)).join('L');
+ // ---- Palette pictures, 41 by 15 ----
+ const flat=(k,c)=>k.rect(0,0,41,15,c[0]).dot(0,0,41,c[1]).rect(0,0,1,14,c[1]).rect(40,1,1,14,c[3]).dot(0,14,41,c[4]),chipText=(s,c,o={})=>k=>k.mid(o.x||0,o.w||41,o.y??4,s,c,o.small),dashes=(k,x,y,c)=>k.px(x,y,'0 0 3|4 0 3|8 0 2',c),bar=(k,x,y,c,n=10)=>k.dot(x,y,n,c),
+  K={};
+ const kp=(list,c,f)=>list.split(' ').forEach(t=>{K[t]=[c,1,f];}),kb=(t,c,f)=>{K[t]=[c,0,f];},cap=(t,s,o)=>kb(t,F[t]?.[4]||'grey',chipText(s,INK,o)),withC=(t,s,x=7,c=28)=>kb(t,F[t][4],k=>k.text(x,4,s,INK).text(c,4,'c','#fcfc78'));
+ for(const [t,s]of [['cbv','CBV'],['cav','CAV'],['cbp','CBP'],['cap','CAP'],['ctext','CText']])kp(t,'car',chipText(s,'#d0d0d0'));
+ kb('ccn','car',chipText('Device','#d0d0d0'));kb('calarm','car',chipText('CALARM','#d0d0d0'));kb('csched','car',k=>clock(k.text(4,5,'occ','#d0d0d0'),30,7,6,true,'#d0d0d0'));kb('cschedo','car',k=>clock(k.text(3,1,'ovr+','#d0d0d0',1).text(3,8,'occ','#d0d0d0',1),32,7,6,true,'#d0d0d0'));
+ const strip=(k,x,y,mark)=>{k.rect(x,y,18,7,GREY);[2,3,4,5,6,7,8].forEach((n,q)=>k.rect(x+2+q*2+(q>3?0:0),y,2,7,HUE[n]));k.rect(x+16,y,2,7,HUE[8]);if(mark)k.text(x+7,y,mark,INK);return k;};
+ kb('ccnspc','car',k=>strip(k.text(2,4,'Spt','#d0d0d0'),21,4));kb('csp','car',k=>strip(k.text(2,4,'Spt','#d0d0d0'),21,4,'C'));kb('setpoint','spt',k=>strip(k.text(2,4,'Spt','#fcfc80'),21,4,'B'));
+ kp('ai','pt',k=>therm(k.text(6,4,'AI',GREY),23,1));kp('bi','pt',k=>contact(k.text(7,2,'BI',GREY),6,11));kp('tlo','pt',k=>therm(contact(k.text(4,2,'tlo',GREY),6,11),23,1));kp('pulse','pt',k=>therm(arrow(train(k,2,4,'#bc98fc',3),18,5),24,1));kp('ao','pt',k=>therm(k.text(26,4,'AO',GREY),18,1));kp('bo','pt',k=>contact(k.text(26,2,'BO',GREY),25,11));
+ kp('motor','pt',k=>therm(arrow(k,22,5),18,1).px(29,2,'3 0|2 1 3|1 2 5|0 3 7','#00fc88').px(29,8,'0 0 7|1 1 5|2 2 3|3 3','#fc8070'));kp('pwm','pt',k=>therm(arrow(k,22,5),18,1).rect(27,4,4,7,'#bc98fc').rect(32,4,3,7,'#bc98fc').rect(36,4,2,7,'#bc98fc'));kp('rs','pt',k=>k.text(6,4,'RS',GREY));kp('rsf','pt',k=>k.text(6,4,'RS-F',GREY));for(const [t,s]of [['airflow','AirFlw'],['airpd','AirPD'],['bypass','Bypass']])kp(t,'pt',chipText(s,'#c0c058'));
+ for(const [t,s]of [['ani','ANI'],['ani2','ANI2']])kp(t,'net',k=>therm(k.text(4,4,s,'#d6bd94'),31,1));for(const [t,s]of [['bni','BNI'],['bni2','BNI2']])kp(t,'net',k=>contact(k.text(4,2,s,'#d6bd94'),6,11));for(const [t,s]of [['ano','ANO'],['ano2','ANO2']])kp(t,'net',k=>therm(k.text(13,4,s,'#d6bd94'),7,1));for(const [t,s]of [['bno','BNO'],['bno2','BNO2']])kp(t,'net',k=>contact(k.text(13,2,s,'#d6bd94'),20,11));
+ kp('coll','net',chipText('COLL','#d6bd94'));kp('prov','net',chipText('PROV','#d6bd94'));kp('asvi','rnet',chipText('ASVI','#d6d3d6'));kp('bsvi','rnet',chipText('BSVI','#d6d3d6'));kb('binder','bind',chipText('S BND','#d6d3d6'));
+ for(const [t,s]of [['atot','Tot'],['aavg','Avg'],['amin','Min'],['amax','Max']])kp(t,'agg',chipText(s,'#78d0c0'));kp('sysvar','var',chipText('SysVar','#bc98fc'));kp('sysstat','stat',chipText('SysSta','#d0d068'));
+ for(const [a,c,s,w,ink]of [['par','par','Para',0,'#78d0c0'],['con','con','Cnst',0,'#d0d0d0']]){kp('b'+a,c,k=>dashes(k.text(3,4,s,ink),27,7,'#d0d0d0'));kp('a'+a,c,k=>bar(k.text(3,4,s,ink),27,7,'#d0d0d0',9));kp('t'+a,c,k=>clock(k.text(3,4,s,ink),32,7,6,false,'#c0c0c0'));}
+ kp('bbvp','par',K.bpar[2]);kp('bavp','par',K.apar[2]);kp('bmsvp','par',k=>bar(k.text(5,4,'MSV',AQUA),27,7,'#d0d0d0',9));kp('prime','prime',chipText('Prime','#90d054'));kp('bsta bbvs','stat',k=>dashes(k.text(15,4,'Stat','#d0d068'),4,7,'#d0d0d0'));kp('asta bavs','stat',k=>bar(k.text(15,4,'Stat','#d0d068'),4,7,'#d0d0d0',9));kp('tsta','stat',k=>clock(k.text(15,4,'Stat','#d0d068'),8,7,6,false,'#c0c0c0'));kp('bmsvs','stat',k=>bar(k.text(18,4,'MSV','#d0d068'),4,7,'#d0d0d0',9));kp('mtext','stat',chipText('M-Text','#d0d068'));
+ const tr=b=>k=>(b?dashes(k,1,7,'#fcac60'):bar(k,1,7,'#fcac60',6)).text(10,4,'Trend','#fcac60');kp('btrend','trend',k=>dashes(k,1,7,'#fcac60').text(9,4,'Trend','#fcac60'));kp('atrend','trend',tr(0));kb('btrig','trg',k=>dashes(k,1,7,'#fcac60').text(9,4,'Trend','#fcac60'));kb('atrig','trg',tr(0));
+ kb('runmon','run',k=>clock(k,8,7,6,false,'#d0d0d0').text(16,4,'Rtim',INK));kb('alarm','tan',chipText('Alarm','#780000'));kb('hist','hist',chipText('hist','#d0b890'));kb('hpeak','hist',k=>wave(k,8,1));kb('lpeak','hist',k=>wave(k,8,1,true));kb('runacc','run',k=>clock(k.text(5,0,'run',INK).text(2,6,'time',INK),32,7,6,false,'#d0d0d0'));
+ kb('spopt','spt',k=>k.text(2,4,'Spt','#fcfc80').text(21,4,'opt',INK));kb('setcolor','tan',k=>k.text(5,5,'SET',INK,1).rect(23,4,14,7,'#3c3c3c').rect(24,5,4,5,'#fcfcfc').rect(28,5,4,5,'#7c7c7c').rect(32,5,4,5,'#fc0000'));
+ const hues=[1,10,2,3,4,5,6,7,8,9];kb('setcolorif','tan',k=>{k.mid(0,41,1,'SET',INK,1).rect(4,7,34,6,'#3c3c3c');[...hues,'#fcb0a8'].forEach((n,q)=>k.rect(5+q*3,8,2,4,HUE[n]||n));});kb('ifcolor','tan',k=>{k.mid(0,41,1,'IF',INK,1).rect(5,7,31,6,'#3c3c3c');hues.forEach((n,q)=>k.rect(6+q*3,8,2,4,HUE[n]));});
+ kb('timeclock','run',k=>clock(k.text(4,4,'occ',INK),30,7,6,true,'#d0d0d0'));kb('msclock','run',k=>clock(k.text(4,4,'MSV',INK),30,7,6,true,'#d0d0d0'));
+ kb('zonec','pid',chipText('Zone','#d0d068'));for(const s of ['da','ra'])kb('pid'+s,'pid',k=>k.text(4,4,'Pid','#64cc9c').text(26,4,s,'#d0d068'));kb('pid','pid',k=>k.text(1,4,'B','#00fcfc').text(8,4,'A','#00fcfc').text(15,4,'C','#00fcfc').text(23,4,'Pid','#64cc9c'));kb('lin','lin',k=>k.text(6,5,'RATIO','#d0d068',1).text(35,5,'C','#fcfc78',1));kb('linv','lin',k=>k.text(8,5,'RATIO','#d0d068',1));cap('enth','enth');cap('dew','dewpt');cap('wetb','wetb');
+ for(const [t,s]of [['ifeqc','if='],['ifgtc','if>'],['ifltc','if<']])withC(t,s);for(const [t,s]of [['ifeqv','if='],['ifgtv','if>'],['ifltv','if<']])cap(t,s);cap('a2d','if ≠0');kb('d2a','grey',k=>k.text(7,2,'ON',INK,1).text(20,2,'=',INK,1).text(27,2,'1',INK,1).text(5,8,'OFF',INK,1).text(20,8,'=',INK,1).text(27,8,'0',INK,1));
+ withC('chsel','high',3,30);withC('clsel','low',5,30);cap('vhsel','high');cap('vlsel','low');const lo2=k=>k.px(0,0,'5 9 22|8 8 6|7 7|7 6|6 5|6 4|5 3|15 7|15 6|16 5|16 4|17 3 3|20 4|21 5 4|8 10|12 10|16 10|20 10|24 10|7 11|11 11|15 11|19 11|23 11',INK),hi2=k=>k.px(0,0,'8 3|12 3|16 3|20 3|24 3|7 4|11 4|15 4|19 4|23 4|5 5 22|8 6 6|7 7|7 8|6 9|6 10|5 11|15 7|15 8|16 9|16 10|17 11 3|20 10|21 9 4',INK),c=k=>k.text(32,4,'c','#fcfc60');
+ kb('cllim','lim',k=>c(lo2(k)));kb('chlim','lim',k=>c(hi2(k)));kb('vllim','lim',lo2);kb('vhlim','lim',hi2);cap('ramp','ramp');
+ kb('cduty','grn',k=>k.px(8,1,'0 4 5|4 0 11|4 1|4 2|4 3|14 1|14 2|14 3|14 4 5',INK).px(8,7,'0 5 5|4 0 3|4 1|4 2|4 3|4 4|6 1|6 2|6 3|6 4|6 5 3|8 0 3|8 1|8 2|8 3|8 4|10 1|10 2|10 3|10 4|10 5 3|12 0 3|12 1|12 2|12 3|12 4|14 1|14 2|14 3|14 4|14 5 5',INK).text(28,6,'c','#fcfc78',1));kb('vduty','grn',k=>k.px(11,2,'4 0|7 0|10 0 5|6 1|14 1|5 2|12 2|14 2|16 2|4 3|7 3|13 3 3|14 4|4 5 3|8 5 3|12 5 3|4 6|6 6|8 6|10 6|12 6|14 6|4 7|6 7|8 7|10 7|12 7|14 7|4 8|6 8|8 8|10 8|12 8|14 8|4 9|6 9|8 9|10 9|12 9|14 9|0 10 5|6 10 3|10 10 3|14 10 6',INK));const p2=(a,b,e,f)=>k=>[[2,a,b],[8,e,f]].forEach(([y,a,b])=>k.px(8,y,`0 4 ${a+1}|${a} 0 ${b-a+1}|${a} 1|${a} 2|${a} 3|${b} 1|${b} 2|${b} 3|${b} 4 ${23-b}`,INK));kb('dom','grn',p2(3,19,12,19));kb('dob','grn',p2(3,11,3,19));kb('maxon','grn',k=>k.px(9,2,'0 4 6|5 3|5 2|5 1|5 0 17',INK).px(9,8,'0 4 6|5 0 7|5 1|5 2|5 3|11 1|11 2|11 3|11 4 11',INK));kb('minonoff','grn',k=>k.mid(0,41,2,'MIN',INK,1).mid(0,41,8,'ON/OFF',INK,1));cap('latch','latch');cap('toggle','toggle');kb('lead','grn',k=>k.mid(0,41,2,'LEAD/',INK,1).mid(0,41,8,'STANDBY',INK,1));
+ const sq=(k,s,...at)=>{k.text(5,s,'sw',INK);for(const [x,y]of at)k.rect(x,y,3,3,INK);return k;};kb('swvar','sw',k=>sq(k,4,[21,9],[28,9],[28,3]).dot(16,10,19,INK).text(22,2,'c','#fcfc78',1));kb('swcon','sw',k=>sq(k,4,[21,9],[28,9],[28,3]).dot(16,10,6,INK).dot(30,10,6,INK).rect(29,2,1,8,INK).text(22,2,'c','#fcfc78',1));kb('sw2','sw',k=>sq(k,4,[21,9],[28,9],[28,2]).dot(18,3,12,INK).dot(17,10,6,INK).dot(29,10,8,INK).rect(29,1,1,9,INK));
+ const locks=b=>k=>{for(const x of [3,28])b?k.dot(x,7,10,'#fcfcfc').px(x,7,'1 0 2|5 0 2',INK):bar(k,x,7,INK,9);return k.px(13,2,'4 0 3|3 1|7 1|2 2|8 2|2 3|8 3|0 4 11|0 5|10 5|0 6|2 6 7|10 6|0 7|10 7|0 8|2 8 7|10 8|0 9|10 9|0 10 11','#181818');};kb('block','grey',locks(1));kb('alock','grey',locks(0));
+ for(const [t,s]of [['and2','and'],['and3','and3'],['and4','and4'],['and5','and5'],['or2','or'],['or3','or3'],['or4','or4'],['or5','or5'],['xor','xor'],['not','not']])kb(t,'log',chipText(s,AQUA));
+ for(const [t,s]of [['addc','+'],['subc','-'],['mulc','×'],['divc','÷'],['modc','mod']])withC(t,s,s==='mod'?6:17);for(const [t,s]of [['add2','+'],['add3','+3'],['add4','+4'],['sub','-'],['mul','×'],['div','÷'],['mod','mod'],['avg','avg'],['neg','chs'],['abs','abs'],['sin','sin'],['cos','cos'],['tan','tan'],['ln','ln'],['log','log'],['round','round'],['trunc','trunc']])cap(t,s);
+ kb('exp','math',k=>k.text(14,6,'x',INK).text(21,1,'y',INK));kb('sqrt','math',k=>k.px(15,3,'5 0 7|5 1|5 2|5 3|5 4|4 5 2|2 4|3 5|0 5 2|4 6|4 7',INK));kb('integ','math',k=>k.px(17,2,'4 0 2|3 1|6 1|3 2|3 3|3 4|3 5|3 6|3 7|0 8|3 8|1 9 2',INK));
+ kb('proof','tan',chipText('Proof','#540000'));kb('counter','lin',chipText('count',YEL));kp('text','con',chipText('Text','#d0d0d0'));kp('version','con',chipText('Ver','#d0d0d0'));kb('sun','sun',k=>k.mid(0,41,2,'SUNRISE',INK,1).mid(0,41,8,'SUNSET',INK,1));kb('ocl','grey',chipText('ocl','#780000'));
+ kp('cia','port',k=>therm(k.text(6,4,'AI','#fc8800'),23,1));kp('cib','port',k=>contact(k.text(7,2,'BI','#fc8800'),6,11));kp('coa','port',k=>therm(k.text(26,4,'AO','#fc8800'),18,1));kp('cob','port',k=>contact(k.text(26,2,'BO','#fc8800'),25,11));kb('custom','cust',chipText('Custom','#bc98fc'));
+ // Drawing tools have no box around them.
+ const FREE={wire:k=>k.dot(9,7,23,GREY).rect(8,6,3,3,GREY).rect(30,6,3,3,GREY),label:k=>k.text(6,5,'LABEL',GREY,1).rect(33,6,3,3,GREY),note:k=>k.mid(0,41,4,'Abc','#fcfcfc'),line:k=>k.px(8,3,'0 8 3|3 7 3|6 6 3|9 5 3|12 4 3|15 3 3|18 2 3|21 1 3',GREY),rect:k=>k.rect(9,2,23,1,GREY).rect(9,12,23,1,GREY).rect(9,2,1,11,GREY).rect(31,2,1,11,GREY),ellipse:k=>k.px(9,2,'8 0 7|5 1 3|15 1 3|3 2 2|18 2 2|2 3|20 3|1 4|21 4|1 5|21 5|1 6|21 6|2 7|20 7|3 8 2|18 8 2|5 9 3|15 9 3|8 10 7',GREY)};
+ const tiles={};
+ function tile(t){if(tiles[t])return tiles[t];const k=pen(),f=K[t];if(FREE[t])FREE[t](k);else if(f){if(f[1])pill(k,0,0,41,P[f[0]]);else flat(k,C[f[0]]);f[2](k);}return tiles[t]='<svg class="tile-art" viewBox="0 0 41 15" shape-rendering="crispEdges" fill="none" aria-hidden="true" focusable="false">'+k.out()+'</svg>';}
+ // Words in the tool's lettering, for the palette headings.
+ const words=(s,color,small)=>{const k=pen();k.text(0,0,s,color,small);const w=wide(s,small),h=small?6:9;return `<svg class="words" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}" shape-rendering="crispEdges" fill="none" aria-hidden="true" focusable="false">${k.out()}</svg>`;};
+ // A picture of one microblock by itself, for the Help pages and the Property Editor.
+ function face(type,p={},name){const prog=G.blank(L),d=L.types[type],item=G.add(L,prog,type,0,0,'',p,name||d.name);if(d.label&&!p.text)item.p.text='ZONE';if(M[type]&&M[type][4]===undefined&&!name)item.name='point name';if(d.look==='log')item.name=type==='btrend'?'digital':'analog';if(d.code&&!p.src)item.p.src='TITLE OCL\nAINPUT IN\nAOUTPUT OUT\nOUT = IN';if(d.custom){for(const [t,n]of [['cia','Temp'],['cib','Enable'],['coa','Valve']])G.add(L,prog,t,0,0,item.id,{},n);item.name='Reheat';}return picture(prog,item);}
+ const picture=(prog,at)=>{const item={...at,x:0,y:0},b=box(prog,item),d=L.types[item.t],y=d.figure?-4:3,h=d.figure?Math.abs(b.h)+8:b.h-4,w=Math.abs(b.w)+20,lead=d.figure?'':'<g class="lead" transform="translate(0 .5)">'+Object.values(b.pins).map(q=>`<path class="line ${q.t==='b'?'b':'a'}" d="M${q.x} ${q.y}h${q.side==='l'?-8:8}"/>`).join('')+'</g>';return `<svg class="mini" viewBox="-10 ${y} ${w} ${h}" width="${w*2}" height="${h*2}" aria-hidden="true">${lead}${draw(prog,item,{still:true})}</svg>`;};
+ // The caption of a palette picture, for the search and for screen readers.
+ const CAP={ccn:'Device',cbv:'CBV',cav:'CAV',cbp:'CBP',cap:'CAP',calarm:'CALARM',csched:'occ',cschedo:'ovr+ occ',ccnspc:'Spt CCNSPC',csp:'Spt C',ctext:'CText',setpoint:'Spt B',spopt:'Spt opt',setcolor:'SET',setcolorif:'SET colors',ifcolor:'IF colors',timeclock:'occ clock',msclock:'MSV clock',zonec:'Zone',pidda:'Pid da',pidra:'Pid ra',pid:'BACPid',lin:'RATIO C',linv:'RATIO',btrend:'--- Trend',atrend:'Trend',btrig:'--- Trend trigger',atrig:'Trend trigger',runmon:'Rtim',runacc:'run time',a2d:'if ≠0',d2a:'ON=1 OFF=0',cduty:'duty c',vduty:'% duty',minonoff:'MIN ON/OFF',lead:'LEAD/STANDBY',swvar:'sw c',swcon:'sw c',sw2:'sw',block:'lock',alock:'lock',sun:'SUNRISE SUNSET',ocl:'ocl',counter:'count',proof:'Proof',version:'Ver',note:'Abc',label:'LABEL',cia:'AI',cib:'BI',coa:'AO',cob:'BO',airflow:'AirFlw',airpd:'AirPD',bypass:'Bypass',rsf:'RS-F',atot:'Tot',aavg:'Avg',amin:'Min',amax:'Max',sysvar:'SysVar',sysstat:'SysSta',coll:'COLL',prov:'PROV',binder:'S BND'},chip=t=>CAP[t]||L.types[t].tag||L.types[t].name;
+ return {box,draw,paths,joints,legs,line,spot,face,picture,tile,words,chip,title,mm,hm,num,fit,esc};
 })();
