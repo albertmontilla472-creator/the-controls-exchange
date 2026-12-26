@@ -133,9 +133,10 @@ The app script builds the folder tree from the data at load time (`addFolder(...
 - `Niagara N4` → `Niagara Network` (`niagara-n4-network`, edition 5.51, after Videos & collections and Documentation): every N4 resource with topic `Niagara Network` (JACE-to-Supervisor connections), videos first, then guides. The auto topic folder for that topic under the Niagara station tool is skipped so it appears once. Search label "Niagara Network: JACE to Supervisor"; the search normalizer joins "Niagara network" and "NiagaraNetwork".
 - `General BAS Learning` → `BAS advanced` (track `bas`, tool `General BAS learning`, newest `publishedAt` first) and `BAS fundamentals` (tool `BAS fundamentals`).
 - `Controls Standard` (folder id `controls-standard`, edition 5.58) sits directly below `General BAS Learning` under Config, as its own folder (Albert: "Below General learning"). It holds the `ASHRAE` folder (folder id `general-bas-ashrae` kept from edition 5.57 so links and notes still work; track `bas`, tool `ASHRAE standards and guidelines`, in id order: Guideline 36 videos, then other standards, then documents). Uses ASHRAE’s official logo (`icons/creator-ashrae.png`). Only free explainers and public documents; ASHRAE’s standards and guidelines themselves are paid and never linked. Search maps Guideline 36, Standard 36, GL36 and G 36 to `g36`.
-- Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
+- Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation, Program Simulators (edition 5.69, counts its simulators) (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
 - Topic folders Wall modules, Backup / restore and Software modules have their own icons (`wall-module`, `backup`, `software`); brand subfolders keep their owner's mark.
 - `Programming` → one folder per `programming[]` path (six since 5.46; `Niagara Program Objects` sits directly below kitControl at Albert’s request and uses the Niagara mark).
+- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
 - `Files` → Documentation, Recommended resources, Software & worksheets. `History` → Controls news, Release watch, Sources & updates.
 
 So a new `tool` or `topic` value creates a new folder. Reuse existing values unless a new folder is intended. Folder icons come from `nodeIcon` (topic → tool → keyword fallbacks).
@@ -175,6 +176,7 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `hvac-smarty-pants-explorer-split-v1` | Tree/palette split (legacy name, kept on purpose). |
 | `controls-exchange-theme-v1` | `dark` when the visitor chose Dark mode (edition 5.48); removed when they switch back. Read by the head script on every page. |
 | `controls-exchange-look-v1` | `lucid`, `zebra`, `distech` or `nordomatic` when the visitor chose that look under Tools > Theme… (edition 5.59); removed for Optimizer, the default. Read by the head script on every page. |
+| `controls-exchange-irm-sim-v1` | IRM simulator (edition 5.69): the practice program, the taught program, zone settings, hand-set inputs, exercise step and view. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -221,6 +223,22 @@ One shared pair of functions drives every search box (top "Find by name", folder
 - Every typed word must match (any order). Spelling variants (MSTP, Cipher, Niagara 4 → n4 and so on) live in the normalizer.
 - Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
 - Word forms (Albert, December 11, 2026): a word of four or more letters that doesn't match as typed also tries its base form as a whole word (heating → heat, alarms → alarm, boxes → box, batteries → battery, trending → trend). Short codes such as VAV, IRM, CCT and IO still need an exact word.
+
+## 7d. Program simulators (edition 5.69)
+
+- **One page per simulator**, as close to the maker's tool as possible (Albert). `honeywell-irm-simulator.html` is generated from `tools/codex/simulators/`; never edit the root file by hand. `irm-page.mjs` joins the files into one script under the usual strict CSP. Page URLs and storage keys are permanent.
+- **Files:** `engine.js` (brand-neutral: editing rules, controller, teach differences) · `irm-blocks.js` + `irm-blocks-more.js` (101 blocks, palette order, controller models) · `irm-zone.js` (simulated VAV zone and wiring) · `irm-programs.js` (examples, exercise) · `irm-help.js` (Help pages) · `irm-icons.js`, `irm-route.js`, `irm-panel.js`, `irm-ui.js`, `irm-sim.css`. A new brand reuses `engine.js`, the router and the page pattern with its own block library.
+- **Block behavior follows Honeywell's public guide.** Change a block only against the guide, and keep its Help page true. Where the guide is unclear, the Help page says what was approximated. Wording and drawings are ours; never copy text, images or icons from the maker.
+- **Tests** (run all of them after any change in that folder, together with the site checks):
+
+```bash
+node the-controls-exchange/tools/codex/simulators/test-blocks.mjs
+node the-controls-exchange/tools/codex/simulators/test-programs.mjs
+node the-controls-exchange/tools/codex/simulators/test-ui.js
+```
+
+  `test-ui.js` drives the built page with mouse, keyboard and phone, and adds light and dark accessibility checks when `CONTROLS_EXCHANGE_AXE` is set.
+- **Not simulated:** alarms, Master Sync, Out Save, network points from other devices and the 22 blocks listed in Help as not simulated. Only the VAV models have a practice room; the unitary controller's inputs are set by hand on the I/O tab.
 
 ## 8. Static collection pages
 
