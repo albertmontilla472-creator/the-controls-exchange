@@ -13,7 +13,7 @@
  // ---- State ----
  // Each tab above the wire sheet is a page with its own place, history, zoom and selection. The open page lives in `st` itself.
  const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'],EMPTY={tool:LIB.id,v:1,seq:0,blocks:[],links:[]};
- const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,tool:'sim',tab:'io',help:'',root:'',
+ const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,jar:'blocks',tab:'io',help:'',root:'',
   nav:new Set(['station','stconfig','drivers','network','device','points',ROOT]),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true},diff:{changed:new Set(),removed:0},faults:new Map(),taughtAt:0,changedAt:0,snap:null};
  const bench=new IrmBench.Bench(LIB.curves),ctl=new SimEngine.Controller(LIB,bench),station=new IrmStation.Station(ctl);
  const def=b=>LIB.blocks[b.type],isSheet=id=>LIB.sheets.some(s=>s.id===id),title=id=>id===ROOT?'IRM Program':LIB.sheets.find(s=>s.id===id)?.label||blockOf(st.p,id)?.name||'';
@@ -26,9 +26,9 @@
  // ---- Saved work: this browser only ----
  // Opening the page writes nothing: `ready` turns on after the start, `used` with the visitor's first change.
  let saveTimer=0,storage=true,ready=false,used=false;
- const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tool:st.tool,tab:st.tab,panes:st.panes}});};
+ const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,panes:st.panes}});};
  function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
- function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tool='sim';st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
+ function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
 
  // ---- Changing the program ----
@@ -84,7 +84,7 @@
  }
  const VALUE=/^Bacnet(Numeric|Boolean|Enum)Value$/;
  async function learn(){
-  if(!ctl.program.blocks.length){toast('The controller has no program yet. Teach one first.',true);return;}
+  if(!ctl.program.blocks.length){toast('The controller has no program yet. Right-click IRM Program and choose Actions, Teach To Controller.',true);return;}
   if(!inSync()&&!await dialog({title:'Learn From Controller',body:[h('p',{},'This replaces the program on your screen with the one in the controller. You can undo it.')],buttons:[['Learn',true],['Cancel',false]]}))return;
   edit(p=>{const running=clone(ctl.program);p.model=running.model;p.blocks=running.blocks;p.links=running.links;p.seq=Math.max(p.seq,running.seq||0);});toast('Program learned from the controller.');
  }
@@ -164,11 +164,11 @@
 
  const toSearch=()=>{$('find').focus();$('find').select();};
  const mainMenus={
-  File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',{head:'Examples'},...IrmPrograms.examples.map(x=>({label:x.label,run:()=>openExample(x)})),'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
+  File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
   Edit:()=>[{label:'Undo',icon:'undo',key:'Ctrl+Z',off:!st.past.length,run:undo},{label:'Redo',icon:'redo',key:'Ctrl+Y',off:!st.next.length,run:redo},'-',...editItems(),'-',{label:'Select All',key:'Ctrl+A',off:st.view!=='sheet'||!!shut(st.sheet),run:selectAll}],
   Search:()=>[{label:'Find A Block Or Help Page',icon:'search',key:'Ctrl+F',run:toSearch}],
-  Tools:()=>[{label:'Teach To Controller',icon:'teach',key:'Ctrl+T',off:inSync(),run:()=>teach()},{label:'Teach Full Application To Controller',run:()=>teach(true)},{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
-  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator And BACnet Points'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
+  Tools:()=>[{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
+  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
   'Wire Sheet':()=>[{label:'Zoom In',icon:'zoomin',key:'Ctrl++',run:()=>setZoom(st.zoom*1.2)},{label:'Zoom Out',icon:'zoomout',key:'Ctrl+-',run:()=>setZoom(st.zoom/1.2)},{label:'Reset Zoom',icon:'zoom',key:'Ctrl+0',run:()=>setZoom(1)},{label:'Fit To Window',run:fit},'-',{label:'Delete Links',icon:'unlink',off:!canUnlink(),run:unlink},{label:'Reorder…',off:!ordered(st.sheet).length,run:()=>reorderDialog(st.sheet)}],
   Manager:()=>IrmViews.managerTools().map(t=>({label:t.label,icon:t.icon,off:!t.on,run:t.run})),
   Help:()=>[...IrmHelp.topics.map(([id,label])=>({label,run:()=>openHelp('#'+id)})),{label:'All Blocks',icon:'help',key:'F1',run:()=>openHelp('')},'-',{label:'Honeywell’s Block Guide (PDF)',run:()=>window.open(IrmHelp.url,'_blank','noopener')},{label:'Back To The Controls Exchange',run:()=>{location.href='./';}}]
@@ -193,8 +193,8 @@
   for(const b of document.querySelectorAll('[data-pane-go]'))on(b,'click',()=>phone(b.dataset.paneGo));
   for(const [id,side]of [['split-left','--left'],['split-right','--right']])splitter($(id),side);
   splitter($('split-nav'),'--nav',true);
-  on($('theme'),'click',toggleTheme);on($('teach'),'click',()=>teach());on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
-  on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
+  on($('theme'),'click',toggleTheme);on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
+  on($('palette-pick'),'change',e=>{showJar(e.target.value);save();});on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
   on($('view'),'click',e=>{const n=node(here());below(e,entries(IrmMenus.VIEWS[n.kind]||IrmMenus.VIEWS.plain,abilities(n)));});on($('close-tab'),'click',()=>closePage(st.page));
   for(const t of $('tabs').children)on(t,'click',()=>showTab(t.dataset.tab));
   for(const list of ['tabs','pages'])on($(list),'keydown',e=>{const all=[...$(list).children],k=all.indexOf(document.activeElement);if(k>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const to=(k+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[to].click();$(list).children[to].focus();}});
@@ -250,7 +250,7 @@
  }
 
  // ---- Every object of the station: what it is, where it sits and what is under it ----
- const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','check',ROOT,'manager']};
+ const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','manager',ROOT,'manager']};
  function node(id){
   if(!id)return null;const f=Object.hasOwn(FIXED,id)&&FIXED[id];if(f)return {id,kind:f[3],label:f[0]||device(),art:()=>icon(f[1]),up:f[2]};
   const d=IrmMenus.DEVICE.find(o=>o.id===id);if(d)return {id,kind:id==='points'?'points':'note',label:d.label,art:()=>icon(d.icon),up:'device',tip:d.type};
@@ -310,7 +310,7 @@
  const entries=(names,can)=>names.map(name=>{if(name==='-')return name;const a=can[name];return {label:a?.label||name,key:IrmMenus.KEYS[name],off:!a||a.off,tip:a?a.tip:'Not simulated',run:a?.run,checked:a?.checked};});
  function nodeMenu(id,x,y,back,{tree=false,at=null}={}){
   const n=node(id);if(!n)return;const {kind,b,p}=n,many=!tree&&!!b&&st.sel.size>1&&st.sel.has(id),can=abilities(n,{many,at,tree}),list=(names)=>entries(names,can),actions=p&&kind==='point'?IrmViews.actions(p):b&&!many?actionItems(b):IrmMenus.ACTIONS[kind]&&!b?list(IrmMenus.ACTIONS[kind]):[];
-  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
+  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first: right-click IRM Program, Actions, Teach To Controller.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
   for(const g of tree?IrmMenus.REST:IrmMenus.REST.slice(0,-1))items.push('-',...list(g));
   if(b&&kind!=='folder'&&kind!=='text'&&!many)items.push('-',{label:'Pin Slots…',run:()=>slotsDialog(b)});
   if(b&&kind!=='text'&&!many)items.push({label:'Annotation…',run:()=>annotate(b)});if(kind==='text')items.push('-',{label:'Edit Text…',run:()=>editText(b)});
@@ -354,6 +354,7 @@
  }
  const ONBOARD='Onboard IO Package';
  function renderPalette(){
+  $('palette-pick').value=st.jar;if(st.jar==='presets'){fillTree($('palette-tree'),IrmPrograms.presets.map(programRow));return;}
   const list=[{type:'IrmFolder'},{type:'IrmWsTextBlock'}].map(({type})=>paletteRow(type,0)),turn=key=>()=>{if(st.pal.has(key))st.pal.delete(key);else st.pal.add(key);renderPalette();};
   const group=(key,label,level,art='category')=>{list.push(treeRow({level,label,art:icon(art),open:st.pal.has(key),twist:turn(key),run:turn(key),data:{'data-key':'cat-'+key}}));return st.pal.has(key);};
   for(const [cat,types]of LIB.palette){if(!types||!group(cat,cat,0))continue;for(const t of types)list.push(paletteRow(t,1));
@@ -370,8 +371,16 @@
   const type='preset:'+q.id,row=treeRow({level,label:q.label,art:icon('onboard'),title:'The '+IrmModels.of(q.model).about+' of this controller. Drag it onto On board IO.',data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To On board IO',run:()=>addPreset(q.id)},{label:'Help',icon:'help',run:()=>openHelp('#controller')}],r)});
   on(row,'dblclick',()=>addPreset(q.id));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label+' to On board IO',()=>addPreset(q.id)));return row;
  }
+ // A preset program is an IrmFolder with everything in it. It goes under Periodic program, or anywhere another folder can.
+ function programRow(q){
+  const type='program:'+q.id,row=treeRow({level:0,label:q.label,art:icon('folder'),title:q.about,data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)},{label:'Help',icon:'help',run:()=>openHelp('#presets')}],r)});
+  on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label,()=>dropFromKeyboard(type)));return row;
+ }
+ function showJar(jar){st.jar=jar;$('palette-tree').scrollTop=0;renderPalette();}
+ function openPrograms(id){showJar('presets');if(!st.panes.palette){st.panes.palette=true;layoutPanes();}if(small())phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.type==='program:'+id);row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});save();}
  // Open the palette at one of its folders or blocks.
  function openPalette(key,type){
+  st.jar='blocks';
   const at=type?LIB.palette.find(([,types])=>types?.includes(type))?.[0]:'';for(const k of [at,...(key===ONBOARD?['PhysicalPoints',ONBOARD,IrmModels.presetFor(st.p.model)?.group]:[key])])if(k)st.pal.add(k);
   if(!st.panes.palette){st.panes.palette=true;layoutPanes();}renderPalette();if(small()&&!type)phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.key===(type?'p-'+type:'cat-'+key));row?.scrollIntoView({block:type?'nearest':'start'});if(!type)row?.focus({preventScroll:true});
  }
@@ -383,23 +392,27 @@
  function dragFromPalette(e,type,row){
   if(e.button||e.pointerType==='touch'||e.target.closest('.add'))return;const x0=e.clientX,y0=e.clientY,preset=type.startsWith('preset:')&&type.slice(7);let ghost=null;
   const onSheet=x=>{const r=$('scroll').getBoundingClientRect();return st.view==='sheet'&&x.clientX>r.left&&x.clientX<r.right&&x.clientY>r.top&&x.clientY<r.bottom;};
-  // A preset can be dropped on the On board IO sheet, on IRM Program, or on those rows of the tree.
-  const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key):onSheet(x)&&!shut(st.sheet);
+  // A preset can be dropped on the On board IO sheet, on IRM Program, or on those rows of the tree. Everything else goes on the open sheet or a folder of the tree.
+  const under=x=>document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key,target=x=>{if(onSheet(x))return st.sheet;const id=under(x);return id&&(id===ROOT||['sheet','folder'].includes(node(id)?.kind))?id:'';};
+  const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(under(x)):!!target(x)&&!refused(type,target(x));
   const move=x=>{if(!ghost&&Math.hypot(x.clientX-x0,x.clientY-y0)>5){ghost=h('div',{class:'ghost'},h('b',{},row.querySelector('.name').textContent));document.body.append(ghost);document.body.classList.add('dragging');}if(ghost){ghost.style.left=x.clientX+8+'px';ghost.style.top=x.clientY+8+'px';ghost.classList.toggle('ok',over(x));}};
-  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}if(onSheet(x)){const [cx,cy]=point(x);add(type,Math.floor(cx/G)*G,Math.floor(cy/G)*G);}};
+  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}const to=target(x);if(!to)return;const at=onSheet(x)?point(x).map(v=>Math.floor(v/G)*G):freeSpot(type,to);if(type.startsWith('program:'))addProgram(type.slice(8),...at,to);else add(type,...at,to);};
   const off=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);};
   on(window,'pointermove',move);on(window,'pointerup',end);on(window,'pointercancel',end);row.focus({preventScroll:true});e.preventDefault();
  }
- const tall=type=>6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
+ // Why this block or preset program can't go on a sheet, or nothing.
+ const refused=(type,sheet)=>shut(sheet)||(type.startsWith('program:')?SimEngine.placement(LIB,st.p,'And',sheet)||SimEngine.placement(LIB,st.p,'IrmFolder',sheet):SimEngine.placement(LIB,st.p,type,sheet));
+ const tall=type=>type.startsWith('program:')?6+IrmPrograms.presets.find(q=>'program:'+q.id===type).slots:6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
  // The first free place in view, or below everything on a sheet that isn't open.
  function freeSpot(type,sheet){
-  if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+tall(b.type)*G)):2*G];}
+  if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+(5+SimEngine.rows(LIB,st.p,b).length)*G)):2*G];}
   const s=$('scroll'),z=st.zoom;let x=Math.ceil(s.scrollLeft/z/G+2)*G,y=Math.ceil(s.scrollTop/z/G+2)*G;const x0=x,right=Math.max(x0+W,(s.scrollLeft+s.clientWidth)/z-W-30);
   const free=()=>![...geo.values()].some(g=>x<g.x+g.w+30&&x+W+30>g.x&&y<g.y+g.h+15&&y+tall(type)*G>g.y);
-  for(let k=0;k<400&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}return [x,y];
+  for(let k=0;k<9999&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}return [x,y];
  }
  function dropFromKeyboard(type){
   if(type.startsWith('preset:')){addPreset(type.slice(7));return;}
+  if(type.startsWith('program:')){const to=st.view==='sheet'&&!refused(type,st.sheet)?st.sheet:'periodic';addProgram(type.slice(8),...freeSpot(type,to),to);return;}
   if(st.view!=='sheet')show_(st.sheet);if(st.view!=='sheet')return;add(type,...freeSpot(type,st.sheet));
  }
  async function add(type,x,y,sheet=st.sheet){
@@ -413,6 +426,12 @@
   edit(p=>{pick(SimEngine.addBlock(LIB,p,type,sheet,x,y,name));st.wire=null;});if(shown)focusBlock([...st.sel][0]);
  }
  async function editText(b){const text=await ask('Text block','Text',get(b,'text'),{max:200,rowsN:3});if(text!==null)edit(p=>{blockOf(p,b.id).params.text=text;});}
+ async function addProgram(id,x,y,sheet){
+  const q=IrmPrograms.presets.find(o=>o.id===id),why=refused('program:'+id,sheet);if(why){toast(why,true);return;}
+  const name=await ask('Name','Name for the '+q.label+' folder',SimEngine.uniqueName(st.p,q.name,sheet));if(!name)return;const shown=st.view==='sheet'&&st.sheet===sheet;let made;
+  if(!edit(p=>{made=IrmPrograms.drop(p,id,sheet,x,y,name);if(p.blocks.length>LIB.maxBlocks)throw Error('This practice controller holds '+LIB.maxBlocks+' blocks.');if(shown)st.sel=new Set([made.id]);else grow(made.id);st.wire=null;}))return;
+  if(shown&&small())phone('sheet');if(shown)focusBlock(made.id);toast(name+' added to '+title(sheet)+'.');
+ }
  // Put an Onboard IO preset on On board IO, the way it is done in the field: controller model first, then its preset.
  async function addPreset(id){
   const q=IrmModels.presets.find(o=>o.id===id),m=IrmModels.of(st.p.model),fits=q.fits(m.id);let mode='replace';
@@ -565,13 +584,19 @@
  }
  const put=(el,at)=>{el.style.left=at.x+'px';el.style.top=at.y+'px';};
  const focusBlock=id=>[...$('blocks').children].find(e=>e.dataset.id===id)?.focus({preventScroll:true});
- // The canvas is as big as the blocks plus some room, and never smaller than the window.
+ // The canvas is as big as the blocks plus some room, and never smaller than the window. Whether a scroll bar is needed
+ // follows from the size of the window alone. If it depended on the bars, they could turn each other on and off forever.
  let size=[900,600];
  function layout(){
-  if(st.view!=='sheet')return;const s=$('scroll'),z=st.zoom;let w=600,hh=400;for(const g of geo.values()){w=Math.max(w,g.x+g.w+240);hh=Math.max(hh,g.y+g.h+240);}
-  size=[Math.max(w,Math.ceil(s.clientWidth/z)),Math.max(hh,Math.ceil(s.clientHeight/z))];const c=$('canvas');c.style.width=size[0]+'px';c.style.height=size[1]+'px';c.style.transform='scale('+z+')';
-  $('sizer').style.width=size[0]*z+'px';$('sizer').style.height=size[1]*z+'px';$('wires').setAttribute('viewBox','0 0 '+size.join(' '));$('wires').setAttribute('width',size[0]);$('wires').setAttribute('height',size[1]);overview();
+  if(st.view!=='sheet')return;const s=$('scroll'),z=st.zoom,view=s.getBoundingClientRect(),W0=Math.floor(view.width),H0=Math.floor(view.height);if(!W0||!H0)return;
+  let w=0,hh=0;for(const g of geo.values()){w=Math.max(w,g.x+g.w+240);hh=Math.max(hh,g.y+g.h+240);}w=Math.ceil(w*z);hh=Math.ceil(hh*z);
+  const bar=barSize();let down=hh>H0;const across=w>W0-(down?bar:0);down=down||hh>H0-(across?bar:0);
+  const room=[Math.max(w,W0-(down?bar:0)),Math.max(hh,H0-(across?bar:0))];size=room.map(v=>Math.ceil(v/z));
+  s.style.overflowX=across?'scroll':'hidden';s.style.overflowY=down?'scroll':'hidden';$('sizer').style.width=room[0]+'px';$('sizer').style.height=room[1]+'px';
+  const c=$('canvas');c.style.width=size[0]+'px';c.style.height=size[1]+'px';c.style.transform='scale('+z+')';$('wires').setAttribute('viewBox','0 0 '+size.join(' '));$('wires').setAttribute('width',size[0]);$('wires').setAttribute('height',size[1]);overview();
  }
+ // How wide this browser draws a scroll bar: 0 on a phone.
+ function barSize(){if(barSize.px===undefined){const b=h('div',{class:'bar-test'});document.body.append(b);barSize.px=b.offsetWidth-b.clientWidth;b.remove();}return barSize.px;}
  const spot=(e,side)=>{const g=geo.get(e.host);return [side==='out'?g.x+g.w:g.x,g.y+30+e.k*G+G/2];};
  function collect(){
   wires=[];const knobs=[];
@@ -651,7 +676,7 @@
   });
   on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!shut(st.sheet)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
   on($('overview'),'pointerdown',e=>{const svg=$('overview').firstElementChild,to=x=>{const r=svg.getBoundingClientRect();s.scrollLeft=(x.clientX-r.left)/r.width*size[0]*st.zoom-s.clientWidth/2;s.scrollTop=(x.clientY-r.top)/r.height*size[1]*st.zoom-s.clientHeight/2;};e.preventDefault();to(e);track(e,to);});
-  new ResizeObserver(()=>layout()).observe(s);
+  new ResizeObserver(()=>layout()).observe($('sheet-view'));
  }
  function pickOne(id){st.sel=new Set([id]);st.wire=null;paint();}
  function track(e,move,end=()=>{}){const m=x=>{if(x.pointerId===e.pointerId)move(x);},u=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',m);removeEventListener('pointerup',u);removeEventListener('pointercancel',u);end(x,x.type==='pointercancel');};on(window,'pointermove',m);on(window,'pointerup',u);on(window,'pointercancel',u);}
@@ -687,7 +712,6 @@
  // ---- Files ----
  function saveCopy(){const blob=new Blob([JSON.stringify(st.p,null,1)],{type:'application/json'}),a=h('a',{href:URL.createObjectURL(blob),download:(st.p.title.replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'irm-program')+'.irm-sim.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved as '+a.download);}
  async function openFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast(LIB.messages.badFile,true);return;}let program;try{program=SimEngine.sanitize(LIB,JSON.parse(await f.text()));}catch{toast(LIB.messages.badFile,true);return;}replace('Open A Copy',()=>{open(program);toast(program.title+' opened. Teach it to run it.');});}
- function openExample(x){replace(x.label,()=>{const p=x.make();open(p,{taught:clone(p)});bench.load(x.hand);for(let k=0;k<120;k++)ctl.step();st.taughtAt=ctl.clock;st.tool='sim';st.tab='io';render();toast(x.label+' is taught and running. Change its inputs on the I/O tab.');});}
 
  // ---- Quick search: blocks in the program, palette blocks and help pages ----
  const plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -696,6 +720,7 @@
   for(const b of st.p.blocks)if(!def(b).textBlock&&plain(b.name).includes(q))hits.push([plain(b.name)===q?-1:plain(b.name).startsWith(q)?0:2,blockIcon(b),b.name,title(b.sheet),()=>show_(b.sheet,b.id)]);
   for(const id of ['manager','device',ROOT,...LIB.sheets.map(s=>s.id),...IrmMenus.DEVICE.map(d=>d.id),...points().map(p=>p.id)]){const n=node(id);if(plain(n.label).includes(q))hits.push([plain(n.label)===q?-0.8:plain(n.label).startsWith(q)?0.5:2.5,n.art(),n.label,n.p?'Points':'Nav tree',()=>openNode(n)]);}
   for(const m of IrmModels.presets)if(plain(m.label+' preset points').includes(q)||plain(m.model).includes(q))hits.push([2.8,icon('onboard'),m.label,'Palette',()=>openPalette(ONBOARD)]);
+  for(const m of IrmPrograms.presets)if(plain(m.label).includes(q)||plain('preset programs '+m.about).includes(q))hits.push([plain(m.label).startsWith(q)?-0.6:plain(m.label).includes(q)?1.5:3.5,icon('folder'),m.label,'Preset Programs',()=>openPrograms(m.id)]);
   for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon('folder'):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)openPalette(cat,t);openHelp(t);}]);}
   for(const [id,label,text]of IrmHelp.topics)if(plain(label+text.join(' ')).includes(q))hits.push([4,icon('help'),label,'Help',()=>openHelp('#'+id)]);
   hits.sort((a,b)=>a[0]-b[0]);box.replaceChildren(...(hits.length?hits.slice(0,12).map((x,k)=>h('button',{type:'button',role:'option','aria-selected':String(!k),class:k?'':'on',onclick:()=>{box.hidden=true;$('find').value='';x[4]();}},x[1],h('span',{},x[2]),h('span',{class:'dim'},x[3]))):[h('p',{class:'dim'},'Nothing found. Try a block name such as Pid or TimeDelay.')]));box.hidden=false;
@@ -708,8 +733,8 @@
   if(e.key==='F1'){e.preventDefault();const b=selected()[0]||(st.view==='prop'&&blockOf(st.p,st.focus));openHelp(b?b.type:'');return;}
   if(mod&&k==='f'){e.preventDefault();$('find').focus();return;}if(mod&&k==='s'){e.preventDefault();if(IrmViews.dirty())IrmViews.save();else saveCopy();return;}
   if(typing)return;
-  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,t:()=>teach(),'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
-  if(run&&(st.view==='sheet'||['z','y','t'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
+  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
+  if(run&&(st.view==='sheet'||['z','y'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
  });
 
  // ---- Drawing the page ----
@@ -717,7 +742,7 @@
  function status(){
   const n=st.diff.changed.size,m=st.diff.removed,box=$('state'),none=!ctl.program.blocks.length&&inSync(),text=!ctl.program.blocks.length?'No program in the controller yet':inSync()?'Device online, In Sync':'Out Of Sync: '+[n?plural(n,'block')+' changed':'',m?plural(m,'block')+' deleted':''].filter(Boolean).join(', ');
   if(box.dataset.text!==text+inSync()){box.dataset.text=text+inSync();box.replaceChildren(none?'':inSync()?icon('check'):warn('sync'),text);box.className=none?'none':inSync()?'good':'out';}
-  $('teach').disabled=inSync();$('teach-mode').value=st.p.teach||'demand';$('saved').textContent=storage?used?'Saved in this browser':'':'This browser blocks saving. Use File, Save A Copy.';$('program-name').textContent=st.p.title;
+  $('teach-mode').value=st.p.teach||'demand';$('saved').textContent=storage?used?'Saved in this browser':'':'This browser blocks saving. Use File, Save A Copy.';$('program-name').textContent=st.p.title;
  }
  const VIEW={sheet:'Irm Wiresheet',points:'Hon Bacnet Point Manager',terminals:'Terminal Assignment View',prop:'AX Property Sheet',note:'AX Property Sheet'};
  function locator(){
@@ -729,17 +754,10 @@
    on(b,'contextmenu',e=>{e.preventDefault();menu(e.clientX,e.clientY,pageItems(k),b);});on(b,'mousedown',e=>{if(e.button===1)e.preventDefault();});on(b,'auxclick',e=>{if(e.button===1)closePage(k);});return b;}));
   $('close-tab').hidden=st.pages.length<2;$('pages').children[st.page].scrollIntoView({block:'nearest',inline:'nearest'});
  }
- function emptySheet(){
-  const box=$('empty'),io=st.sheet==='io',q=IrmModels.presetFor(st.p.model),button=(label,run,main)=>h('button',{type:'button',class:main?'main':null,onclick:run},label);
-  box.hidden=!!shut(st.sheet)||sheetBlocks(st.sheet).length>0;if(box.hidden)return;
-  box.replaceChildren(...(io?[h('p',{},'On board IO is empty. Drag '+(q?q.label:'an Onboard IO preset')+' here from PhysicalPoints in the palette, or pick another controller in Control Manager.'),h('div',{class:'buttons'},q?button('Add '+q.label,()=>addPreset(q.id),true):null,button('Control Manager',()=>visit('prop','manager')))]
-   :!st.p.blocks.length?[h('p',{},'New program for '+st.p.model+'. Drag blocks here from the palette, or open an example that is ready to run.'),h('div',{class:'buttons'},IrmPrograms.examples.map(x=>button(x.label,()=>openExample(x))))]
-   :[h('p',{},'This sheet is empty. Drag a block here from the palette, or select one there and press Enter.')]));
- }
  function render(){
   const flat=st.view!=='sheet';$('sheet-view').hidden=flat;$('prop').hidden=!flat;$('sheet-tab').textContent=!flat?'Wire Sheet':st.view==='prop'||st.view==='note'?'Property Sheet':st.view==='points'?'Bacnet Point Manager':'Terminal Assignment';
   for(const [name,view]of [['Wire Sheet','sheet'],['Manager','points']])$('menubar').querySelector('[data-menu="'+name+'"]').hidden=st.view!==view;
-  drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}emptySheet();}
+  drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}}
   tools_();status();IrmPanel.render();
  }
  const refresh=()=>{if(st.view!=='sheet'&&!IrmViews.dirty())IrmViews.render(true);};
@@ -754,7 +772,7 @@
   if(st.view==='sheet')values();else IrmViews.tick();IrmPanel.live();
  }
 
- const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tool='sim';st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
+ const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
  const shared={st,ctl,bench,station,LIB,h,$,icon,badge,get,params,def,edit,inSync,openHelp,toggleRun,setClock,tick:()=>tick(true),save,show:show_,visit,clockText,stamp,duration,blockIcon,toast,dialog,ask,device,openPalette,menuOf:(id,x,y)=>nodeMenu(id,x,y,null,{tree:true}),removePoints,actions:p=>IrmViews.actions(p),valueText:(p,v)=>IrmViews.value(p,v),wrote:(p,text)=>{if(p)IrmViews.wrote(p,text);else{IrmPanel.render();refresh();}}};
  IrmViews.start(shared);IrmPanel.start(shared);
 
@@ -763,7 +781,7 @@
  const old=restore();let opened=false;
  if(old?.program)try{
   const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null,v=old.view||{};
-  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(v.tab==='help')st.tab='help';if(v.tool==='points')st.tool='points';
+  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(['help','points'].includes(v.tab))st.tab=v.tab;if(v.tool==='points')st.tab='points';if(v.jar==='presets')showJar('presets');
   used=true;open(p,{taught,keep:true});st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
   if(old.snap?.program)try{st.snap={program:SimEngine.sanitize(LIB,old.snap.program),at:+old.snap.at||ctl.clock};}catch{}
   // Older saves had one page.

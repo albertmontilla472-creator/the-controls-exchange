@@ -1,4 +1,4 @@
-// The right side of the IRM simulator. The list at its top switches the tool: Simulator (the controller's I/O and the Help pages) or BACnet Points.
+// The right side of the IRM simulator: the controller's I/O, the BACnet points of the station and the Help pages.
 const IrmPanel=(()=>{
  let x,h,$,parts=[],shown='';
  const f=(v,d=1)=>v===null||v===undefined||!Number.isFinite(v)?'--':v.toFixed(d);
@@ -8,15 +8,15 @@ const IrmPanel=(()=>{
   x=ctx;h=x.h;$=x.$;
   $('run').addEventListener('click',x.toggleRun);
   for(const b of $('speeds').children)b.addEventListener('click',()=>{x.st.speed=+b.dataset.speed;x.st.run=true;render();});
-  $('clock').addEventListener('click',x.setClock);$('tool').addEventListener('change',()=>{x.st.tool=$('tool').value;x.save();render();});
+  $('clock').addEventListener('click',x.setClock);
  }
  function render(){
-  const {st}=x,points=st.tool==='points';$('run').replaceChildren(x.icon(st.run?'pause':'run'));$('run').setAttribute('aria-label',st.run?'Pause controller':'Run controller');$('run').title=st.run?'Pause controller':'Run controller';$('tool').value=st.tool;
+  const {st}=x,points=st.tab==='points';$('run').replaceChildren(x.icon(st.run?'pause':'run'));$('run').setAttribute('aria-label',st.run?'Pause controller':'Run controller');$('run').title=st.run?'Pause controller':'Run controller';
   for(const b of $('speeds').children)b.setAttribute('aria-pressed',String(+b.dataset.speed===st.speed));
-  $('tabs').hidden=points;for(const b of $('tabs').children){const on=b.dataset.tab===st.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
-  if(points){$('panel').setAttribute('aria-label','BACnet Points');$('panel').removeAttribute('aria-labelledby');}else{$('panel').removeAttribute('aria-label');$('panel').setAttribute('aria-labelledby','tab-'+st.tab);}
+  for(const b of $('tabs').children){const on=b.dataset.tab===st.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
+  $('panel').setAttribute('aria-labelledby','tab-'+st.tab);
   const key=points?'points:'+JSON.stringify(st.p.points||[])+[...x.ctl.cells.values()].map(c=>c.live?.oos?c.block.id:'').join('')+x.ctl.program.blocks.length:st.tab==='help'?'help:'+st.help:'io:'+JSON.stringify(st.p.blocks.filter(b=>x.def(b).physical).map(b=>[b.id,b.name,b.params]))+st.p.model+x.ctl.program.blocks.length+'.'+x.bench.loads;
-  if(key!==shown){const same=shown.split(':')[0]===key.split(':')[0]&&st.tab!=='help',top=$('panel').scrollTop;shown=key;parts=[];$('panel').replaceChildren(...(points?pointsTool:st.tab==='help'?helpTab:ioTab)());$('panel').scrollTop=same?top:0;}
+  if(key!==shown){const same=shown.split(':')[0]===key.split(':')[0]&&st.tab!=='help',top=$('panel').scrollTop;shown=key;parts=[];$('panel').replaceChildren(...(points?pointsTab:st.tab==='help'?helpTab:ioTab)());$('panel').scrollTop=same?top:0;}
   tick();
  }
 
@@ -53,10 +53,10 @@ const IrmPanel=(()=>{
  }
 
  // ---- BACnet Points: read and write the points you added ----
- function pointsTool(){
+ function pointsTab(){
   const {st,station,ctl}=x,S=IrmStation,list=S.points(st.p).filter(p=>p.object),path=p=>{const names=[];for(let at=p.folder;at;at=S.pointOf(st.p,at)?.folder)names.unshift(S.pointOf(st.p,at)?.name);return names.filter(Boolean).join(' / ');};
   const open=(label,main)=>h('button',{type:'button',class:main?'main':'',onclick:()=>{x.visit('points','');if(main)IrmViews.discover();}},x.icon(main?'discover':'points'),label);
-  if(!list.length)return [h('h2',{},'BACnet Points'),h('p',{},ctl.program.blocks.length?'Discover reads the BACnet objects of the program in '+x.device()+'. Add the ones you want, then read and override them here.':'Teach a program with BACnet objects to '+x.device()+' first. Then Discover finds them.'),h('div',{class:'buttons'},open('Discover',true))];
+  if(!list.length)return [h('h2',{},'BACnet Points'),h('p',{},ctl.program.blocks.length?'Discover reads the BACnet objects of the program in '+x.device()+'. Add the ones you want, then read and override them here.':'The controller has no program yet. Right-click IRM Program and choose Actions, Teach To Controller. Then Discover finds its BACnet objects.'),h('div',{class:'buttons'},open('Discover',true))];
   const card=p=>{
    const act=x.actions(p),by=name=>act.find(a=>a.label===name),button=(label,name=label)=>{const a=by(name);return a?h('button',{type:'button',disabled:!a.run,title:a.tip||null,'aria-label':label+' '+p.name,onclick:()=>a.run()},label):null;};
    const kids=[];if(p.w&&p.t==='b')kids.push(button('Active'),button('Inactive'),button('Auto'));

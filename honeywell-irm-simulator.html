@@ -1,16 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SGH5qYdijlDIDZDKu+enrLc2t5ATZk2zq8zZVaTJrKU=' 'sha256-xbwZDnF/yj/EvfcJjJQ7DyZRXnZIRaUgkk++o8mRGgE='; script-src-attr 'none'; style-src 'sha256-fTnjCAKUgmUTgkTTaurYtdGWYYvxMkySNZ2giHdekiI='; style-src-attr 'none'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; media-src 'none'; font-src 'none'; manifest-src 'none'; upgrade-insecure-requests;"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><meta name="robots" content="index,follow"><title>Honeywell IRM Program Simulator | The Controls Exchange</title><meta name="description" content="Practice Honeywell IRM programming in your browser: 101 function blocks on a wire sheet, every controller model with its Onboard IO, BACnet points you can discover and override, and a Help page for every block. Free and independent."><link rel="canonical" href="https://albertmontilla472-creator.github.io/the-controls-exchange/honeywell-irm-simulator.html"><meta property="og:type" content="website"><meta property="og:site_name" content="The Controls Exchange"><meta property="og:title" content="Honeywell IRM Program Simulator | Free BAS Learning"><meta property="og:description" content="Practice Honeywell IRM programming in your browser: 101 function blocks on a wire sheet, every controller model with its Onboard IO, BACnet points you can discover and override, and a Help page for every block. Free and independent."><meta property="og:url" content="https://albertmontilla472-creator.github.io/the-controls-exchange/honeywell-irm-simulator.html"><meta property="og:image" content="https://albertmontilla472-creator.github.io/the-controls-exchange/controls-exchange-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Controls Exchange, free BAS learning with credited creators"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=5.69"><script>try{var d=document.documentElement,s=localStorage,l=s.getItem('controls-exchange-look-v1');if(s.getItem('controls-exchange-theme-v1')==='dark')d.setAttribute('data-theme','dark');if(/^(lucid|zebra|distech|nordomatic)$/.test(l))d.setAttribute('data-look',l)}catch(e){}</script><style>/* The IRM simulator page: laid out and colored like the maker's tool, drawn by us. Light first, dark at the end of the token list. */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SGH5qYdijlDIDZDKu+enrLc2t5ATZk2zq8zZVaTJrKU=' 'sha256-rz8h4eUjHLSwoQvwdf1cmpZzIyEVpvlzkQTBmvWu2mE='; script-src-attr 'none'; style-src 'sha256-JKgkXGkf4KOwjJP08jPlNN0dyuPreg8NIQvWVXWH4Go='; style-src-attr 'none'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; media-src 'none'; font-src 'none'; manifest-src 'none'; upgrade-insecure-requests;"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><meta name="robots" content="index,follow"><title>Honeywell IRM Program Simulator | The Controls Exchange</title><meta name="description" content="Practice Honeywell IRM programming in your browser: 101 function blocks on a wire sheet, every controller model with its Onboard IO, BACnet points you can discover and override, and a Help page for every block. Free and independent."><link rel="canonical" href="https://albertmontilla472-creator.github.io/the-controls-exchange/honeywell-irm-simulator.html"><meta property="og:type" content="website"><meta property="og:site_name" content="The Controls Exchange"><meta property="og:title" content="Honeywell IRM Program Simulator | Free BAS Learning"><meta property="og:description" content="Practice Honeywell IRM programming in your browser: 101 function blocks on a wire sheet, every controller model with its Onboard IO, BACnet points you can discover and override, and a Help page for every block. Free and independent."><meta property="og:url" content="https://albertmontilla472-creator.github.io/the-controls-exchange/honeywell-irm-simulator.html"><meta property="og:image" content="https://albertmontilla472-creator.github.io/the-controls-exchange/controls-exchange-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Controls Exchange, free BAS learning with credited creators"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=5.69"><script>try{var d=document.documentElement,s=localStorage,l=s.getItem('controls-exchange-look-v1');if(s.getItem('controls-exchange-theme-v1')==='dark')d.setAttribute('data-theme','dark');if(/^(lucid|zebra|distech|nordomatic)$/.test(l))d.setAttribute('data-look',l)}catch(e){}</script><style>/* The IRM simulator page: laid out and colored like the maker's tool, drawn by us. Light first, dark at the end of the token list. */
 :root{color-scheme:light;--red:#e12f23;--shell:#3a3c40;--tool:#ebebeb;--ink:#333;--dim:#5f6368;--off:#b4b4b4;--loc:#5f656f;--pane:#f9f9f9;--card:#fff;--line:#d5d7da;--field:#fff;--field-line:#a9adb3;--pick:#c2d8ff;--hover:#e8eefb;--focus:#1f6fb5;--link:#1a5fa0;--main:#c92a1f;--good:#1c7a2c;--bad:#c4200f;
- --sheet:#fff;--grid:#e5e5e5;--head:#d1d1d1;--row1:#d0d0e8;--row2:#acacd8;--row-line:#5a5c53;--foot:#ffffcc;--block-ink:#1c1c1c;--edge:#5a5c53;--w1:#b1b1b1;--w2:#4d4d4d;--w3:#7e7e7e;--map:#f5f5ecd9;--seen:#cfe0f3;--map-block:#464646;--glyph:#54575c;--menu:#2f3237;--left:290px;--right:330px;--nav:46%}
+ --sheet:#fff;--grid:#e5e5e5;--head:#d1d1d1;--row1:#d0d0e8;--row2:#acacd8;--row-line:#5a5c53;--foot:#ffffcc;--block-ink:#1c1c1c;--edge:#5a5c53;--w1:#b1b1b1;--w2:#4d4d4d;--w3:#7e7e7e;--map:#f5f5ecd9;--seen:#cfe0f3;--map-block:#464646;--glyph:#54575c;--menu:#2f3237;--k-gold:#d08a00;--k-green:#2f9440;--k-violet:#7d55c7;--k-red:#d23c2c;--k-orange:#e0741a;--k-blue:#2b74c4;--k-teal:#128c9e;--k-steel:#587089;--left:290px;--right:330px;--nav:46%}
 :root[data-theme=dark]{color-scheme:dark;--red:#b9281d;--shell:#141517;--tool:#2b2e32;--ink:#e4e6e8;--dim:#a5abb2;--off:#5d6268;--loc:#3c4149;--pane:#212327;--card:#292c30;--line:#3f434a;--field:#1b1d20;--field-line:#5b6169;--pick:#2f4a73;--hover:#30343b;--focus:#6db1ee;--link:#8cc0f0;--main:#c5342a;--good:#7fce8c;--bad:#ff9384;
- --sheet:#1b1d20;--grid:#292c31;--head:#4b4f56;--row1:#43436a;--row2:#34345a;--row-line:#7d8090;--foot:#4a4828;--block-ink:#f0f1f3;--edge:#8b8e98;--w1:#3a3d42;--w2:#b9bdc4;--w3:#7f848c;--map:#26282cdd;--seen:#35527a;--map-block:#b3b7be;--glyph:#24272b;--menu:#2f3237}
+ --sheet:#1b1d20;--grid:#292c31;--head:#4b4f56;--row1:#43436a;--row2:#34345a;--row-line:#7d8090;--foot:#4a4828;--block-ink:#f0f1f3;--edge:#8b8e98;--w1:#3a3d42;--w2:#b9bdc4;--w3:#7f848c;--map:#26282cdd;--seen:#35527a;--map-block:#b3b7be;--glyph:#24272b;--menu:#2f3237;--k-gold:#f0b429;--k-green:#5cc46c;--k-violet:#b59af0;--k-red:#f2776a;--k-orange:#f59a4c;--k-blue:#6bb0f5;--k-teal:#4cc3d4;--k-steel:#a3b8cc}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0}body{background:var(--shell);color:var(--ink);font:13px/1.4 "Open Sans","Noto Sans","Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default}
 :focus{outline:none}:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .skip{position:absolute;left:8px;top:-60px;z-index:60;background:var(--card);color:var(--link);padding:8px 12px}.skip:focus{top:6px}
-.ic{width:16px;height:16px;flex:none;color:#4a4d51}.ic .p-f{fill:currentColor}.ic .p-w{fill:none;stroke:var(--tool);stroke-width:1.2}.ic .p-s,.ic .p-fs{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.ic .p-fs{fill:var(--tool)}.ic .p-s2{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.ic{width:16px;height:16px;flex:none;color:#4a4d51}.ic .p-f{fill:currentColor}.ic .p-w{fill:none;stroke:var(--tool);stroke-width:1.2}.ic .p-s,.ic .p-fs{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.ic .p-fs{fill:var(--tool)}.ic .p-h{fill:var(--pane)}.ic .k-gold{color:var(--k-gold)}.ic .k-green{color:var(--k-green)}.ic .k-violet{color:var(--k-violet)}.ic .k-red{color:var(--k-red)}.ic .k-orange{color:var(--k-orange)}.ic .k-blue{color:var(--k-blue)}.ic .k-teal{color:var(--k-teal)}.ic .k-steel{color:var(--k-steel)}.ic .p-s2{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 :root[data-theme=dark] .ic{color:#c5c9ce}
-.bd{width:16px;height:16px;flex:none}.bd rect{fill:var(--glyph)}.bd path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.bd-plain path{fill:currentColor;stroke:none}.bd text{fill:#fff;font:700 13px "Open Sans","Segoe UI",Arial,sans-serif}.bd text.two{font-size:9px}.bd-N rect{fill:#b48bd0}.bd-B rect{fill:#4aa35a}.bd-E rect{fill:#dc8c2c}.bd.off{opacity:.45}
+.bd{width:16px;height:16px;flex:none}.bd rect{fill:#2b6cb3}.bd-plain{color:var(--k-blue)}.blk .bd-f rect{fill:var(--glyph)}.blk .bd-plain{color:inherit}.bd path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.bd-plain path{fill:currentColor;stroke:none}.bd text{fill:#fff;font:700 13px "Open Sans","Segoe UI",Arial,sans-serif}.bd text.two{font-size:9px}.bd-N rect{fill:#b48bd0}.bd-B rect{fill:#4aa35a}.bd-E rect{fill:#dc8c2c}.bd.off{opacity:.45}
 .bd-sync .tri{fill:#f7c325;stroke:#8f6a00;stroke-width:1}.bd-fault .tri{fill:#d8321f;stroke:#7c160b;stroke-width:1}.bd-sync .bang{stroke:#3a2c00}.bd-fault .bang{stroke:#fff}
 
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0}
@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}bu
 .split{cursor:col-resize;touch-action:none}.split.flat{cursor:row-resize;height:6px;flex:none}.split:hover,.split:focus-visible{background:var(--focus);outline:0}
 #left,#right,#center{display:flex;flex-direction:column;min-width:0;min-height:0}
 .pane{background:var(--pane);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}#nav-pane{height:var(--nav)}#palette-pane{flex:1}.no-palette #nav-pane{height:auto;flex:1}#right .pane,#center{flex:1}#center{background:var(--card);border-radius:8px;overflow:hidden}
-.pane-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}.pane-head h2{font-size:14px;font-weight:400;margin:0;padding:5px 14px;border-bottom:2px solid #7aa7e0;margin-bottom:-1px;background:var(--card)}.pane-head .tool{width:26px;height:24px;margin-right:6px}.jar{display:flex;align-items:center;gap:6px;margin:6px 10px;border:1px solid var(--field-line);background:var(--field);padding:2px 7px;font-size:12.5px;flex:none}
+.pane-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}.pane-head h2{font-size:14px;font-weight:400;margin:0;padding:5px 14px;border-bottom:2px solid #7aa7e0;margin-bottom:-1px;background:var(--card)}.pane-head .tool{width:26px;height:24px;margin-right:6px}.jar{display:flex;align-items:center;gap:6px;margin:6px 10px;border:1px solid var(--field-line);background:var(--field);padding:0 0 0 7px;font-size:12.5px;flex:none}.jar select{flex:1;min-width:0;height:24px;border:0;background:var(--field)}
 .tree{overflow:auto;flex:1;padding:4px 0 8px;scrollbar-width:thin}.row{display:flex;align-items:center;gap:6px;min-height:23px;padding:0 6px 0 calc(6px + var(--level)*15px);cursor:default;white-space:nowrap;font-size:12.5px;width:max-content;min-width:100%}.row:hover{background:var(--hover)}.row,.doc-tab{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.row.on{background:var(--pick)}.row.dim .name{color:var(--dim)}.row[data-type]{cursor:grab;touch-action:manipulation}.row .bd,.row .ic{width:15px;height:15px}
 .twist{width:12px;height:18px;flex:none;position:relative}.twist::before{content:"";position:absolute;left:3px;top:4.5px;border:4.5px solid transparent;border-left:6px solid var(--dim);border-right:0}.twist.open::before{left:1px;top:7px;border:4.5px solid transparent;border-top:6px solid var(--dim);border-bottom:0}.twist.none::before{display:none}
 .row .add{margin-left:auto;border:1px solid var(--field-line);background:var(--card);width:20px;height:19px;line-height:1;padding:0;opacity:0;border-radius:2px}.row:hover .add,.row:focus .add{opacity:1}
@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}bu
 button.main,.prop-bar button.main,.dlg-bar button.main,#panel button.main:not(.link-to){background:var(--main);border-color:var(--main);color:#fff}button.main:hover:not(:disabled),#panel button.main:not(.link-to):hover,.dlg-bar button.main:hover,.prop-bar button.main:hover:not(:disabled){filter:brightness(1.08);background:var(--main)}button.main .ic{color:#fff}button.main .p-w{stroke:var(--main)}button.main:disabled{background:none;border-color:var(--line);color:var(--off)}button.main:disabled .ic{color:var(--off)}button.main:disabled .p-w{stroke:var(--pane)}
 .view-tab{border-bottom:1px solid var(--line);flex:none}.view-tab span{display:inline-block;padding:3px 14px 4px;font-size:14px;border-bottom:2px solid #7aa7e0;margin-bottom:-1px}
 
-#sheet-view{flex:1;position:relative;min-height:0}#scroll{position:absolute;inset:0;overflow:auto;background:var(--sheet)}#sizer{position:relative;overflow:hidden}
+#sheet-view{flex:1;position:relative;min-height:0}#scroll{position:absolute;inset:0;overflow:auto;background:var(--sheet)}#sizer{position:relative;overflow:hidden}.bar-test{position:absolute;top:-200px;width:80px;height:80px;overflow:scroll}
 #canvas{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/15px 15px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/15px 15px;outline:0}#wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .blk{position:absolute;width:180px;border:1px solid var(--edge);border-radius:4px;font-size:10.5px;line-height:14px;color:var(--block-ink);background:var(--head);user-select:none;-webkit-user-select:none;cursor:default;overflow:hidden}.bh{height:29px;padding:2px 24px 0 4px;position:relative;line-height:12.5px;cursor:move}.bh b,.bh span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bh b{font-weight:700}.bh>svg{position:absolute;right:5px;top:5px;width:18px;height:18px}
 .br{height:15px;display:flex;justify-content:space-between;gap:6px;padding:0 2px 0 3px;background:linear-gradient(90deg,var(--row1),var(--row2));border-top:1px solid var(--row-line);white-space:nowrap}.br .l{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}.br .v{overflow:hidden;text-overflow:clip;min-width:0}.br[data-slot]{cursor:crosshair}.br[data-slot]:hover{filter:brightness(1.07)}.neg .l::after{content:" (not)";font-style:italic}.v.ov{background:#ff62ff;color:#000}.v.oos{background:#6fd5e8;color:#000}
@@ -50,7 +50,6 @@ button.main,.prop-bar button.main,.dlg-bar button.main,#panel button.main:not(.l
 .knob{pointer-events:all;cursor:pointer}.knob .stub{stroke:var(--w2);stroke-width:2;fill:none}.knob rect{fill:#8b8b8b;stroke:#3c3c3c;stroke-width:1}.knob rect.hit{fill:transparent;stroke:none}.knob:hover rect:not(.hit),.knob:focus-visible rect:not(.hit){fill:#e02b1d}.knob:focus-visible{outline:2px solid var(--focus)}
 #rubber{fill:none;stroke:#e02b1d;stroke-width:2.5;stroke-dasharray:6 4}#rubber-layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}#frame{position:absolute;border:1px solid var(--focus);background:#3b82f622;pointer-events:none}
 #overview{position:absolute;right:20px;top:6px;border:1px solid #55585c;background:var(--map);line-height:0;cursor:pointer;touch-action:none}#overview .seen{fill:var(--seen);opacity:.75}#overview .ob{fill:var(--map-block)}#overview .ot{fill:var(--map-block);opacity:.25}#overview .ow{fill:none;stroke:var(--map-block);stroke-width:4;opacity:.5}
-#empty{position:absolute;left:30px;top:34px;max-width:min(400px,86%);color:var(--dim);background:var(--sheet);padding:8px 12px;pointer-events:none}#empty p{margin:0 0 9px}#empty button{pointer-events:auto;color:var(--ink)}#empty button.main{color:#fff}
 .ghost{position:fixed;z-index:50;pointer-events:none;background:var(--head);color:var(--block-ink);border:1px solid var(--edge);border-radius:4px;padding:3px 10px;opacity:.75}.ghost.ok{opacity:1;outline:2px solid #2f8f3e}.dragging,.dragging *{cursor:grabbing!important}
 
 #prop{flex:1;min-height:0;display:flex;flex-direction:column}.prop-body{flex:1;overflow:auto;padding:6px 10px 16px}.pr{display:flex;align-items:center;gap:7px;min-height:27px;padding:1px 4px;border-bottom:1px solid var(--line)}.pr.top{min-height:32px;gap:9px}.pr .tw,.cell .tw{width:14px;height:18px;flex:none;padding:0;border:0;background:none;position:relative}button.tw::before{content:"";position:absolute;left:4px;top:4.5px;border:4.5px solid transparent;border-left:6px solid var(--dim);border-right:0}button.tw[aria-expanded=true]::before{left:2px;top:7px;border:4.5px solid transparent;border-top:6px solid var(--dim);border-bottom:0}.pr>.dash{margin:0 2px}.pl{flex:0 0 min(270px,38%);overflow-wrap:break-word;line-height:1.25}.pv{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center}.grp{cursor:default}.grp:hover{background:var(--hover)}.kids{padding-left:23px;border-bottom:1px solid var(--line)}.kids .pr:last-child{border-bottom:0}.kids .pl{flex-basis:min(247px,36%)}.pr.mem .pv{display:grid;grid-template-columns:minmax(0,270px) auto minmax(96px,1fr);gap:6px 9px;align-items:center;padding:6px 0}
@@ -80,7 +79,7 @@ dialog{border:1px solid var(--field-line);background:var(--pane);color:var(--ink
 @media (max-width:820px){
  .title{padding:4px 10px}.title a{font-size:14px;padding:6px 0 6px 6px}.title .long,.view-tab{display:none}.title .short{display:inline}.menus{margin:0;border-radius:0;padding:0 8px 0 4px}#menubar button{padding:9px 9px}.find{width:34px}.find input::placeholder{color:transparent}.find:focus-within{width:200px}.find:focus-within input::placeholder{color:var(--dim)}#state{flex-basis:100%}#toolbar{margin-top:0;padding:3px 6px}.tool{width:34px;height:34px}.where{display:none}
  .work,.no-left .work,.no-right .work,.no-left.no-right .work{display:block;padding:0}.split{display:none}.work>*{height:100%}#left,#right,#center{display:none!important;border-radius:0}.app[data-pane=nav] #left,.app[data-pane=palette] #left,.app[data-pane=tool] #right,.app[data-pane=sheet] #center{display:flex!important}.pane{border-radius:0}#nav-pane,#palette-pane{flex:1;height:auto}.app[data-pane=nav] #palette-pane,.app[data-pane=palette] #nav-pane{display:none}.app[data-pane=nav] #nav-pane,.app[data-pane=palette] #palette-pane{display:flex}.pane-head .tool{display:none}
- .row{min-height:36px;font-size:14px}.row .add{opacity:1;width:32px;height:28px}#overview{transform:scale(.7);transform-origin:100% 0;right:8px}.state-row{padding:5px 8px}.pr{min-height:36px}.pr .tw{width:20px;height:30px}.pr button.tw::before{top:10px}.pr button.tw[aria-expanded=true]::before{top:12px}.pl,.kids .pl{flex-basis:36%}.kids{padding-left:10px}.ro,.ro.facets{min-width:0}.doc-tab{padding:8px 13px 9px 9px;font-size:13.5px}#close-tab{width:36px;height:36px}#program-name{display:none}.tool-head .tool{display:none}.tool-head{padding-right:8px}.tool-head select{height:36px}.reorder-body{grid-template-columns:1fr}.reorder-list{height:34vh}.reorder-tools{grid-template-columns:1fr 1fr}.reorder-tools button{min-height:36px}#empty button,.prop-bar button{min-height:36px}.mgr td,.mgr tbody th{height:36px}.pr input[type=text]{width:100%}.pr input.num{width:90px}.pr input,.pr select,#panel select,#panel input[type=number]{height:32px}
+ .row{min-height:36px;font-size:14px}.row .add{opacity:1;width:32px;height:28px}#overview{transform:scale(.7);transform-origin:100% 0;right:8px}.state-row{padding:5px 8px}.pr{min-height:36px}.pr .tw{width:20px;height:30px}.pr button.tw::before{top:10px}.pr button.tw[aria-expanded=true]::before{top:12px}.pl,.kids .pl{flex-basis:36%}.kids{padding-left:10px}.ro,.ro.facets{min-width:0}.doc-tab{padding:8px 13px 9px 9px;font-size:13.5px}#close-tab{width:36px;height:36px}#program-name{display:none}.tool-head .tool{display:none}.tool-head{padding-right:8px}.tool-head select{height:36px}.reorder-body{grid-template-columns:1fr}.reorder-list{height:34vh}.reorder-tools{grid-template-columns:1fr 1fr}.reorder-tools button{min-height:36px}.prop-bar button{min-height:36px}.mgr td,.mgr tbody th{height:36px}.pr input[type=text]{width:100%}.pr input.num{width:90px}.pr input,.pr select,#panel select,#panel input[type=number]{height:32px}
  #phone{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);flex:none;padding-bottom:env(safe-area-inset-bottom)}#phone button{border:0;background:none;padding:6px 2px;display:grid;justify-items:center;gap:2px;font-size:11.5px;min-height:46px}#phone button[aria-current=true]{color:var(--main);box-shadow:inset 0 2px var(--main)}#phone button[aria-current=true] .ic{color:var(--main)}#toast{bottom:72px}.linker{grid-template-columns:1fr}.blk.sel{touch-action:none}input,select,textarea{font-size:16px}#menu button{min-height:38px;font-size:14px}#menu kbd{display:none}#menu{max-height:80dvh}
 }
 </style></head><body>
@@ -91,13 +90,13 @@ dialog{border:1px solid var(--field-line);background:var(--pane);color:var(--ink
  <div id="toolbar" role="toolbar" aria-label="Tools"></div>
  <div class="where"><nav id="locator" aria-label="Location"></nav><button type="button" id="view" aria-haspopup="menu" title="Views"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-f" d="M11.2 1.8 14.2 4.8 5.4 13.6 1.6 14.4 2.4 10.6z"/></svg><span></span></button></div>
  <main class="work">
-  <div id="left"><section class="pane" id="nav-pane" aria-label="Nav"><div class="pane-head"><h2>Nav</h2><button type="button" class="tool" data-close="nav" aria-label="Hide Nav" title="Hide Nav"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="tree" id="nav-tree" role="tree" aria-label="Nav tree"></div></section><div class="split flat" id="split-nav" role="separator" aria-orientation="horizontal" aria-label="Resize Nav and Palette" tabindex="0"></div><section class="pane" id="palette-pane" aria-label="Palette"><div class="pane-head"><h2>Palette</h2><button type="button" class="tool" data-close="palette" aria-label="Hide Palette" title="Hide Palette"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="jar"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-f" d="M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>honIrmControl</div><div class="tree" id="palette-tree" role="tree" aria-label="Palette"></div></section></div>
+  <div id="left"><section class="pane" id="nav-pane" aria-label="Nav"><div class="pane-head"><h2>Nav</h2><button type="button" class="tool" data-close="nav" aria-label="Hide Nav" title="Hide Nav"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="tree" id="nav-tree" role="tree" aria-label="Nav tree"></div></section><div class="split flat" id="split-nav" role="separator" aria-orientation="horizontal" aria-label="Resize Nav and Palette" tabindex="0"></div><section class="pane" id="palette-pane" aria-label="Palette"><div class="pane-head"><h2>Palette</h2><button type="button" class="tool" data-close="palette" aria-label="Hide Palette" title="Hide Palette"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="jar"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-f" d="M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><select id="palette-pick" aria-label="Palette to show"><option value="blocks">honIrmControl</option><option value="presets">Preset Programs</option></select></div><div class="tree" id="palette-tree" role="tree" aria-label="Palette"></div></section></div>
   <div class="split" id="split-left" role="separator" aria-orientation="vertical" aria-label="Resize the left panes" tabindex="0"></div>
-  <section id="center" aria-label="Program"><div class="tabs-row"><div id="pages" role="tablist" aria-label="Open views"></div><span id="program-name"></span><span id="saved"></span><button type="button" class="tool" id="close-tab" aria-label="Close this tab" title="Close this tab"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="state-row"><span id="state" role="status"></span><label for="teach-mode">Teaching Mode:</label><select id="teach-mode"><option value="demand">On Demand</option><option value="immediate">Immediate</option></select><button type="button" class="main" id="teach" title="Teach To Controller (Ctrl+T)">Teach</button></div><div class="view-tab"><span id="sheet-tab">Wire Sheet</span></div>
-   <div id="sheet-view"><div id="scroll" tabindex="-1"><div id="sizer"><div id="canvas" tabindex="-1"><svg id="wires" aria-label="Links"></svg><div id="blocks"></div><svg id="rubber-layer" aria-hidden="true"><path id="rubber" hidden/></svg><div id="frame" hidden></div></div></div></div><div id="empty" hidden></div><div id="overview" aria-hidden="true"><svg></svg></div></div>
+  <section id="center" aria-label="Program"><div class="tabs-row"><div id="pages" role="tablist" aria-label="Open views"></div><span id="program-name"></span><span id="saved"></span><button type="button" class="tool" id="close-tab" aria-label="Close this tab" title="Close this tab"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="state-row"><span id="state" role="status"></span><label for="teach-mode">Teaching Mode:</label><select id="teach-mode"><option value="demand">On Demand</option><option value="immediate">Immediate</option></select></div><div class="view-tab"><span id="sheet-tab">Wire Sheet</span></div>
+   <div id="sheet-view"><div id="scroll" tabindex="-1"><div id="sizer"><div id="canvas" tabindex="-1"><svg id="wires" aria-label="Links"></svg><div id="blocks"></div><svg id="rubber-layer" aria-hidden="true"><path id="rubber" hidden/></svg><div id="frame" hidden></div></div></div></div><div id="overview" aria-hidden="true"><svg></svg></div></div>
    <div id="prop" hidden></div></section>
   <div class="split" id="split-right" role="separator" aria-orientation="vertical" aria-label="Resize the right pane" tabindex="0"></div>
-  <aside id="right" aria-label="Simulator and BACnet Points"><div class="pane"><div class="pane-head tool-head"><select id="tool" aria-label="Tool"><option value="sim">Simulator</option><option value="points">BACnet Points</option></select><button type="button" class="tool" data-close="practice" aria-label="Hide this pane" title="Hide this pane"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="run-row"><button type="button" class="tool" id="run"></button><div id="speeds" role="group" aria-label="Speed"><button type="button" data-speed="1">1x</button><button type="button" data-speed="10">10x</button><button type="button" data-speed="60">60x</button></div><button type="button" id="clock" title="Set the controller clock"></button></div><div id="tabs" role="tablist" aria-label="Simulator"><button type="button" role="tab" id="tab-io" data-tab="io" aria-controls="panel">I/O</button><button type="button" role="tab" id="tab-help" data-tab="help" aria-controls="panel">Help</button></div><div id="panel" role="tabpanel" tabindex="0"></div></div></aside>
+  <aside id="right" aria-label="Simulator"><div class="pane"><div class="pane-head tool-head"><select id="tool" aria-label="Tool"><option value="sim">Simulator</option></select><button type="button" class="tool" data-close="practice" aria-label="Hide this pane" title="Hide this pane"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="run-row"><button type="button" class="tool" id="run"></button><div id="speeds" role="group" aria-label="Speed"><button type="button" data-speed="1">1x</button><button type="button" data-speed="10">10x</button><button type="button" data-speed="60">60x</button></div><button type="button" id="clock" title="Set the controller clock"></button></div><div id="tabs" role="tablist" aria-label="Simulator"><button type="button" role="tab" id="tab-io" data-tab="io" aria-controls="panel">I/O</button><button type="button" role="tab" id="tab-points" data-tab="points" aria-controls="panel">BACnet Points</button><button type="button" role="tab" id="tab-help" data-tab="help" aria-controls="panel">Help</button></div><div id="panel" role="tabpanel" tabindex="0"></div></div></aside>
  </main>
  <nav id="phone" aria-label="Panes"><button type="button" data-pane-go="nav"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s" d="M8 5v3M3.6 11V8h8.8v3M6 1.6h4v3.6H6zM1.6 10.8h4v3.6h-4zM10.4 10.8h4v3.6h-4z"/></svg>Nav</button><button type="button" data-pane-go="palette"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s" d="M2.4 2.4h4.8v4.8H2.4zM8.8 2.4h4.8v4.8H8.8zM2.4 8.8h4.8v4.8H2.4zM11.2 9v4.6M8.9 11.3h4.6"/></svg>Blocks</button><button type="button" data-pane-go="sheet"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s" d="M1.6 3h4.6v4.6H1.6zM9.8 8.4h4.6V13H9.8zM6.2 5.2h2v5.4h1.6"/></svg>Wire Sheet</button><button type="button" data-pane-go="tool"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s" d="M2 2.6h12v8.4H2zM5 13.6h6M4.4 8.4 7 5.6l2 1.6 2.6-2.4"/></svg>Simulator</button></nav>
 </div>
@@ -1132,50 +1131,88 @@ const IrmStation=(()=>{
  return {OBJECTS,TYPE,PROPS,Station,objectOf,discover,points,pointOf,inFolder,addPoint,removePoints,kindLabel};
 })();
 
-// The programs that come with the IRM simulator: an empty one and two finished examples.
+// The programs that come with the IRM simulator: an empty one, and the preset programs of the palette. A preset program is an
+// IrmFolder with blocks, links and composite slots. It is dropped under Periodic program and linked to On board IO by hand, as in the tool.
 const IrmPrograms=(()=>{
  const G=15;
- function builder(title,model=IrmModels.DEFAULT){
-  const p={tool:IRM.id,v:1,title,model,seq:0,blocks:[],links:[]};
-  const add=(type,sheet,cx,cy,name,params,extra)=>{const b=SimEngine.addBlock(IRM,p,type,sheet?.id||sheet,cx*G,cy*G,name,params);Object.assign(b,extra);return b;};
-  const link=(a,out,b,inp)=>SimEngine.addLink(IRM,p,[a.id,out],[b.id,inp]);
-  // The Onboard IO preset of the model, with the examples' own names and settings on some terminals.
-  const io=(set={})=>{const t={};for(const b of IrmModels.fill(IRM,p,p.model)){const key=b.name;t[key]=b;if(set[key]){b.name=set[key][0];Object.assign(b.params,set[key][1]);}}return t;};
-  return {p,add,link,io};
- }
- const AI20={typePar:2,charPar:33},KNOB={typePar:2,charPar:38},OCC={typePar:0,charPar:1},AO10={typePar:3,charPar:1},VAV='VA75I24NM';
  // Like the tool: Control Manager, the program folders and an empty On board IO.
- function empty(model){return builder('Untitled program',model).p;}
- function cooling(){
-  const k=builder('Room cooling with a Pid',VAV),t=k.io({UIO_1:['RoomSensor',AI20],UIO_5:['DamperOut',AO10]});
-  const temp=k.add('BacnetNumericInput','periodic',3,4,'RoomTemp'),sp=k.add('BacnetNumericValue','periodic',3,14,'RoomSetpoint',{defaultValue:72}),pid=k.add('Pid','periodic',19,4,'CoolingPid',{bandPar:4,tiPar:600,operationPar:0}),out=k.add('BacnetNumericOutput','periodic',35,10,'DamperCmd');
-  k.link(t.UIO_1,'out',temp,'in');k.link(temp,'out',pid,'cv');k.link(sp,'out',pid,'sp');k.link(pid,'out',out,'in15');k.link(out,'out',t.UIO_5,'in');return k.p;
+ const empty=(model=IrmModels.DEFAULT)=>({tool:IRM.id,v:1,title:'Untitled program',model,seq:0,blocks:[],links:[]});
+ function kit(p){
+  const add=(type,sheet,cx,cy,name,params)=>SimEngine.addBlock(IRM,p,type,sheet.id||sheet,cx*G,cy*G,name,params);
+  const link=(a,out,b,inp)=>SimEngine.addLink(IRM,p,[a.id,out],[b.id,inp]);
+  return {add,link,show:(f,b,slot,label)=>f.expose.push([b.id,slot,label])};
  }
+
+ function cooling({add,link,show},f){
+  const temp=add('BacnetNumericInput',f,3,3,'RoomTemp'),sp=add('BacnetNumericValue',f,3,12,'RoomSetpoint',{defaultValue:72}),pid=add('Pid',f,20,3,'CoolingPid',{bandPar:4,tiPar:600,operationPar:0}),cmd=add('BacnetNumericOutput',f,37,3,'DamperCmd');
+  link(temp,'out',pid,'cv');link(sp,'out',pid,'sp');link(pid,'out',cmd,'in15');
+  show(f,cmd,'out','DamperCmd');show(f,temp,'in','RoomSensor');
+ }
+
  // A pressure independent VAV box with reheat, laid out in folders the way larger IRM programs are.
- function reheat(){
-  const k=builder('VAV with airflow control and reheat',VAV),t=k.io({UIO_1:['RoomSensor',AI20],UIO_2:['SetpointKnob',KNOB],UIO_3:['DischargeSensor',AI20],UIO_4:['OccContact',OCC],UIO_5:['DamperOut',AO10],UIO_6:['ReheatOut',AO10]});
-  const {add,link}=k,folder=(cx,cy,name)=>add('IrmFolder','periodic',cx,cy,name),show=(f,b,slot,label)=>f.expose.push([b.id,slot,label]);
-  const inputs=folder(3,4,'Inputs'),setpoints=folder(21,4,'Setpoints'),cool=folder(39,3,'Cooling'),heat=folder(39,15,'Heating');
-  const temp=add('BacnetNumericInput',inputs,3,3,'RoomTemp'),duct=add('BacnetNumericInput',inputs,3,11,'DischargeTemp'),flow=add('BacnetNumericInput',inputs,3,19,'Airflow'),knob=add('LinearGraph',inputs,21,3,'KnobOffset',{x1Par:0,y1Par:-3,x2Par:100,y2Par:3});
-  link(t.UIO_1,'out',temp,'in');link(t.UIO_3,'out',duct,'in');link(t['Flow Sensor'],'flow',flow,'in');link(t.UIO_2,'out',knob,'in');
-  show(inputs,temp,'out','RoomTemp');show(inputs,flow,'out','Airflow');show(inputs,knob,'out','KnobOffset');
-  const occ=add('BacnetBooleanInput','event',3,4,'OccSensor'),hold=add('TimeDelay','event',21,4,'OffDelay15min',{operation:2,presetPar:900}),num=add('BinaryToNumeric','event',39,4,'SensorState',{valueFalsePar:1,valueTruePar:0,valueNullPar:255}),week=add('EnumSchedule','event',3,16,'OccSchedule'),arb=add('OccupancyArbitrator','event',57,8,'Occupancy');
-  link(t.UIO_4,'out',occ,'in');link(occ,'out',hold,'in');link(hold,'out',num,'in');link(num,'out',arb,'sensor');link(week,'current',arb,'schedule');SimEngine.reorder(k.p,week.id,1);
-  const calc=add('TemperatureSetpointCalculator',setpoints,3,3,'ZoneSetpoints',{occCoolPar:74,occHeatPar:70,stbyCoolPar:77,stbyHeatPar:67,unoccCoolPar:85,unoccHeatPar:60,heatRatePar:4,coolRatePar:4});
-  const showCool=add('BacnetNumericValue',setpoints,21,3,'EffCoolSp'),showHeat=add('BacnetNumericValue',setpoints,21,11,'EffHeatSp');
+ function vav({add,link,show},f){
+  const inputs=add('IrmFolder',f,3,3,'Inputs'),occupancy=add('IrmFolder',f,3,17,'Occupancy'),setpoints=add('IrmFolder',f,20,3,'Setpoints'),heat=add('IrmFolder',f,37,17,'Heating'),cool=add('IrmFolder',f,37,3,'Cooling');
+  const temp=add('BacnetNumericInput',inputs,3,3,'RoomTemp'),duct=add('BacnetNumericInput',inputs,3,11,'DischargeTemp'),flow=add('BacnetNumericInput',inputs,3,19,'Airflow'),knob=add('LinearGraph',inputs,3,27,'KnobOffset',{x1Par:0,y1Par:-3,x2Par:100,y2Par:3});
+  show(inputs,temp,'out','RoomTemp');show(inputs,flow,'out','Airflow');show(inputs,knob,'out','KnobOffset');show(inputs,temp,'in','RoomSensor');show(inputs,duct,'in','DischargeSensor');show(inputs,flow,'in','FlowSensor');show(inputs,knob,'in','SetpointKnob');
+  const week=add('EnumSchedule',occupancy,3,3,'OccSchedule'),occ=add('BacnetBooleanInput',occupancy,3,16,'OccSensor'),hold=add('TimeDelay',occupancy,20,16,'OffDelay15min',{operation:2,presetPar:900}),num=add('BinaryToNumeric',occupancy,37,16,'SensorState',{valueFalsePar:1,valueTruePar:0,valueNullPar:255}),arb=add('OccupancyArbitrator',occupancy,54,3,'OccState');
+  link(occ,'out',hold,'in');link(hold,'out',num,'in');link(num,'out',arb,'sensor');link(week,'current',arb,'schedule');
+  show(occupancy,arb,'eff','OccState');show(occupancy,arb,'override','OccOverride');show(occupancy,week,'next','NextState');show(occupancy,week,'toNext','TimeToNext');show(occupancy,occ,'in','OccContact');
+  const calc=add('TemperatureSetpointCalculator',setpoints,3,3,'ZoneSetpoints',{occCoolPar:74,occHeatPar:70,stbyCoolPar:77,stbyHeatPar:67,unoccCoolPar:85,unoccHeatPar:60,heatRatePar:4,coolRatePar:4}),showCool=add('BacnetNumericValue',setpoints,21,3,'EffCoolSp'),showHeat=add('BacnetNumericValue',setpoints,21,11,'EffHeatSp');
   link(arb,'eff',calc,'state');link(week,'next',calc,'next');link(week,'toNext',calc,'tuncos');link(arb,'override',calc,'override');link(knob,'out',calc,'sp');link(calc,'cool',showCool,'in');link(calc,'heat',showHeat,'in');
-  show(setpoints,calc,'cool','EffCoolSp');show(setpoints,calc,'heat','EffHeatSp');show(setpoints,calc,'sp','KnobOffset');
-  const cp=add('Pid',cool,3,3,'CoolingPid',{bandPar:4,tiPar:900,operationPar:0}),heatOn=add('GreaterThan',cool,3,16,'HeatingOn',{inBPar:2,hystPar:2}),min=add('BinarySelect',cool,21,16,'MinAirflow',{inA1Par:150,inA2Par:300}),max=add('BacnetNumericValue',cool,21,23,'MaxAirflow',{defaultValue:900}),fc=add('FlowControl',cool,39,4,'AirflowLoop',{motor:90}),dc=add('BacnetNumericOutput',cool,57,4,'DamperCmd');
-  link(temp,'out',cp,'cv');link(calc,'cool',cp,'sp');link(cp,'out',fc,'cmd');link(flow,'out',fc,'sensed');link(heatOn,'out',min,'select');link(min,'out',fc,'min');link(max,'out',fc,'max');link(fc,'damper',dc,'in15');link(dc,'out',t.UIO_5,'in');
-  show(cool,cp,'cv','RoomTemp');show(cool,cp,'sp','EffCoolSp');show(cool,fc,'sensed','Airflow');show(cool,heatOn,'inA','HeatDemand');show(cool,dc,'out','DamperCmd');
-  const hp=add('Pid',heat,3,3,'HeatingPid',{bandPar:4,tiPar:900,operationPar:1}),hl=add('Limit',heat,21,4,'HeatLimit',{lowPar:0,highPar:100}),vc=add('BacnetNumericOutput',heat,39,3,'ReheatValveCmd');
-  link(temp,'out',hp,'cv');link(calc,'heat',hp,'sp');link(hp,'out',hl,'in');link(hl,'out',vc,'in15');link(vc,'out',t.UIO_6,'in');link(hl,'out',heatOn,'inA');
-  show(heat,hp,'cv','RoomTemp');show(heat,hp,'sp','EffHeatSp');show(heat,vc,'out','ReheatValveCmd');show(heat,hl,'out','HeatDemand');
-  return k.p;
+  show(setpoints,calc,'cool','EffCoolSp');show(setpoints,calc,'heat','EffHeatSp');show(setpoints,calc,'state','OccState');show(setpoints,calc,'next','NextState');show(setpoints,calc,'tuncos','TimeToNext');show(setpoints,calc,'override','OccOverride');show(setpoints,calc,'sp','KnobOffset');
+  const hp=add('Pid',heat,3,3,'HeatingPid',{bandPar:4,tiPar:900,operationPar:1}),hl=add('Limit',heat,20,3,'HeatLimit',{lowPar:0,highPar:100}),vc=add('BacnetNumericOutput',heat,37,3,'ReheatValveCmd');
+  link(temp,'out',hp,'cv');link(calc,'heat',hp,'sp');link(hp,'out',hl,'in');link(hl,'out',vc,'in15');
+  show(heat,vc,'out','ReheatValveCmd');show(heat,hl,'out','HeatDemand');show(heat,hp,'cv','RoomTemp');show(heat,hp,'sp','EffHeatSp');
+  const cp=add('Pid',cool,3,3,'CoolingPid',{bandPar:4,tiPar:900,operationPar:0}),heatOn=add('GreaterThan',cool,3,16,'HeatingOn',{inBPar:2,hystPar:2}),min=add('BinarySelect',cool,20,16,'MinAirflow',{inA1Par:150,inA2Par:300}),max=add('BacnetNumericValue',cool,20,25,'MaxAirflow',{defaultValue:900}),fc=add('FlowControl',cool,37,3,'AirflowLoop',{motor:90}),dc=add('BacnetNumericOutput',cool,54,3,'DamperCmd');
+  link(temp,'out',cp,'cv');link(calc,'cool',cp,'sp');link(cp,'out',fc,'cmd');link(flow,'out',fc,'sensed');link(hl,'out',heatOn,'inA');link(heatOn,'out',min,'select');link(min,'out',fc,'min');link(max,'out',fc,'max');link(fc,'damper',dc,'in15');
+  show(cool,dc,'out','DamperCmd');show(cool,cp,'cv','RoomTemp');show(cool,cp,'sp','EffCoolSp');show(cool,fc,'sensed','Airflow');show(cool,heatOn,'inA','HeatDemand');
+  show(f,dc,'out','DamperCmd');show(f,vc,'out','ReheatValveCmd');show(f,arb,'eff','OccState');show(f,temp,'in','RoomSensor');show(f,duct,'in','DischargeSensor');show(f,flow,'in','FlowSensor');show(f,knob,'in','SetpointKnob');show(f,occ,'in','OccContact');
  }
- // `hand` is what the example starts with on the I/O tab.
- const temp=value=>({kind:'temp',value}),examples=[{id:'cooling',label:'Room cooling with a Pid',make:cooling,hand:{'UIO-1':temp(75)}},{id:'reheat',label:'VAV with airflow control and reheat',make:reheat,hand:{'UIO-1':temp(75),'UIO-3':temp(58),'UIO-4':{kind:'contact',value:1},FLOW:{kind:'flow',value:300}}}];
- return {empty,examples};
+
+ function fan({add,link,show},f){
+  const start=add('BacnetBooleanValue',f,3,3,'FanStart'),status=add('BacnetBooleanInput',f,3,11,'FanStatus'),reset=add('BacnetBooleanValue',f,3,19,'AlarmReset'),run=add('And',f,20,3,'FanAllowed',{neg_inB:1}),cmd=add('BacnetBooleanOutput',f,37,3,'FanCmd'),miss=add('And',f,54,3,'NoProof',{neg_inB:1}),wait=add('TimeDelay',f,54,13,'ProofTime',{operation:1,presetPar:30}),latch=add('SrFlipFlop',f,37,19,'FanFailed'),alarm=add('BacnetBooleanValue',f,54,23,'FanAlarm');
+  link(start,'out',run,'inA');link(latch,'out',run,'inB');link(run,'out',cmd,'in15');link(cmd,'out',miss,'inA');link(status,'out',miss,'inB');link(miss,'out',wait,'in');link(wait,'out',latch,'set');link(reset,'out',latch,'reset');link(latch,'out',alarm,'in');
+  show(f,cmd,'out','FanCmd');show(f,alarm,'out','FanAlarm');show(f,start,'in','FanStart');show(f,status,'in','FanStatus');
+ }
+
+ function pumps({add,link,show},f){
+  const on=add('BacnetBooleanValue',f,3,3,'PumpsEnable'),swap=add('BacnetBooleanValue',f,3,11,'Pump2Leads'),s1=add('BacnetBooleanInput',f,3,19,'Pump1Status'),s2=add('BacnetBooleanInput',f,3,27,'Pump2Status'),reset=add('BacnetBooleanValue',f,3,35,'AlarmReset');
+  const lead1=add('And',f,20,3,'Pump1Lead',{neg_inB:1}),lead2=add('And',f,20,12,'Pump2Lead'),lag1=add('And',f,20,21,'Pump1Lag'),lag2=add('And',f,20,30,'Pump2Lag'),want1=add('Or',f,37,3,'Pump1Wanted'),want2=add('Or',f,37,12,'Pump2Wanted'),run1=add('And',f,54,3,'Pump1Allowed',{neg_inB:1}),run2=add('And',f,54,12,'Pump2Allowed',{neg_inB:1}),c1=add('BacnetBooleanOutput',f,71,3,'Pump1Cmd'),c2=add('BacnetBooleanOutput',f,71,12,'Pump2Cmd');
+  const miss1=add('And',f,37,23,'Pump1NoProof',{neg_inB:1}),miss2=add('And',f,37,33,'Pump2NoProof',{neg_inB:1}),w1=add('TimeDelay',f,54,23,'Pump1ProofTime',{operation:1,presetPar:30}),w2=add('TimeDelay',f,54,33,'Pump2ProofTime',{operation:1,presetPar:30}),f1=add('SrFlipFlop',f,71,23,'Pump1Failed'),f2=add('SrFlipFlop',f,71,33,'Pump2Failed'),a1=add('BacnetBooleanValue',f,88,23,'Pump1Alarm'),a2=add('BacnetBooleanValue',f,88,33,'Pump2Alarm');
+  link(on,'out',lead1,'inA');link(swap,'out',lead1,'inB');link(on,'out',lead2,'inA');link(swap,'out',lead2,'inB');link(lead2,'out',lag1,'inA');link(f2,'out',lag1,'inB');link(lead1,'out',lag2,'inA');link(f1,'out',lag2,'inB');
+  link(lead1,'out',want1,'inA');link(lag1,'out',want1,'inB');link(lead2,'out',want2,'inA');link(lag2,'out',want2,'inB');link(want1,'out',run1,'inA');link(f1,'out',run1,'inB');link(want2,'out',run2,'inA');link(f2,'out',run2,'inB');link(run1,'out',c1,'in15');link(run2,'out',c2,'in15');
+  for(const [c,s,m,w,l,a]of [[c1,s1,miss1,w1,f1,a1],[c2,s2,miss2,w2,f2,a2]]){link(c,'out',m,'inA');link(s,'out',m,'inB');link(m,'out',w,'in');link(w,'out',l,'set');link(reset,'out',l,'reset');link(l,'out',a,'in');}
+  show(f,c1,'out','Pump1Cmd');show(f,c2,'out','Pump2Cmd');show(f,a1,'out','Pump1Alarm');show(f,a2,'out','Pump2Alarm');show(f,on,'in','PumpsEnable');show(f,s1,'in','Pump1Status');show(f,s2,'in','Pump2Status');
+ }
+
+ function hotWater({add,link,show},f){
+  const oat=add('BacnetNumericInput',f,3,3,'OutdoorTemp'),supply=add('BacnetNumericInput',f,3,11,'SupplyTemp'),lock=add('BacnetNumericValue',f,3,19,'HeatingLockout',{defaultValue:60}),need=add('LessThan',f,20,19,'HeatNeeded',{hystPar:3}),off=add('Not',f,37,21,'HeatOff'),curve=add('LinearGraph',f,20,3,'ResetCurve',{x1Par:0,y1Par:180,x2Par:50,y2Par:120}),sp=add('BacnetNumericValue',f,37,3,'SupplySetpoint'),pid=add('Pid',f,54,3,'ValvePid',{bandPar:30,tiPar:300,operationPar:1}),valve=add('BacnetNumericOutput',f,71,3,'ValveCmd'),pump=add('BacnetBooleanOutput',f,54,21,'PumpCmd');
+  link(oat,'out',need,'inA');link(lock,'out',need,'inB');link(need,'out',off,'in');link(need,'out',pump,'in15');link(oat,'out',curve,'in');link(curve,'out',sp,'in');link(supply,'out',pid,'cv');link(sp,'out',pid,'sp');link(off,'out',pid,'stop');link(pid,'out',valve,'in15');
+  show(f,valve,'out','ValveCmd');show(f,pump,'out','PumpCmd');show(f,oat,'in','OutdoorSensor');show(f,supply,'in','SupplySensor');
+ }
+
+ function economizer({add,link,show},f){
+  const oat=add('BacnetNumericInput',f,3,3,'OutdoorTemp'),ret=add('BacnetNumericInput',f,3,11,'ReturnTemp'),mix=add('BacnetNumericInput',f,3,19,'MixedTemp'),status=add('BacnetBooleanInput',f,3,27,'FanStatus'),sp=add('BacnetNumericValue',f,20,19,'MixedSetpoint',{defaultValue:55}),least=add('BacnetNumericValue',f,37,19,'MinPosition',{defaultValue:20});
+  const free=add('LessThan',f,20,3,'FreeCooling',{hystPar:2}),ok=add('And',f,20,11,'EconomizerOn'),off=add('Not',f,37,3,'EconomizerOff'),pid=add('Pid',f,54,3,'MixedAirPid',{bandPar:20,tiPar:300,operationPar:0}),pick=add('MaxSelectMulti',f,71,3,'AtLeastMinimum'),gate=add('BinarySelect',f,88,3,'FanRunning',{inA1Par:0}),top=add('Limit',f,88,14,'DamperLimit',{lowPar:0,highPar:100}),cmd=add('BacnetNumericOutput',f,105,3,'OutdoorDamperCmd');
+  link(oat,'out',free,'inA');link(ret,'out',free,'inB');link(free,'out',ok,'inA');link(status,'out',ok,'inB');link(ok,'out',off,'in');link(off,'out',pid,'stop');link(mix,'out',pid,'cv');link(sp,'out',pid,'sp');link(pid,'out',pick,'inA1');link(least,'out',pick,'inB1');link(status,'out',gate,'select');link(pick,'out1',gate,'inA2');link(gate,'out',top,'in');link(top,'out',cmd,'in15');
+  show(f,cmd,'out','OutdoorDamperCmd');show(f,ok,'out','EconomizerOn');show(f,oat,'in','OutdoorSensor');show(f,ret,'in','ReturnSensor');show(f,mix,'in','MixedSensor');show(f,status,'in','FanStatus');
+ }
+
+ // `name` is what the folder is called at first, `slots` how many composite slots it shows.
+ const presets=[
+  {id:'cooling',label:'Room Cooling',name:'RoomCooling',slots:2,make:cooling,about:'One Pid opens a damper or valve when the room is warmer than RoomSetpoint. Link a room temperature terminal to RoomSensor, and DamperCmd to an analog output.'},
+  {id:'vav',label:'VAV With Reheat',name:'VavReheat',slots:8,make:vav,about:'A pressure independent VAV box: schedule and occupancy, setpoints, an airflow loop with minimum and maximum, and a reheat valve. Link the room sensor, the Flow Sensor and the outputs. The setpoint knob, discharge sensor and occupancy contact are optional.'},
+  {id:'fan',label:'Fan Start Stop',name:'FanStartStop',slots:4,make:fan,about:'FanStart runs the fan. If FanStatus does not prove it within 30 seconds, the fan stops and FanAlarm stays on until AlarmReset is true for a moment. Set AlarmReset back to false afterwards.'},
+  {id:'pumps',label:'Lead Lag Pumps',name:'LeadLagPumps',slots:7,make:pumps,about:'PumpsEnable starts the lead pump. If its status does not prove it within 30 seconds, the other pump takes over and an alarm stays on until AlarmReset is true for a moment. Pump2Leads changes the lead.'},
+  {id:'hotwater',label:'Hot Water Reset',name:'HotWaterReset',slots:4,make:hotWater,about:'Warmer water when it is colder outside: 180 °F at 0 °F and 120 °F at 50 °F. ValvePid holds SupplySetpoint. Above HeatingLockout the pump stops and the valve closes.'},
+  {id:'economizer',label:'Economizer',name:'Economizer',slots:6,make:economizer,about:'Dry-bulb free cooling: when outdoor air is cooler than return air, the damper opens to hold MixedSetpoint, and never less than MinPosition. It closes when the fan is off.'}];
+ // Adds a preset program to a sheet or folder and returns its folder. Blocks in one column move down until none covers another.
+ function drop(p,id,sheet,x,y,name){
+  const q=presets.find(o=>o.id===id),f=SimEngine.addBlock(IRM,p,'IrmFolder',sheet,x,y,name||q.name);q.make(kit(p),f);const below=new Map();
+  for(const b of SimEngine.inside(p,f.id).slice(1).map(k=>SimEngine.blockOf(p,k)).sort((a,b)=>a.y-b.y)){const column=b.sheet+' '+b.x;b.y=Math.max(b.y,below.get(column)||0);below.set(column,b.y+(5+SimEngine.rows(IRM,p,b).length)*G);}
+  return f;
+ }
+ return {empty,presets,drop};
 })();
 
 // Help pages for the IRM simulator, in our own words. Each entry: [page in Honeywell's block guide, how it behaves, what to know about the simulation].
@@ -1295,8 +1332,9 @@ const IrmHelp=(()=>{
   ROOMTEMP:['ROOMTEMP',538,'The room temperature measured by a Sylk wall module. Out goes to your control loop.'],SensorOffset:['Sensor Offset',541,'A correction for the wall module’s sensor.'],ValueFromWallModule:['Value From Wall Module',544,'A number someone set on a Sylk wall module.'],SylkActuatorOutput:['Sylk Actuator Output',548,'Reads position and status back from a Sylk actuator.'],
   BypassTime:['Bypass Time',551,'How long an override lasts. The program and the wall module can both change it.'],FanCommand:['Fan Command',554,'The fan speed chosen on the wall module, such as auto, low or high.'],NetworkSetpoint:['Network Setpoint',557,'The setpoint shared by the program and the wall module. Either side can change it.'],SystemCommand:['System Command',562,'The mode chosen on the wall module, such as auto, cool, heat or off.'],TimeField:['Time Field',567,'A time value shared with the wall module.']};
  const topics=[
-  ['start','Start here',['This is a practice copy of the way you program a Honeywell IRM controller. It is independent, was drawn from scratch for The Controls Exchange, and is not Honeywell software.','Pick the Device Model Name in Control Manager and drop its Onboard IO preset on On board IO. Then drag blocks from the palette to Periodic program or Event program.','Drag from an output to an input to link them. For blocks in different folders, right-click one and choose Link Mark, then right-click the other, also in the Nav tree, and choose Link From or Link To.','Nothing changes in the controller until you teach it. A yellow triangle marks blocks that differ from the taught program. Press Teach, or right-click IRM Program and choose Actions, Teach To Controller.','The I/O tab plays the field wiring: set each sensor and contact there and watch the outputs.','Ctrl+click a folder, a point or a link to open it in its own tab. Your program is saved in this browser only. Use File, Save A Copy to keep it as a file.']],
+  ['start','Start here',['This is a practice copy of the way you program a Honeywell IRM controller. It is independent, was drawn from scratch for The Controls Exchange, and is not Honeywell software.','Pick the Device Model Name in Control Manager and drop its Onboard IO preset on On board IO. Then drag blocks from the palette to Periodic program or Event program.','Drag from an output to an input to link them. For blocks in different folders, right-click one and choose Link Mark, then right-click the other, also in the Nav tree, and choose Link From or Link To.','Nothing changes in the controller until you teach it. A yellow triangle marks blocks that differ from the taught program. To teach, right-click IRM Program and choose Actions, Teach To Controller.','The I/O tab plays the field wiring: set each sensor and contact there and watch the outputs. The BACnet Points tab next to it shows the points you added and lets you override them.','Ctrl+click a folder, a point or a link to open it in its own tab. Your program is saved in this browser only. Use File, Save A Copy to keep it as a file.']],
   ['controller','Controller model and On board IO',['Control Manager holds the Device Model Name. It decides which terminals exist, so pick it first.','The presets are in the palette under PhysicalPoints, Onboard IO Package. Drag the one for your controller onto On board IO, in the tree or on the open sheet. It adds a block for every terminal, with its pin already set.','Then open the property sheet of each terminal you use and set In Type Par and In Characteristic Par, or Characteristic on a UI or AO.','When you change the model later, each terminal keeps its pin if the new controller has it. Otherwise it moves to a free pin, or stays without one.','Terminal Assignment View, in the Views of the controller, shows every terminal and the block on it.']],
+  ['presets','Preset programs',['The list at the top of the palette switches between honIrmControl and Preset Programs. A preset program is an IrmFolder with finished logic. Drag it onto Periodic program, on the open wire sheet or in the Nav tree.','Its composite slots are ready to link: right-click a terminal on On board IO and choose Link Mark, then right-click the folder and choose Link To or Link From. Open the folder to see the logic and to change it.',...IrmPrograms.presets.map(q=>q.label+'. '+q.about)]],
   ['points','BACnet points',['Points is the folder of the station that reads the controller. Open it and press Discover: it asks the controller for the BACnet objects of the program it runs now. An object you have not taught is not found.','Select what you need and press Add. The plus sign next to an object shows its other properties, such as Out Of Service.','A writable point has 16 inputs. The lowest number with a value wins. Right-click a point for Override (In8), Emergency Override (In1), Auto and Set, which writes Fallback.','On an output, the value goes into the priority array of the object. In15 of your program is priority 15, so an override at 8 wins until you choose Auto.','On a value object, the point writes the Present Value. If In of the block is linked, the link wins.','An input object only takes a value while its Out Of Service is true. That is how you fake a sensor to test your logic.']],
   ['order','How a program runs',['The controller works in cycles. In each cycle it reads the inputs on On board IO, runs the Event program if it is due, runs the Periodic program and then writes the outputs.','The Periodic program runs every 500 ms. The Event program runs every second, and at once when one of its on/off inputs changes.','In a sheet, blocks run in the order of their Execution number. If a block runs before the block that feeds it, it uses the value of the last cycle. Right-click the wire sheet or its folder and choose Reorder to change the order. The window tells you when a block runs too early.','A folder runs all its blocks when its own turn comes.']],
   ['null','null, nan and inf',['null means there is no value, for example on an input without a link. The block shows - {null}.','nan is the same thing in a setting. Type nan to say the setting isn’t used.','Many inputs have a setting with the same name plus Par. The input wins when it has a value. If it is null, the setting is used.','An open sensor gives +inf and a shorted one -inf. These are values, so a comparison with them works: +inf is greater than anything.']],
@@ -1305,6 +1343,7 @@ const IrmHelp=(()=>{
 })();
 
 // Icons of the IRM simulator, drawn for The Controls Exchange. Each entry is a list of paths on a 16 x 16 grid: "f" fills, "s" strokes.
+// The objects of the Nav tree name a color of irm-sim.css as well. Toolbar icons stay gray, like in the tool.
 const SimIcons=(()=>{
  const NS='http://www.w3.org/2000/svg';
  const art={
@@ -1334,27 +1373,27 @@ const SimIcons=(()=>{
   close:[['s','M2.4 2.4h11.2v11.2H2.4z'],['s2','M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2']],
   pencil:[['f','M2 14l.8-3.4L10.6 2.8l2.6 2.6L5.4 13.2z']],
   search:[['s2','M6.8 11.2a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8zM10.2 10.2 14 14']],
-  jar:[['f','M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z']],
-  station:[['f','M2 3h12v8H2zM6 12h4v2H6z'],['w','M4 5h8v4H4z']],
-  network:[['s','M8 5v3M3.6 11V8h8.8v3'],['f','M6 1.6h4v3.6H6zM1.6 10.8h4v3.6h-4zM10.4 10.8h4v3.6h-4z']],
-  device:[['f','M1 5h14v6H1z'],['w','M3.4 8h.1M6 8h6.4']],
-  program:[['s','M5.6 2h4.8v4H5.6zM1.8 9.4h4.8v4.2H1.8zM9.4 9.4h4.8v4.2H9.4zM8 6v1.8M4.2 9.4V7.8h7.6v1.6']],
-  folder:[['s','M2.4 1.8h7.2v3.6M2.4 1.8v12h4'],['s','M7 7h3.6v3.4H7zM10.6 9.6h3.2V13h-3.2zM8.8 10.4v3h1.8']],
+  jar:[['f','M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z','teal']],
+  station:[['f','M2 3h12v8H2zM6 12h4v2H6z','blue'],['w','M4 5h8v4H4z']],
+  network:[['s','M8 5v3M3.6 11V8h8.8v3','steel'],['f','M6 1.6h4v3.6H6zM1.6 10.8h4v3.6h-4zM10.4 10.8h4v3.6h-4z','blue']],
+  device:[['f','M1 5h14v6H1z','steel'],['w','M3.4 8h.1M6 8h6.4']],
+  program:[['s','M5.6 2h4.8v4H5.6zM1.8 9.4h4.8v4.2H1.8zM9.4 9.4h4.8v4.2H9.4zM8 6v1.8M4.2 9.4V7.8h7.6v1.6','blue']],
+  folder:[['s','M2.4 1.8h7.2v3.6M2.4 1.8v12h4','blue'],['s','M7 7h3.6v3.4H7zM10.6 9.6h3.2V13h-3.2zM8.8 10.4v3h1.8','orange']],
   check:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
-  category:[['s2','M8 13.6A5.6 5.6 0 1 1 8 2.4a5.6 5.6 0 0 1 0 11.2z'],['f','M4.8 5.8h2.6l.8 1h3v3.6H4.8z']],
-  text:[['f','M7 2h2.2L13 14h-2.4l-.8-2.6H5.6L4.4 14H2zM6.2 9.4h3.2L8.2 4.8z']],
-  bell:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M8 3.6c1.9 0 3 1.4 3 3.2v2.4l1 1.4H4l1-1.4V6.8c0-1.8 1.1-3.2 3-3.2zM7 11.6h2v1.2H7z']],
-  points:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M5.6 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM5.6 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
-  virtual:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4.8 12V7.4a3.2 3.2 0 0 1 6.4 0V12l-1.6-1.2L8 12l-1.6-1.2z']],
-  calendar:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4 4.6h8v1.6H4zM4 7h2v1.8H4zM7 7h2v1.8H7zM10 7h2v1.8h-2zM4 9.8h2v1.8H4zM7 9.8h2v1.8H7zM10 9.8h2v1.8h-2z']],
-  trend:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M3.8 11.4 7 5l2 3 1.2-1.4 2 4.8z']],
-  wheel:[['s2','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z'],['f','M7 2h2v12H7zM2 7h12v2H2z']],
-  cube:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14']],
-  rules:[['f','M1.4 3h4l1.2 1.4h5.6v2H6v6.4H1.4z'],['s','M7.6 7.6h3v2.6h-3zM10.6 11h3v2.6h-3zM9 10.2v2.2h1.6']],
-  config:[['f','M1.6 2.4h12.8v3H1.6zM1.6 6.6h12.8v3H1.6zM1.6 10.8h12.8v3H1.6z']],
-  drivers:[['s','M2 8h3M11 8h3M8 2v3M8 11v3'],['f','M5 5h6v6H5z']],
-  pfolder:[['f','M1.4 3h13.2v10.4H1.4z'],['h','M5 5h2v2H5zM9 5h2v2H9zM5 9h2v2H5zM9 9h2v2H9z']],
-  manager:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
+  category:[['s2','M8 13.6A5.6 5.6 0 1 1 8 2.4a5.6 5.6 0 0 1 0 11.2z','gold'],['f','M4.8 5.8h2.6l.8 1h3v3.6H4.8z','gold']],
+  text:[['f','M7 2h2.2L13 14h-2.4l-.8-2.6H5.6L4.4 14H2zM6.2 9.4h3.2L8.2 4.8z','blue']],
+  bell:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','gold'],['h','M8 3.6c1.9 0 3 1.4 3 3.2v2.4l1 1.4H4l1-1.4V6.8c0-1.8 1.1-3.2 3-3.2zM7 11.6h2v1.2H7z']],
+  points:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','green'],['h','M5.6 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM5.6 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
+  virtual:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','violet'],['h','M4.8 12V7.4a3.2 3.2 0 0 1 6.4 0V12l-1.6-1.2L8 12l-1.6-1.2z']],
+  calendar:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','red'],['h','M4 4.6h8v1.6H4zM4 7h2v1.8H4zM7 7h2v1.8H7zM10 7h2v1.8h-2zM4 9.8h2v1.8H4zM7 9.8h2v1.8H7zM10 9.8h2v1.8h-2z']],
+  trend:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','orange'],['h','M3.8 11.4 7 5l2 3 1.2-1.4 2 4.8z']],
+  wheel:[['s2','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z','blue'],['f','M7 2h2v12H7zM2 7h12v2H2z','blue']],
+  cube:[['f','M5.6 5.2H14V14H5.6z','teal'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14','teal']],
+  rules:[['f','M1.4 3h4l1.2 1.4h5.6v2H6v6.4H1.4z','gold'],['s','M7.6 7.6h3v2.6h-3zM10.6 11h3v2.6h-3zM9 10.2v2.2h1.6','blue']],
+  config:[['f','M1.6 2.4h12.8v3H1.6zM1.6 6.6h12.8v3H1.6zM1.6 10.8h12.8v3H1.6z','steel']],
+  drivers:[['s','M2 8h3M11 8h3M8 2v3M8 11v3','steel'],['f','M5 5h6v6H5z','green']],
+  pfolder:[['f','M1.4 3h13.2v10.4H1.4z','green'],['h','M5 5h2v2H5zM9 5h2v2H9zM5 9h2v2H5zM9 9h2v2H9z']],
+  manager:[['s2','M2.4 8.6 6 12.4 13.6 3.4','green']],
   gear:[['s2','M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'],['s2','M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4']],
   discover:[['f','M2.6 4.4 4 2.4h2l.8 2h2.4l.8-2h2l1.4 2 1 5.2a3.1 3.1 0 1 1-6.1 1.2H7.7A3.1 3.1 0 1 1 1.6 9.6z']],
   tag:[['f','M1.8 1.8h6L14 8l-6 6-6.2-6.2z'],['h','M4.8 3.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z']],
@@ -1363,7 +1402,7 @@ const SimIcons=(()=>{
   match:[['s2','M1.8 3.8h2.4c2.2 0 2 4.2 4.4 4.2h4.2M1.8 12.2h2.4c2.2 0 2-4.2 4.4-4.2M10.4 5.2 13.4 8l-3 2.8']],
   newfolder:[['f','M1.4 3h4.4l1.3 1.6h7.5V13H1.4z'],['w','M8 6.4v4.4M5.8 8.6h4.4']],
   refresh:[['s2','M13.2 6.4A5.6 5.6 0 0 0 3 5.4M2.8 9.6A5.6 5.6 0 0 0 13 10.6'],['f','M1.8 2.2v4.4h4.4zM14.2 13.8V9.4H9.8z']],
-  onboard:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14'],['h','M7.4 7.2h1.6v1.6H7.4zM10.6 7.2h1.6v1.6h-1.6zM7.4 10.4h1.6V12H7.4zM10.6 10.4h1.6V12h-1.6z']],
+  onboard:[['f','M5.6 5.2H14V14H5.6z','teal'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14','teal'],['h','M7.4 7.2h1.6v1.6H7.4zM10.6 7.2h1.6v1.6h-1.6zM7.4 10.4h1.6V12H7.4zM10.6 10.4h1.6V12h-1.6z']],
   tool:[['f','M2 2.6h12v8.4H2z'],['h','M3.6 4.2h3.6v5.2H3.6zM8.6 4.2h3.8v1.4H8.6zM8.6 6.6h3.8V8H8.6z'],['f','M5 12.4h6v1.4H5z']],
  };
  // Glyphs inside the dark square of a function block.
@@ -1376,7 +1415,7 @@ const SimIcons=(()=>{
  const make=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;};
  function icon(name,extra=''){
   const svg=make('svg',{viewBox:'0 0 16 16',class:('ic '+extra).trim(),'aria-hidden':'true',focusable:'false'});
-  for(const [mode,d]of art[name]||[])svg.append(make('path',{d,class:'p-'+mode}));
+  for(const [mode,d,color]of art[name]||[])svg.append(make('path',{d,class:'p-'+mode+(color?' k-'+color:'')}));
   return svg;
  }
  function badge(kind,extra=''){
@@ -1478,7 +1517,7 @@ const IrmMenus=(()=>{
  const NEW=['Folder','IconFolder','TextBlock','-','BooleanWritable','NumericWritable','EnumWritable','StringWritable'];
  // Everything below New, one list per separator.
  const REST=[['Edit Tags'],['Make Template'],['Cut','Copy','Paste','Paste Special','Duplicate','Delete'],['Find'],['Link Mark','Link From','Link To'],['Relation Mark','Relate From','Relate To'],['Rename','Set Display Name','Reorder','Composite'],['Export'],['Refresh Tree Node','Go Into']];
- const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Del',Rename:'F2',Find:'Ctrl+F','Teach To Controller':'Ctrl+T','Guide Help':'F1'};
+ const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Del',Rename:'F2',Find:'Ctrl+F','Guide Help':'F1'};
  // The folders every BACnet device has. Points works; the others explain what they are for.
  const DEVICE=[
   {id:'alarmsource',label:'Alarm Source Info',icon:'bell',type:'Alarm Source Info',note:'How the station raises an alarm when the controller itself goes down: the alarm class, the texts and the time delay.'},
@@ -1584,7 +1623,7 @@ const IrmViews=(()=>{
   const text=(key,label,max)=>row(cube(),label,input(key,{t:'s',max,label},p[key]||''),{id:'f-'+key}),modelBox=h('select',{id:'f-model'},x.LIB.models.map(o=>h('option',{value:o.id},o.id))),about=h('span',{class:'dim'},m.unsure?'':m.about);modelBox.value=p.model;
   modelBox.addEventListener('change',()=>{const o=IrmModels.of(modelBox.value);about.textContent=o.unsure?'':o.about;});use('model',{el:modelBox,input:modelBox,read:()=>modelBox.value});
   const teaching=h('select',{id:'f-teach'},h('option',{value:'demand'},'On Demand'),h('option',{value:'immediate'},'Immediate'));teaching.value=p.teach||'demand';use('teach',{el:teaching,input:teaching,read:()=>teaching.value});
-  return sheet([top(x.icon('check'),'Control Manager','Irm Control Manager'),text('author','Author',60),text('description','Description',200),row(cube(),'Device Model Name',[modelBox,about],{id:'f-model'}),text('appType','Application Type',60),
+  return sheet([top(x.icon('manager'),'Control Manager','Irm Control Manager'),text('author','Author',60),text('description','Description',200),row(cube(),'Device Model Name',[modelBox,about],{id:'f-model'}),text('appType','Application Type',60),
    group('m-details',cube(),'Application Details',h('span',{},'Application Details'),[row(cube(),'Program Name',input('title',{t:'s',max:80,label:'Program Name'},p.title),{id:'f-title'})],false),
    fixed('Function Block Family','IrmControl'),fixed('Function Block Version','2.0.0.0'),count('Number Of Folders',folders),count('Number Of Function Blocks',p.blocks.filter(b=>!x.def(b).folder&&!x.def(b).textBlock).length),count('Number Of Links',p.links.length),count('Number Of Out Save Enabled Properties',0),
    h('div',{class:'pr mem'},h('span',{class:'tw'}),cube(),h('span',{class:'pl'},'Memory Usage'),h('div',{class:'pv'},h('span',{},'DDC Memory:'),lamps(share),h('span',{},Math.round(share*100)+'% of '+size(m.memory)),h('span',{},'Function Block Name/IRM Folder Name/Annotation/ SubFolder Count/Composite Flash Memory Usage:'),lamps(names/65536),h('span',{},(names/1024).toFixed(1)+' KB Consumed'))),
@@ -1620,7 +1659,7 @@ const IrmViews=(()=>{
  }
  function programPage(){
   const p=x.st.p;return sheet([top(x.icon('program'),'IRM Program','Irm Program'),row(cube(),'Program Name',input('title',{t:'s',max:80,label:'Program Name'},p.title),{id:'f-title'}),
-   h('div',{class:'pr'},h('span',{class:'tw'}),x.icon('check'),h('button',{type:'button',class:'pl link-to',onclick:()=>x.visit('prop','manager')},'Control Manager'),h('div',{class:'pv'},h('span',{},'Irm Control Manager'))),
+   h('div',{class:'pr'},h('span',{class:'tw'}),x.icon('manager'),h('button',{type:'button',class:'pl link-to',onclick:()=>x.visit('prop','manager')},'Control Manager'),h('div',{class:'pv'},h('span',{},'Irm Control Manager'))),
    ...x.LIB.sheets.map(s=>h('div',{class:'pr'},h('span',{class:'tw'}),x.icon('folder'),h('button',{type:'button',class:'pl link-to',onclick:()=>x.show(s.id)},s.label),h('div',{class:'pv'},h('span',{},'Irm Folder')))) ],next=>x.edit(q=>{q.title=next.title||q.title;}));
  }
  // Sheets, point folders and the Points folder: what is in them.
@@ -1689,7 +1728,7 @@ const IrmViews=(()=>{
   const pickable=found.filter(o=>mgr.pick.has(o.key)),points=list.filter(p=>mgr.sel.has(p.id)),one=points.length===1&&points[0].kind!=='folder'&&pickable.length===1;
   apply=null;const body=h('div',{class:'mgr-body'+(mgr.found?' two':'')},
    mgr.found?h('div',{class:'job'},h('span',{},'Bacnet Discover Points'),h('progress',{max:1,value:mgr.job?mgr.at:1,'aria-label':'Discover progress'}),h('span',{class:'dim'},mgr.job?'':'Success')):null,
-   mgr.found?table('Discovered',['Object Name','Object ID','Property ID','Index','Value','Description'],rows,mgr.pick,mgr.job?'':!x.ctl.program.blocks.length?'The controller has no program yet. Teach one, then press Discover again.':'This controller’s program has no BACnet objects.'+(waiting?' '+plural(waiting,'BACnet block')+' on your wire sheet '+(waiting===1?'isn’t':'aren’t')+' taught yet.':' Add blocks from BacnetObjects, teach the program and press Discover again.')):null,
+   mgr.found?table('Discovered',['Object Name','Object ID','Property ID','Index','Value','Description'],rows,mgr.pick,mgr.job?'':!x.ctl.program.blocks.length?'The controller has no program yet. Right-click IRM Program and choose Actions, Teach To Controller. Then press Discover again.':'This controller’s program has no BACnet objects.'+(waiting?' '+plural(waiting,'BACnet block')+' on your wire sheet '+(waiting===1?'isn’t':'aren’t')+' taught yet.':' Add blocks from BacnetObjects, teach the program and press Discover again.')):null,
    table('Database',['Name','Out','Object ID','Property ID','Index','Read','Write','Description'],db,mgr.sel,mgr.found?'Select objects above and press Add.':folder?'This folder is empty.':'No points yet. Press Discover to read the BACnet objects of '+x.device()+'.'));
   const run=[['newfolder','New Folder',()=>newFolder(folder),true],['fresh','New',()=>newPoint(folder),true],['pencil','Edit',()=>editPoints(points),points.length>0],['discover','Discover',discover,!mgr.job],['stop','Cancel',()=>{clearInterval(mgr.job);mgr.job=0;render(true);},!!mgr.job],['plus','Add',()=>addDialog(pickable),pickable.length>0&&!mgr.job],['match','Match',()=>match(points[0],pickable[0]),one],['tag','TagIt',()=>{},false]];
   mgr.tools=run.map(([icon,label,fn,on])=>({icon,label,run:fn,on}));
@@ -1765,7 +1804,7 @@ const IrmViews=(()=>{
  return {start,field,render,tick,save,actions,command,discover,newFolder,forget,sync,compatible,value,wrote,modelChanged,service,dirty:()=>draft,drop:()=>{draft=false;},chosen,managerTools:()=>mgr.tools};
 })();
 
-// The right side of the IRM simulator. The list at its top switches the tool: Simulator (the controller's I/O and the Help pages) or BACnet Points.
+// The right side of the IRM simulator: the controller's I/O, the BACnet points of the station and the Help pages.
 const IrmPanel=(()=>{
  let x,h,$,parts=[],shown='';
  const f=(v,d=1)=>v===null||v===undefined||!Number.isFinite(v)?'--':v.toFixed(d);
@@ -1775,15 +1814,15 @@ const IrmPanel=(()=>{
   x=ctx;h=x.h;$=x.$;
   $('run').addEventListener('click',x.toggleRun);
   for(const b of $('speeds').children)b.addEventListener('click',()=>{x.st.speed=+b.dataset.speed;x.st.run=true;render();});
-  $('clock').addEventListener('click',x.setClock);$('tool').addEventListener('change',()=>{x.st.tool=$('tool').value;x.save();render();});
+  $('clock').addEventListener('click',x.setClock);
  }
  function render(){
-  const {st}=x,points=st.tool==='points';$('run').replaceChildren(x.icon(st.run?'pause':'run'));$('run').setAttribute('aria-label',st.run?'Pause controller':'Run controller');$('run').title=st.run?'Pause controller':'Run controller';$('tool').value=st.tool;
+  const {st}=x,points=st.tab==='points';$('run').replaceChildren(x.icon(st.run?'pause':'run'));$('run').setAttribute('aria-label',st.run?'Pause controller':'Run controller');$('run').title=st.run?'Pause controller':'Run controller';
   for(const b of $('speeds').children)b.setAttribute('aria-pressed',String(+b.dataset.speed===st.speed));
-  $('tabs').hidden=points;for(const b of $('tabs').children){const on=b.dataset.tab===st.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
-  if(points){$('panel').setAttribute('aria-label','BACnet Points');$('panel').removeAttribute('aria-labelledby');}else{$('panel').removeAttribute('aria-label');$('panel').setAttribute('aria-labelledby','tab-'+st.tab);}
+  for(const b of $('tabs').children){const on=b.dataset.tab===st.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
+  $('panel').setAttribute('aria-labelledby','tab-'+st.tab);
   const key=points?'points:'+JSON.stringify(st.p.points||[])+[...x.ctl.cells.values()].map(c=>c.live?.oos?c.block.id:'').join('')+x.ctl.program.blocks.length:st.tab==='help'?'help:'+st.help:'io:'+JSON.stringify(st.p.blocks.filter(b=>x.def(b).physical).map(b=>[b.id,b.name,b.params]))+st.p.model+x.ctl.program.blocks.length+'.'+x.bench.loads;
-  if(key!==shown){const same=shown.split(':')[0]===key.split(':')[0]&&st.tab!=='help',top=$('panel').scrollTop;shown=key;parts=[];$('panel').replaceChildren(...(points?pointsTool:st.tab==='help'?helpTab:ioTab)());$('panel').scrollTop=same?top:0;}
+  if(key!==shown){const same=shown.split(':')[0]===key.split(':')[0]&&st.tab!=='help',top=$('panel').scrollTop;shown=key;parts=[];$('panel').replaceChildren(...(points?pointsTab:st.tab==='help'?helpTab:ioTab)());$('panel').scrollTop=same?top:0;}
   tick();
  }
 
@@ -1820,10 +1859,10 @@ const IrmPanel=(()=>{
  }
 
  // ---- BACnet Points: read and write the points you added ----
- function pointsTool(){
+ function pointsTab(){
   const {st,station,ctl}=x,S=IrmStation,list=S.points(st.p).filter(p=>p.object),path=p=>{const names=[];for(let at=p.folder;at;at=S.pointOf(st.p,at)?.folder)names.unshift(S.pointOf(st.p,at)?.name);return names.filter(Boolean).join(' / ');};
   const open=(label,main)=>h('button',{type:'button',class:main?'main':'',onclick:()=>{x.visit('points','');if(main)IrmViews.discover();}},x.icon(main?'discover':'points'),label);
-  if(!list.length)return [h('h2',{},'BACnet Points'),h('p',{},ctl.program.blocks.length?'Discover reads the BACnet objects of the program in '+x.device()+'. Add the ones you want, then read and override them here.':'Teach a program with BACnet objects to '+x.device()+' first. Then Discover finds them.'),h('div',{class:'buttons'},open('Discover',true))];
+  if(!list.length)return [h('h2',{},'BACnet Points'),h('p',{},ctl.program.blocks.length?'Discover reads the BACnet objects of the program in '+x.device()+'. Add the ones you want, then read and override them here.':'The controller has no program yet. Right-click IRM Program and choose Actions, Teach To Controller. Then Discover finds its BACnet objects.'),h('div',{class:'buttons'},open('Discover',true))];
   const card=p=>{
    const act=x.actions(p),by=name=>act.find(a=>a.label===name),button=(label,name=label)=>{const a=by(name);return a?h('button',{type:'button',disabled:!a.run,title:a.tip||null,'aria-label':label+' '+p.name,onclick:()=>a.run()},label):null;};
    const kids=[];if(p.w&&p.t==='b')kids.push(button('Active'),button('Inactive'),button('Auto'));
@@ -1869,7 +1908,7 @@ const IrmPanel=(()=>{
  // ---- State ----
  // Each tab above the wire sheet is a page with its own place, history, zoom and selection. The open page lives in `st` itself.
  const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'],EMPTY={tool:LIB.id,v:1,seq:0,blocks:[],links:[]};
- const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,tool:'sim',tab:'io',help:'',root:'',
+ const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,jar:'blocks',tab:'io',help:'',root:'',
   nav:new Set(['station','stconfig','drivers','network','device','points',ROOT]),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true},diff:{changed:new Set(),removed:0},faults:new Map(),taughtAt:0,changedAt:0,snap:null};
  const bench=new IrmBench.Bench(LIB.curves),ctl=new SimEngine.Controller(LIB,bench),station=new IrmStation.Station(ctl);
  const def=b=>LIB.blocks[b.type],isSheet=id=>LIB.sheets.some(s=>s.id===id),title=id=>id===ROOT?'IRM Program':LIB.sheets.find(s=>s.id===id)?.label||blockOf(st.p,id)?.name||'';
@@ -1882,9 +1921,9 @@ const IrmPanel=(()=>{
  // ---- Saved work: this browser only ----
  // Opening the page writes nothing: `ready` turns on after the start, `used` with the visitor's first change.
  let saveTimer=0,storage=true,ready=false,used=false;
- const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tool:st.tool,tab:st.tab,panes:st.panes}});};
+ const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,panes:st.panes}});};
  function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
- function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tool='sim';st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
+ function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
 
  // ---- Changing the program ----
@@ -1940,7 +1979,7 @@ const IrmPanel=(()=>{
  }
  const VALUE=/^Bacnet(Numeric|Boolean|Enum)Value$/;
  async function learn(){
-  if(!ctl.program.blocks.length){toast('The controller has no program yet. Teach one first.',true);return;}
+  if(!ctl.program.blocks.length){toast('The controller has no program yet. Right-click IRM Program and choose Actions, Teach To Controller.',true);return;}
   if(!inSync()&&!await dialog({title:'Learn From Controller',body:[h('p',{},'This replaces the program on your screen with the one in the controller. You can undo it.')],buttons:[['Learn',true],['Cancel',false]]}))return;
   edit(p=>{const running=clone(ctl.program);p.model=running.model;p.blocks=running.blocks;p.links=running.links;p.seq=Math.max(p.seq,running.seq||0);});toast('Program learned from the controller.');
  }
@@ -2020,11 +2059,11 @@ const IrmPanel=(()=>{
 
  const toSearch=()=>{$('find').focus();$('find').select();};
  const mainMenus={
-  File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',{head:'Examples'},...IrmPrograms.examples.map(x=>({label:x.label,run:()=>openExample(x)})),'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
+  File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
   Edit:()=>[{label:'Undo',icon:'undo',key:'Ctrl+Z',off:!st.past.length,run:undo},{label:'Redo',icon:'redo',key:'Ctrl+Y',off:!st.next.length,run:redo},'-',...editItems(),'-',{label:'Select All',key:'Ctrl+A',off:st.view!=='sheet'||!!shut(st.sheet),run:selectAll}],
   Search:()=>[{label:'Find A Block Or Help Page',icon:'search',key:'Ctrl+F',run:toSearch}],
-  Tools:()=>[{label:'Teach To Controller',icon:'teach',key:'Ctrl+T',off:inSync(),run:()=>teach()},{label:'Teach Full Application To Controller',run:()=>teach(true)},{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
-  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator And BACnet Points'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
+  Tools:()=>[{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
+  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
   'Wire Sheet':()=>[{label:'Zoom In',icon:'zoomin',key:'Ctrl++',run:()=>setZoom(st.zoom*1.2)},{label:'Zoom Out',icon:'zoomout',key:'Ctrl+-',run:()=>setZoom(st.zoom/1.2)},{label:'Reset Zoom',icon:'zoom',key:'Ctrl+0',run:()=>setZoom(1)},{label:'Fit To Window',run:fit},'-',{label:'Delete Links',icon:'unlink',off:!canUnlink(),run:unlink},{label:'Reorder…',off:!ordered(st.sheet).length,run:()=>reorderDialog(st.sheet)}],
   Manager:()=>IrmViews.managerTools().map(t=>({label:t.label,icon:t.icon,off:!t.on,run:t.run})),
   Help:()=>[...IrmHelp.topics.map(([id,label])=>({label,run:()=>openHelp('#'+id)})),{label:'All Blocks',icon:'help',key:'F1',run:()=>openHelp('')},'-',{label:'Honeywell’s Block Guide (PDF)',run:()=>window.open(IrmHelp.url,'_blank','noopener')},{label:'Back To The Controls Exchange',run:()=>{location.href='./';}}]
@@ -2049,8 +2088,8 @@ const IrmPanel=(()=>{
   for(const b of document.querySelectorAll('[data-pane-go]'))on(b,'click',()=>phone(b.dataset.paneGo));
   for(const [id,side]of [['split-left','--left'],['split-right','--right']])splitter($(id),side);
   splitter($('split-nav'),'--nav',true);
-  on($('theme'),'click',toggleTheme);on($('teach'),'click',()=>teach());on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
-  on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
+  on($('theme'),'click',toggleTheme);on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
+  on($('palette-pick'),'change',e=>{showJar(e.target.value);save();});on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
   on($('view'),'click',e=>{const n=node(here());below(e,entries(IrmMenus.VIEWS[n.kind]||IrmMenus.VIEWS.plain,abilities(n)));});on($('close-tab'),'click',()=>closePage(st.page));
   for(const t of $('tabs').children)on(t,'click',()=>showTab(t.dataset.tab));
   for(const list of ['tabs','pages'])on($(list),'keydown',e=>{const all=[...$(list).children],k=all.indexOf(document.activeElement);if(k>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const to=(k+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[to].click();$(list).children[to].focus();}});
@@ -2106,7 +2145,7 @@ const IrmPanel=(()=>{
  }
 
  // ---- Every object of the station: what it is, where it sits and what is under it ----
- const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','check',ROOT,'manager']};
+ const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','manager',ROOT,'manager']};
  function node(id){
   if(!id)return null;const f=Object.hasOwn(FIXED,id)&&FIXED[id];if(f)return {id,kind:f[3],label:f[0]||device(),art:()=>icon(f[1]),up:f[2]};
   const d=IrmMenus.DEVICE.find(o=>o.id===id);if(d)return {id,kind:id==='points'?'points':'note',label:d.label,art:()=>icon(d.icon),up:'device',tip:d.type};
@@ -2166,7 +2205,7 @@ const IrmPanel=(()=>{
  const entries=(names,can)=>names.map(name=>{if(name==='-')return name;const a=can[name];return {label:a?.label||name,key:IrmMenus.KEYS[name],off:!a||a.off,tip:a?a.tip:'Not simulated',run:a?.run,checked:a?.checked};});
  function nodeMenu(id,x,y,back,{tree=false,at=null}={}){
   const n=node(id);if(!n)return;const {kind,b,p}=n,many=!tree&&!!b&&st.sel.size>1&&st.sel.has(id),can=abilities(n,{many,at,tree}),list=(names)=>entries(names,can),actions=p&&kind==='point'?IrmViews.actions(p):b&&!many?actionItems(b):IrmMenus.ACTIONS[kind]&&!b?list(IrmMenus.ACTIONS[kind]):[];
-  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
+  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first: right-click IRM Program, Actions, Teach To Controller.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
   for(const g of tree?IrmMenus.REST:IrmMenus.REST.slice(0,-1))items.push('-',...list(g));
   if(b&&kind!=='folder'&&kind!=='text'&&!many)items.push('-',{label:'Pin Slots…',run:()=>slotsDialog(b)});
   if(b&&kind!=='text'&&!many)items.push({label:'Annotation…',run:()=>annotate(b)});if(kind==='text')items.push('-',{label:'Edit Text…',run:()=>editText(b)});
@@ -2210,6 +2249,7 @@ const IrmPanel=(()=>{
  }
  const ONBOARD='Onboard IO Package';
  function renderPalette(){
+  $('palette-pick').value=st.jar;if(st.jar==='presets'){fillTree($('palette-tree'),IrmPrograms.presets.map(programRow));return;}
   const list=[{type:'IrmFolder'},{type:'IrmWsTextBlock'}].map(({type})=>paletteRow(type,0)),turn=key=>()=>{if(st.pal.has(key))st.pal.delete(key);else st.pal.add(key);renderPalette();};
   const group=(key,label,level,art='category')=>{list.push(treeRow({level,label,art:icon(art),open:st.pal.has(key),twist:turn(key),run:turn(key),data:{'data-key':'cat-'+key}}));return st.pal.has(key);};
   for(const [cat,types]of LIB.palette){if(!types||!group(cat,cat,0))continue;for(const t of types)list.push(paletteRow(t,1));
@@ -2226,8 +2266,16 @@ const IrmPanel=(()=>{
   const type='preset:'+q.id,row=treeRow({level,label:q.label,art:icon('onboard'),title:'The '+IrmModels.of(q.model).about+' of this controller. Drag it onto On board IO.',data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To On board IO',run:()=>addPreset(q.id)},{label:'Help',icon:'help',run:()=>openHelp('#controller')}],r)});
   on(row,'dblclick',()=>addPreset(q.id));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label+' to On board IO',()=>addPreset(q.id)));return row;
  }
+ // A preset program is an IrmFolder with everything in it. It goes under Periodic program, or anywhere another folder can.
+ function programRow(q){
+  const type='program:'+q.id,row=treeRow({level:0,label:q.label,art:icon('folder'),title:q.about,data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)},{label:'Help',icon:'help',run:()=>openHelp('#presets')}],r)});
+  on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label,()=>dropFromKeyboard(type)));return row;
+ }
+ function showJar(jar){st.jar=jar;$('palette-tree').scrollTop=0;renderPalette();}
+ function openPrograms(id){showJar('presets');if(!st.panes.palette){st.panes.palette=true;layoutPanes();}if(small())phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.type==='program:'+id);row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});save();}
  // Open the palette at one of its folders or blocks.
  function openPalette(key,type){
+  st.jar='blocks';
   const at=type?LIB.palette.find(([,types])=>types?.includes(type))?.[0]:'';for(const k of [at,...(key===ONBOARD?['PhysicalPoints',ONBOARD,IrmModels.presetFor(st.p.model)?.group]:[key])])if(k)st.pal.add(k);
   if(!st.panes.palette){st.panes.palette=true;layoutPanes();}renderPalette();if(small()&&!type)phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.key===(type?'p-'+type:'cat-'+key));row?.scrollIntoView({block:type?'nearest':'start'});if(!type)row?.focus({preventScroll:true});
  }
@@ -2239,23 +2287,27 @@ const IrmPanel=(()=>{
  function dragFromPalette(e,type,row){
   if(e.button||e.pointerType==='touch'||e.target.closest('.add'))return;const x0=e.clientX,y0=e.clientY,preset=type.startsWith('preset:')&&type.slice(7);let ghost=null;
   const onSheet=x=>{const r=$('scroll').getBoundingClientRect();return st.view==='sheet'&&x.clientX>r.left&&x.clientX<r.right&&x.clientY>r.top&&x.clientY<r.bottom;};
-  // A preset can be dropped on the On board IO sheet, on IRM Program, or on those rows of the tree.
-  const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key):onSheet(x)&&!shut(st.sheet);
+  // A preset can be dropped on the On board IO sheet, on IRM Program, or on those rows of the tree. Everything else goes on the open sheet or a folder of the tree.
+  const under=x=>document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key,target=x=>{if(onSheet(x))return st.sheet;const id=under(x);return id&&(id===ROOT||['sheet','folder'].includes(node(id)?.kind))?id:'';};
+  const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(under(x)):!!target(x)&&!refused(type,target(x));
   const move=x=>{if(!ghost&&Math.hypot(x.clientX-x0,x.clientY-y0)>5){ghost=h('div',{class:'ghost'},h('b',{},row.querySelector('.name').textContent));document.body.append(ghost);document.body.classList.add('dragging');}if(ghost){ghost.style.left=x.clientX+8+'px';ghost.style.top=x.clientY+8+'px';ghost.classList.toggle('ok',over(x));}};
-  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}if(onSheet(x)){const [cx,cy]=point(x);add(type,Math.floor(cx/G)*G,Math.floor(cy/G)*G);}};
+  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}const to=target(x);if(!to)return;const at=onSheet(x)?point(x).map(v=>Math.floor(v/G)*G):freeSpot(type,to);if(type.startsWith('program:'))addProgram(type.slice(8),...at,to);else add(type,...at,to);};
   const off=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);};
   on(window,'pointermove',move);on(window,'pointerup',end);on(window,'pointercancel',end);row.focus({preventScroll:true});e.preventDefault();
  }
- const tall=type=>6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
+ // Why this block or preset program can't go on a sheet, or nothing.
+ const refused=(type,sheet)=>shut(sheet)||(type.startsWith('program:')?SimEngine.placement(LIB,st.p,'And',sheet)||SimEngine.placement(LIB,st.p,'IrmFolder',sheet):SimEngine.placement(LIB,st.p,type,sheet));
+ const tall=type=>type.startsWith('program:')?6+IrmPrograms.presets.find(q=>'program:'+q.id===type).slots:6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
  // The first free place in view, or below everything on a sheet that isn't open.
  function freeSpot(type,sheet){
-  if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+tall(b.type)*G)):2*G];}
+  if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+(5+SimEngine.rows(LIB,st.p,b).length)*G)):2*G];}
   const s=$('scroll'),z=st.zoom;let x=Math.ceil(s.scrollLeft/z/G+2)*G,y=Math.ceil(s.scrollTop/z/G+2)*G;const x0=x,right=Math.max(x0+W,(s.scrollLeft+s.clientWidth)/z-W-30);
   const free=()=>![...geo.values()].some(g=>x<g.x+g.w+30&&x+W+30>g.x&&y<g.y+g.h+15&&y+tall(type)*G>g.y);
-  for(let k=0;k<400&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}return [x,y];
+  for(let k=0;k<9999&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}return [x,y];
  }
  function dropFromKeyboard(type){
   if(type.startsWith('preset:')){addPreset(type.slice(7));return;}
+  if(type.startsWith('program:')){const to=st.view==='sheet'&&!refused(type,st.sheet)?st.sheet:'periodic';addProgram(type.slice(8),...freeSpot(type,to),to);return;}
   if(st.view!=='sheet')show_(st.sheet);if(st.view!=='sheet')return;add(type,...freeSpot(type,st.sheet));
  }
  async function add(type,x,y,sheet=st.sheet){
@@ -2269,6 +2321,12 @@ const IrmPanel=(()=>{
   edit(p=>{pick(SimEngine.addBlock(LIB,p,type,sheet,x,y,name));st.wire=null;});if(shown)focusBlock([...st.sel][0]);
  }
  async function editText(b){const text=await ask('Text block','Text',get(b,'text'),{max:200,rowsN:3});if(text!==null)edit(p=>{blockOf(p,b.id).params.text=text;});}
+ async function addProgram(id,x,y,sheet){
+  const q=IrmPrograms.presets.find(o=>o.id===id),why=refused('program:'+id,sheet);if(why){toast(why,true);return;}
+  const name=await ask('Name','Name for the '+q.label+' folder',SimEngine.uniqueName(st.p,q.name,sheet));if(!name)return;const shown=st.view==='sheet'&&st.sheet===sheet;let made;
+  if(!edit(p=>{made=IrmPrograms.drop(p,id,sheet,x,y,name);if(p.blocks.length>LIB.maxBlocks)throw Error('This practice controller holds '+LIB.maxBlocks+' blocks.');if(shown)st.sel=new Set([made.id]);else grow(made.id);st.wire=null;}))return;
+  if(shown&&small())phone('sheet');if(shown)focusBlock(made.id);toast(name+' added to '+title(sheet)+'.');
+ }
  // Put an Onboard IO preset on On board IO, the way it is done in the field: controller model first, then its preset.
  async function addPreset(id){
   const q=IrmModels.presets.find(o=>o.id===id),m=IrmModels.of(st.p.model),fits=q.fits(m.id);let mode='replace';
@@ -2421,13 +2479,19 @@ const IrmPanel=(()=>{
  }
  const put=(el,at)=>{el.style.left=at.x+'px';el.style.top=at.y+'px';};
  const focusBlock=id=>[...$('blocks').children].find(e=>e.dataset.id===id)?.focus({preventScroll:true});
- // The canvas is as big as the blocks plus some room, and never smaller than the window.
+ // The canvas is as big as the blocks plus some room, and never smaller than the window. Whether a scroll bar is needed
+ // follows from the size of the window alone. If it depended on the bars, they could turn each other on and off forever.
  let size=[900,600];
  function layout(){
-  if(st.view!=='sheet')return;const s=$('scroll'),z=st.zoom;let w=600,hh=400;for(const g of geo.values()){w=Math.max(w,g.x+g.w+240);hh=Math.max(hh,g.y+g.h+240);}
-  size=[Math.max(w,Math.ceil(s.clientWidth/z)),Math.max(hh,Math.ceil(s.clientHeight/z))];const c=$('canvas');c.style.width=size[0]+'px';c.style.height=size[1]+'px';c.style.transform='scale('+z+')';
-  $('sizer').style.width=size[0]*z+'px';$('sizer').style.height=size[1]*z+'px';$('wires').setAttribute('viewBox','0 0 '+size.join(' '));$('wires').setAttribute('width',size[0]);$('wires').setAttribute('height',size[1]);overview();
+  if(st.view!=='sheet')return;const s=$('scroll'),z=st.zoom,view=s.getBoundingClientRect(),W0=Math.floor(view.width),H0=Math.floor(view.height);if(!W0||!H0)return;
+  let w=0,hh=0;for(const g of geo.values()){w=Math.max(w,g.x+g.w+240);hh=Math.max(hh,g.y+g.h+240);}w=Math.ceil(w*z);hh=Math.ceil(hh*z);
+  const bar=barSize();let down=hh>H0;const across=w>W0-(down?bar:0);down=down||hh>H0-(across?bar:0);
+  const room=[Math.max(w,W0-(down?bar:0)),Math.max(hh,H0-(across?bar:0))];size=room.map(v=>Math.ceil(v/z));
+  s.style.overflowX=across?'scroll':'hidden';s.style.overflowY=down?'scroll':'hidden';$('sizer').style.width=room[0]+'px';$('sizer').style.height=room[1]+'px';
+  const c=$('canvas');c.style.width=size[0]+'px';c.style.height=size[1]+'px';c.style.transform='scale('+z+')';$('wires').setAttribute('viewBox','0 0 '+size.join(' '));$('wires').setAttribute('width',size[0]);$('wires').setAttribute('height',size[1]);overview();
  }
+ // How wide this browser draws a scroll bar: 0 on a phone.
+ function barSize(){if(barSize.px===undefined){const b=h('div',{class:'bar-test'});document.body.append(b);barSize.px=b.offsetWidth-b.clientWidth;b.remove();}return barSize.px;}
  const spot=(e,side)=>{const g=geo.get(e.host);return [side==='out'?g.x+g.w:g.x,g.y+30+e.k*G+G/2];};
  function collect(){
   wires=[];const knobs=[];
@@ -2507,7 +2571,7 @@ const IrmPanel=(()=>{
   });
   on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!shut(st.sheet)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
   on($('overview'),'pointerdown',e=>{const svg=$('overview').firstElementChild,to=x=>{const r=svg.getBoundingClientRect();s.scrollLeft=(x.clientX-r.left)/r.width*size[0]*st.zoom-s.clientWidth/2;s.scrollTop=(x.clientY-r.top)/r.height*size[1]*st.zoom-s.clientHeight/2;};e.preventDefault();to(e);track(e,to);});
-  new ResizeObserver(()=>layout()).observe(s);
+  new ResizeObserver(()=>layout()).observe($('sheet-view'));
  }
  function pickOne(id){st.sel=new Set([id]);st.wire=null;paint();}
  function track(e,move,end=()=>{}){const m=x=>{if(x.pointerId===e.pointerId)move(x);},u=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',m);removeEventListener('pointerup',u);removeEventListener('pointercancel',u);end(x,x.type==='pointercancel');};on(window,'pointermove',m);on(window,'pointerup',u);on(window,'pointercancel',u);}
@@ -2543,7 +2607,6 @@ const IrmPanel=(()=>{
  // ---- Files ----
  function saveCopy(){const blob=new Blob([JSON.stringify(st.p,null,1)],{type:'application/json'}),a=h('a',{href:URL.createObjectURL(blob),download:(st.p.title.replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'irm-program')+'.irm-sim.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved as '+a.download);}
  async function openFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast(LIB.messages.badFile,true);return;}let program;try{program=SimEngine.sanitize(LIB,JSON.parse(await f.text()));}catch{toast(LIB.messages.badFile,true);return;}replace('Open A Copy',()=>{open(program);toast(program.title+' opened. Teach it to run it.');});}
- function openExample(x){replace(x.label,()=>{const p=x.make();open(p,{taught:clone(p)});bench.load(x.hand);for(let k=0;k<120;k++)ctl.step();st.taughtAt=ctl.clock;st.tool='sim';st.tab='io';render();toast(x.label+' is taught and running. Change its inputs on the I/O tab.');});}
 
  // ---- Quick search: blocks in the program, palette blocks and help pages ----
  const plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -2552,6 +2615,7 @@ const IrmPanel=(()=>{
   for(const b of st.p.blocks)if(!def(b).textBlock&&plain(b.name).includes(q))hits.push([plain(b.name)===q?-1:plain(b.name).startsWith(q)?0:2,blockIcon(b),b.name,title(b.sheet),()=>show_(b.sheet,b.id)]);
   for(const id of ['manager','device',ROOT,...LIB.sheets.map(s=>s.id),...IrmMenus.DEVICE.map(d=>d.id),...points().map(p=>p.id)]){const n=node(id);if(plain(n.label).includes(q))hits.push([plain(n.label)===q?-0.8:plain(n.label).startsWith(q)?0.5:2.5,n.art(),n.label,n.p?'Points':'Nav tree',()=>openNode(n)]);}
   for(const m of IrmModels.presets)if(plain(m.label+' preset points').includes(q)||plain(m.model).includes(q))hits.push([2.8,icon('onboard'),m.label,'Palette',()=>openPalette(ONBOARD)]);
+  for(const m of IrmPrograms.presets)if(plain(m.label).includes(q)||plain('preset programs '+m.about).includes(q))hits.push([plain(m.label).startsWith(q)?-0.6:plain(m.label).includes(q)?1.5:3.5,icon('folder'),m.label,'Preset Programs',()=>openPrograms(m.id)]);
   for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon('folder'):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)openPalette(cat,t);openHelp(t);}]);}
   for(const [id,label,text]of IrmHelp.topics)if(plain(label+text.join(' ')).includes(q))hits.push([4,icon('help'),label,'Help',()=>openHelp('#'+id)]);
   hits.sort((a,b)=>a[0]-b[0]);box.replaceChildren(...(hits.length?hits.slice(0,12).map((x,k)=>h('button',{type:'button',role:'option','aria-selected':String(!k),class:k?'':'on',onclick:()=>{box.hidden=true;$('find').value='';x[4]();}},x[1],h('span',{},x[2]),h('span',{class:'dim'},x[3]))):[h('p',{class:'dim'},'Nothing found. Try a block name such as Pid or TimeDelay.')]));box.hidden=false;
@@ -2564,8 +2628,8 @@ const IrmPanel=(()=>{
   if(e.key==='F1'){e.preventDefault();const b=selected()[0]||(st.view==='prop'&&blockOf(st.p,st.focus));openHelp(b?b.type:'');return;}
   if(mod&&k==='f'){e.preventDefault();$('find').focus();return;}if(mod&&k==='s'){e.preventDefault();if(IrmViews.dirty())IrmViews.save();else saveCopy();return;}
   if(typing)return;
-  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,t:()=>teach(),'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
-  if(run&&(st.view==='sheet'||['z','y','t'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
+  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
+  if(run&&(st.view==='sheet'||['z','y'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
  });
 
  // ---- Drawing the page ----
@@ -2573,7 +2637,7 @@ const IrmPanel=(()=>{
  function status(){
   const n=st.diff.changed.size,m=st.diff.removed,box=$('state'),none=!ctl.program.blocks.length&&inSync(),text=!ctl.program.blocks.length?'No program in the controller yet':inSync()?'Device online, In Sync':'Out Of Sync: '+[n?plural(n,'block')+' changed':'',m?plural(m,'block')+' deleted':''].filter(Boolean).join(', ');
   if(box.dataset.text!==text+inSync()){box.dataset.text=text+inSync();box.replaceChildren(none?'':inSync()?icon('check'):warn('sync'),text);box.className=none?'none':inSync()?'good':'out';}
-  $('teach').disabled=inSync();$('teach-mode').value=st.p.teach||'demand';$('saved').textContent=storage?used?'Saved in this browser':'':'This browser blocks saving. Use File, Save A Copy.';$('program-name').textContent=st.p.title;
+  $('teach-mode').value=st.p.teach||'demand';$('saved').textContent=storage?used?'Saved in this browser':'':'This browser blocks saving. Use File, Save A Copy.';$('program-name').textContent=st.p.title;
  }
  const VIEW={sheet:'Irm Wiresheet',points:'Hon Bacnet Point Manager',terminals:'Terminal Assignment View',prop:'AX Property Sheet',note:'AX Property Sheet'};
  function locator(){
@@ -2585,17 +2649,10 @@ const IrmPanel=(()=>{
    on(b,'contextmenu',e=>{e.preventDefault();menu(e.clientX,e.clientY,pageItems(k),b);});on(b,'mousedown',e=>{if(e.button===1)e.preventDefault();});on(b,'auxclick',e=>{if(e.button===1)closePage(k);});return b;}));
   $('close-tab').hidden=st.pages.length<2;$('pages').children[st.page].scrollIntoView({block:'nearest',inline:'nearest'});
  }
- function emptySheet(){
-  const box=$('empty'),io=st.sheet==='io',q=IrmModels.presetFor(st.p.model),button=(label,run,main)=>h('button',{type:'button',class:main?'main':null,onclick:run},label);
-  box.hidden=!!shut(st.sheet)||sheetBlocks(st.sheet).length>0;if(box.hidden)return;
-  box.replaceChildren(...(io?[h('p',{},'On board IO is empty. Drag '+(q?q.label:'an Onboard IO preset')+' here from PhysicalPoints in the palette, or pick another controller in Control Manager.'),h('div',{class:'buttons'},q?button('Add '+q.label,()=>addPreset(q.id),true):null,button('Control Manager',()=>visit('prop','manager')))]
-   :!st.p.blocks.length?[h('p',{},'New program for '+st.p.model+'. Drag blocks here from the palette, or open an example that is ready to run.'),h('div',{class:'buttons'},IrmPrograms.examples.map(x=>button(x.label,()=>openExample(x))))]
-   :[h('p',{},'This sheet is empty. Drag a block here from the palette, or select one there and press Enter.')]));
- }
  function render(){
   const flat=st.view!=='sheet';$('sheet-view').hidden=flat;$('prop').hidden=!flat;$('sheet-tab').textContent=!flat?'Wire Sheet':st.view==='prop'||st.view==='note'?'Property Sheet':st.view==='points'?'Bacnet Point Manager':'Terminal Assignment';
   for(const [name,view]of [['Wire Sheet','sheet'],['Manager','points']])$('menubar').querySelector('[data-menu="'+name+'"]').hidden=st.view!==view;
-  drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}emptySheet();}
+  drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}}
   tools_();status();IrmPanel.render();
  }
  const refresh=()=>{if(st.view!=='sheet'&&!IrmViews.dirty())IrmViews.render(true);};
@@ -2610,7 +2667,7 @@ const IrmPanel=(()=>{
   if(st.view==='sheet')values();else IrmViews.tick();IrmPanel.live();
  }
 
- const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tool='sim';st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
+ const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
  const shared={st,ctl,bench,station,LIB,h,$,icon,badge,get,params,def,edit,inSync,openHelp,toggleRun,setClock,tick:()=>tick(true),save,show:show_,visit,clockText,stamp,duration,blockIcon,toast,dialog,ask,device,openPalette,menuOf:(id,x,y)=>nodeMenu(id,x,y,null,{tree:true}),removePoints,actions:p=>IrmViews.actions(p),valueText:(p,v)=>IrmViews.value(p,v),wrote:(p,text)=>{if(p)IrmViews.wrote(p,text);else{IrmPanel.render();refresh();}}};
  IrmViews.start(shared);IrmPanel.start(shared);
 
@@ -2619,7 +2676,7 @@ const IrmPanel=(()=>{
  const old=restore();let opened=false;
  if(old?.program)try{
   const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null,v=old.view||{};
-  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(v.tab==='help')st.tab='help';if(v.tool==='points')st.tool='points';
+  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(['help','points'].includes(v.tab))st.tab=v.tab;if(v.tool==='points')st.tab='points';if(v.jar==='presets')showJar('presets');
   used=true;open(p,{taught,keep:true});st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
   if(old.snap?.program)try{st.snap={program:SimEngine.sanitize(LIB,old.snap.program),at:+old.snap.at||ctl.clock};}catch{}
   // Older saves had one page.

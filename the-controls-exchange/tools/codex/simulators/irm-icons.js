@@ -1,4 +1,5 @@
 // Icons of the IRM simulator, drawn for The Controls Exchange. Each entry is a list of paths on a 16 x 16 grid: "f" fills, "s" strokes.
+// The objects of the Nav tree name a color of irm-sim.css as well. Toolbar icons stay gray, like in the tool.
 const SimIcons=(()=>{
  const NS='http://www.w3.org/2000/svg';
  const art={
@@ -28,27 +29,27 @@ const SimIcons=(()=>{
   close:[['s','M2.4 2.4h11.2v11.2H2.4z'],['s2','M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2']],
   pencil:[['f','M2 14l.8-3.4L10.6 2.8l2.6 2.6L5.4 13.2z']],
   search:[['s2','M6.8 11.2a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8zM10.2 10.2 14 14']],
-  jar:[['f','M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z']],
-  station:[['f','M2 3h12v8H2zM6 12h4v2H6z'],['w','M4 5h8v4H4z']],
-  network:[['s','M8 5v3M3.6 11V8h8.8v3'],['f','M6 1.6h4v3.6H6zM1.6 10.8h4v3.6h-4zM10.4 10.8h4v3.6h-4z']],
-  device:[['f','M1 5h14v6H1z'],['w','M3.4 8h.1M6 8h6.4']],
-  program:[['s','M5.6 2h4.8v4H5.6zM1.8 9.4h4.8v4.2H1.8zM9.4 9.4h4.8v4.2H9.4zM8 6v1.8M4.2 9.4V7.8h7.6v1.6']],
-  folder:[['s','M2.4 1.8h7.2v3.6M2.4 1.8v12h4'],['s','M7 7h3.6v3.4H7zM10.6 9.6h3.2V13h-3.2zM8.8 10.4v3h1.8']],
+  jar:[['f','M5.4 1.4h5.2v2H5.4zM4 4.4h8v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z','teal']],
+  station:[['f','M2 3h12v8H2zM6 12h4v2H6z','blue'],['w','M4 5h8v4H4z']],
+  network:[['s','M8 5v3M3.6 11V8h8.8v3','steel'],['f','M6 1.6h4v3.6H6zM1.6 10.8h4v3.6h-4zM10.4 10.8h4v3.6h-4z','blue']],
+  device:[['f','M1 5h14v6H1z','steel'],['w','M3.4 8h.1M6 8h6.4']],
+  program:[['s','M5.6 2h4.8v4H5.6zM1.8 9.4h4.8v4.2H1.8zM9.4 9.4h4.8v4.2H9.4zM8 6v1.8M4.2 9.4V7.8h7.6v1.6','blue']],
+  folder:[['s','M2.4 1.8h7.2v3.6M2.4 1.8v12h4','blue'],['s','M7 7h3.6v3.4H7zM10.6 9.6h3.2V13h-3.2zM8.8 10.4v3h1.8','orange']],
   check:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
-  category:[['s2','M8 13.6A5.6 5.6 0 1 1 8 2.4a5.6 5.6 0 0 1 0 11.2z'],['f','M4.8 5.8h2.6l.8 1h3v3.6H4.8z']],
-  text:[['f','M7 2h2.2L13 14h-2.4l-.8-2.6H5.6L4.4 14H2zM6.2 9.4h3.2L8.2 4.8z']],
-  bell:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M8 3.6c1.9 0 3 1.4 3 3.2v2.4l1 1.4H4l1-1.4V6.8c0-1.8 1.1-3.2 3-3.2zM7 11.6h2v1.2H7z']],
-  points:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M5.6 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM5.6 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
-  virtual:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4.8 12V7.4a3.2 3.2 0 0 1 6.4 0V12l-1.6-1.2L8 12l-1.6-1.2z']],
-  calendar:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4 4.6h8v1.6H4zM4 7h2v1.8H4zM7 7h2v1.8H7zM10 7h2v1.8h-2zM4 9.8h2v1.8H4zM7 9.8h2v1.8H7zM10 9.8h2v1.8h-2z']],
-  trend:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M3.8 11.4 7 5l2 3 1.2-1.4 2 4.8z']],
-  wheel:[['s2','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z'],['f','M7 2h2v12H7zM2 7h12v2H2z']],
-  cube:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14']],
-  rules:[['f','M1.4 3h4l1.2 1.4h5.6v2H6v6.4H1.4z'],['s','M7.6 7.6h3v2.6h-3zM10.6 11h3v2.6h-3zM9 10.2v2.2h1.6']],
-  config:[['f','M1.6 2.4h12.8v3H1.6zM1.6 6.6h12.8v3H1.6zM1.6 10.8h12.8v3H1.6z']],
-  drivers:[['s','M2 8h3M11 8h3M8 2v3M8 11v3'],['f','M5 5h6v6H5z']],
-  pfolder:[['f','M1.4 3h13.2v10.4H1.4z'],['h','M5 5h2v2H5zM9 5h2v2H9zM5 9h2v2H5zM9 9h2v2H9z']],
-  manager:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
+  category:[['s2','M8 13.6A5.6 5.6 0 1 1 8 2.4a5.6 5.6 0 0 1 0 11.2z','gold'],['f','M4.8 5.8h2.6l.8 1h3v3.6H4.8z','gold']],
+  text:[['f','M7 2h2.2L13 14h-2.4l-.8-2.6H5.6L4.4 14H2zM6.2 9.4h3.2L8.2 4.8z','blue']],
+  bell:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','gold'],['h','M8 3.6c1.9 0 3 1.4 3 3.2v2.4l1 1.4H4l1-1.4V6.8c0-1.8 1.1-3.2 3-3.2zM7 11.6h2v1.2H7z']],
+  points:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','green'],['h','M5.6 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM5.6 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
+  virtual:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','violet'],['h','M4.8 12V7.4a3.2 3.2 0 0 1 6.4 0V12l-1.6-1.2L8 12l-1.6-1.2z']],
+  calendar:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','red'],['h','M4 4.6h8v1.6H4zM4 7h2v1.8H4zM7 7h2v1.8H7zM10 7h2v1.8h-2zM4 9.8h2v1.8H4zM7 9.8h2v1.8H7zM10 9.8h2v1.8h-2z']],
+  trend:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z','orange'],['h','M3.8 11.4 7 5l2 3 1.2-1.4 2 4.8z']],
+  wheel:[['s2','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z','blue'],['f','M7 2h2v12H7zM2 7h12v2H2z','blue']],
+  cube:[['f','M5.6 5.2H14V14H5.6z','teal'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14','teal']],
+  rules:[['f','M1.4 3h4l1.2 1.4h5.6v2H6v6.4H1.4z','gold'],['s','M7.6 7.6h3v2.6h-3zM10.6 11h3v2.6h-3zM9 10.2v2.2h1.6','blue']],
+  config:[['f','M1.6 2.4h12.8v3H1.6zM1.6 6.6h12.8v3H1.6zM1.6 10.8h12.8v3H1.6z','steel']],
+  drivers:[['s','M2 8h3M11 8h3M8 2v3M8 11v3','steel'],['f','M5 5h6v6H5z','green']],
+  pfolder:[['f','M1.4 3h13.2v10.4H1.4z','green'],['h','M5 5h2v2H5zM9 5h2v2H9zM5 9h2v2H5zM9 9h2v2H9z']],
+  manager:[['s2','M2.4 8.6 6 12.4 13.6 3.4','green']],
   gear:[['s2','M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'],['s2','M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4']],
   discover:[['f','M2.6 4.4 4 2.4h2l.8 2h2.4l.8-2h2l1.4 2 1 5.2a3.1 3.1 0 1 1-6.1 1.2H7.7A3.1 3.1 0 1 1 1.6 9.6z']],
   tag:[['f','M1.8 1.8h6L14 8l-6 6-6.2-6.2z'],['h','M4.8 3.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z']],
@@ -57,7 +58,7 @@ const SimIcons=(()=>{
   match:[['s2','M1.8 3.8h2.4c2.2 0 2 4.2 4.4 4.2h4.2M1.8 12.2h2.4c2.2 0 2-4.2 4.4-4.2M10.4 5.2 13.4 8l-3 2.8']],
   newfolder:[['f','M1.4 3h4.4l1.3 1.6h7.5V13H1.4z'],['w','M8 6.4v4.4M5.8 8.6h4.4']],
   refresh:[['s2','M13.2 6.4A5.6 5.6 0 0 0 3 5.4M2.8 9.6A5.6 5.6 0 0 0 13 10.6'],['f','M1.8 2.2v4.4h4.4zM14.2 13.8V9.4H9.8z']],
-  onboard:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14'],['h','M7.4 7.2h1.6v1.6H7.4zM10.6 7.2h1.6v1.6h-1.6zM7.4 10.4h1.6V12H7.4zM10.6 10.4h1.6V12h-1.6z']],
+  onboard:[['f','M5.6 5.2H14V14H5.6z','teal'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14','teal'],['h','M7.4 7.2h1.6v1.6H7.4zM10.6 7.2h1.6v1.6h-1.6zM7.4 10.4h1.6V12H7.4zM10.6 10.4h1.6V12h-1.6z']],
   tool:[['f','M2 2.6h12v8.4H2z'],['h','M3.6 4.2h3.6v5.2H3.6zM8.6 4.2h3.8v1.4H8.6zM8.6 6.6h3.8V8H8.6z'],['f','M5 12.4h6v1.4H5z']],
  };
  // Glyphs inside the dark square of a function block.
@@ -70,7 +71,7 @@ const SimIcons=(()=>{
  const make=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;};
  function icon(name,extra=''){
   const svg=make('svg',{viewBox:'0 0 16 16',class:('ic '+extra).trim(),'aria-hidden':'true',focusable:'false'});
-  for(const [mode,d]of art[name]||[])svg.append(make('path',{d,class:'p-'+mode}));
+  for(const [mode,d,color]of art[name]||[])svg.append(make('path',{d,class:'p-'+mode+(color?' k-'+color:'')}));
   return svg;
  }
  function badge(kind,extra=''){

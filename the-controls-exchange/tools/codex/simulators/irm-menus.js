@@ -17,7 +17,7 @@ const IrmMenus=(()=>{
  const NEW=['Folder','IconFolder','TextBlock','-','BooleanWritable','NumericWritable','EnumWritable','StringWritable'];
  // Everything below New, one list per separator.
  const REST=[['Edit Tags'],['Make Template'],['Cut','Copy','Paste','Paste Special','Duplicate','Delete'],['Find'],['Link Mark','Link From','Link To'],['Relation Mark','Relate From','Relate To'],['Rename','Set Display Name','Reorder','Composite'],['Export'],['Refresh Tree Node','Go Into']];
- const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Del',Rename:'F2',Find:'Ctrl+F','Teach To Controller':'Ctrl+T','Guide Help':'F1'};
+ const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Del',Rename:'F2',Find:'Ctrl+F','Guide Help':'F1'};
  // The folders every BACnet device has. Points works; the others explain what they are for.
  const DEVICE=[
   {id:'alarmsource',label:'Alarm Source Info',icon:'bell',type:'Alarm Source Info',note:'How the station raises an alarm when the controller itself goes down: the alarm class, the texts and the time delay.'},
