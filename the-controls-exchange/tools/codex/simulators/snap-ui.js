@@ -5,7 +5,7 @@
  const prog=()=>doc().prog,off=f=>sim.on?undefined:f,app=$('app');
  // ---- What is on the screen ----
  function refresh(){
-  const d=doc(),n=d.prog.name;$('doc-title').textContent=(sim.on?'Snap/EIKON Simulator':'Snap/EIKON')+' - [ '+n+' ]'+(d.dirty?' *':'');document.title=n+' | Snap Simulator | The Controls Exchange';
+  const d=doc(),n=d.prog.name;$('doc-title').textContent=(sim.on?'Snap/EIKON Simulator':'Snap/EIKON')+' - [ '+n+' ]'+(d.dirty?' *':'');document.title=n+' | Snap/EIKON Simulator | The Controls Exchange';
   B.render();SnapProps.render();bar();strip();status();if($('results').dataset.kind==='errors')$('results').hidden||showErrors();SnapState.store();
  }
  function changed(what){if(what==='doc'){if(sim.on)stopSim();B.V.sel.clear();B.V.arm=null;B.V.hl=null;B.glowBox();found=null;$('results').hidden=true;message='';SnapProps.reset();refresh();requestAnimationFrame(()=>$('scroll').scrollTo(0,0));}else{if(sim.on)sim.s.build();refresh();}}
