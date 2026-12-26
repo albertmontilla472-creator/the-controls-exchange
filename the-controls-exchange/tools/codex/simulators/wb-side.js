@@ -32,9 +32,9 @@ const WbSide=(wb,o)=>{
   const outs=(ex.out||d.slots.filter(s=>s.k==='out'&&(!s.shown||s.shown(c.params(cell)))).map(s=>s.id)),n=Math.max(1,Math.round((ex.dt||LIB.cycle)/LIB.cycle));
   return {outs,rows:ex.rows.map(row=>{ex.in.forEach((id,k)=>{feed.o[id]=row[k];});if(ex.at)c.clock=ex.at(row);if(ex.read)now=ex.read(row);for(let k=0;k<n;k++)c.step();return [...outs.map(id=>cell.o[id]??null),...(ex.show||[]).map(([,f])=>f(cell))];})};
  }
- const cellText=(v,s,p)=>v===null||v===undefined?'nan':s?.opts&&SimEngine.options(s,p).length?SimEngine.options(s,p).find(([n])=>n===v)?.[1]??String(v):s?.t==='b'||(s&&o.isLogic?.(s))?v?'true':'false':typeof v==='string'?v:String(Math.round(v*100)/100);
+ const cellText=o.cellText||((v,s,p)=>v===null||v===undefined?'nan':s?.opts&&SimEngine.options(s,p).length?SimEngine.options(s,p).find(([n])=>n===v)?.[1]??String(v):s?.t==='b'||(s&&o.isLogic?.(s))?v?'true':'false':typeof v==='string'?v:String(Math.round(v*100)/100));
  function example(type,ex){
-  const d=LIB.blocks[type],{outs,rows}=runExample(type,ex),slot=id=>d.slots.find(s=>s.id===id),timed=ex.dt>LIB.cycle||ex.time,dt=ex.dt||LIB.cycle,when=s=>s<60?s+' s':s%3600===0?s/3600+' h':s%60===0?s/60+' min':Math.floor(s/60)+' min '+s%60+' s';
+  const d=LIB.blocks[type],{outs,rows}=(o.runExample||runExample)(type,ex),slot=id=>d.slots.find(s=>s.id===id),timed=ex.dt>LIB.cycle||ex.time,dt=ex.dt||LIB.cycle,when=s=>s<60?s+' s':s%3600===0?s/3600+' h':s%60===0?s/60+' min':Math.floor(s/60)+' min '+s%60+' s';
   return [h('h3',{},'Worked example'),h('p',{},ex.text),h('div',{class:'ex-box'},h('table',{class:'ex'},h('thead',{},h('tr',{},[...(timed?['After']:[]),...(ex.col?[ex.col[0]]:[]),...ex.in.map(id=>slot(id).label),...outs.map(id=>slot(id).label),...(ex.show||[]).map(([l])=>l)].map(t=>h('th',{scope:'col'},t)))),h('tbody',{},rows.map((r,k)=>h('tr',{},timed?h('td',{},when((k+1)*dt)):null,ex.col?h('td',{},ex.col[1](ex.rows[k])):null,ex.in.map((id,i)=>h('td',{},cellText(ex.rows[k][i],slot(id),ex.p||{}))),r.map((v,i)=>h('td',{class:'res'},cellText(v,outs[i]&&slot(outs[i]),ex.p||{}))))))))];
  }
  // The block as it lands on the wire sheet.
