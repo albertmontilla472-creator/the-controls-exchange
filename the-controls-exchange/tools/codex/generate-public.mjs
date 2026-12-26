@@ -9,6 +9,7 @@ import {buildCollectionPages} from './collection-pages.mjs';
 import {withDark,stripDark,THEME_BOOT} from './theme.mjs';
 import {ICON_ASSETS} from './icons.mjs';
 import {SIMULATOR_FILE,buildSimulatorPage} from './simulators/irm-page.mjs';
+import {EBO_FILE,buildEboPage} from './simulators/ebo-page.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const args=process.argv.slice(2);
@@ -65,7 +66,7 @@ const emailLink=()=>`<a href="mailto:${e(site.creator.email)}" aria-label="Email
 const legalCss=withDark(read(path.join(root,'the-controls-exchange','tools','codex','legal.css')));
 const legalCsp=contentSecurityPolicy({scripts:[THEME_BOOT],styles:[legalCss]});
 const legalPage=(kind,title)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${legalCsp}"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><title>${e(title)} | The Controls Exchange</title><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=${e(release.version)}"><script>${THEME_BOOT}</script><style>${legalCss}</style></head><body><main class="legal-main"><header><a href="index.html">The Controls Exchange · Back to free BAS learning</a></header><h1>${e(title)}</h1><p class="intro-text">Updated ${e(site.updated)}</p>${site[kind].map(section=>`<section${section.id?` id="${e(section.id)}"`:""}><h2>${e(section.title)}</h2><p>${e(section.text)}</p>${section.email?`<p>${emailLink()}</p>`:""}${(section.links||[]).map(([name,url])=>`<p><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(name)}</a></p>`).join('')}</section>`).join('')}<footer class="footer"><span>© 2026 The Controls Exchange. Original resources belong to their publishers.</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms & notices</a></span></footer></main></body></html>`;
-const pages=new Map([['index.html',index],['privacy.html',legalPage('privacy','Privacy notice')],['terms.html',legalPage('terms','Terms & notices')],...buildCollectionPages({data}),[SIMULATOR_FILE,buildSimulatorPage({version:data.release.version})]]);
+const pages=new Map([['index.html',index],['privacy.html',legalPage('privacy','Privacy notice')],['terms.html',legalPage('terms','Terms & notices')],...buildCollectionPages({data}),[SIMULATOR_FILE,buildSimulatorPage({version:data.release.version})],[EBO_FILE,buildEboPage({version:data.release.version})]]);
 for(const [file,content]of pages)validatePublicationFile(file,content);
 if(!options['output-dir']||options.check){
  const changed=[...pages].filter(([file,content])=>read(path.join(root,file))!==content).map(([file])=>file);

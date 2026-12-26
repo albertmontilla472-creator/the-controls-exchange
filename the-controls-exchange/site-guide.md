@@ -133,10 +133,10 @@ The app script builds the folder tree from the data at load time (`addFolder(...
 - `Niagara N4` → `Niagara Network` (`niagara-n4-network`, edition 5.51, after Videos & collections and Documentation): every N4 resource with topic `Niagara Network` (JACE-to-Supervisor connections), videos first, then guides. The auto topic folder for that topic under the Niagara station tool is skipped so it appears once. Search label "Niagara Network: JACE to Supervisor"; the search normalizer joins "Niagara network" and "NiagaraNetwork".
 - `General BAS Learning` → `BAS advanced` (track `bas`, tool `General BAS learning`, newest `publishedAt` first) and `BAS fundamentals` (tool `BAS fundamentals`).
 - `Controls Standard` (folder id `controls-standard`, edition 5.58) sits directly below `General BAS Learning` under Config, as its own folder (Albert: "Below General learning"). It holds the `ASHRAE` folder (folder id `general-bas-ashrae` kept from edition 5.57 so links and notes still work; track `bas`, tool `ASHRAE standards and guidelines`, in id order: Guideline 36 videos, then other standards, then documents). Uses ASHRAE’s official logo (`icons/creator-ashrae.png`). Only free explainers and public documents; ASHRAE’s standards and guidelines themselves are paid and never linked. Search maps Guideline 36, Standard 36, GL36 and G 36 to `g36`.
-- Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation, Program Simulators (edition 5.69, counts its simulators) (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
+- Home tiles (`homeSystems` in the app): Niagara, Optimizer/IRM, Classic Spyder, JCI, Distech, Communication protocols, PLC, Documentation, Program Simulators (counts its simulators) (edition 5.48 added the two Drivers sections; container tiles show their resource totals).
 - Topic folders Wall modules, Backup / restore and Software modules have their own icons (`wall-module`, `backup`, `software`); brand subfolders keep their owner's mark.
 - `Programming` → one folder per `programming[]` path (six since 5.46; `Niagara Program Objects` sits directly below kitControl at Albert’s request and uses the Niagara mark).
-- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
+- `Program Simulators` (edition 5.69; Albert, December 25, 2026) sits under Station, right below Config and beside it, not inside it: one container folder per brand (`simulator-honeywell`), then one folder per tool (`simulator-honeywell-irm`, and since edition 5.70 `simulator-schneider` > `simulator-schneider-ebo`). A tool folder has `page: '<file>.html'`; clicking it leaves the workbench for that page, Ctrl-click opens a new tab, and a direct `#library/simulator-…` link shows its parent folder. `searchAlso` holds extra search words. Shortcuts: a Home tile and a Learning palette link after Beginner study sequence. See §7d.
 - `Files` → Documentation, Recommended resources, Software & worksheets. `History` → Controls news, Release watch, Sources & updates.
 
 So a new `tool` or `topic` value creates a new folder. Reuse existing values unless a new folder is intended. Folder icons come from `nodeIcon` (topic → tool → keyword fallbacks).
@@ -177,6 +177,7 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `controls-exchange-theme-v1` | `dark` when the visitor chose Dark mode (edition 5.48); removed when they switch back. Read by the head script on every page. |
 | `controls-exchange-look-v1` | `lucid`, `zebra`, `distech` or `nordomatic` when the visitor chose that look under Tools > Theme… (edition 5.59); removed for Optimizer, the default. Read by the head script on every page. |
 | `controls-exchange-irm-sim-v1` | IRM simulator (edition 5.69): the practice program with its points, the taught program, values written to points and objects, hand-set inputs, the last snapshot, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
+| `controls-exchange-ebo-sim-v1` | EBO simulator (edition 5.70): the practice server with its programs, points, values, schedules, alarms, bindings and binding templates, unsaved drafts, the user's macros, and the open windows and pane sizes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -224,7 +225,9 @@ One shared pair of functions drives every search box (top "Find by name", folder
 - Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
 - Word forms (Albert, December 11, 2026): a word of four or more letters that doesn't match as typed also tries its base form as a whole word (heating → heat, alarms → alarm, boxes → box, batteries → battery, trending → trend). Short codes such as VAV, IRM, CCT and IO still need an exact word.
 
-## 7d. Program simulators (edition 5.69)
+## 7d. Program simulators (editions 5.69 and 5.70)
+
+### Honeywell IRM
 
 - **One page per simulator**, as close to the maker's tool as possible (Albert). `honeywell-irm-simulator.html` is generated from `tools/codex/simulators/`; never edit the root file by hand. `irm-page.mjs` joins the files into one script under the usual strict CSP. Page URLs and storage keys are permanent.
 - **Files:** `engine.js` (brand-neutral: editing rules, controller, teach differences) · `irm-models.js` (controller models, their terminals, Onboard IO presets, moving a program to another model) · `irm-blocks.js` + `irm-blocks-more.js` (101 blocks, palette order) · `irm-bench.js` (inputs set by hand, outputs) · `irm-station.js` (BACnet objects of the taught program, Discover, points, priorities) · `irm-programs.js` (empty program, the six preset programs) · `irm-help.js` (Help pages) · `irm-menus.js` (right-click menus per object) · `irm-views.js` (property sheets, Control Manager, Point Manager, Terminal Assignment) · `irm-panel.js` (right side: I/O, BACnet Points and Help tabs) · `irm-ui.js` (tree, tabs, wire sheet, menus, Reorder) · `irm-icons.js`, `irm-route.js`, `irm-sim.css`. A new brand reuses `engine.js`, the router and the page pattern with its own block library.
@@ -245,6 +248,24 @@ node the-controls-exchange/tools/codex/simulators/test-ui.js
 
   `test-ui.js` drives the built page with mouse, keyboard and phone, and adds light and dark accessibility checks when `CONTROLS_EXCHANGE_AXE` is set.
 - **Not simulated:** alarms, schedules, trends, Master Sync, Out Save, network points from other devices, and the 23 blocks listed in Help as not simulated (the CO Terminal is not in Honeywell's public guide). There is no simulated room: the visitor sets every input on the I/O tab. Albert had the practice room and the guided exercise removed.
+
+### Schneider EBO (edition 5.70)
+
+- `schneider-ebo-simulator.html` is generated by `ebo-page.mjs` from the `ebo-*` files in the same folder. It models the classic Function Block Editor and Script Editor plus the parts of WorkStation a programmer needs: System Tree, Bindings, binding templates, IO modules, values, schedules, alarms, Watch.
+- **Files:** `ebo-expr.js` (expression blocks) · `ebo-blocks.js` (blocks and operators) · `ebo-program.js` (diagram rules, compile, one cycle) · `ebo-script.js` (Script: check, run, debug, colors) · `ebo-station.js` (server objects, tasks, IO, schedules, alarms) · `ebo-binding.js` (what binds to what, paths, template patterns) · `ebo-programs.js` (macros, example server) · `ebo-examples.js` (worked example and small diagram for every block, run by the engine itself) · `ebo-help.js` (Help) · `ebo-core.js` (menus, dialogs, tabs, dividers) · `ebo-ws.js`, `ebo-bind.js`, `ebo-fbe.js`, `ebo-se.js`, `ebo-side.js` (the windows) · `ebo-draw.js`, `ebo-icons.js`, `ebo-sim.css` · `ebo-app.js` (start, saved work, checking files). The wire router `irm-route.js` is shared with the IRM simulator, so test both after changing it.
+- **Sources:** only what Schneider and its community publish openly. The Menta technical manual is for licensed users and was not used; blocks known only from it are left out. `sure:false` on a block or parameter adds a note to its Help page that no open source confirms every detail. When a source turns up, correct the block and remove the note.
+- **Rules that are easy to break:** a program writes the *Requested value* of an output point (`id|req`), and Value differs while the point is forced; inputs read Value. Only one program writes a value. Every input of every block must be connected, or the program does not compile. Blocks count weekdays from Monday = 1, Script from Sunday = 1. A loop needs DELB, DELI or DELR. A new diagram is empty, with no text on it.
+- **A new block needs** an entry in `ebo-blocks.js`, an example and a diagram in `ebo-examples.js`, and a text in `ebo-help.js`. The tests stop when one is missing.
+- **Tests:**
+
+```bash
+node the-controls-exchange/tools/codex/simulators/test-ebo-blocks.mjs
+node the-controls-exchange/tools/codex/simulators/test-ebo-script.mjs
+node the-controls-exchange/tools/codex/simulators/test-ebo-ui.js
+```
+
+- **Not simulated:** Type Binding Templates, more than one on period a day in a schedule, the BACnet interface, graphics, trends as server objects, and real `.AUT` or export files (practice files are JSON). There is no building behind the points: the visitor sets the inputs on the I/O tab.
+- **Wires.** Both simulators use `irm-route.js`. The EBO diagram passes `clear`, which keeps wires of different outputs from touching at corners or running end to end, and moves all wires of one output together so they keep one trunk. The IRM wire sheet does not pass it, so its drawing is unchanged. `test-ebo-blocks.mjs` fails if any sample, macro or Help diagram has touching wires.
 
 ## 8. Static collection pages
 
