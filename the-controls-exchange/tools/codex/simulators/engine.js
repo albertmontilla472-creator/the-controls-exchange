@@ -38,12 +38,13 @@ const SimEngine=(()=>{
   const block={id:'b'+(++program.seq),type,name:uniqueName(program,name||def.name,sheet),sheet,x,y,params:{...params}};
   block.exec=def.noExec?0:nextExec(program,sheet);
   if(def.folder)block.expose=[];
-  program.blocks.push(block);return block;
+  program.blocks.push(block);lib.added?.(program,block);return block;
  }
  const nextExec=(program,sheet)=>Math.max(0,...program.blocks.filter(b=>b.sheet===sheet).map(b=>b.exec))+1;
  function placement(lib,program,type,sheet){
   const def=lib.blocks[type],root=rootOf(lib,program,sheet);
   if(!root)return 'Open a program sheet first.';
+  const shut=lib.sheets.find(s=>s.id===root).locked;if(shut)return shut;
   if(def.any)return '';
   if(def.physical&&root!==lib.ioSheet)return lib.messages.physical;
   if(!def.physical&&root===lib.ioSheet)return lib.messages.logicOnIo;
@@ -80,9 +81,9 @@ const SimEngine=(()=>{
  // Accept only what a program may contain, so an opened file can't break the page.
  function sanitize(lib,raw){
   if(!raw||typeof raw!=='object'||raw.tool!==lib.id||!Array.isArray(raw.blocks)||!Array.isArray(raw.links))throw Error(lib.messages.badFile);
+  if(lib.oldFile)raw=lib.oldFile(raw);
   const text=(v,max)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').slice(0,max):'';
   const program={tool:lib.id,v:1,title:text(raw.title,80)||'Untitled program',seq:0,blocks:[],links:[]};
-  if(typeof raw.exercise==='string'&&/^[a-z0-9-]{1,40}$/.test(raw.exercise))program.exercise=raw.exercise;
   if(lib.models?.some(m=>m.id===raw.model))program.model=raw.model;else if(lib.models)program.model=lib.models[0].id;
   if(raw.teach==='immediate')program.teach='immediate';
   const ids=new Set();
@@ -105,9 +106,11 @@ const SimEngine=(()=>{
     else if(typeof v==='number'&&Number.isFinite(v)&&(s.t!=='e'||typeof s.opts!=='object'||s.opts.some(([n])=>n===v)))block.params[s.id]=v;
    }
    if(def.folder)block.expose=Array.isArray(b.expose)?b.expose.slice(0,40).filter(x=>Array.isArray(x)).map(x=>[String(x[0]),String(x[1]),text(x[2],60)]):[];
+   if(Number.isInteger(b.oid)&&b.oid>0&&b.oid<4194303)block.oid=b.oid;
    program.blocks.push(block);
   }
-  for(const l of raw.links.slice(0,900)){
+  for(const block of program.blocks)lib.added?.(program,block);lib.extra?.(program,raw,text);
+  for(const l of raw.links.slice(0,2400)){
    if(!Array.isArray(l?.from)||!Array.isArray(l?.to))continue;
    const from=[String(l.from[0]),String(l.from[1])],to=[String(l.to[0]),String(l.to[1])];
    if(!linkProblem(lib,program,from,to))program.links.push({from,to});
@@ -118,10 +121,10 @@ const SimEngine=(()=>{
  }
  // Blocks whose logic differs from the taught copy (added, edited, renamed, reordered or relinked), and how many were deleted. Moving a block on its sheet doesn't count.
  function differences(program,taught){
-  const print=(p,b)=>JSON.stringify([b.type,b.name,b.sheet,b.exec,Object.entries(b.params).sort(),
-   p.links.filter(l=>l.to[0]===b.id||l.from[0]===b.id).map(l=>l.from.join('.')+'>'+l.to.join('.')).sort()]);
-  const old=new Map(taught.blocks.map(b=>[b.id,print(taught,b)])),changed=new Set();
-  for(const b of program.blocks){if(old.get(b.id)!==print(program,b))changed.add(b.id);old.delete(b.id);}
+  const prints=p=>{const links=new Map();for(const l of p.links){const key=l.from.join('.')+'>'+l.to.join('.');for(const id of new Set([l.from[0],l.to[0]]))links.set(id,[...(links.get(id)||[]),key]);}
+   return new Map(p.blocks.map(b=>[b.id,JSON.stringify([b.type,b.name,b.sheet,b.exec,Object.entries(b.params).sort(),(links.get(b.id)||[]).sort()])]));};
+  const old=prints(taught),changed=new Set();
+  for(const [id,now]of prints(program)){if(old.get(id)!==now)changed.add(id);old.delete(id);}
   return {changed,removed:old.size};
  }
 

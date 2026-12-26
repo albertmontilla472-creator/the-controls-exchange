@@ -1,6 +1,6 @@
-// The IRM simulator page: Nav tree, palette, wire sheet, property sheet, teaching and saved work.
+// The IRM simulator page: Nav tree, palette, wire sheet, tabs, teaching and saved work.
 (()=>{
- const {clone,blockOf,rows,slotOf,options,show,showParam,inside,rootOf}=SimEngine,{icon,badge,warn,make}=SimIcons,LIB=IRM;
+ const {clone,blockOf,rows,slotOf,show,showParam,inside}=SimEngine,{icon,badge,warn,make}=SimIcons,LIB=IRM;
  const G=15,W=180,KEY='controls-exchange-irm-sim-v1',THEME='controls-exchange-theme-v1',ROOT='program',VERSION=1;
  const $=id=>document.getElementById(id),on=(el,type,fn,opts)=>el.addEventListener(type,fn,opts);
  function h(tag,attrs={},...kids){
@@ -11,23 +11,24 @@
  const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 
  // ---- State ----
- const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],run:true,speed:1,tab:'exercise',help:'',
-  nav:new Set(['station','network','device',ROOT,'periodic']),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true},draft:null,diff:{changed:new Set(),removed:0},ex:null,faults:new Map(),taughtAt:0};
- const zone=new VavZone.Zone(LIB.curves),ctl=new SimEngine.Controller(LIB,zone);
+ // Each tab above the wire sheet is a page with its own place, history, zoom and selection. The open page lives in `st` itself.
+ const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'],EMPTY={tool:LIB.id,v:1,seq:0,blocks:[],links:[]};
+ const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wire:null,mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,tool:'sim',tab:'io',help:'',root:'',
+  nav:new Set(['station','stconfig','drivers','network','device','points',ROOT]),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true},diff:{changed:new Set(),removed:0},faults:new Map(),taughtAt:0,changedAt:0,snap:null};
+ const bench=new IrmBench.Bench(LIB.curves),ctl=new SimEngine.Controller(LIB,bench),station=new IrmStation.Station(ctl);
  const def=b=>LIB.blocks[b.type],isSheet=id=>LIB.sheets.some(s=>s.id===id),title=id=>id===ROOT?'IRM Program':LIB.sheets.find(s=>s.id===id)?.label||blockOf(st.p,id)?.name||'';
- const model=()=>LIB.models.find(m=>m.id===st.p.model)||LIB.models[0];
  const get=(b,id)=>Object.hasOwn(b.params,id)?b.params[id]:slotOf(def(b),id).def;
  const params=b=>{const p={};for(const s of def(b).slots)if(s.k==='par')p[s.id]=get(b,s.id);return p;};
- const parent=id=>id===ROOT?'':isSheet(id)?ROOT:blockOf(st.p,id)?.sheet||'';
- const chain=id=>{const list=[];let at=id;while(at){list.unshift(at);at=parent(at);}return list;};
- const inSync=()=>!st.diff.changed.size&&!st.diff.removed;
+ const inSync=()=>!st.diff.changed.size&&!st.diff.removed,device=()=>st.p.device||'IRM_1',points=()=>IrmStation.points(st.p);
+ // A sheet with fixed contents: IRM Program itself and Alarms.
+ const shut=id=>id===ROOT?'Open Periodic program, Event program or On board IO first.':LIB.sheets.find(s=>s.id===id)?.locked||'';
 
  // ---- Saved work: this browser only ----
  // Opening the page writes nothing: `ready` turns on after the start, `used` with the visitor's first change.
  let saveTimer=0,storage=true,ready=false,used=false;
- const record=()=>JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,zone:zone.set,hand:zone.hand,ex:st.ex,view:{sheet:st.sheet,zoom:st.zoom,tab:st.tab,panes:st.panes}});
+ const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tool:st.tool,tab:st.tab,panes:st.panes}});};
  function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
- function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.exercise.make());Object.assign(zone.set,VavZone.FRESH);st.tab='exercise';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
+ function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tool='sim';st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
 
  // ---- Changing the program ----
@@ -35,30 +36,37 @@
   const before=JSON.stringify(st.p);
   try{fn(st.p);}catch(e){st.p=JSON.parse(before);toast(e.message,true);return false;}
   if(JSON.stringify(st.p)===before)return true;
-  st.past.push(before);if(st.past.length>80)st.past.shift();st.next=[];st.mine=true;changed();return true;
+  st.past.push(before);if(st.past.length>80)st.past.shift();st.next=[];st.mine=true;st.changedAt=ctl.clock;changed();return true;
  }
+ const stands=q=>q.view==='sheet'?!!title(q.sheet):q.view==='points'?!q.focus||IrmStation.pointOf(st.p,q.focus)?.kind==='folder':q.view!=='prop'||!!node(q.focus);
  function changed(){
   for(const id of [...st.sel])if(!blockOf(st.p,id))st.sel.delete(id);
   if(st.wire&&!st.p.links.some(l=>same(l,st.wire)))st.wire=null;
-  if(st.mark&&!blockOf(st.p,st.mark))st.mark=null;
-  if(!title(st.sheet))st.sheet='periodic';if(st.focus&&st.focus!=='manager'&&!blockOf(st.p,st.focus)){st.focus='';st.view='sheet';st.draft=null;}
+  if(st.mark&&!blockOf(st.p,st.mark))st.mark=null;if(st.root&&!node(st.root))st.root='';
+  if(!title(st.sheet))st.sheet='periodic';if(!stands(st)){st.view='sheet';st.focus='';IrmViews.drop();}
+  // A tab whose folder or block is gone closes.
+  const now=st.pages[st.page];st.pages=st.pages.filter(q=>q===now||stands(q));st.page=st.pages.indexOf(now);for(const q of st.pages)if(q!==now&&!title(q.sheet))q.sheet='periodic';
   if(st.p.teach==='immediate')ctl.load(st.p);
-  compare();IrmPanel.step();render();save();
+  compare();render();save();
  }
- function compare(){st.diff=SimEngine.differences(st.p,ctl.program);st.faults=LIB.faults(st.p);zone.model=st.p.model;}
+ function compare(){st.diff=SimEngine.differences(st.p,ctl.program);st.faults=LIB.faults(st.p);}
  const same=(a,b)=>a.from[0]===b.from[0]&&a.from[1]===b.from[1]&&a.to[0]===b.to[0]&&a.to[1]===b.to[1];
  function undo(){if(!st.past.length)return;st.next.push(JSON.stringify(st.p));st.p=JSON.parse(st.past.pop());changed();}
  function redo(){if(!st.next.length)return;st.past.push(JSON.stringify(st.p));st.p=JSON.parse(st.next.pop());changed();}
  function open(program,{taught=null,sheet='periodic',keep=false}={}){
-  st.p=program;st.mine=false;st.past=[];st.next=[];st.sel.clear();st.wire=null;st.mark=null;st.sheet=sheet;st.view='sheet';st.focus='';st.draft=null;st.scroll={};st.ex=null;st.trail=[];st.at=-1;
-  zone.model=program.model;if(!keep)zone.hand={};
-  ctl.load(taught||{tool:LIB.id,v:1,seq:0,blocks:[],links:[],model:program.model});if(!keep){ctl.restart();zone.reset();}
-  if(program.exercise)st.ex={at:0,held:0};
+  st.p=program;st.mine=false;st.past=[];st.next=[];st.wire=null;st.mark=null;st.root='';st.pages=[{id:++pageId}];st.page=0;Object.assign(st,{sheet,view:'sheet',focus:'',scroll:{},trail:[],at:-1,sel:new Set()});st.taughtAt=0;st.changedAt=0;
+  IrmViews.drop();IrmViews.forget();if(!keep){bench.hand={};station.live={};}
+  ctl.load(taught||{...clone(EMPTY),model:program.model});if(!keep){ctl.restart();bench.reset();}
   remember();compare();render();save();
  }
  async function replace(name,make,text='This replaces the program you have open. Save a copy first if you want to keep it.',yes='Replace'){
   if(st.mine||yes==='Erase'){const go=await dialog({title:name,body:[h('p',{},text)],buttons:[[yes,true],['Save A Copy','save'],['Cancel',false]]});if(go==='save'){saveCopy();return;}if(!go)return;}
   make();
+ }
+ async function newProgram(){
+  const box=h('select',{id:'ask-model'},LIB.models.map(m=>h('option',{value:m.id},m.id))),about=h('p',{class:'dim'}),tell=()=>{about.textContent=IrmModels.of(box.value).about;};box.value=st.p.model;tell();on(box,'change',tell);
+  if(!await dialog({title:'New Program',body:[h('label',{for:'ask-model'},'Device Model Name'),box,about],focus:box}))return;
+  replace('New Program',()=>{open(IrmPrograms.empty(box.value));const q=IrmModels.presetFor(box.value);toast('New program for '+box.value+'.'+(q?' '+q.label+' in the palette has its terminals.':''));});
  }
 
  // ---- Teaching ----
@@ -66,20 +74,33 @@
   if(!leaveDraft(()=>teach(full)))return;
   const bad=[...st.faults].map(([id,why])=>[blockOf(st.p,id),why]).filter(([b])=>b&&b.params.pin);
   if(bad.length){await dialog({title:'Teach To Controller',body:[h('p',{},'The teach stopped. Fix this first:'),h('ul',{},bad.map(([b,why])=>h('li',{},b.name+': '+why)))],buttons:[['OK',true]]});return;}
-  const kept=[...ctl.cells.values()].filter(c=>{const b=blockOf(st.p,c.block.id);return b&&/^Bacnet(Numeric|Boolean|Enum)Value$/.test(b.type)&&c.live.pv!==null&&!c.src.in&&c.live.pv!==get(b,'defaultValue');});
+  const kept=[...ctl.cells.values()].filter(c=>{const b=blockOf(st.p,c.block.id);return b&&VALUE.test(b.type)&&c.live.pv!==null&&!c.src.in&&c.live.pv!==get(b,'defaultValue');});
   let overwrite=full;
   if(!full&&kept.length){const answer=await dialog({title:'Teach To Controller',body:[h('p',{},plural(kept.length,'BACnet value')+' changed in the controller since the last teach: '+kept.map(c=>c.block.name).join(', ')+'.')],buttons:[['Keep controller values','keep'],['Overwrite values in Device','over'],['Cancel',false]]});if(!answer)return;overwrite=answer==='over';}
-  if(full)ctl.load({tool:LIB.id,v:1,seq:0,blocks:[],links:[]});
+  if(full)ctl.load(clone(EMPTY));
   ctl.load(st.p);if(full)ctl.restart();
-  if(overwrite)for(const c of ctl.cells.values())if(/^Bacnet(Numeric|Boolean|Enum)Value$/.test(c.block.type))c.live.pv=ctl.params(c).defaultValue;
-  st.taughtAt=ctl.clock;compare();IrmPanel.step();render();save();toast(full?'Full application taught. The controller restarted.':'Program taught to the controller.');
+  if(overwrite)for(const c of ctl.cells.values())if(VALUE.test(c.block.type))c.live.pv=ctl.params(c).defaultValue;
+  station.again(points());st.taughtAt=ctl.clock;compare();render();save();toast(full?'Full application taught. The controller restarted.':'Program taught to the controller.');
  }
+ const VALUE=/^Bacnet(Numeric|Boolean|Enum)Value$/;
  async function learn(){
   if(!ctl.program.blocks.length){toast('The controller has no program yet. Teach one first.',true);return;}
   if(!inSync()&&!await dialog({title:'Learn From Controller',body:[h('p',{},'This replaces the program on your screen with the one in the controller. You can undo it.')],buttons:[['Learn',true],['Cancel',false]]}))return;
-  edit(p=>{const running=clone(ctl.program);p.blocks=running.blocks;p.links=running.links;p.seq=Math.max(p.seq,running.seq||0);});toast('Program learned from the controller.');
+  edit(p=>{const running=clone(ctl.program);p.model=running.model;p.blocks=running.blocks;p.links=running.links;p.seq=Math.max(p.seq,running.seq||0);});toast('Program learned from the controller.');
  }
- function restart(){ctl.restart();toast('Controller restarted. Timers and overrides start over.');tick(true);}
+ function restart(){ctl.restart();station.again(points());toast('Controller restarted. Timers and overrides start over.');tick(true);}
+
+ // ---- Actions of the network, the controller and the IRM Program ----
+ const ping=()=>toast(device()+' answered. The device is online.');
+ function resetOverrides(){let n=0;for(const c of ctl.cells.values())if(c.live?.prio)for(const at of [1,8])if(c.live.prio[at]!==undefined&&c.live.prio[at]!==null){c.live.prio[at]=null;n++;}station.release(points());toast(n?plural(n,'override')+' released.':'Nothing is overridden.');tick(true);IrmPanel.render();refresh();save();}
+ function checkHw(){const m=IrmModels.of(st.p.model),bad=[...st.faults].filter(([,why])=>/ has no /.test(why));dialog({title:'Check Hw Compatibility',body:bad.length?[h('p',{},'This program does not fit '+m.id+':'),h('ul',{},bad.map(([id,why])=>h('li',{},blockOf(st.p,id).name+': '+why)))]:[h('p',{},'Every terminal of this program fits '+m.id+'.')],buttons:[['OK',true]]});}
+ function checkApp(){dialog({title:'Check Application Compatibility',body:st.faults.size?[h('p',{},plural(st.faults.size,'problem')+' found:'),h('ul',{},[...st.faults].map(([id,why])=>h('li',{},blockOf(st.p,id).name+': '+why)))]:[h('p',{},'No problems found. The program can be taught.')],buttons:[['OK',true]]});}
+ async function clearController(){if(!await dialog({title:'Clear Controller',body:[h('p',{},'This removes the program from '+device()+'. The program on your screen stays.')],buttons:[['Clear',true],['Cancel',false]]}))return;ctl.load({...clone(EMPTY),model:st.p.model});ctl.restart();bench.reset();compare();render();save();toast('The controller is empty.');}
+ async function clearProject(){if(!await dialog({title:'Clear Project',body:[h('p',{},'This removes every block and link from the program on your screen. The controller keeps running its own. You can undo it.')],buttons:[['Clear',true],['Cancel',false]]}))return;edit(p=>{p.blocks=[];p.links=[];});}
+ function takeSnapshot(){st.snap={program:clone(st.p),at:ctl.clock};save();toast('Snapshot taken. Restore Snapshot brings this program back.');}
+ async function restoreSnapshot(){if(!await dialog({title:'Restore Snapshot',body:[h('p',{},'This puts back the program from '+stamp(st.snap.at)+'. You can undo it.')],buttons:[['Restore',true],['Cancel',false]]}))return;const back=clone(st.snap.program);if(edit(p=>{for(const k of Object.keys(p))delete p[k];Object.assign(p,back);}))toast('Snapshot restored. Teach it to run it.');}
+ function valuesToProgram(){const list=[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&blockOf(st.p,c.block.id)&&get(blockOf(st.p,c.block.id),'defaultValue')!==c.live.pv);if(edit(p=>{for(const c of list)blockOf(p,c.block.id).params.defaultValue=c.live.pv;}))toast(list.length?'Default Value updated: '+list.map(c=>c.block.name).join(', ')+'.':'Every Default Value already matches the controller.');}
+ function migrate(){let result;if(edit(p=>{result=IrmModels.migrate(p,true);}))IrmViews.modelChanged(result);}
 
  // ---- Small windows ----
  function toast(text,bad=false){const t=$('toast');t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
@@ -88,7 +109,7 @@
    const box=$('dialog');let answer=false;const back=document.activeElement;
    const bar=h('div',{class:'dlg-bar'},buttons.map(([label,value],k)=>h('button',{type:'button',class:k?'':'main',onclick:()=>{const v=typeof value==='function'?value():value;if(v===undefined)return;answer=v;box.close();}},label)));
    box.replaceChildren(h('div',{class:'dlg-head'},h('b',{id:'dlg-title'},name),h('button',{type:'button',class:'tool','aria-label':'Close',onclick:()=>box.close()},icon('close'))),h('div',{class:'dlg-body'},body),bar);
-   box.className=wide?'wide':'';
+   box.className=wide===true?'wide':wide||'';
    const keys=e=>{if(e.key==='Enter'&&/^(INPUT|SELECT)$/.test(e.target.tagName)){e.preventDefault();bar.firstChild.click();}};
    box.onkeydown=keys;box.onclose=()=>{box.onclose=null;if(back?.isConnected)back.focus({preventScroll:true});done(answer);};box.showModal();
    const f=focus||bar.firstChild;f.focus();f.select?.();
@@ -96,52 +117,77 @@
  }
  async function ask(name,label,value,{note='',max=60,rowsN=0}={}){
   const input=rowsN?h('textarea',{rows:rowsN,maxlength:max,id:'ask'}):h('input',{type:'text',maxlength:max,id:'ask',autocomplete:'off',spellcheck:'false'});input.value=value;
-  const ok=await dialog({title:name,body:[h('label',{for:'ask'},label),input,note?h('p',{class:'dim'},note):null],focus:input});return ok?input.value.trim():null;
+  const ok=await dialog({title:name,body:[h('label',{for:'ask'},label),input,note?h('p',{class:'dim'},note):null].filter(Boolean),focus:input});return ok?input.value.trim():null;
  }
- async function askValue(name,slot,value,p){const field=valueField(slot,value,p,'ask-value');const ok=await dialog({title:name,body:[h('label',{for:'ask-value'},slot.label),field.el],buttons:[['OK',()=>field.read()===undefined?undefined:true],['Cancel',false]],focus:field.input});return ok?field.read():undefined;}
+ async function askValue(name,slot,value,p){const field=IrmViews.field({...slot,free:true},value,p,'ask-value');const ok=await dialog({title:name,body:[h('label',{for:'ask-value'},slot.label),field.el],buttons:[['OK',()=>field.read()===undefined?undefined:true],['Cancel',false]],focus:field.input});return ok?field.read():undefined;}
 
  // ---- Menus: the menu bar and every right-click menu ----
- let menuBack=null;
+ let menuBack=null,menuItems=[],subFrom=null,hover=0;
+ const tidy=list=>{const out=[];for(const i of list)if(i&&(i!=='-'||(out.length&&out.at(-1)!=='-')))out.push(i);while(out.at(-1)==='-')out.pop();return out;};
+ function fill(m,items){
+  m.replaceChildren(...tidy(items).map(i=>{
+   if(i==='-')return h('hr');if(i.head)return h('div',{class:'menu-head',role:'presentation'},i.head);
+   const off=!!i.off||(i.sub?!i.sub.length:!i.run),b=h('button',{type:'button',role:i.checked===undefined?'menuitem':'menuitemcheckbox','aria-checked':i.checked===undefined?null:String(i.checked),'aria-haspopup':i.sub?'menu':null,'aria-expanded':i.sub?'false':null,class:i.sub?'more':null,disabled:off,title:i.tip||null},h('span',{class:'mi'},i.checked?icon('check'):i.icon?icon(i.icon):''),h('span',{},i.label),i.key?h('kbd',{},i.key):null);
+   on(b,'click',()=>{if(i.sub)openSub(b,i,true);else if(i.stay)i.run();else{closeMenu(true);i.run();}});
+   if(m.id==='menu')on(b,'pointerenter',e=>{if(e.pointerType!=='mouse'||small())return;clearTimeout(hover);hover=setTimeout(()=>{if(i.sub&&!off)openSub(b,i);else closeSub();},120);});
+   return b;}));
+ }
  function menu(x,y,items,back){
-  closeMenu();const m=$('menu');menuBack=back||document.activeElement;
-  m.replaceChildren(...items.filter(Boolean).map(i=>i==='-'?h('hr'):i.head?h('div',{class:'menu-head',role:'presentation'},i.head):h('button',{type:'button',role:i.checked===undefined?'menuitem':'menuitemcheckbox','aria-checked':i.checked===undefined?null:String(i.checked),disabled:!!i.off,title:i.tip||null,onclick:()=>{closeMenu(true);i.run();}},h('span',{class:'mi'},i.checked?icon('check'):i.icon?icon(i.icon):''),h('span',{},i.label),i.key?h('kbd',{},i.key):null)));
-  m.hidden=false;const r=m.getBoundingClientRect();m.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px';
+  closeMenu();const m=$('menu');menuBack=back||document.activeElement;menuItems=items;fill(m,items);
+  m.hidden=false;const r=m.getBoundingClientRect();m.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px';m.scrollTop=0;
   m.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
- function closeMenu(refocus){const m=$('menu');if(m.hidden)return;m.hidden=true;for(const b of document.querySelectorAll('#menubar [aria-expanded=true]'))b.setAttribute('aria-expanded','false');if(refocus&&menuBack?.isConnected)menuBack.focus({preventScroll:true});}
- on($('menu'),'keydown',e=>{
-  const list=[...$('menu').querySelectorAll('button:not(:disabled)')],k=list.indexOf(document.activeElement);
+ // A submenu opens to the right. A phone has no room for that, so there it takes the place of the menu.
+ function openSub(b,i,focus){
+  if(small()){fill($('menu'),[{label:i.label,icon:'back',stay:true,run:()=>{fill($('menu'),menuItems);$('menu').querySelector('button:not(:disabled)')?.focus();}},'-',...i.sub]);$('menu').scrollTop=0;return;}
+  const m=$('submenu');closeSub();subFrom=b;b.setAttribute('aria-expanded','true');fill(m,i.sub);m.hidden=false;const r=b.getBoundingClientRect(),s=m.getBoundingClientRect();
+  m.style.left=(r.right-3+s.width>innerWidth-4?Math.max(4,r.left-s.width+3):r.right-3)+'px';m.style.top=Math.max(4,Math.min(r.top-5,innerHeight-s.height-4))+'px';m.scrollTop=0;if(focus)m.querySelector('button:not(:disabled)')?.focus();
+ }
+ function closeSub(refocus){const m=$('submenu');if(m.hidden)return;m.hidden=true;subFrom?.setAttribute('aria-expanded','false');if(refocus)subFrom?.focus();subFrom=null;}
+ function closeMenu(refocus){clearTimeout(hover);closeSub();const m=$('menu');if(m.hidden)return;m.hidden=true;for(const b of document.querySelectorAll('#menubar [aria-expanded=true]'))b.setAttribute('aria-expanded','false');if(refocus&&menuBack?.isConnected)menuBack.focus({preventScroll:true});}
+ for(const id of ['menu','submenu'])on($(id),'keydown',e=>{
+  const list=[...$(id).querySelectorAll('button:not(:disabled)')],now=document.activeElement,k=list.indexOf(now),child=id==='submenu';
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();list[(k+(e.key==='ArrowDown'?1:-1)+list.length)%list.length]?.focus();}
+  else if(child&&(e.key==='Escape'||e.key==='ArrowLeft')){e.preventDefault();closeSub(true);}
   else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();closeMenu(true);}
-  else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&menuBack?.closest?.('#menubar')){const all=[...$('menubar').querySelectorAll('button[aria-haspopup]')];all[(all.indexOf(menuBack)+(e.key==='ArrowRight'?1:-1)+all.length)%all.length].click();}
+  else if(e.key==='ArrowRight'&&now.getAttribute('aria-haspopup')){e.preventDefault();now.click();}
+  else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&menuBack?.closest?.('#menubar')){const all=[...$('menubar').querySelectorAll('button[aria-haspopup]:not([hidden])')];all[(all.indexOf(menuBack)+(e.key==='ArrowRight'?1:-1)+all.length)%all.length].click();}
   else if(e.key.length===1){const next=[...list.slice(k+1),...list.slice(0,k+1)].find(b=>b.children[1].textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(next)next.focus();}
   e.stopPropagation();
  });
- on(document,'pointerdown',e=>{if(!e.target.closest('#menu,#menubar'))closeMenu();if(!e.target.closest('.find'))$('found').hidden=true;},true);
+ on($('submenu'),'pointerenter',()=>clearTimeout(hover));for(const id of ['menu','submenu'])on($(id),'contextmenu',e=>e.preventDefault());
+ // Press and hold is the right-click of a phone. Android sends the menu event itself, an iPhone doesn't.
+ let press=0,held=false;const letGo=()=>clearTimeout(press);
+ on(document,'touchstart',e=>{letGo();held=false;const p=e.touches[0],to=e.target.closest?.('.row,.blk,.wire,#canvas,.doc-tab,.mgr tr[data-key]');if(e.touches.length!==1||!to)return;press=setTimeout(()=>{held=true;to.dispatchEvent(new MouseEvent('contextmenu',{clientX:p.clientX,clientY:p.clientY,bubbles:true,cancelable:true}));},560);},{passive:true});
+ for(const t of ['touchmove','touchcancel','contextmenu'])on(document,t,letGo,{passive:true});on(document,'touchend',e=>{letGo();if(held&&e.cancelable)e.preventDefault();held=false;},{passive:false});
+ on(document,'pointerdown',e=>{if(!e.target.closest('#menu,#submenu,#menubar'))closeMenu();if(!e.target.closest('.find'))$('found').hidden=true;},true);
 
+ const toSearch=()=>{$('find').focus();$('find').select();};
  const mainMenus={
-  File:()=>[{head:'New program'},...LIB.models.map(m=>({label:m.label,run:()=>replace('New program',()=>open(IrmPrograms.empty(m.id)))})),'-',{head:'Examples'},...IrmPrograms.examples.map(x=>({label:x.label,run:()=>openExample(x)})),{label:'Exercise: '+IrmPrograms.exercise.title,run:startExercise},'-',
-   {label:'Rename Program…',run:renameProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},'-',{label:'Erase Saved Work…',off:!used,run:erase}],
-  Edit:()=>[{label:'Undo',icon:'undo',key:'Ctrl+Z',off:!st.past.length,run:undo},{label:'Redo',icon:'redo',key:'Ctrl+Y',off:!st.next.length,run:redo},'-',...editItems(),'-',{label:'Select All',key:'Ctrl+A',off:st.view!=='sheet'||st.sheet===ROOT,run:selectAll}],
-  Search:()=>[{label:'Find A Block Or Help Page',icon:'search',key:'Ctrl+F',run:()=>{$('find').focus();$('find').select();}}],
+  File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',{head:'Examples'},...IrmPrograms.examples.map(x=>({label:x.label,run:()=>openExample(x)})),'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
+  Edit:()=>[{label:'Undo',icon:'undo',key:'Ctrl+Z',off:!st.past.length,run:undo},{label:'Redo',icon:'redo',key:'Ctrl+Y',off:!st.next.length,run:redo},'-',...editItems(),'-',{label:'Select All',key:'Ctrl+A',off:st.view!=='sheet'||!!shut(st.sheet),run:selectAll}],
+  Search:()=>[{label:'Find A Block Or Help Page',icon:'search',key:'Ctrl+F',run:toSearch}],
   Tools:()=>[{label:'Teach To Controller',icon:'teach',key:'Ctrl+T',off:inSync(),run:()=>teach()},{label:'Teach Full Application To Controller',run:()=>teach(true)},{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
-  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Zone, I/O and Help'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
-  'Wire Sheet':()=>[{label:'Zoom In',icon:'zoomin',key:'Ctrl++',run:()=>setZoom(st.zoom*1.2)},{label:'Zoom Out',icon:'zoomout',key:'Ctrl+-',run:()=>setZoom(st.zoom/1.2)},{label:'Reset Zoom',icon:'zoom',key:'Ctrl+0',run:()=>setZoom(1)},{label:'Fit To Window',run:fit},'-',{label:'Delete Links',icon:'unlink',off:!canUnlink(),run:unlink},{label:'Blocks By Execution…',off:!st.p.blocks.some(b=>b.sheet===st.sheet&&b.exec),run:orderDialog}],
+  Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator And BACnet Points'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
+  'Wire Sheet':()=>[{label:'Zoom In',icon:'zoomin',key:'Ctrl++',run:()=>setZoom(st.zoom*1.2)},{label:'Zoom Out',icon:'zoomout',key:'Ctrl+-',run:()=>setZoom(st.zoom/1.2)},{label:'Reset Zoom',icon:'zoom',key:'Ctrl+0',run:()=>setZoom(1)},{label:'Fit To Window',run:fit},'-',{label:'Delete Links',icon:'unlink',off:!canUnlink(),run:unlink},{label:'Reorder…',off:!ordered(st.sheet).length,run:()=>reorderDialog(st.sheet)}],
+  Manager:()=>IrmViews.managerTools().map(t=>({label:t.label,icon:t.icon,off:!t.on,run:t.run})),
   Help:()=>[...IrmHelp.topics.map(([id,label])=>({label,run:()=>openHelp('#'+id)})),{label:'All Blocks',icon:'help',key:'F1',run:()=>openHelp('')},'-',{label:'Honeywell’s Block Guide (PDF)',run:()=>window.open(IrmHelp.url,'_blank','noopener')},{label:'Back To The Controls Exchange',run:()=>{location.href='./';}}]
  };
- function editItems(){const n=st.sel.size,some=n>0&&st.view==='sheet';return [{label:'Cut',icon:'cut',key:'Ctrl+X',off:!some,run:()=>{copy();removeSelected();}},{label:'Copy',icon:'copy',key:'Ctrl+C',off:!some,run:copy},{label:'Paste',icon:'paste',key:'Ctrl+V',off:!st.clip||st.sheet===ROOT,run:()=>paste()},{label:'Duplicate',icon:'duplicate',key:'Ctrl+D',off:!some,run:duplicate},{label:'Delete',icon:'delete',key:'Del',off:!some&&!st.wire,run:removeSelected}];}
+ function editItems(){const n=st.sel.size,some=n>0&&st.view==='sheet';return [{label:'Cut',icon:'cut',key:'Ctrl+X',off:!some,run:cut},{label:'Copy',icon:'copy',key:'Ctrl+C',off:!some,run:()=>copy()},{label:'Paste',icon:'paste',key:'Ctrl+V',off:!canPaste(),run:()=>paste()},{label:'Duplicate',icon:'duplicate',key:'Ctrl+D',off:!some,run:()=>duplicate()},{label:'Delete',icon:'delete',key:'Del',off:!some&&!st.wire,run:removeSelected}];}
+ const canPaste=()=>!!st.clip?.blocks&&st.view==='sheet'&&!shut(st.sheet);
 
  // ---- Toolbar ----
+ const below=(e,items)=>{const b=e.currentTarget,r=b.getBoundingClientRect();menu(r.left,r.bottom,items,b);};
  const tools=[
-  ['back','Back',()=>go(-1),()=>st.at>0],['forward','Forward',()=>go(1),()=>st.at<st.trail.length-1],['up','Up one level',()=>show_(parent(st.view==='sheet'?st.sheet:st.focus==='manager'?'periodic':st.focus)||ROOT),()=>st.view!=='sheet'||st.sheet!==ROOT],0,
-  ['panes','Show or hide the side panes',e=>{const r=e.currentTarget.getBoundingClientRect();menu(r.left,r.bottom,mainMenus.Window(),e.currentTarget);}],['home','IRM Program',()=>show_(ROOT)],0,
-  ['fresh','New program',e=>{const r=e.currentTarget.getBoundingClientRect();menu(r.left,r.bottom,mainMenus.File().slice(0,LIB.models.length+1),e.currentTarget);}],['open','Open a copy',()=>$('file').click()],['save','Save a copy as a file',saveCopy],0,
-  ['cut','Cut',()=>{copy();removeSelected();},()=>st.sel.size],['copy','Copy',copy,()=>st.sel.size],['paste','Paste',()=>paste(),()=>st.clip&&st.sheet!==ROOT],['duplicate','Duplicate',duplicate,()=>st.sel.size],['delete','Delete',removeSelected,()=>st.sel.size||st.wire],0,
+  ['back','Back',()=>go(-1),()=>st.at>0],['forward','Forward',()=>go(1),()=>st.at<st.trail.length-1],['up','Up one level',()=>openNode(node(node(here()).up)),()=>here()!=='device'],0,
+  ['panes','Show or hide the side panes',e=>below(e,mainMenus.Window())],['home','IRM Program',()=>show_(ROOT)],['refresh','Refresh',()=>render()],0,
+  ['fresh','New program',newProgram],['open','Open a copy',()=>$('file').click()],['save','Save a copy as a file',()=>saveCopy()],0,
+  ['cut','Cut',cut,()=>st.sel.size&&st.view==='sheet'],['copy','Copy',()=>copy(),()=>st.sel.size&&st.view==='sheet'],['paste','Paste',()=>paste(),canPaste],['duplicate','Duplicate',()=>duplicate(),()=>st.sel.size&&st.view==='sheet'],['delete','Delete',removeSelected,()=>st.view==='sheet'&&(st.sel.size||st.wire)],0,
   ['undo','Undo',undo,()=>st.past.length],['redo','Redo',redo,()=>st.next.length],0,
   ['zoomin','Zoom in',()=>setZoom(st.zoom*1.2)],['zoomout','Zoom out',()=>setZoom(st.zoom/1.2)],['zoom','Reset zoom',()=>setZoom(1)],['unlink','Delete links of the selected blocks',unlink,canUnlink],['overview','Wire sheet overview',()=>togglePane('overview'),null,()=>st.panes.overview]
  ];
  function buildChrome(){
-  $('menubar').prepend(...Object.keys(mainMenus).map(name=>h('button',{type:'button','aria-haspopup':'menu','aria-expanded':'false',onclick:e=>{const b=e.currentTarget,was=b.getAttribute('aria-expanded')==='true';closeMenu();if(was)return;const r=b.getBoundingClientRect();menu(r.left,r.bottom+2,mainMenus[name](),b);b.setAttribute('aria-expanded','true');},onpointerenter:e=>{if(!$('menu').hidden&&menuBack?.closest?.('#menubar')&&menuBack!==e.currentTarget)e.currentTarget.click();}},name)));
+  $('menubar').prepend(...Object.keys(mainMenus).map(name=>h('button',{type:'button','aria-haspopup':'menu','aria-expanded':'false','data-menu':name,onclick:e=>{const b=e.currentTarget,was=b.getAttribute('aria-expanded')==='true';closeMenu();if(was)return;const r=b.getBoundingClientRect();menu(r.left,r.bottom+2,mainMenus[name](),b);b.setAttribute('aria-expanded','true');},onpointerenter:e=>{if(!$('menu').hidden&&menuBack?.closest?.('#menubar')&&menuBack!==e.currentTarget)e.currentTarget.click();}},name)));
   $('toolbar').append(...tools.map(t=>t?h('button',{type:'button',class:'tool','aria-label':t[1],title:t[1],'data-tool':t[0],onclick:t[2]},icon(t[0])):h('span',{class:'gap'})));
   for(const b of document.querySelectorAll('[data-close]'))on(b,'click',()=>togglePane(b.dataset.close));
   for(const b of document.querySelectorAll('[data-pane-go]'))on(b,'click',()=>phone(b.dataset.paneGo));
@@ -149,8 +195,9 @@
   splitter($('split-nav'),'--nav',true);
   on($('theme'),'click',toggleTheme);on($('teach'),'click',()=>teach());on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
   on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
+  on($('view'),'click',e=>{const n=node(here());below(e,entries(IrmMenus.VIEWS[n.kind]||IrmMenus.VIEWS.plain,abilities(n)));});on($('close-tab'),'click',()=>closePage(st.page));
   for(const t of $('tabs').children)on(t,'click',()=>showTab(t.dataset.tab));
-  on($('tabs'),'keydown',e=>{const list=[...$('tabs').children],k=list.indexOf(document.activeElement);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=list[(k+(e.key==='ArrowRight'?1:-1)+list.length)%list.length];b.focus();b.click();}});
+  for(const list of ['tabs','pages'])on($(list),'keydown',e=>{const all=[...$(list).children],k=all.indexOf(document.activeElement);if(k>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const to=(k+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[to].click();$(list).children[to].focus();}});
  }
  function splitter(el,name,vertical){
   const min=vertical?120:200,max=()=>vertical?Math.max(min,innerHeight-340):480,tell=()=>{for(const [k,v]of [['min',min],['max',max()],['now',Math.min(max(),Math.max(min,read()))]])el.setAttribute('aria-value'+k,String(Math.round(v)));},read=()=>vertical?$('nav-pane').offsetHeight:(name==='--left'?$('left'):$('right')).offsetWidth;
@@ -162,27 +209,113 @@
  function togglePane(id){st.panes[id]=!st.panes[id];layoutPanes();render();save();}
  function layoutPanes(){const a=$('app');a.classList.toggle('no-nav',!st.panes.nav);a.classList.toggle('no-palette',!st.panes.palette);a.classList.toggle('no-left',!st.panes.nav&&!st.panes.palette);a.classList.toggle('no-right',!st.panes.practice);}
  function phone(pane){$('app').dataset.pane=pane;$('app').classList.toggle('on-sheet',pane==='sheet');for(const b of document.querySelectorAll('[data-pane-go]'))b.setAttribute('aria-current',String(b.dataset.paneGo===pane));if(pane==='sheet'){layout();if(!phone.fitted){phone.fitted=true;fit();}}}
- const small=()=>matchMedia('(max-width:820px)').matches;
 
  // ---- Moving around ----
+ const small=()=>matchMedia('(max-width:820px)').matches;
+ // Ctrl+click (Cmd on a Mac) or a middle click opens what it points at in a new tab.
+ let ctrl=false,pageId=1;for(const t of ['pointerdown','click','dblclick','auxclick','keydown'])on(document,t,e=>{ctrl=t==='auxclick'?e.button===1:(t!=='keydown'||e.key==='Enter')&&(e.ctrlKey||e.metaKey);},true);
  const place=()=>({sheet:st.sheet,view:st.view,focus:st.focus});
- function remember(){const now=place(),last=st.trail[st.at];if(last&&last.sheet===now.sheet&&last.view===now.view&&last.focus===now.focus)return;st.trail=st.trail.slice(0,st.at+1).slice(-40);st.trail.push(now);st.at=st.trail.length-1;}
- function go(step){const to=st.trail[st.at+step];if(!to||!leaveDraft(()=>go(step)))return;keepScroll();st.at+=step;if(!title(to.sheet)||(to.view==='prop'&&to.focus!=='manager'&&!blockOf(st.p,to.focus))){go(step);return;}Object.assign(st,to);st.sel.clear();st.wire=null;st.draft=null;render();}
  const keepScroll=()=>{if(st.view==='sheet')st.scroll[st.sheet]=[$('scroll').scrollLeft,$('scroll').scrollTop];};
+ function keepPage(){for(const k of PAGE)st.pages[st.page][k]=st[k];}
+ function newPage(){keepScroll();keepPage();st.pages.splice(++st.page,0,{id:++pageId});Object.assign(st,{scroll:{...st.scroll},trail:[],at:-1,sel:new Set(),wire:null});}
+ function loadPage(k){st.page=k;for(const f of PAGE)st[f]=st.pages[k][f];st.wire=null;for(const id of [...st.sel])if(!blockOf(st.p,id))st.sel.delete(id);IrmViews.drop();render();save();}
+ function toPage(k){if(k===st.page||!leaveDraft(()=>toPage(k)))return;keepScroll();keepPage();loadPage(k);}
+ function closePage(k){
+  if(st.pages.length<2)return;if(k===st.page&&!leaveDraft(()=>closePage(k)))return;
+  if(k===st.page){st.pages.splice(k,1);loadPage(Math.min(k,st.pages.length-1));}else{st.pages.splice(k,1);if(k<st.page)st.page--;render();save();}
+ }
+ function closeOthers(k){if(!leaveDraft(()=>closeOthers(k)))return;keepScroll();keepPage();st.pages=[st.pages[k]];loadPage(0);}
+ function pageItems(k){return [{label:'New Tab',run:()=>{if(leaveDraft(()=>{newPage();remember();render();save();})){newPage();remember();render();save();}}},{label:'Close Tab',off:st.pages.length<2,run:()=>closePage(k)},{label:'Close Other Tabs',off:st.pages.length<2,run:()=>closeOthers(k)}];}
+ function remember(){const now=place(),last=st.trail[st.at];if(last&&last.sheet===now.sheet&&last.view===now.view&&last.focus===now.focus)return;st.trail=st.trail.slice(0,st.at+1).slice(-40);st.trail.push(now);st.at=st.trail.length-1;}
+ function go(step){const to=st.trail[st.at+step];if(!to||!leaveDraft(()=>go(step)))return;keepScroll();st.at+=step;if(!stands(to)||!title(to.sheet)){go(step);return;}Object.assign(st,to);st.sel=new Set();st.wire=null;render();save();}
  // Open a sheet or folder, and optionally point at one block on it.
- function show_(sheet,block){
-  if(!leaveDraft(()=>show_(sheet,block)))return;
-  keepScroll();st.sheet=sheet;st.view='sheet';st.focus='';st.sel.clear();st.wire=null;st.draft=null;for(const id of chain(sheet).slice(0,-1))st.nav.add(id);
-  if(block)st.sel.add(block);remember();render();if(block)reveal(block);if(small())phone('sheet');save();
+ function show_(sheet,block,tab=ctrl){
+  if(!leaveDraft(()=>show_(sheet,block,tab)))return;
+  ctrl=false;keepScroll();if(tab)newPage();st.sheet=sheet;st.view='sheet';st.focus='';st.sel=new Set(block?[block]:[]);st.wire=null;grow(sheet);
+  remember();render();if(block)reveal(block);if(small())phone('sheet');save();
  }
- function openBlock(b){
-  if(def(b).folder)show_(b.id);else if(def(b).textBlock)editText(b);else properties(b.id);
+ // Open a property sheet, the Point Manager or another view that isn't a wire sheet.
+ function visit(view,focus='',tab=ctrl){
+  if(!leaveDraft(()=>visit(view,focus,tab)))return;ctrl=false;keepScroll();if(tab)newPage();st.view=view;st.focus=focus;grow(here());remember();render();if(small())phone('sheet');save();
  }
- function properties(id){if(!leaveDraft(()=>properties(id)))return;keepScroll();st.view='prop';st.focus=id;st.draft=null;remember();render();if(small())phone('sheet');}
+ function openBlock(b){if(def(b).folder)show_(b.id);else if(def(b).textBlock)editText(b);else visit('prop',b.id);}
+ function leaveDraft(then){
+  if(!IrmViews.dirty())return true;
+  dialog({title:'Save changes?',body:[h('p',{},'You changed '+(node(st.focus)?.label||'this page')+' but didn’t save it.')],buttons:[['Save','save'],['Don’t Save','drop'],['Cancel',false]]}).then(a=>{if(!a||(a==='save'&&!IrmViews.save()))return;IrmViews.drop();then();});return false;
+ }
  function reveal(id){
   const g=geo.get(id);if(!g)return;const s=$('scroll'),z=st.zoom;
   if(g.x*z<s.scrollLeft+20||(g.x+g.w)*z>s.scrollLeft+s.clientWidth-20)s.scrollLeft=Math.max(0,(g.x+g.w/2)*z-s.clientWidth/2);
   if(g.y*z<s.scrollTop+20||(g.y+g.h)*z>s.scrollTop+s.clientHeight-20)s.scrollTop=Math.max(0,(g.y+g.h/2)*z-s.clientHeight/2);
+ }
+
+ // ---- Every object of the station: what it is, where it sits and what is under it ----
+ const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','check',ROOT,'manager']};
+ function node(id){
+  if(!id)return null;const f=Object.hasOwn(FIXED,id)&&FIXED[id];if(f)return {id,kind:f[3],label:f[0]||device(),art:()=>icon(f[1]),up:f[2]};
+  const d=IrmMenus.DEVICE.find(o=>o.id===id);if(d)return {id,kind:id==='points'?'points':'note',label:d.label,art:()=>icon(d.icon),up:'device',tip:d.type};
+  const s=LIB.sheets.find(o=>o.id===id);if(s)return {id,kind:'sheet',label:s.label,art:()=>icon('folder'),up:ROOT,tip:s.note};
+  if(/^notify[1-4]?$/.test(id))return {id,kind:'notify',label:'NotificationClass'+id.slice(6),art:()=>icon('bell'),up:'alarms'};
+  const b=blockOf(st.p,id);if(b)return {id,b,kind:def(b).folder?'folder':def(b).textBlock?'text':'block',label:b.name||'Text',art:()=>def(b).textBlock?icon('text'):blockIcon(b),up:b.sheet,tip:def(b).label};
+  const p=IrmStation.pointOf(st.p,id);return p?{id,p,kind:p.kind==='folder'?'pfolder':'point',label:p.name,art:()=>p.kind==='folder'?icon('pfolder'):badge(p.t.toUpperCase()),up:p.folder||'points',tip:IrmStation.kindLabel(p)}:null;
+ }
+ const natural=(a,b)=>a.name.localeCompare(b.name,'en',{numeric:true});
+ function kids(n){
+  const {id,kind}=n,after={station:['stconfig'],stconfig:['drivers'],drivers:['network'],network:['device'],[ROOT]:['manager',...LIB.sheets.map(s=>s.id)],alarms:['notify1','notify2','notify3','notify4']}[id];if(after)return after;
+  if(id==='device')return [...IrmMenus.DEVICE.map(d=>d.id),ROOT];if(kind==='points'||kind==='pfolder')return IrmStation.inFolder(st.p,kind==='points'?'':id).map(p=>p.id);
+  if(kind!=='sheet'&&kind!=='folder')return [];const list=sheetBlocks(id).filter(b=>!def(b).textBlock);return list.sort(id==='io'?natural:(a,b)=>(a.exec||0)-(b.exec||0)||a.y-b.y).map(b=>b.id);
+ }
+ // The object the open page shows.
+ const here=()=>st.view==='sheet'?st.sheet:st.view==='points'?st.focus||'points':st.view==='terminals'?'device':st.focus==='notify'?'alarms':st.focus;
+ const chain=id=>{const list=[];for(let n=node(id);n;n=node(n.up))list.unshift(n);return list;};
+ const grow=id=>{for(const n of chain(id).slice(0,-1))st.nav.add(n.id);};
+ const flip=id=>{if(st.nav.has(id))st.nav.delete(id);else st.nav.add(id);renderNav();};
+ // The default view of an object. With Ctrl held, a block opens its own property sheet instead of the sheet it sits on.
+ function openNode(n){
+  const {id,kind,b}=n;
+  if(kind==='plain'||kind==='network')flip(id);else if(kind==='program'||kind==='sheet'||kind==='folder')show_(id);else if(b)ctrl&&kind==='block'?visit('prop',id):show_(b.sheet,id);
+  else if(kind==='points'||kind==='pfolder')visit('points',kind==='points'?'':id);else if(kind==='note')visit('note',id);else if(kind==='notify')visit('note','notify');else visit('prop',id);
+ }
+
+ // ---- The right-click menu: the same one for the tree and the wire sheet. It never changes the open page by itself. ----
+ const PROP=new Set(['device','manager','program','sheet','folder','block','points','pfolder','point']);
+ function abilities(n,{many=false,at=null,tree=false}={}){
+  const {id,kind,b,p}=n,can={},give=(names,run,off='',more={})=>{for(const k of [names].flat())can[k]={run,off:!!off,tip:off,...more};},one=many?'Select one block for this.':'';
+  if(['program','sheet','folder'].includes(kind))give('Irm Wiresheet',()=>show_(id),one);
+  if(PROP.has(kind))give(['AX Property Sheet','Property Sheet'],()=>visit('prop',id),one);else if(kind==='note'||kind==='notify')give(['AX Property Sheet','Property Sheet'],()=>openNode(n));
+  if(kind==='points'||kind==='pfolder')give('Hon Bacnet Point Manager',()=>visit('points',kind==='points'?'':id));if(kind==='device')give('Terminal Assignment View',()=>visit('terminals'));
+  give('Guide Help',()=>openHelp(b?b.type:{points:'#points',pfolder:'#points',point:'#points',manager:'#controller',device:'#controller'}[kind]||(id==='io'?'#controller':'')));
+  if(['network','device','program'].includes(kind))give('Ping',ping);if(kind==='device')give('Migrate Onboard Io',migrate);
+  if(kind==='program'){
+   give('Reset Overrides',resetOverrides);give('Teach To Controller',()=>teach(),inSync()?'The controller already runs this program.':'');give('Teach Full Application To Controller',()=>teach(true));give('Learn From Controller',learn);
+   give('Check Hw Compatibility',checkHw);give('Check Application Compatibility',checkApp);give('Clear Controller',clearController);give('Clear Project',clearProject);give('Take Snapshot',takeSnapshot);give('Restore Snapshot',restoreSnapshot,st.snap?'':'Take a snapshot first.');give('Restart Controller',restart);give('Update All Bacnet Object Values From Controller To Application',valuesToProgram);
+  }
+  const into=kind==='sheet'||kind==='folder'?id:b?b.sheet:'',folder=kind==='pfolder'?id:p?p.folder:'',inPoints=kind==='points'||!!p,FIX='Part of the controller. It can’t be changed.';
+  if(kind==='sheet'||kind==='folder')for(const [name,type]of [['Folder','IrmFolder'],['TextBlock','IrmWsTextBlock']])give(name,()=>add(type,...(at||freeSpot(type,id)),id),shut(id)||SimEngine.placement(LIB,st.p,type,id)||'');
+  if(kind==='points'||kind==='pfolder')give('Folder',()=>IrmViews.newFolder(folder));
+  if(b){const ids=many?[...st.sel]:[id];give('Cut',()=>{copy(ids);remove(ids);});give('Copy',()=>copy(ids));give('Duplicate',()=>duplicate(ids));give('Delete',()=>remove(ids));}
+  else if(p){const ids=IrmViews.chosen(id);give('Cut',()=>{copyPoints(ids);removePoints(ids);});give('Copy',()=>copyPoints(ids));give('Duplicate',()=>pastePoints(p.folder,pointsClip(ids)));give('Delete',()=>removePoints(ids));}
+  else give(['Cut','Delete'],null,FIX);
+  if(into){const off=shut(into)||(st.clip?.blocks?'':'Copy a block first.');give('Paste',()=>paste(at,into),off);give('Paste Special',()=>pasteSpecial(at,into),off);}
+  if(inPoints)give('Paste',()=>pastePoints(folder,st.clip),st.clip?.points?'':'Copy a point first.');
+  give('Find',toSearch);
+  if(b&&kind!=='text'){const mark=st.mark&&st.mark!==id?blockOf(st.p,st.mark):null,off=one||(mark?'':'Choose Link Mark on another block first.'),name=mark?' “'+mark.name+'”':'';
+   give('Link Mark',()=>{st.mark=id;toast('“'+b.name+'” is marked. Right-click another block, here or in the Nav tree, and choose Link From or Link To.');},one);give('Link From',()=>linkDialog(mark,b),off,{label:'Link From'+name});give('Link To',()=>linkDialog(b,mark),off,{label:'Link To'+name});}
+  if(b&&kind!=='text')give('Rename',()=>rename(b),one);else if(p)give('Rename',()=>renamePoint(p));else if(kind==='device')give('Rename',renameDevice);else if(kind==='program')give('Rename',renameProgram);else give('Rename',null,FIX);
+  if(kind==='sheet'||kind==='folder')give('Reorder',()=>reorderDialog(id),one||(ordered(id).length?'':'Nothing to put in order here.'));else if(kind==='points'||kind==='pfolder')give('Reorder',()=>reorderDialog(id),kids(n).length?'':'Nothing to put in order here.');else if(b?.exec)give('Reorder',()=>reorderDialog(b.sheet,id),one);
+  if(kind==='folder')give('Composite',()=>compositeDialog(b),one);if(kind==='program'||kind==='device')give('Export',saveCopy);
+  give('Refresh Tree Node',()=>render());give('Go Into',()=>{st.root=id;st.nav.add(id);renderNav();$('nav-tree').scrollTop=0;});
+  return can;
+ }
+ const entries=(names,can)=>names.map(name=>{if(name==='-')return name;const a=can[name];return {label:a?.label||name,key:IrmMenus.KEYS[name],off:!a||a.off,tip:a?a.tip:'Not simulated',run:a?.run,checked:a?.checked};});
+ function nodeMenu(id,x,y,back,{tree=false,at=null}={}){
+  const n=node(id);if(!n)return;const {kind,b,p}=n,many=!tree&&!!b&&st.sel.size>1&&st.sel.has(id),can=abilities(n,{many,at,tree}),list=(names)=>entries(names,can),actions=p&&kind==='point'?IrmViews.actions(p):b&&!many?actionItems(b):IrmMenus.ACTIONS[kind]&&!b?list(IrmMenus.ACTIONS[kind]):[];
+  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
+  for(const g of tree?IrmMenus.REST:IrmMenus.REST.slice(0,-1))items.push('-',...list(g));
+  if(b&&kind!=='folder'&&kind!=='text'&&!many)items.push('-',{label:'Pin Slots…',run:()=>slotsDialog(b)});
+  if(b&&kind!=='text'&&!many)items.push({label:'Annotation…',run:()=>annotate(b)});if(kind==='text')items.push('-',{label:'Edit Text…',run:()=>editText(b)});
+  if(!tree&&!b&&kind==='sheet')items.push('-',{label:'Select All',key:'Ctrl+A',off:!!shut(id),run:selectAll},{label:'Fit To Window',run:fit});
+  menu(x,y,items,back);
  }
 
  // ---- Nav tree and palette ----
@@ -190,8 +323,9 @@
   const row=h('div',{class:'row'+(selected?' on':'')+(dim?' dim':''),role:'treeitem',tabindex:'-1','aria-level':level+1,'aria-selected':String(!!selected),'aria-expanded':isOpen===undefined?null:String(isOpen),title:tip||null,...data},
    h('span',{class:'twist'+(isOpen===undefined?' none':isOpen?' open':'')}),art,h('span',{class:'name'},label));
   row.style.setProperty('--level',level);
-  on(row,'click',e=>{if(twist&&e.target.closest('.twist'))twist();else run(e);});if(twist)on(row,'dblclick',()=>twist());
-  row.twist=twist;row.isOpen=isOpen;if(menuFor)on(row,'contextmenu',e=>{e.preventDefault();menuFor(e.clientX,e.clientY,row);});
+  on(row,'click',e=>{if(twist&&e.target.closest('.twist'))twist();else run(e);});if(twist)on(row,'dblclick',e=>{if(!e.target.closest('.twist'))twist();});
+  on(row,'mousedown',e=>{if(e.button===1)e.preventDefault();});on(row,'auxclick',e=>{if(e.button===1)run(e);});
+  row.twist=twist;row.isOpen=isOpen;if(menuFor)on(row,'contextmenu',e=>{e.preventDefault();row.focus({preventScroll:true});menuFor(e.clientX,e.clientY,row);});
   return row;
  }
  function treeKeys(tree){
@@ -201,90 +335,128 @@
    if(to!==undefined){e.preventDefault();list[Math.max(0,Math.min(list.length-1,to))].focus();return;}
    if((e.key==='ArrowRight'&&row.isOpen===false)||(e.key==='ArrowLeft'&&row.isOpen)){e.preventDefault();const label=row.dataset.key;row.twist();[...tree.querySelectorAll('[role=treeitem]')].find(r=>r.dataset.key===label)?.focus();}
    else if(e.key==='ArrowLeft'){e.preventDefault();for(let n=k-1;n>=0;n--)if(list[n].getAttribute('aria-level')<row.getAttribute('aria-level')){list[n].focus();break;}}
-   else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(row.dataset.type)dropFromKeyboard(row.dataset.type);else row.click();}
+   else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(row.dataset.type)dropFromKeyboard(row.dataset.type);else if(node(row.dataset.key))openNode(node(row.dataset.key));else row.click();}
    else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();const r=row.getBoundingClientRect();row.dispatchEvent(new MouseEvent('contextmenu',{clientX:r.left+40,clientY:r.bottom,bubbles:true}));}
+   // Del and F2 act on the row, not on what is selected on the wire sheet.
+   else if(tree.id==='nav-tree'&&(e.key==='Delete'||e.key==='F2')){e.preventDefault();e.stopPropagation();const n=node(row.dataset.key),a=n&&abilities(n)[e.key==='F2'?'Rename':'Delete'];if(a&&!a.off)a.run();}
   });
   on(tree,'focusin',e=>{if(e.target.getAttribute('role')==='treeitem')for(const r of tree.querySelectorAll('[tabindex="0"]'))if(r!==e.target)r.tabIndex=-1;e.target.tabIndex=0;});
  }
  function fillTree(tree,list){const old=tree.scrollTop,held=tree.contains(document.activeElement)?document.activeElement.dataset.key:'';tree.replaceChildren(...list);tree.scrollTop=old;const first=list.find(r=>r.classList.contains('on'))||list[0];if(first)first.tabIndex=0;if(held)list.find(r=>r.dataset.key===held)?.focus({preventScroll:true});}
  function renderNav(){
-  const list=[],flip=id=>()=>{if(st.nav.has(id))st.nav.delete(id);else st.nav.add(id);renderNav();},here=st.view==='sheet'?st.sheet:st.focus;
-  const add=(id,level,label,art,run,extra={})=>{const kids=extra.kids!==false;list.push(treeRow({level,label,art,run,selected:here===id,open:kids?st.nav.has(id):undefined,twist:kids?flip(id):null,data:{'data-key':id},...extra}));return kids&&st.nav.has(id);};
-  if(add('station',0,'Practice station',icon('station'),flip('station'))&&add('network',1,'BacnetNetwork',icon('network'),flip('network'))&&add('device',2,'IRM_1',icon('device'),flip('device'),{menuFor:deviceMenu})&&add(ROOT,3,'IRM Program',icon('program'),()=>show_(ROOT),{menuFor:deviceMenu})){
-   add('manager',4,'Control Manager',icon('check'),()=>properties('manager'),{kids:false});
-   const branch=(sheet,level)=>{for(const b of sheetBlocks(sheet).sort((a,b)=>(a.exec||0)-(b.exec||0)||a.y-b.y)){const d=def(b);if(d.textBlock)continue;const kids=!!d.folder;if(add(b.id,level,b.name,d.folder?icon('folder'):blockIcon(b),()=>kids?show_(b.id):show_(b.sheet,b.id),{kids,menuFor:(x,y,r)=>{if(st.sheet!==b.sheet||st.view!=='sheet')show_(b.sheet,b.id);else{st.sel=new Set([b.id]);paint();}blockMenu(b,x,y,r);}})&&kids)branch(b.id,level+1);}};
-   for(const s of LIB.sheets)if(add(s.id,4,s.label,icon('folder'),()=>show_(s.id),{title:s.note}))branch(s.id,5);
-  }
-  fillTree($('nav-tree'),list);
+  const list=[],now=here(),branch=(id,level)=>{
+   const n=node(id);if(!n)return;const under=kids(n),isOpen=st.nav.has(id);
+   list.push(treeRow({level,label:n.label,art:n.art(),title:n.tip,run:()=>openNode(n),selected:now===id,open:under.length?isOpen:undefined,twist:under.length?()=>flip(id):null,data:{'data-key':id},menuFor:(x,y,row)=>nodeMenu(id,x,y,row,{tree:true})}));
+   if(under.length&&isOpen)for(const k of under)branch(k,level+1);
+  };
+  if(st.root)list.push(treeRow({level:0,label:'Back to Practice station',art:icon('back'),run:()=>{st.root='';renderNav();},data:{'data-key':'nav-back'}}));
+  branch(st.root||'station',0);fillTree($('nav-tree'),list);
  }
- const deviceMenu=(x,y,row)=>menu(x,y,[{head:'Actions'},...mainMenus.Tools()],row);
+ const ONBOARD='Onboard IO Package';
  function renderPalette(){
-  const list=[{type:'IrmFolder'},{type:'IrmWsTextBlock'}].map(({type})=>paletteRow(type,0));
-  for(const [cat,types]of LIB.palette){if(!types)continue;const isOpen=st.pal.has(cat),flip=()=>{if(isOpen)st.pal.delete(cat);else st.pal.add(cat);renderPalette();};
-   list.push(treeRow({level:0,label:cat,art:icon('category'),open:isOpen,twist:flip,run:flip,data:{'data-key':'cat-'+cat}}));if(isOpen)for(const t of types)list.push(paletteRow(t,1));}
+  const list=[{type:'IrmFolder'},{type:'IrmWsTextBlock'}].map(({type})=>paletteRow(type,0)),turn=key=>()=>{if(st.pal.has(key))st.pal.delete(key);else st.pal.add(key);renderPalette();};
+  const group=(key,label,level,art='category')=>{list.push(treeRow({level,label,art:icon(art),open:st.pal.has(key),twist:turn(key),run:turn(key),data:{'data-key':'cat-'+key}}));return st.pal.has(key);};
+  for(const [cat,types]of LIB.palette){if(!types||!group(cat,cat,0))continue;for(const t of types)list.push(paletteRow(t,1));
+   if(cat==='PhysicalPoints'&&group(ONBOARD,ONBOARD,1,'folder'))for(const g of new Set(IrmModels.presets.map(q=>q.group)))if(group(g,g,2,'folder'))for(const q of IrmModels.presets.filter(q=>q.group===g))list.push(presetRow(q,3));}
   fillTree($('palette-tree'),list);
  }
+ const addButton=(label,run)=>h('button',{type:'button',class:'add',tabindex:'-1','aria-label':label,onclick:e=>{e.stopPropagation();run();}},'+');
  function paletteRow(type,level){
-  const d=LIB.blocks[type],later=IrmHelp.later[type],row=treeRow({level,label:type,dim:!d,art:!d?badge('text','off'):d.folder?icon('folder'):d.textBlock?icon('text'):badge(d.icon),title:d?d.help:later[0]+': not simulated yet. Open its Help page.',data:{'data-key':'p-'+type,...(d?{'data-type':type}:{})},run:()=>{if(!d)openHelp(type);},menuFor:(x,y,r)=>menu(x,y,[d?{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)}:null,{label:'Help',icon:'help',run:()=>openHelp(type)}],r)});
-  if(d){on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(h('button',{type:'button',class:'add',tabindex:'-1','aria-label':'Add '+type+' to the wire sheet',onclick:e=>{e.stopPropagation();dropFromKeyboard(type);}},'+'));}
+  const d=LIB.blocks[type],later=IrmHelp.later[type],label=LIB.paletteLabels[type]||type,row=treeRow({level,label,dim:!d,art:!d?badge(later[3]||'text','off'):d.folder?icon('folder'):d.textBlock?icon('text'):badge(d.icon),title:d?d.help:later[0]+': not simulated yet. Open its Help page.',data:{'data-key':'p-'+type,...(d?{'data-type':type}:{})},run:()=>{if(!d)openHelp(type);},menuFor:(x,y,r)=>menu(x,y,[d?{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)}:null,{label:'Help',icon:'help',run:()=>openHelp(type)}],r)});
+  if(d){on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+label+' to the wire sheet',()=>dropFromKeyboard(type)));}
   return row;
+ }
+ function presetRow(q,level){
+  const type='preset:'+q.id,row=treeRow({level,label:q.label,art:icon('onboard'),title:'The '+IrmModels.of(q.model).about+' of this controller. Drag it onto On board IO.',data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To On board IO',run:()=>addPreset(q.id)},{label:'Help',icon:'help',run:()=>openHelp('#controller')}],r)});
+  on(row,'dblclick',()=>addPreset(q.id));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label+' to On board IO',()=>addPreset(q.id)));return row;
+ }
+ // Open the palette at one of its folders or blocks.
+ function openPalette(key,type){
+  const at=type?LIB.palette.find(([,types])=>types?.includes(type))?.[0]:'';for(const k of [at,...(key===ONBOARD?['PhysicalPoints',ONBOARD,IrmModels.presetFor(st.p.model)?.group]:[key])])if(k)st.pal.add(k);
+  if(!st.panes.palette){st.panes.palette=true;layoutPanes();}renderPalette();if(small()&&!type)phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.key===(type?'p-'+type:'cat-'+key));row?.scrollIntoView({block:type?'nearest':'start'});if(!type)row?.focus({preventScroll:true});
  }
  const blockIcon=(b,cls)=>def(b).folder?icon('folder',cls):badge(def(b).icon,cls);
  const sheetBlocks=sheet=>st.p.blocks.filter(b=>b.sheet===sheet);
+ const ordered=sheet=>sheetBlocks(sheet).filter(b=>b.exec).sort((a,b)=>a.exec-b.exec);
 
  // ---- Adding blocks ----
  function dragFromPalette(e,type,row){
-  if(e.button||e.pointerType==='touch'||e.target.closest('.add'))return;const x0=e.clientX,y0=e.clientY;let ghost=null;
-  const over=x=>{const r=$('scroll').getBoundingClientRect();return st.view==='sheet'&&x.clientX>r.left&&x.clientX<r.right&&x.clientY>r.top&&x.clientY<r.bottom;};
-  const move=x=>{if(!ghost&&Math.hypot(x.clientX-x0,x.clientY-y0)>5){ghost=h('div',{class:'ghost'},h('b',{},type));document.body.append(ghost);document.body.classList.add('dragging');}if(ghost){ghost.style.left=x.clientX+8+'px';ghost.style.top=x.clientY+8+'px';ghost.classList.toggle('ok',over(x)&&st.sheet!==ROOT);}};
-  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type==='pointerup'&&over(x)){const [cx,cy]=point(x);add(type,Math.floor(cx/G)*G,Math.floor(cy/G)*G);}};
+  if(e.button||e.pointerType==='touch'||e.target.closest('.add'))return;const x0=e.clientX,y0=e.clientY,preset=type.startsWith('preset:')&&type.slice(7);let ghost=null;
+  const onSheet=x=>{const r=$('scroll').getBoundingClientRect();return st.view==='sheet'&&x.clientX>r.left&&x.clientX<r.right&&x.clientY>r.top&&x.clientY<r.bottom;};
+  // A preset can be dropped on the On board IO sheet, on IRM Program, or on those rows of the tree.
+  const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key):onSheet(x)&&!shut(st.sheet);
+  const move=x=>{if(!ghost&&Math.hypot(x.clientX-x0,x.clientY-y0)>5){ghost=h('div',{class:'ghost'},h('b',{},row.querySelector('.name').textContent));document.body.append(ghost);document.body.classList.add('dragging');}if(ghost){ghost.style.left=x.clientX+8+'px';ghost.style.top=x.clientY+8+'px';ghost.classList.toggle('ok',over(x));}};
+  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}if(onSheet(x)){const [cx,cy]=point(x);add(type,Math.floor(cx/G)*G,Math.floor(cy/G)*G);}};
   const off=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);};
   on(window,'pointermove',move);on(window,'pointerup',end);on(window,'pointercancel',end);row.focus({preventScroll:true});e.preventDefault();
  }
- function dropFromKeyboard(type){
-  if(st.view!=='sheet')show_(st.sheet);
-  const s=$('scroll'),z=st.zoom,d=LIB.blocks[type],size=6+(d.slots?.filter(x=>x.on||x.row).length||2)+4;
-  let x=Math.ceil(s.scrollLeft/z/G+2)*G,y=Math.ceil(s.scrollTop/z/G+2)*G;const x0=x,right=Math.max(x0+W,(s.scrollLeft+s.clientWidth)/z-W-30);
-  const free=()=>![...geo.values()].some(g=>x<g.x+g.w+30&&x+W+30>g.x&&y<g.y+g.h+15&&y+size*G>g.y);
-  for(let k=0;k<400&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}
-  add(type,x,y);
+ const tall=type=>6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
+ // The first free place in view, or below everything on a sheet that isn't open.
+ function freeSpot(type,sheet){
+  if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+tall(b.type)*G)):2*G];}
+  const s=$('scroll'),z=st.zoom;let x=Math.ceil(s.scrollLeft/z/G+2)*G,y=Math.ceil(s.scrollTop/z/G+2)*G;const x0=x,right=Math.max(x0+W,(s.scrollLeft+s.clientWidth)/z-W-30);
+  const free=()=>![...geo.values()].some(g=>x<g.x+g.w+30&&x+W+30>g.x&&y<g.y+g.h+15&&y+tall(type)*G>g.y);
+  for(let k=0;k<400&&!free();k++){x+=G;if(x>right){x=x0;y+=G;}}return [x,y];
  }
- async function add(type,x,y){
-  if(st.sheet===ROOT){toast('Open Periodic program, Event program or On board IO first, then add the block there.',true);return;}
-  if(small())phone('sheet');
-  const why=SimEngine.placement(LIB,st.p,type,st.sheet);if(why){toast(why,true);return;}
+ function dropFromKeyboard(type){
+  if(type.startsWith('preset:')){addPreset(type.slice(7));return;}
+  if(st.view!=='sheet')show_(st.sheet);if(st.view!=='sheet')return;add(type,...freeSpot(type,st.sheet));
+ }
+ async function add(type,x,y,sheet=st.sheet){
+  if(shut(sheet)){toast(shut(sheet),true);return;}
+  if(small()&&sheet===st.sheet)phone('sheet');
+  const why=SimEngine.placement(LIB,st.p,type,sheet);if(why){toast(why,true);return;}
   if(st.p.blocks.length>=LIB.maxBlocks){toast('This practice controller holds '+LIB.maxBlocks+' blocks.',true);return;}
-  const d=LIB.blocks[type],sheet=st.sheet;
-  if(d.textBlock){const text=await ask('Text block','Text','',{max:200,rowsN:3});if(!text)return;edit(p=>{const b=SimEngine.addBlock(LIB,p,type,sheet,x,y,'',{text});st.sel=new Set([b.id]);});return;}
-  const name=await ask('Name','Name for the '+d.label+' block',SimEngine.uniqueName(st.p,d.name,sheet));if(!name)return;
-  edit(p=>{const b=SimEngine.addBlock(LIB,p,type,sheet,x,y,name);st.sel=new Set([b.id]);st.wire=null;});focusBlock([...st.sel][0]);
+  const d=LIB.blocks[type],shown=st.view==='sheet'&&st.sheet===sheet,pick=b=>{if(shown)st.sel=new Set([b.id]);else grow(b.id);};
+  if(d.textBlock){const text=await ask('Text block','Text','',{max:200,rowsN:3});if(!text)return;edit(p=>pick(SimEngine.addBlock(LIB,p,type,sheet,x,y,'',{text})));return;}
+  const name=await ask('Name','Name for the '+d.label+(d.folder?'':' block'),SimEngine.uniqueName(st.p,d.name,sheet));if(!name)return;
+  edit(p=>{pick(SimEngine.addBlock(LIB,p,type,sheet,x,y,name));st.wire=null;});if(shown)focusBlock([...st.sel][0]);
  }
  async function editText(b){const text=await ask('Text block','Text',get(b,'text'),{max:200,rowsN:3});if(text!==null)edit(p=>{blockOf(p,b.id).params.text=text;});}
+ // Put an Onboard IO preset on On board IO, the way it is done in the field: controller model first, then its preset.
+ async function addPreset(id){
+  const q=IrmModels.presets.find(o=>o.id===id),m=IrmModels.of(st.p.model),fits=q.fits(m.id);let mode='replace';
+  if(!fits){const answer=await dialog({title:q.label,body:[h('p',{},'Device Model Name is '+m.id+', and this preset is for another controller.')],buttons:[['Open Control Manager','manager'],['Add Anyway',true],['Cancel',false]]});if(answer==='manager')visit('prop','manager',false);if(answer!==true)return;}
+  if(sheetBlocks('io').length){mode=await dialog({title:q.label,body:[h('p',{},'On board IO already has '+plural(sheetBlocks('io').length,'terminal')+'.')],buttons:[['Add Missing','missing'],['Replace All','replace'],['Cancel',false]]});if(!mode)return;}
+  let made=[];if(!edit(p=>{made=IrmModels.fill(LIB,p,fits?m.id:q.model,mode);}))return;
+  if(st.view!=='sheet'||st.sheet!=='io')show_('io','',false);toast(made.length?plural(made.length,'object')+' added to On board IO.':'On board IO already has every terminal of this controller.');
+ }
 
  // ---- Cut, copy, paste, delete ----
  const selected=()=>[...st.sel].map(id=>blockOf(st.p,id)).filter(Boolean);
- function copy(){const top=selected();if(!top.length)return;const ids=new Set(top.flatMap(b=>inside(st.p,b.id)));st.clip=clone({top:top.map(b=>b.id),blocks:st.p.blocks.filter(b=>ids.has(b.id)),links:st.p.links.filter(l=>ids.has(l.from[0])&&ids.has(l.to[0]))});tools_();toast(plural(top.length,'block')+' copied.');}
- function paste(at){
-  const c=st.clip;if(!c||st.sheet===ROOT)return;const sheet=st.sheet;
-  const ok=edit(p=>{
+ function copy(list=[...st.sel]){const top=list.map(id=>blockOf(st.p,id)).filter(Boolean);if(!top.length)return;const ids=new Set(top.flatMap(b=>inside(st.p,b.id)));st.clip=clone({top:top.map(b=>b.id),blocks:st.p.blocks.filter(b=>ids.has(b.id)),links:st.p.links.filter(l=>ids.has(l.from[0])&&ids.has(l.to[0]))});tools_();toast(plural(top.length,'block')+' copied.');}
+ function cut(){copy();removeSelected();}
+ // Pasting on a sheet that isn't open leaves the open page alone.
+ function paste(at,sheet=st.sheet,times=1){
+  const c=st.clip;if(!c?.blocks||shut(sheet))return;const shown=st.view==='sheet'&&st.sheet===sheet,all=[];
+  const ok=edit(p=>{for(let k=0;k<times;k++){
    const map=new Map(),fresh=[];if(p.blocks.length+c.blocks.length>LIB.maxBlocks)throw Error('This practice controller holds '+LIB.maxBlocks+' blocks.');
    const tops=c.blocks.filter(b=>c.top.includes(b.id)),x0=Math.min(...tops.map(b=>b.x)),y0=Math.min(...tops.map(b=>b.y));
-   let dx=at?at[0]-x0:30,dy=at?at[1]-y0:30;if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=15;dy+=15;}
-   const order=[],wait=[...c.blocks];while(wait.length){const k=wait.findIndex(b=>c.top.includes(b.id)||order.some(o=>o.id===b.sheet));if(k<0)break;order.push(...wait.splice(k,1));}
+   let dx=at?at[0]-x0+k*2*G:30,dy=at?at[1]-y0+k*2*G:30;if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=15;dy+=15;}
+   const order=[],wait=[...c.blocks];while(wait.length){const n=wait.findIndex(b=>c.top.includes(b.id)||order.some(o=>o.id===b.sheet));if(n<0)break;order.push(...wait.splice(n,1));}
    for(const b of order){const top=c.top.includes(b.id),home=top?sheet:map.get(b.sheet),n=SimEngine.addBlock(LIB,p,b.type,home,top?Math.max(0,b.x+dx):b.x,top?Math.max(0,b.y+dy):b.y,b.name,b.params);map.set(b.id,n.id);if(b.note)n.note=b.note;if(b.vis)n.vis={...b.vis};if(!top)n.exec=b.exec;if(def(b).physical)n.params.pin=0;if(top)fresh.push(n.id);}
    for(const b of c.blocks)if(b.expose)blockOf(p,map.get(b.id)).expose=b.expose.filter(x=>map.has(x[0])).map(x=>[map.get(x[0]),x[1],x[2]]);
-   for(const l of c.links)p.links.push({from:[map.get(l.from[0]),l.from[1]],to:[map.get(l.to[0]),l.to[1]]});
-   st.sel=new Set(fresh);
+   for(const l of c.links)p.links.push({from:[map.get(l.from[0]),l.from[1]],to:[map.get(l.to[0]),l.to[1]]});all.push(...fresh);}
+   if(shown)st.sel=new Set(all);
   });
-  if(ok&&selected().some(b=>def(b).physical))toast('Pasted. Give the new terminals a Pin.');
+  if(!ok)return;const terminals=all.some(id=>def(blockOf(st.p,id)).physical);if(!shown||terminals||times>1)toast(plural(all.length,'block')+' pasted into '+title(sheet)+'.'+(terminals?' Give the new terminals a Pin.':''));
  }
- function duplicate(){const keep=st.clip,top=selected();if(!top.length)return;copy();paste();st.clip=keep;$('toast').hidden=true;tools_();}
- function removeSelected(){if(st.view!=='sheet')return;if(st.wire){const w=st.wire;edit(p=>{p.links=p.links.filter(l=>!same(l,w));});return;}if(st.sel.size)edit(p=>SimEngine.removeBlocks(p,[...st.sel]));}
- function canUnlink(){return !!st.wire||st.p?.links.some(l=>st.sel.has(l.from[0])||st.sel.has(l.to[0]));}
+ async function pasteSpecial(at,sheet){const n=h('input',{type:'number',id:'ask-copies',min:1,max:50,step:1});n.value=1;if(await dialog({title:'Paste Special',body:[h('label',{for:'ask-copies'},'Number of copies'),n],focus:n}))paste(at,sheet,Math.max(1,Math.min(50,Math.round(+n.value)||1)));}
+ function duplicate(ids=[...st.sel]){const keep=st.clip,first=blockOf(st.p,ids[0]);if(!first)return;copy(ids);paste(null,first.sheet);st.clip=keep;$('toast').hidden=true;tools_();}
+ const remove=ids=>edit(p=>SimEngine.removeBlocks(p,ids));
+ function removeSelected(){if(st.view!=='sheet')return;if(st.wire){const w=st.wire;edit(p=>{p.links=p.links.filter(l=>!same(l,w));});return;}if(st.sel.size)remove([...st.sel]);}
+ function canUnlink(){return st.view==='sheet'&&(!!st.wire||!!st.p?.links.some(l=>st.sel.has(l.from[0])||st.sel.has(l.to[0])));}
  function unlink(){if(st.wire)return removeSelected();edit(p=>{p.links=p.links.filter(l=>!st.sel.has(l.from[0])&&!st.sel.has(l.to[0]));});}
  function selectAll(){st.sel=new Set(sheetBlocks(st.sheet).map(b=>b.id));st.wire=null;paint();}
+ // The same for points and point folders.
+ function pointsClip(ids){const all=new Set(ids);for(let n=0;n<6;n++)for(const p of points())if(all.has(p.folder))all.add(p.id);return {points:clone(points().filter(p=>all.has(p.id))),top:ids};}
+ function copyPoints(ids){st.clip=pointsClip(ids);toast(plural(ids.length,'point')+' copied.');}
+ const removePoints=ids=>{const list=points().filter(p=>ids.includes(p.id));if(!edit(p=>IrmStation.removePoints(p,ids)))return;station.release(list);for(const p of list)delete station.live[p.id];toast(plural(list.length,'object')+' deleted from Points.');save();};
+ function pastePoints(folder,clip){edit(p=>{const map=new Map();for(const {id,...o}of clip.points)map.set(id,IrmStation.addPoint(p,{...o,folder:clip.top.includes(id)?folder:map.get(o.folder)||''}).id);});}
+ async function renamePoint(p){const name=await ask('Rename','Name',p.name);if(name&&name!==p.name)edit(q=>{IrmStation.pointOf(q,p.id).name=name;});}
+ async function renameDevice(){const name=await ask('Rename','Name',device(),{max:40});if(name)edit(p=>{if(name==='IRM_1')delete p.device;else p.device=name;});}
 
- // ---- Block menu and its actions ----
+ // ---- Block actions and settings ----
  const cellOf=b=>ctl.cells.get(b.id);
  function actionItems(b){
   const c=cellOf(b),t=b.type,items=[],live=c?.live,set=(label,slot,fn,value)=>({label,run:async()=>{const v=await askValue(label.replace('…',''),{...slot,label:b.name},value,params(b));if(v!==undefined){fn(v);tick(true);}}});
@@ -297,22 +469,42 @@
   if('oos'in live)items.push({label:'Out Of Service',checked:!!live.oos,run:()=>{if(live.oos===false&&/Value$/.test(t))live.pv=c.o.out;live.oos=!live.oos;tick(true);}});
   return items;
  }
- function blockMenu(b,x,y,back){
-  const d=def(b),many=st.sel.size>1,mark=st.mark&&blockOf(st.p,st.mark),actions=many?[]:actionItems(b),marked=mark&&mark.id!==b.id;
-  menu(x,y,[
-   many?null:d.folder?{label:'Open',run:()=>show_(b.id)}:d.textBlock?{label:'Edit Text…',run:()=>editText(b)}:{label:'Property Sheet',run:()=>properties(b.id)},
-   actions.length?{head:'Actions'}:null,...actions,many&&!actions.length?null:'-',...editItems(),'-',
-   many||d.textBlock?null:{label:'Link Mark',run:()=>{st.mark=b.id;toast('“'+b.name+'” is marked. Right-click another block and choose Link From or Link To.');}},
-   marked&&!many?{label:'Link From “'+mark.name+'”…',run:()=>linkDialog(mark,b)}:null,marked&&!many?{label:'Link To “'+mark.name+'”…',run:()=>linkDialog(b,mark)}:null,many||d.textBlock?null:'-',
-   many||d.textBlock?null:{label:'Rename…',key:'F2',run:()=>rename(b)},many||!b.exec?null:{label:'Reorder…',run:()=>reorderDialog(b)},many||d.textBlock||d.folder?null:{label:'Pin Slots…',run:()=>slotsDialog(b)},many||!d.folder?null:{label:'Composite…',run:()=>compositeDialog(b)},many||d.textBlock?null:{label:'Annotation…',run:()=>annotate(b)},'-',{label:'Help',icon:'help',key:'F1',run:()=>openHelp(b.type)}],back);
- }
  async function rename(b){const name=await ask('Rename','Name',b.name);if(name&&name!==b.name){if(st.p.blocks.some(o=>o!==b&&o.sheet===b.sheet&&o.name===name)){toast('This sheet already has a block named '+name+'.',true);return;}edit(p=>{blockOf(p,b.id).name=name;});}}
  async function annotate(b){const note=await ask('Annotation','Note shown in the yellow bar of '+b.name,b.note||'',{max:200});if(note!==null)edit(p=>{const x=blockOf(p,b.id);if(note)x.note=note;else delete x.note;});}
  async function renameProgram(){const name=await ask('Rename Program','Program name',st.p.title,{max:80});if(name)edit(p=>{p.title=name;});}
- async function reorderDialog(b){const last=sheetBlocks(b.sheet).filter(x=>x.exec).length,field=h('input',{type:'number',min:1,max:last,id:'ask-order'});field.value=b.exec;const ok=await dialog({title:'Reorder',body:[h('label',{for:'ask-order'},'Execution number of '+b.name+' (1 to '+last+')'),field,h('p',{class:'dim'},'Blocks run from low to high. A block should run after the block that feeds it.')],focus:field});if(ok&&Number.isFinite(+field.value))edit(p=>SimEngine.reorder(p,b.id,+field.value));}
- async function orderDialog(){
-  const list=sheetBlocks(st.sheet).filter(b=>b.exec).sort((a,b)=>a.exec-b.exec),late=list.filter(b=>st.p.links.some(l=>l.to[0]===b.id&&list.some(o=>o.id===l.from[0]&&o.exec>b.exec)));
-  await dialog({title:'Blocks By Execution',body:[late.length?h('p',{},plural(late.length,'block')+' run'+(late.length===1?'s':'')+' before a block that feeds '+(late.length===1?'it':'them')+' and use'+(late.length===1?'s':'')+' the value of the last cycle: '+late.map(b=>b.name).join(', ')+'.'):h('p',{},'Every block runs after the blocks that feed it.'),h('ol',{class:'order'},list.map(b=>h('li',{},blockIcon(b),h('b',{},b.name),h('span',{class:'dim'},def(b).label))))],buttons:[['Close',true]]});
+ // The Reorder window. On a program sheet its order is the execution order: the controller runs the blocks from top to bottom.
+ // `list` holds {key,name,type,x,y,art}; the answer is the new list of keys, or null.
+ async function reorderList(name,list,note=()=>'',at=list[0].key){
+  const first=[...list],sel=new Set([at]);let last=at;
+  const box=h('div',{class:'reorder-list',role:'listbox','aria-label':name,'aria-multiselectable':'true'}),line=h('p',{class:'dim reorder-note',role:'status'});
+  const draw=focus=>{
+   const top=box.scrollTop;box.replaceChildren(...list.map(i=>h('div',{class:'reorder-row',role:'option',tabindex:i.key===last?0:-1,'aria-selected':String(sel.has(i.key)),'data-key':i.key},i.art(),h('span',{},i.name))));box.scrollTop=top;
+   const row=[...box.children].find(r=>r.dataset.key===last);if(focus)row?.focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});line.textContent=note(list);
+  };
+  const choose=(key,e)=>{if(e.shiftKey){const [a,b]=[list.findIndex(i=>i.key===last),list.findIndex(i=>i.key===key)].sort((p,q)=>p-q);sel.clear();for(let k=a;k<=b;k++)sel.add(list[k].key);}else if(e.ctrlKey||e.metaKey){if(sel.has(key))sel.delete(key);else sel.add(key);last=key;}else{sel.clear();sel.add(key);last=key;}draw(true);};
+  on(box,'click',e=>{const row=e.target.closest('.reorder-row');if(row)choose(row.dataset.key,e);});
+  const move=step=>{const n=list.length;
+   if(step<0){for(let k=1;k<n;k++)if(sel.has(list[k].key)&&!sel.has(list[k-1].key))[list[k-1],list[k]]=[list[k],list[k-1]];}
+   else for(let k=n-2;k>=0;k--)if(sel.has(list[k].key)&&!sel.has(list[k+1].key))[list[k+1],list[k]]=[list[k],list[k+1]];
+   draw();};
+  on(box,'keydown',e=>{const k=list.findIndex(i=>i.key===last),step={ArrowUp:-1,ArrowDown:1}[e.key];if(!step)return;e.preventDefault();if(e.altKey){move(step);draw(true);return;}const to=list[Math.max(0,Math.min(list.length-1,k+step))].key;choose(to,{shiftKey:false});});
+  const sort=(by)=>()=>{list.sort(by);draw();},button=(label,run,cls)=>h('button',{type:'button',class:cls||null,onclick:run},label);
+  draw();
+  const ok=await dialog({title:name,wide:'reorder',body:[h('div',{class:'reorder-body'},box,h('div',{class:'reorder-tools'},button('Move Up',()=>move(-1),'up'),button('Move Down',()=>move(1),'down'),button('Sort by Name',sort(natural)),button('Sort by Type',sort((a,b)=>a.type.localeCompare(b.type)||natural(a,b))),button('Sort by Position',sort((a,b)=>a.x-b.x||a.y-b.y)),button('Reset',()=>{list=[...first];draw();}))),line],focus:[...box.children].find(r=>r.dataset.key===last)});
+  return ok?list.map(i=>i.key):null;
+ }
+ async function reorderDialog(id,at){
+  const name='Reorder '+node(id).label;
+  if(isSheet(id)||blockOf(st.p,id)){
+   const blocks=ordered(id),shown=blockOf(st.p,id)?.expose||[],host=new Map(blocks.flatMap(b=>inside(st.p,b.id).map(k=>[k,b.id])));
+   // A block that runs before the block that feeds it works with the value of the cycle before.
+   const note=list=>{const at=new Map(list.map((i,k)=>[i.key,k])),late=new Set();for(const l of st.p.links){const a=host.get(l.from[0]),b=host.get(l.to[0]);if(a&&b&&a!==b&&at.get(a)>at.get(b))late.add(b);}
+    const names=list.filter(i=>late.has(i.key)).map(i=>i.name);return !names.length?'Runs from top to bottom. Every block runs after the blocks that feed it.':'Runs from top to bottom. '+(names.length===1?names[0]+' runs before a block that feeds it, so it uses':names.slice(0,4).join(', ')+(names.length>4?' and '+(names.length-4)+' more':'')+' run before a block that feeds them, so they use')+' the value of the last cycle.';};
+   const keys=await reorderList(name,[...blocks.map(b=>({key:b.id,name:b.name,type:def(b).label,x:b.x,y:b.y,art:()=>blockIcon(b)})),...shown.map((e,k)=>({key:'slot'+k,name:e[2],type:'~',x:1e9,y:k,art:()=>h('i',{class:'dash t-'+slotOf(def(blockOf(st.p,e[0])),e[1]).t})}))],note,at);
+   if(keys)edit(p=>{keys.filter(k=>host.has(k)).forEach((k,n)=>SimEngine.reorder(p,k,n+1));if(shown.length)blockOf(p,id).expose=keys.filter(k=>k.startsWith('slot')).map(k=>shown[+k.slice(4)]);});return;
+  }
+  const list=IrmStation.inFolder(st.p,id==='points'?'':id),keys=await reorderList(name,list.map((p,k)=>({key:p.id,name:p.name,type:IrmStation.kindLabel(p),x:0,y:k,art:node(p.id).art})));
+  if(keys)edit(p=>{const at=new Map(keys.map((k,n)=>[k,n])),moved=p.points.filter(o=>at.has(o.id)).sort((a,b)=>at.get(a.id)-at.get(b.id));let n=0;p.points=p.points.map(o=>at.has(o.id)?moved[n++]:o);});
  }
  async function slotsDialog(b){
   const d=def(b),open=new Set(rows(LIB,st.p,b).filter(r=>r.slot&&r.slot.k!=='par').map(r=>r.slot.id)),used=id=>st.p.links.some(l=>(l.to[0]===b.id&&l.to[1]===id)||(l.from[0]===b.id&&l.from[1]===id));
@@ -342,13 +534,15 @@
 
  // ---- Wire sheet ----
  let geo=new Map(),ends=new Map(),cells=[],routes=new Map(),routeKey='',wires=[];
- const fixed=()=>[{id:'manager',name:'Control Manager',label:'Irm Control Manager',x:30,y:30,w:180,art:icon('check','bd'),rows:[],open:()=>properties('manager')},...LIB.sheets.map((s,k)=>({id:s.id,name:s.label,label:'Irm Folder',x:30,y:150+k*75,w:W,art:icon('folder','bd'),rows:['Execution'],note:s.note,open:()=>show_(s.id)}))];
+ // What a sheet with fixed contents shows: IRM Program its parts, Alarms the four notification classes of the controller.
+ const fixed=()=>st.sheet==='alarms'?[1,2,3,4].map(n=>({id:'notify'+n,name:'NotificationClass'+n,label:'Bacnet Notification Class',x:30+((n-1)%2)*240,y:30+(n>2?90:0),w:W,art:icon('bell','bd'),rows:[['Notification Class',String(n)]],open:()=>visit('note','notify')}))
+  :[{id:'manager',name:'Control Manager',label:'Irm Control Manager',x:30,y:30,w:W,art:icon('check','bd'),rows:[],open:()=>visit('prop','manager')},...LIB.sheets.map((s,k)=>({id:s.id,name:s.label,label:'Irm Folder',x:30,y:120+k*75,w:W,art:icon('folder','bd'),rows:[['Execution','0']],note:s.note,open:()=>show_(s.id)}))];
  function textSize(b){const lines=String(get(b,'text')||'Text').split('\n'),size=get(b,'size')||14;return [Math.max(4,Math.ceil(Math.max(...lines.map(l=>l.length))*size*0.62/G)+1)*G,Math.max(2,Math.ceil(lines.length*size*1.35/G)+1)*G];}
  function renderSheet(){
   const layer=$('blocks'),held=layer.contains(document.activeElement)?document.activeElement.dataset.id:'';geo=new Map();ends=new Map();cells=[];const list=[];
-  if(st.sheet===ROOT)for(const f of fixed()){
+  if(shut(st.sheet))for(const f of fixed()){
    geo.set(f.id,{x:f.x,y:f.y,w:f.w,h:45+f.rows.length*G});
-   const el=h('div',{class:'blk',tabindex:0,role:'button','aria-label':f.name+', open','data-id':f.id,ondblclick:f.open,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();f.open();}},onclick:()=>{if(small())f.open();}},h('div',{class:'bh'},h('b',{},f.name),h('span',{},f.label),f.art),f.rows.map(()=>h('div',{class:'br'},h('span',{class:'l'},'Execution'),h('span',{class:'v'},'0'))),h('div',{class:'bf'},f.note||''));
+   const el=h('div',{class:'blk',tabindex:0,role:'button','aria-label':f.name+', open','data-id':f.id,ondblclick:f.open,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();f.open();}else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();nodeMenu(f.id,r.left+30,r.top+30,e.currentTarget);}},onclick:()=>{if(small())f.open();}},h('div',{class:'bh'},h('b',{},f.name),h('span',{},f.label),f.art),f.rows.map(([l,v])=>h('div',{class:'br'},h('span',{class:'l'},l),h('span',{class:'v'},v))),h('div',{class:'bf'},f.note||''));
    put(el,f);list.push(el);
   }
   else for(const b of sheetBlocks(st.sheet)){
@@ -393,7 +587,7 @@
   if(quick){for(const w of list){const old=routes.get(w.id),e=old&&[old[0],old[old.length-1]];if(!old||e[0][0]!==w.x1||e[0][1]!==w.y1||e[1][0]!==w.x2||e[1][1]!==w.y2){const m=Math.max(w.x1+G/2,Math.round((w.x1+w.x2)/2/G)*G+G/2);routes.set(w.id,WireRouter.squeeze([[w.x1,w.y1],[m,w.y1],[m,w.y2],[w.x2,w.y2]]));}}routeKey='';}
   else if(key!==routeKey){routes=WireRouter.route(boxes,list);routeKey=key;}
   const svg=$('wires'),parts=[];
-  for(const w of wires){const d=WireRouter.draw(routes.get(w.id)),g=make('g',{class:'wire'});g.wire=w.l;for(const c of ['w1','w2','w3','hit'])g.append(make('path',{d,class:c}));parts.push(g);}
+  for(const w of wires){const d=WireRouter.draw(routes.get(w.id)),g=make('g',{class:'wire'}),t=make('title',{}),end=([id,slot])=>{const b=blockOf(st.p,id);return b.name+'.'+slotOf(def(b),slot).label;};t.textContent=end(w.l.from)+' to '+end(w.l.to);g.append(t);g.wire=w.l;for(const c of ['w1','w2','w3','hit'])g.append(make('path',{d,class:c}));parts.push(g);}
   const count=new Map();
   for(const k of knobs){const key2=k.side+k.e.host+k.e.k;if(count.has(key2)){count.get(key2).others.push(k);continue;}const [x,y]=spot(k.e,k.side),out=k.side==='out',g=make('g',{class:'knob',tabindex:0,role:'button'});g.append(make('path',{d:out?`M${x} ${y}h7`:`M${x} ${y}h-7`,class:'stub'}),make('rect',{x:out?x+5:x-12,y:y-3.5,width:7,height:7,rx:2.5}),make('rect',{x:out?x:x-14,y:y-7,width:14,height:14,class:'hit'}));g.others=[k];count.set(key2,g);parts.push(g);}
   for(const g of count.values()){const names=g.others.map(k=>{const b=blockOf(st.p,k.other[0]);return title(b.sheet)+' / '+b.name+' / '+slotOf(def(b),k.other[1]).label;}),t=make('title',{});t.textContent=names.join('\n');g.append(t);g.setAttribute('aria-label','Linked to '+names.join(', ')+'. Go there');}
@@ -429,7 +623,7 @@
   on(s,'scroll',()=>{overview();},{passive:true});
   on(s,'wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=s.getBoundingClientRect();setZoom(st.zoom*(e.deltaY<0?1.12:1/1.12),[e.clientX-r.left,e.clientY-r.top]);}},{passive:false});
   on(canvas,'pointerdown',e=>{
-   if(st.sheet===ROOT)return;
+   if(shut(st.sheet))return;
    if(e.button===1){e.preventDefault();pan(e);return;}if(e.button)return;
    const knob=e.target.closest('.knob'),wire=e.target.closest('.wire'),el=e.target.closest('.blk'),row=e.target.closest('[data-slot]');
    if(knob){clickKnob(knob,e);return;}
@@ -442,21 +636,20 @@
   });
   on(canvas,'dblclick',e=>{const el=e.target.closest('.blk'),b=el&&blockOf(st.p,el.dataset.id);if(b)openBlock(b);});
   on(canvas,'contextmenu',e=>{
-   e.preventDefault();if(st.sheet===ROOT){deviceMenu(e.clientX,e.clientY);return;}
-   const el=e.target.closest('.blk'),wire=e.target.closest('.wire');
+   e.preventDefault();const el=e.target.closest('.blk'),wire=e.target.closest('.wire');if(shut(st.sheet)){nodeMenu(el?.dataset.id||st.sheet,e.clientX,e.clientY,el);return;}
    if(wire){st.wire=wire.wire;st.sel.clear();paint();const l=wire.wire,a=blockOf(st.p,l.from[0]),b=blockOf(st.p,l.to[0]);menu(e.clientX,e.clientY,[{head:a.name+' '+slotOf(def(a),l.from[1]).label+' to '+b.name+' '+slotOf(def(b),l.to[1]).label},{label:'Go To '+a.name,run:()=>show_(a.sheet,a.id)},{label:'Go To '+b.name,run:()=>show_(b.sheet,b.id)},{label:'Delete Link',icon:'delete',key:'Del',run:removeSelected}]);return;}
-   if(el){const b=blockOf(st.p,el.dataset.id);if(!st.sel.has(b.id))pickOne(b.id);blockMenu(b,e.clientX,e.clientY,el);return;}
-   const at=point(e).map(v=>Math.floor(v/G)*G);menu(e.clientX,e.clientY,[{label:'Paste',icon:'paste',off:!st.clip,run:()=>paste(at)},{label:'Select All',run:selectAll},'-',{label:'Fit To Window',run:fit},{label:'Blocks By Execution…',run:orderDialog}]);
+   if(el){const b=blockOf(st.p,el.dataset.id);if(!st.sel.has(b.id))pickOne(b.id);nodeMenu(b.id,e.clientX,e.clientY,el,{at:def(b).folder?null:point(e).map(v=>Math.floor(v/G)*G)});return;}
+   nodeMenu(st.sheet,e.clientX,e.clientY,canvas,{at:point(e).map(v=>Math.floor(v/G)*G)});
   });
   on(canvas,'keydown',e=>{
-   if(st.sheet===ROOT)return;const el=document.activeElement.closest?.('.blk'),b=el&&blockOf(st.p,el.dataset.id),knob=document.activeElement.closest?.('.knob');
+   if(shut(st.sheet))return;const el=document.activeElement.closest?.('.blk'),b=el&&blockOf(st.p,el.dataset.id),knob=document.activeElement.closest?.('.knob');
    if(knob&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=knob.getBoundingClientRect();clickKnob(knob,{clientX:r.left,clientY:r.bottom});return;}
    if(!b)return;const step={ArrowLeft:[-G,0],ArrowRight:[G,0],ArrowUp:[0,-G],ArrowDown:[0,G]}[e.key];
    if(step&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const list=selected(),dx=Math.max(step[0],-Math.min(...list.map(x=>x.x))),dy=Math.max(step[1],-Math.min(...list.map(x=>x.y)));edit(p=>{for(const x of list){const y=blockOf(p,x.id);y.x+=dx;y.y+=dy;}});}
    else if(e.key==='Enter'){e.preventDefault();openBlock(b);}else if(e.key===' '){e.preventDefault();if(st.sel.has(b.id))st.sel.delete(b.id);else st.sel.add(b.id);paint();}
-   else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const r=el.getBoundingClientRect();blockMenu(b,r.left+30,r.top+30,el);}
+   else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const r=el.getBoundingClientRect();nodeMenu(b.id,r.left+30,r.top+30,el);}
   });
-  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&st.sheet!==ROOT&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
+  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!shut(st.sheet)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
   on($('overview'),'pointerdown',e=>{const svg=$('overview').firstElementChild,to=x=>{const r=svg.getBoundingClientRect();s.scrollLeft=(x.clientX-r.left)/r.width*size[0]*st.zoom-s.clientWidth/2;s.scrollTop=(x.clientY-r.top)/r.height*size[1]*st.zoom-s.clientHeight/2;};e.preventDefault();to(e);track(e,to);});
   new ResizeObserver(()=>layout()).observe(s);
  }
@@ -485,54 +678,6 @@
    const host=blockOf(st.p,from.host),other=blockOf(st.p,b.dataset.id);if(from.side==='out')linkDialog(host,other,{out:a[1]});else linkDialog(other,host,{in:a[1]});});
  }
 
- // ---- Property sheet ----
- // One editor for a setting: a check box, a list or a number that also takes nan and inf.
- function valueField(s,value,p,id){
-  if(s.t==='b'){const input=h('select',{id},h('option',{value:'0'},'false'),h('option',{value:'1'},'true'),s.nan?h('option',{value:''},'nan'):null);input.value=value===null||value===undefined?(s.nan?'':'0'):value?'1':'0';return {el:input,input,read:()=>input.value===''?null:+input.value};}
-  if(s.t==='e'){const opts=options(s,p);if(opts.length){const input=h('select',{id},opts.map(([n,l])=>h('option',{value:String(n)},l)));input.value=String(value??opts[0][0]);if(input.selectedIndex<0)input.selectedIndex=0;return {el:input,input,read:()=>+input.value};}}
-  if(s.t==='s'){const input=h('input',{type:'text',id,maxlength:200});input.value=value||'';return {el:input,input,read:()=>input.value};}
-  const input=h('input',{type:'text',id,inputmode:'text',autocomplete:'off',spellcheck:'false',class:'num'});input.value=value===null||value===undefined?'nan':value===Infinity?'+inf':value===-Infinity?'-inf':String(value);
-  const read=()=>{const t=input.value.trim().toLowerCase().replace(',','.');let v;if(t===''||t==='nan'||t==='null')v=null;else if(/^\+?inf$/.test(t))v=Infinity;else if(t==='-inf')v=-Infinity;else v=Number(t);const bad=Number.isNaN(v)||(id!=='ask-value'&&v!==null&&!Number.isFinite(v))||(id!=='ask-value'&&v===null&&!s.nan);input.setAttribute('aria-invalid',String(bad));if(bad){input.focus();toast(s.label+' needs a number'+(s.nan?', or nan for no value.':'.'),true);return undefined;}return v;};
-  return {el:h('span',{class:'with-unit'},input,s.unit?h('span',{class:'dim'},s.unit):null),input,read};
- }
- let live=[],fields=[];
- function leaveDraft(then){
-  if(!st.draft)return true;
-  dialog({title:'Save changes?',body:[h('p',{},'You changed settings of '+(blockOf(st.p,st.focus)?.name||'this block')+' but didn’t save them.')],buttons:[['Save','save'],['Don’t Save','drop'],['Cancel',false]]}).then(a=>{if(!a)return;if(a==='save'&&!saveProperties())return;st.draft=null;then();});return false;
- }
- function saveProperties(){
-  const b=blockOf(st.p,st.focus),next={};for(const [s,f]of fields){const v=f.read();if(v===undefined)return false;next[s.id]=v;}
-  const ok=edit(p=>{const x=blockOf(p,b.id);for(const [s]of fields){if(next[s.id]===s.def)delete x.params[s.id];else x.params[s.id]=next[s.id];}});st.draft=null;if(ok){renderProperties();toast('Saved.'+(inSync()?'':' Teach the program to use it in the controller.'));}return ok;
- }
- function renderProperties(){
-  live=[];fields=[];const box=$('prop');if(st.focus==='manager'){manager(box);return;}
-  const b=blockOf(st.p,st.focus);if(!b)return;const d=def(b),p=params(b),fault=st.faults.get(b.id);
-  const line=(art,label,value,cls='')=>h('div',{class:'pr '+cls},art,label,value),dash=t=>h('i',{class:'dash t-'+t});
-  const list=[line(blockIcon(b),h('b',{},b.name+' ('+d.label+')'),h('span',{class:'dim'},title(b.sheet)),'top')];
-  if(fault)list.push(line(warn('fault'),h('span',{},'Fault Cause'),h('span',{class:'bad-text'},fault)));
-  if(b.exec)list.push(line(dash('n'),h('span',{},'Execution'),h('span',{},String(b.exec))));
-  for(const s of d.slots.filter(x=>x.k!=='par')){const v=h('span',{class:'val'}),l=st.p.links.filter(l=>s.k==='in'?l.to[0]===b.id&&l.to[1]===s.id:l.from[0]===b.id&&l.from[1]===s.id).map(l=>{const o=blockOf(st.p,(s.k==='in'?l.from:l.to)[0]);return h('button',{type:'button',class:'link-to',onclick:()=>show_(o.sheet,o.id)},(s.k==='in'?'from ':'to ')+o.name);});live.push([v,b,s]);list.push(line(dash(s.t),h('span',{},s.label),h('span',{},v,...l)));}
-  let group='';
-  const touch=()=>{st.draft=true;$('prop-save').disabled=false;};
-  for(const s of d.slots.filter(x=>x.k==='par')){
-   if((s.group||'')!==group){group=s.group||'';list.push(h('div',{class:'pr group'},h('b',{},group||'Settings')));}
-   const id='f-'+s.id;if(s.fixed){list.push(line(dash(s.t),h('span',{},s.label),h('span',{},showParam(s,p[s.id],p))));continue;}
-   const f=valueField(s,p[s.id],p,id);fields.push([s,f]);on(f.input,'input',touch);
-   if(s.resets)on(f.input,'change',()=>{const k=fields.findIndex(([x])=>x.id===s.resets),old=fields[k],next={...p,[s.id]:f.read()},opts=options(old[0],next),fresh=valueField(old[0],opts.find(([n])=>n>=0)?.[0]??opts[0][0],next,'f-'+s.resets);on(fresh.input,'input',touch);old[1].el.replaceWith(fresh.el);fields[k]=[old[0],fresh];});
-   list.push(line(dash(s.t),h('label',{for:id},s.label),f.el));
-  }
-  const body=h('div',{class:'prop-body'},list);
-  on(body,'keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&st.draft)saveProperties();});
-  box.replaceChildren(body,h('div',{class:'prop-bar'},h('button',{type:'button',onclick:()=>{st.draft=null;renderProperties();}},icon('undo'),'Refresh'),h('button',{type:'button',class:'main',id:'prop-save',disabled:!st.draft,onclick:saveProperties},icon('save'),'Save'),h('button',{type:'button',onclick:()=>show_(b.sheet,b.id)},'Wire Sheet'),h('button',{type:'button',onclick:()=>openHelp(b.type)},icon('help'),'Help')));properties_();
- }
- function manager(box){
-  const line=(label,value)=>h('div',{class:'pr'},h('i',{class:'dash t-n'}),h('span',{},label),value),text=fn=>{const v=h('span',{class:'val'});live.push([v,null,fn]);return v;};
-  box.replaceChildren(h('div',{class:'prop-body'},h('div',{class:'pr top'},icon('check'),h('b',{},'Control Manager (Irm Control Manager)'),h('span',{})),
-   line('Program Name',h('span',{},st.p.title)),line('Device Model Name',h('span',{},model().label)),line('Synchronization Status',text(()=>inSync()?'In Sync':'Out Of Sync')),line('Last Teach',text(()=>st.taughtAt?stamp(st.taughtAt):ctl.program.blocks.length?'Earlier visit':'Never')),
-   line('Controller Clock',text(()=>stamp(ctl.clock))),line('Running For',text(()=>duration(ctl.time))),line('Periodic Cycles',text(()=>String(ctl.tick))),line('Blocks In Program',text(()=>st.p.blocks.filter(b=>!def(b).textBlock).length+' of '+LIB.maxBlocks)),line('Links',text(()=>String(st.p.links.length)))),
-   h('div',{class:'prop-bar'},h('button',{type:'button',class:'main',onclick:()=>teach()},icon('teach'),'Teach'),h('button',{type:'button',onclick:restart},'Restart Controller'),h('button',{type:'button',onclick:setClock},'Set Clock')));properties_();
- }
- function properties_(){for(const x of live){const [el,b,s]=x,text=b?show(s,s.k==='out'?ctl.output(b.id,s.id):ctl.input(b.id,s.id),cellOf(b)?ctl.params(cellOf(b)):params(b)):s();if(el.textContent!==text)el.textContent=text;}}
  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],two=n=>String(n).padStart(2,'0');
  const clockText=t=>{const d=new Date(t),hh=d.getUTCHours();return DAYS[d.getUTCDay()]+' '+(hh%12||12)+':'+two(d.getUTCMinutes())+':'+two(d.getUTCSeconds())+(hh<12?' AM':' PM');};
  const stamp=t=>new Date(t).toISOString().slice(0,10)+', '+clockText(t);
@@ -542,15 +687,16 @@
  // ---- Files ----
  function saveCopy(){const blob=new Blob([JSON.stringify(st.p,null,1)],{type:'application/json'}),a=h('a',{href:URL.createObjectURL(blob),download:(st.p.title.replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'irm-program')+'.irm-sim.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved as '+a.download);}
  async function openFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast(LIB.messages.badFile,true);return;}let program;try{program=SimEngine.sanitize(LIB,JSON.parse(await f.text()));}catch{toast(LIB.messages.badFile,true);return;}replace('Open A Copy',()=>{open(program);toast(program.title+' opened. Teach it to run it.');});}
- function openExample(x){replace(x.label,()=>{const p=x.make();open(p,{taught:clone(p)});zone.set.heat='water';st.tab='zone';render();});}
- function startExercise(){replace('Exercise',()=>{open(IrmPrograms.exercise.make());Object.assign(zone.set,VavZone.FRESH);st.tab='exercise';st.speed=1;render();if(small())phone('zone');});}
+ function openExample(x){replace(x.label,()=>{const p=x.make();open(p,{taught:clone(p)});bench.load(x.hand);for(let k=0;k<120;k++)ctl.step();st.taughtAt=ctl.clock;st.tool='sim';st.tab='io';render();toast(x.label+' is taught and running. Change its inputs on the I/O tab.');});}
 
  // ---- Quick search: blocks in the program, palette blocks and help pages ----
  const plain=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
  function find(){
   const box=$('found'),q=plain($('find').value);if(!q){box.hidden=true;return;}const hits=[];
   for(const b of st.p.blocks)if(!def(b).textBlock&&plain(b.name).includes(q))hits.push([plain(b.name)===q?-1:plain(b.name).startsWith(q)?0:2,blockIcon(b),b.name,title(b.sheet),()=>show_(b.sheet,b.id)]);
-  for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon('folder'):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)st.pal.add(cat);renderPalette();const r=[...$('palette-tree').children].find(x=>x.dataset.key==='p-'+t);r?.scrollIntoView({block:'nearest'});openHelp(t);}]);}
+  for(const id of ['manager','device',ROOT,...LIB.sheets.map(s=>s.id),...IrmMenus.DEVICE.map(d=>d.id),...points().map(p=>p.id)]){const n=node(id);if(plain(n.label).includes(q))hits.push([plain(n.label)===q?-0.8:plain(n.label).startsWith(q)?0.5:2.5,n.art(),n.label,n.p?'Points':'Nav tree',()=>openNode(n)]);}
+  for(const m of IrmModels.presets)if(plain(m.label+' preset points').includes(q)||plain(m.model).includes(q))hits.push([2.8,icon('onboard'),m.label,'Palette',()=>openPalette(ONBOARD)]);
+  for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon('folder'):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)openPalette(cat,t);openHelp(t);}]);}
   for(const [id,label,text]of IrmHelp.topics)if(plain(label+text.join(' ')).includes(q))hits.push([4,icon('help'),label,'Help',()=>openHelp('#'+id)]);
   hits.sort((a,b)=>a[0]-b[0]);box.replaceChildren(...(hits.length?hits.slice(0,12).map((x,k)=>h('button',{type:'button',role:'option','aria-selected':String(!k),class:k?'':'on',onclick:()=>{box.hidden=true;$('find').value='';x[4]();}},x[1],h('span',{},x[2]),h('span',{class:'dim'},x[3]))):[h('p',{class:'dim'},'Nothing found. Try a block name such as Pid or TimeDelay.')]));box.hidden=false;
  }
@@ -560,52 +706,72 @@
  on(document,'keydown',e=>{
   if($('dialog').open||!$('menu').hidden)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range',mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(e.key==='F1'){e.preventDefault();const b=selected()[0]||(st.view==='prop'&&blockOf(st.p,st.focus));openHelp(b?b.type:'');return;}
-  if(mod&&k==='f'){e.preventDefault();$('find').focus();return;}if(mod&&k==='s'){e.preventDefault();if(st.draft)saveProperties();else saveCopy();return;}
+  if(mod&&k==='f'){e.preventDefault();$('find').focus();return;}if(mod&&k==='s'){e.preventDefault();if(IrmViews.dirty())IrmViews.save();else saveCopy();return;}
   if(typing)return;
-  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:copy,x:()=>{copy();removeSelected();},v:()=>paste(),d:duplicate,a:selectAll,t:()=>teach(),'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
+  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,t:()=>teach(),'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
   if(run&&(st.view==='sheet'||['z','y','t'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
  });
 
  // ---- Drawing the page ----
  function tools_(){for(const t of tools)if(t){const b=$('toolbar').querySelector('[data-tool="'+t[0]+'"]');if(t[3])b.disabled=!t[3]();if(t[4])b.setAttribute('aria-pressed',String(t[4]()));}}
  function status(){
-  const n=st.diff.changed.size,m=st.diff.removed,box=$('state'),text=!ctl.program.blocks.length?'No program in the controller yet':inSync()?'Device online, In Sync':'Out Of Sync: '+[n?plural(n,'block')+' changed':'',m?plural(m,'block')+' deleted':''].filter(Boolean).join(', ');
-  if(box.dataset.text!==text){box.dataset.text=text;box.replaceChildren(inSync()?icon('check'):warn('sync'),text);box.className=inSync()?'good':'out';}
+  const n=st.diff.changed.size,m=st.diff.removed,box=$('state'),none=!ctl.program.blocks.length&&inSync(),text=!ctl.program.blocks.length?'No program in the controller yet':inSync()?'Device online, In Sync':'Out Of Sync: '+[n?plural(n,'block')+' changed':'',m?plural(m,'block')+' deleted':''].filter(Boolean).join(', ');
+  if(box.dataset.text!==text+inSync()){box.dataset.text=text+inSync();box.replaceChildren(none?'':inSync()?icon('check'):warn('sync'),text);box.className=none?'none':inSync()?'good':'out';}
   $('teach').disabled=inSync();$('teach-mode').value=st.p.teach||'demand';$('saved').textContent=storage?used?'Saved in this browser':'':'This browser blocks saving. Use File, Save A Copy.';$('program-name').textContent=st.p.title;
  }
- function locator(){const list=chain(st.view==='sheet'?st.sheet:st.focus==='manager'?ROOT:blockOf(st.p,st.focus).sheet);if(st.view==='prop')list.push(st.focus);$('locator').replaceChildren(h('span',{},'Practice station'),h('span',{},'BacnetNetwork'),h('span',{},'IRM_1'),...list.map(id=>h('button',{type:'button',onclick:()=>id==='manager'?0:isSheet(id)||id===ROOT||def(blockOf(st.p,id)).folder?show_(id):0},id==='manager'?'Control Manager':title(id))));}
+ const VIEW={sheet:'Irm Wiresheet',points:'Hon Bacnet Point Manager',terminals:'Terminal Assignment View',prop:'AX Property Sheet',note:'AX Property Sheet'};
+ function locator(){
+  $('locator').replaceChildren(...chain(here()).map(n=>h(n.kind==='plain'||n.kind==='network'?'span':'button',n.kind==='plain'||n.kind==='network'?{}:{type:'button',onclick:()=>openNode(n)},n.label)));$('locator').scrollLeft=1e4;$('view').querySelector('span').textContent=VIEW[st.view];
+ }
+ // The tabs above the sheet, one for each open page.
+ function drawPages(){
+  keepPage();$('pages').replaceChildren(...st.pages.map((q,k)=>{const n=node(q.view==='sheet'?q.sheet:q.view==='points'?q.focus||'points':q.view==='terminals'?'device':q.focus==='notify'?'alarms':q.focus),b=h('button',{type:'button',class:'doc-tab',role:'tab','aria-selected':String(k===st.page),tabindex:k===st.page?0:-1,title:chain(n.id).slice(4).map(o=>o.label).join(' / ')+', '+VIEW[q.view],onclick:()=>toPage(k)},n.art(),h('span',{},n.label));
+   on(b,'contextmenu',e=>{e.preventDefault();menu(e.clientX,e.clientY,pageItems(k),b);});on(b,'mousedown',e=>{if(e.button===1)e.preventDefault();});on(b,'auxclick',e=>{if(e.button===1)closePage(k);});return b;}));
+  $('close-tab').hidden=st.pages.length<2;$('pages').children[st.page].scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function emptySheet(){
+  const box=$('empty'),io=st.sheet==='io',q=IrmModels.presetFor(st.p.model),button=(label,run,main)=>h('button',{type:'button',class:main?'main':null,onclick:run},label);
+  box.hidden=!!shut(st.sheet)||sheetBlocks(st.sheet).length>0;if(box.hidden)return;
+  box.replaceChildren(...(io?[h('p',{},'On board IO is empty. Drag '+(q?q.label:'an Onboard IO preset')+' here from PhysicalPoints in the palette, or pick another controller in Control Manager.'),h('div',{class:'buttons'},q?button('Add '+q.label,()=>addPreset(q.id),true):null,button('Control Manager',()=>visit('prop','manager')))]
+   :!st.p.blocks.length?[h('p',{},'New program for '+st.p.model+'. Drag blocks here from the palette, or open an example that is ready to run.'),h('div',{class:'buttons'},IrmPrograms.examples.map(x=>button(x.label,()=>openExample(x))))]
+   :[h('p',{},'This sheet is empty. Drag a block here from the palette, or select one there and press Enter.')]));
+ }
  function render(){
-  const prop=st.view==='prop';$('sheet-view').hidden=prop;$('prop').hidden=!prop;$('sheet-tab').textContent=prop?'Property Sheet':'Wire Sheet';
-  $('doc-tab').replaceChildren(prop&&st.focus==='manager'?icon('check'):prop?blockIcon(blockOf(st.p,st.focus)):icon(st.sheet===ROOT?'program':'folder'),h('span',{},prop?(st.focus==='manager'?'Control Manager':blockOf(st.p,st.focus).name):title(st.sheet)));
-  locator();renderNav();if(prop)renderProperties();else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),moved=s.dataset.sheet!==st.sheet;renderSheet();if(moved){s.dataset.sheet=st.sheet;s.scrollLeft=at[0];s.scrollTop=at[1];}const empty=st.sheet!==ROOT&&!sheetBlocks(st.sheet).length;$('empty').hidden=!empty;}
+  const flat=st.view!=='sheet';$('sheet-view').hidden=flat;$('prop').hidden=!flat;$('sheet-tab').textContent=!flat?'Wire Sheet':st.view==='prop'||st.view==='note'?'Property Sheet':st.view==='points'?'Bacnet Point Manager':'Terminal Assignment';
+  for(const [name,view]of [['Wire Sheet','sheet'],['Manager','points']])$('menubar').querySelector('[data-menu="'+name+'"]').hidden=st.view!==view;
+  drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}emptySheet();}
   tools_();status();IrmPanel.render();
  }
+ const refresh=()=>{if(st.view!=='sheet'&&!IrmViews.dirty())IrmViews.render(true);};
 
  // ---- Running ----
  function toggleRun(){st.run=!st.run;IrmPanel.render();}
  let last=performance.now(),owed=0;
  function tick(now){
   const t=performance.now();owed+=st.run?(t-last)/1000*st.speed/LIB.cycle:0;last=t;let n=Math.min(Math.floor(owed),st.speed*8);if(owed-n>st.speed*8)owed=n;owed-=n;if(now===true&&!n&&st.run)n=1;
-  for(let k=0;k<n;k++){ctl.step();IrmPanel.step(LIB.cycle);}
+  for(let k=0;k<n;k++){ctl.step();station.tick(points());}
   if(!n&&now!==true)return;
-  if(st.view==='sheet')values();else properties_();IrmPanel.live();
+  if(st.view==='sheet')values();else IrmViews.tick();IrmPanel.live();
  }
 
- const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('zone');};
- IrmPanel.start({st,ctl,zone,LIB,h,$,on,icon,badge,make,get,params,def,title,inSync,openHelp,showTab,toggleRun,startExercise,openExample,setClock,tick:()=>tick(true),save,show:show_,clockText,blockIcon,toast,dialog,teach});
+ const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tool='sim';st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
+ const shared={st,ctl,bench,station,LIB,h,$,icon,badge,get,params,def,edit,inSync,openHelp,toggleRun,setClock,tick:()=>tick(true),save,show:show_,visit,clockText,stamp,duration,blockIcon,toast,dialog,ask,device,openPalette,menuOf:(id,x,y)=>nodeMenu(id,x,y,null,{tree:true}),removePoints,actions:p=>IrmViews.actions(p),valueText:(p,v)=>IrmViews.value(p,v),wrote:(p,text)=>{if(p)IrmViews.wrote(p,text);else{IrmPanel.render();refresh();}}};
+ IrmViews.start(shared);IrmPanel.start(shared);
 
  // ---- Start ----
  buildChrome();sheetInput();treeKeys($('nav-tree'));treeKeys($('palette-tree'));renderPalette();
  const old=restore();let opened=false;
  if(old?.program)try{
-  const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null;
-  for(const [k,v]of Object.entries(VavZone.FRESH))if(typeof old.zone?.[k]===typeof v)zone.set[k]=old.zone[k];
-  if(old.hand&&typeof old.hand==='object')for(const [pin,x]of Object.entries(old.hand))if(/^[A-Z]{2,3}-\d{1,2}$/.test(pin)&&Number.isFinite(x?.value)&&/^(temp|knob|volts|contact)$/.test(x.kind))zone.hand[pin]={kind:x.kind,value:x.value,curve:+x.curve||33};
-  const v=old.view||{};for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(v.zoom>=0.3&&v.zoom<=2)st.zoom=v.zoom;if(/^(zone|io|exercise|help)$/.test(v.tab))st.tab=v.tab;
-  used=true;open(p,{taught,keep:true,sheet:'periodic'});st.mine=old.mine!==false;zone.reset();if(p.exercise&&old.ex)st.ex={at:Math.max(0,Math.min(IrmPrograms.exercise.steps.length,Math.round(old.ex.at)||0)),held:0};
-  if(typeof v.sheet==='string'&&title(v.sheet))st.sheet=v.sheet;st.trail=[];st.at=-1;remember();opened=true;
+  const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null,v=old.view||{};
+  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(v.tab==='help')st.tab='help';if(v.tool==='points')st.tool='points';
+  used=true;open(p,{taught,keep:true});st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
+  if(old.snap?.program)try{st.snap={program:SimEngine.sanitize(LIB,old.snap.program),at:+old.snap.at||ctl.clock};}catch{}
+  // Older saves had one page.
+  const pages=(Array.isArray(v.pages)?v.pages.slice(0,60):[{sheet:v.sheet,view:'sheet',focus:'',zoom:v.zoom}]).map(q=>({id:++pageId,sheet:title(q?.sheet)?q.sheet:'periodic',view:Object.hasOwn(VIEW,q?.view)?q.view:'sheet',focus:typeof q?.focus==='string'?q.focus:'',zoom:q?.zoom>=0.3&&q.zoom<=2?q.zoom:1,scroll:{},trail:[],at:-1,sel:new Set()})).filter(q=>stands(q)&&(q.view!=='note'||q.focus==='notify'||IrmMenus.DEVICE.some(d=>d.id===q.focus)));
+  if(pages.length){st.pages=pages;const k=Math.max(0,Math.min(pages.length-1,Math.round(v.page)||0));st.page=k;for(const f of PAGE)st[f]=pages[k][f];grow(here());remember();}
+  opened=true;
  }catch{opened=false;}
- if(!opened)open(IrmPrograms.exercise.make());
- layoutPanes();phone(small()?'zone':'sheet');render();
+ if(!opened)open(IrmPrograms.empty());
+ layoutPanes();phone('sheet');render();
  setInterval(tick,250);ready=true;on(window,'pagehide',()=>{if(used)try{localStorage.setItem(KEY,record());}catch{}});
 })();

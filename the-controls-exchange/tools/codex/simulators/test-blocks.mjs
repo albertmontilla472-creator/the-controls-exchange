@@ -2,7 +2,7 @@
 // Run: node the-controls-exchange/tools/codex/simulators/test-blocks.mjs
 import fs from 'node:fs';
 const here=new URL('.',import.meta.url);
-const source=['engine.js','irm-blocks.js','irm-blocks-more.js'].map(f=>fs.readFileSync(new URL(f,here),'utf8')).join('\n');
+const source=['engine.js','irm-models.js','irm-blocks.js','irm-blocks-more.js'].map(f=>fs.readFileSync(new URL(f,here),'utf8')).join('\n');
 const {SimEngine,IRM}=new Function(source+';return {SimEngine,IRM}')();
 let passed=0;const failed=[];
 const near=(a,b,tol=0.006)=>a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<=tol);

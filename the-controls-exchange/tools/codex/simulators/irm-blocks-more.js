@@ -1,14 +1,14 @@
 // Honeywell IRM block library, second part: the rest of the function blocks in the guide, written in our own words
 // and code. Light, sunblind, wall module, Modbus, Calendar and Sylk blocks are described in irm-help.js but not simulated.
 (()=>{
- const {N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS,pinOpts}=IRM.kit;
+ const {N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS}=IRM.kit;
  const FOUR=['A','B','C','D'];
  const rising=(c,key,v)=>{const was=c.s[key];c.s[key]=v===true;return v===true&&was===false;};
  const seconds=(id,label,def=0)=>par(id,label,N,def,sec);
 
  // ---- Physical points ----
  const physical={
-  ServicePinTerminal:{label:'Service Pin Terminal',name:'Service Pin Terminal',cat:'PhysicalPoints',icon:'B',physical:true,noExec:true,input:()=>true,help:'True while the Service Pin button on the controller is pressed. In the simulator the button is on the Zone panel.',
+  ServicePinTerminal:{label:'Service Pin Terminal',name:'Service Pin Terminal',cat:'PhysicalPoints',icon:'B',physical:true,noExec:true,input:()=>true,help:'True while the Service Pin button on the controller is pressed. In the simulator the button is on the I/O tab.',
    slots:[out('out','Out',B)],exec:c=>{c.o.out=!!c.plant?.servicePin;}},
   ActuatorPositionFeedback:{label:'Actuator Position Feedback',name:'ActuatorPositionFeedback',cat:'PhysicalPoints',icon:'N',physical:true,noExec:true,input:()=>true,help:'Where the built-in damper actuator really is: its angle, and its position in percent.',
    slots:[out('angle','Out Angle'),out('pos','Out Pos'),par('type','Damper Type',E,0,{opts:[[0,'Direct'],[1,'Reverse']]})],
@@ -95,7 +95,7 @@
     const calc=c.i.calculate;if(calc===0){c.o.out=s.y;s.last=err;s.since=0;return;}
     let d=0;if(calc!==2){if(ti>0)s.i=clamp(s.i+gain/ti*err*s.since,low,both?100:Math.max(0,Math.min(100,100-bias-p)));else s.i=0;if(td>0&&s.last!==null)d=gain*td*(err-s.last)/s.since;}
     s.last=err;s.since=0;s.y=clamp(bias+p+s.i+d,low,100);c.o.out=s.y;}},
-  StageDriver:{label:'Stage Driver',name:'StageDriver',cat:'ControlLoop',icon:'>',help:'Turns a number of stages into separate on/off commands and shares the work between them: first in last out, first in first out, or run time equalization. Usually fed by a Stager or Cycler.',
+  StageDriver:{label:'Stage Driver',name:'StageDriver',cat:'ControlLoop',icon:'stage',help:'Turns a number of stages into separate on/off commands and shares the work between them: first in last out, first in first out, or run time equalization. Usually fed by a Stager or Cycler.',
    slots:[...Array.from({length:30},(_,k)=>out('stage'+(k+1),'Stage'+(k+1),B,{shown:p=>p.max>k})),inn('n','N Stages Active'),inn('reset','Run Time Reset'),par('max','Maximum Stages',N,1,whole),par('strategy','Lead Lag Strategy',E,0,{opts:[[0,'FirstInLastOut'],[1,'FirstInFirstOut'],[2,'RunTimeEqualization']]})],
    exec:c=>{const s=c.s,max=clamp(Math.round(c.p.max||1),1,30),want=clamp(Math.round(finite(c.i.n)?c.i.n:0),0,max);if(!s.on)Object.assign(s,{on:[],run:Array(31).fill(0),last:0});
     if(c.i.reset>=1&&c.i.reset<=30)s.run[Math.round(c.i.reset)]=0;s.on=s.on.filter(k=>k<=max);
@@ -173,7 +173,7 @@
    slots:[out('current','Out Current',E,{opts:STATES}),out('next','Out Next',E,{opts:STATES}),out('toNext','Out Time To Next',N,{unit:'min',dec:0}),clock('wdOn','Mon to Fri Occupied From',700),clock('wdOff','Mon to Fri Occupied Until',1800),clock('satOn','Saturday Occupied From',null),clock('satOff','Saturday Occupied Until',null),clock('sunOn','Sunday Occupied From',null),clock('sunOff','Sunday Occupied Until',null),par('default','Default Output',E,1,{opts:STATES,group:'Schedule Config'})],
    exec:c=>{const d=c.now(),at=((d.getUTCDay()+6)%7)*1440+d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60,list=week(c.p);if(!list.length){c.o.current=c.o.next=c.p.default;c.o.toNext=11520;return;}
     const past=list.filter(([t])=>t<=at).pop()||list[list.length-1],next=list.find(([t])=>t>at)||[list[0][0]+10080,list[0][1]];c.o.current=past[1];c.o.next=next[1];c.o.toNext=Math.min(11520,Math.max(1,Math.ceil(next[0]-at)));}},
-  CurrentDateTime:{label:'Current Date Time',name:'CurrentDateTime',cat:'Date_Time',icon:'timer',help:'The controller’s date and time as numbers, in three formats you choose. The simulated clock starts on a Monday at 7:00 and can be set on the Zone panel.',
+  CurrentDateTime:{label:'Current Date Time',name:'CurrentDateTime',cat:'Date_Time',icon:'timer',help:'The controller’s date and time as numbers, in three formats you choose. The simulated clock starts on a Monday at 7:00. Click it above the I/O tab to set it.',
    slots:[...[1,2,3].map(k=>out('out'+k,'Out'+k)),...[[1,13],[2,7],[3,15]].map(([k,d])=>par('format'+k,'Format Out '+k,E,d,{opts:FORMATS}))],exec:c=>{const d=c.now();for(const k of [1,2,3])c.o['out'+k]=stamp(d,c.p['format'+k]);}},
   DateAndTimeOperation:{label:'Date And Time Operation',name:'DateAndTimeOperation',cat:'Date_Time',icon:'timer',help:'Works out the time between two moments: Date2 and Time2 minus Date1 and Time1. Dates are yyyymmdd and times are hhmmss, as Current Date Time gives them.',
    slots:[...[1,2,3].map(k=>out('out'+k,'Out'+k)),inn('date1','Date1'),inn('time1','Time1'),inn('date2','Date2'),inn('time2','Time2'),par('operation','Operations',E,2,{opts:[[1,'Always0'],[2,'Subtract']]}),par('date2Par','Date2 Par',N,null,whole),par('time2Par','Time2 Par',N,null,whole),...[1,2,3].map(k=>par('format'+k,'Format Out '+k,E,0,{opts:DIFF}))],
@@ -201,7 +201,7 @@
    slots:[out('out','Out',N,whole),inn('in','In'),par('operation','Operation',E,0,{opts:[[0,'AlwaysOff'],[1,'AlwaysOn'],[2,'EngUnitTemperature'],[3,'PowerUp']],row:'P: Operation'})],exec:c=>{c.o.out=[0,1,1,c.boot?1:0][c.p.operation];}}};
 
  // ---- Outputs ----
- const DIRECTION=[[1,'Off'],[2,'Direct'],[3,'Reverse']],RELAYS=[...pinOpts('BoTerminal').map(([n,l])=>[n,n?l:'NotConnected']),[11,'AC1'],[12,'AC2']],relay=n=>RELAYS.find(([k])=>k===n&&n)?.[1]||'';
+ const DIRECTION=[[1,'Off'],[2,'Direct'],[3,'Reverse']],RELAYS=[[0,'NotConnected'],...IrmModels.PINS.BoTerminal.slice(0,8).map((l,k)=>[k+1,l]),[11,'AC1'],[12,'AC2'],...IrmModels.PINS.BoTerminal.slice(8).map((l,k)=>[l[0]==='T'?97+k:k+(l[0]==='D'?23:25),l])],relay=n=>RELAYS.find(([k])=>k===n&&n)?.[1]||'';
  const outputs={
   Floating:{label:'Floating',name:'Floating',cat:'Outputs',icon:'list',help:'Drives a three-wire actuator with an open relay and a close relay. It works out the position from the run times, and drives a little longer at the ends to stay in step. It switches its two relays directly, so they need no BO terminal.',
    relays:p=>[p.close,p.open].filter(Boolean).map(relay),

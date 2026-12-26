@@ -37,13 +37,33 @@ const SimIcons=(()=>{
   check:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
   category:[['s2','M8 13.6A5.6 5.6 0 1 1 8 2.4a5.6 5.6 0 0 1 0 11.2z'],['f','M4.8 5.8h2.6l.8 1h3v3.6H4.8z']],
   text:[['f','M7 2h2.2L13 14h-2.4l-.8-2.6H5.6L4.4 14H2zM6.2 9.4h3.2L8.2 4.8z']],
-  sun:[['s','M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7 13 13M13 3l-1.3 1.3M4.3 11.7 3 13']],
-  moon:[['f','M13.4 9.8A6 6 0 0 1 6.2 2.6 6 6 0 1 0 13.4 9.8z']]
+  bell:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M8 3.6c1.9 0 3 1.4 3 3.2v2.4l1 1.4H4l1-1.4V6.8c0-1.8 1.1-3.2 3-3.2zM7 11.6h2v1.2H7z']],
+  points:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M5.6 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 4.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM5.6 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM10.4 9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z']],
+  virtual:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4.8 12V7.4a3.2 3.2 0 0 1 6.4 0V12l-1.6-1.2L8 12l-1.6-1.2z']],
+  calendar:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M4 4.6h8v1.6H4zM4 7h2v1.8H4zM7 7h2v1.8H7zM10 7h2v1.8h-2zM4 9.8h2v1.8H4zM7 9.8h2v1.8H7zM10 9.8h2v1.8h-2z']],
+  trend:[['f','M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z'],['h','M3.8 11.4 7 5l2 3 1.2-1.4 2 4.8z']],
+  wheel:[['s2','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z'],['f','M7 2h2v12H7zM2 7h12v2H2z']],
+  cube:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14']],
+  rules:[['f','M1.4 3h4l1.2 1.4h5.6v2H6v6.4H1.4z'],['s','M7.6 7.6h3v2.6h-3zM10.6 11h3v2.6h-3zM9 10.2v2.2h1.6']],
+  config:[['f','M1.6 2.4h12.8v3H1.6zM1.6 6.6h12.8v3H1.6zM1.6 10.8h12.8v3H1.6z']],
+  drivers:[['s','M2 8h3M11 8h3M8 2v3M8 11v3'],['f','M5 5h6v6H5z']],
+  pfolder:[['f','M1.4 3h13.2v10.4H1.4z'],['h','M5 5h2v2H5zM9 5h2v2H9zM5 9h2v2H5zM9 9h2v2H9z']],
+  manager:[['s2','M2.4 8.6 6 12.4 13.6 3.4']],
+  gear:[['s2','M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'],['s2','M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M12.4 3.6 11 5M5 11l-1.4 1.4']],
+  discover:[['f','M2.6 4.4 4 2.4h2l.8 2h2.4l.8-2h2l1.4 2 1 5.2a3.1 3.1 0 1 1-6.1 1.2H7.7A3.1 3.1 0 1 1 1.6 9.6z']],
+  tag:[['f','M1.8 1.8h6L14 8l-6 6-6.2-6.2z'],['h','M4.8 3.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z']],
+  stop:[['f','M3.6 3.6h8.8v8.8H3.6z']],
+  plus:[['s','M8 14.2A6.2 6.2 0 1 1 8 1.8a6.2 6.2 0 0 1 0 12.4zM8 4.8v6.4M4.8 8h6.4']],
+  match:[['s2','M1.8 3.8h2.4c2.2 0 2 4.2 4.4 4.2h4.2M1.8 12.2h2.4c2.2 0 2-4.2 4.4-4.2M10.4 5.2 13.4 8l-3 2.8']],
+  newfolder:[['f','M1.4 3h4.4l1.3 1.6h7.5V13H1.4z'],['w','M8 6.4v4.4M5.8 8.6h4.4']],
+  refresh:[['s2','M13.2 6.4A5.6 5.6 0 0 0 3 5.4M2.8 9.6A5.6 5.6 0 0 0 13 10.6'],['f','M1.8 2.2v4.4h4.4zM14.2 13.8V9.4H9.8z']],
+  onboard:[['f','M5.6 5.2H14V14H5.6z'],['s','M5.6 5.2 2 2.4h8.2L14 5.2M2 2.4v8.2L5.6 14'],['h','M7.4 7.2h1.6v1.6H7.4zM10.6 7.2h1.6v1.6h-1.6zM7.4 10.4h1.6V12H7.4zM10.6 10.4h1.6V12h-1.6z']],
+  tool:[['f','M2 2.6h12v8.4H2z'],['h','M3.6 4.2h3.6v5.2H3.6zM8.6 4.2h3.8v1.4H8.6zM8.6 6.6h3.8V8H8.6z'],['f','M5 12.4h6v1.4H5z']],
  };
  // Glyphs inside the dark square of a function block.
  const glyph={
-  select:'M2 4h4l4 4h4M2 12h4M6 12l4-4',compare:'M7 3 2.6 8 7 13M9 3l4.4 5L9 13',timer:'M8 14A5.6 5.6 0 1 1 8 2.8 5.6 5.6 0 0 1 8 14zM8 5v3.6l2.4 1.4',loop:'M2 12h2.4C7 12 6 4.6 9 4.6S11.4 8 14 8',
-  graph:'M2.4 2v11.6H14M4.6 11 8 7l2.4 1.6L13.6 4',list:'M3 4h10M3 8h10M3 12h10',flip:'M3 3h10v10H3zM5.6 6h.1M5.6 10h.1M10.4 6h.1',limit:'M2 12h3.4L10.6 4H14M2 4h3M11 12h3',reset:'M2 5h5l6 7M2 12h2',
+  select:'M2 4h4l4 4h4M2 12h4M6 12l4-4',compare:'M7 3 2.6 8 7 13M9 3l4.4 5L9 13',timer:'M8 14A5.6 5.6 0 1 1 8 2.8 5.6 5.6 0 0 1 8 14zM8 5v3.6l2.4 1.4',
+  graph:'M2.4 2v11.6H14M4.6 11 8 7l2.4 1.6L13.6 4',list:'M3 4h10M3 8h10M3 12h10',flip:'M3 3h10v10H3zM5.6 6h.1M5.6 10h.1M10.4 6h.1',limit:'M2 12h3.4L10.6 4H14M2 4h3M11 12h3',stage:'M2 4.4h4v7.2h4.4M2 11.6h4M10.4 8H14M10.4 4.4v7.2',reset:'M2 5h5l6 7M2 12h2',
   pass:'M2 8h11M9.4 4.4 13 8l-3.6 3.6',err:'M8 3v6M8 12v.2',gear:'M8 10.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2zM8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4',
   drop:'M8 2.4c2.6 3.4 3.8 5.2 3.8 7.2a3.8 3.8 0 0 1-7.6 0c0-2 1.2-3.8 3.8-7.2z',edge:'M2 12h5V4h7',wave:'M2 10c2-6 4-6 6-2s4 4 6-2',folder:'M3 3h6v3M3 3v10h3.4M7 7.4h3v3H7zM10 9.6h3V13h-3z',text:'M4 4h8M8 4v9'};
  const letters={N:'N',B:'B',E:'E','+':'+','-':'−','/':'÷','=':'=','!':'!','>':'>','>=':'≥','<':'<','<=':'≤','x':'×','&':'&','or':'≥1',fx:'f',pow:'xⁿ',neg:'±'};
@@ -55,6 +75,8 @@ const SimIcons=(()=>{
  }
  function badge(kind,extra=''){
   const svg=make('svg',{viewBox:'0 0 18 18',class:('bd '+extra+' bd-'+(/^[NBE]$/.test(kind)?kind:'f')).trim(),'aria-hidden':'true',focusable:'false'});
+  // The Pid family has its own picture in the tool: a pole with a knob and three bars.
+  if(kind==='loop'){svg.setAttribute('class','bd bd-plain '+extra);svg.append(make('path',{d:'M4.6 1.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM3.6 7h2v9.4h-2zM9 2h7.4v3H9zM9 7.4h7.4v3H9zM9 12.8h7.4v3H9z'}));return svg;}
   svg.append(make('rect',{width:18,height:18,rx:1.5}));
   if(glyph[kind])svg.append(make('path',{d:glyph[kind],transform:'translate(1 1)'}));
   else{const t=make('text',{x:9,y:13.4,'text-anchor':'middle'});t.textContent=letters[kind]||kind;if(t.textContent.length>1)t.setAttribute('class','two');svg.append(t);}

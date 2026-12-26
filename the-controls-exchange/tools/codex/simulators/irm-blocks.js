@@ -12,11 +12,8 @@ const IRM=(()=>{
  const finite=v=>valid(v)&&Number.isFinite(v);
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const enabled=c=>c.b('enable')!==false;
- // Three practice controllers. The unitary and IP / MS/TP VAV models have UIO terminals; the compact VAV has fixed UI, AO and relay terminals.
- const PINS={UioTerminal:Array.from({length:16},(_,k)=>'UIO-'+(k+1)),UiTerminal:['UI-1','UI-2','UI-3','UI-4'],BiTerminal:['UI-1','UI-2','UI-3','UI-4'],AoTerminal:['AO-1','AO-2'],BoTerminal:['RO-1','RO-2','RO-3','RO-4','SSR-1','SSR-2','SSR-3','SSR-4']};
- const models=[{id:'uio',label:'IP or MS/TP VAV (7 UIO, 4 RO)',has:p=>/^(UIO-[1-7]|RO-\d|AC\d)$/.test(p)},{id:'compact',label:'Compact VAV (4 UI, 2 AO, 3 RO)',has:p=>/^(UI|AO)-|^AC/.test(p)||/^RO-[123]$/.test(p)},{id:'unitary',label:'Unitary controller (16 UIO, 4 RO, 4 SSR)',has:p=>/^(UIO|RO|SSR)-/.test(p)}];
+ const {PINS,pinName}=IrmModels;
  const pinOpts=type=>[[0,'Unassigned'],...PINS[type].map((p,i)=>[i+1,p])];
- const pinName=(type,v)=>v?PINS[type][v-1]||'':'';
  const AO=[[-1,'Unused'],[1,'Direct 0..10 Volt'],[2,'Direct 1..10 Volt'],[3,'Direct 2..10 Volt'],[4,'Reverse 0..10 Volt'],[5,'Reverse 1..10 Volt'],[6,'Reverse 2..10 Volt']];
  const AI=[[-1,'Unused'],[1,'0..10 Volt'],[3,'2..10 Volt'],[32,'NTC10KType2'],[33,'NTC20K'],[36,'PT1000'],[38,'SetPT10KCharacteristic'],[40,'NTC10KType3']];
  const DI=[[-1,'Unused'],[0,'BinaryReverseDryCt'],[1,'BinaryDirectDryCt']];
@@ -108,16 +105,16 @@ const IRM=(()=>{
 
  const blocks={
   // ---- Physical points ----
-  BoTerminal:{label:'Bo Terminal',name:'BO Terminal',cat:'PhysicalPoints',icon:'B',physical:true,noExec:true,help:'A relay (RO) or solid state (SSR) output on the controller. It switches on when In is true.',
+  BoTerminal:{label:'Bo Terminal',name:'BO Terminal',cat:'PhysicalPoints',icon:'B',physical:true,noExec:true,help:'A relay (RO), solid state (SSR) or triac (TO) output on the controller. It switches on when In is true.',
    slots:[inn('in','In',B),out('out','Out',B),par('pin','Pin',E,0,{opts:pinOpts('BoTerminal'),row:'Pin'}),par('characteristic','Characteristic',E,0,{opts:[[0,'BinaryDirect']],row:'P: Characteristic',fixed:true})],
    exec:c=>{const on=c.i.in!==null&&c.i.in!==0;c.o.out=c.fault||c.i.in===null?null:on;if(!c.fault)c.plant?.write(pinName('BoTerminal',c.p.pin),on?1:0);}},
-  BiTerminal:{label:'Bi Terminal',name:'BI Terminal',cat:'PhysicalPoints',icon:'B',physical:true,input:()=>true,noExec:true,help:'Reads a dry contact on a compact VAV controller. Direct gives true when the contact is closed, Reverse when it is open.',
+  BiTerminal:{label:'Bi Terminal',name:'BI Terminal',cat:'PhysicalPoints',icon:'B',physical:true,input:()=>true,noExec:true,help:'Reads a dry contact on a UI terminal. Direct gives true when the contact is closed, Reverse when it is open.',
    slots:[out('out','Out',B),par('pin','Pin',E,0,{opts:pinOpts('BiTerminal'),row:'Pin'}),par('characteristic','In Characteristic Par',E,-1,{opts:DI,row:'P: In Characteristic Par'})],
-   exec:c=>{c.o.out=c.fault?null:c.p.characteristic<0?0:readContact(c,c.p.characteristic===1,c.plant?.read(pinName('BiTerminal',c.p.pin)));}},
-  UiTerminal:{label:'Ui Terminal',name:'UI Terminal',cat:'PhysicalPoints',icon:'N',physical:true,input:()=>true,noExec:true,help:'A universal input on a compact VAV controller. Characteristic must match the wired sensor: NTC20 for a 20k thermistor, SetPt10K for a setpoint knob, BinaryDirect for a contact. An open sensor reads +inf and a shorted one -inf.',
+   exec:c=>{c.o.out=c.fault?null:c.p.characteristic<0?0:readContact(c,c.p.characteristic===1,c.plant?.read(pinName('BiTerminal',c.p.pin),'contact'));}},
+  UiTerminal:{label:'Ui Terminal',name:'UI Terminal',cat:'PhysicalPoints',icon:'N',physical:true,input:()=>true,noExec:true,help:'A universal input (UI) of a room or compact VAV controller. Characteristic must match the wired sensor: NTC20 for a 20k thermistor, SetPt10K for a setpoint knob, BinaryDirect for a contact. An open sensor reads +inf and a shorted one -inf.',
    slots:[out('out','Out'),par('pin','Pin',E,0,{opts:pinOpts('UiTerminal'),row:'Pin'}),par('characteristic','Characteristic',E,-1,{opts:UIOPTS,row:'P: Characteristic'})],
-   exec:c=>{const k=c.p.characteristic,signal=c.fault?null:c.plant?.read(pinName('UiTerminal',c.p.pin));c.o.out=c.fault?null:k===-1?0:k>=100?readContact(c,k===101,signal):readAnalog(k,signal)[0];}},
-  AoTerminal:{label:'Ao Terminal',name:'AO Terminal',cat:'PhysicalPoints',icon:'N',physical:true,noExec:true,help:'An analog output on a compact VAV controller, 0 to 100 %. Characteristic sets the voltage range the actuator gets. Unused sends nothing.',
+   exec:c=>{const k=c.p.characteristic,signal=c.fault||k===-1?null:c.plant?.read(pinName('UiTerminal',c.p.pin),k>=100?'contact':k);c.o.out=c.fault?null:k===-1?0:k>=100?readContact(c,k===101,signal):readAnalog(k,signal)[0];}},
+  AoTerminal:{label:'Ao Terminal',name:'AO Terminal',cat:'PhysicalPoints',icon:'N',physical:true,noExec:true,help:'An analog output (AO) of a room or compact VAV controller, 0 to 100 %. Characteristic sets the voltage range the actuator gets. Unused sends nothing.',
    slots:[inn('in','In'),out('out','Out'),par('pin','Pin',E,0,{opts:pinOpts('AoTerminal'),row:'Pin'}),par('characteristic','Characteristic',E,-1,{opts:AO,row:'P: Characteristic'})],
    exec:c=>{c.o.out=c.fault?null:drive(c,pinName('AoTerminal',c.p.pin),c.p.characteristic);}},
   UioTerminal:{label:'Uio Terminal',name:'UIO Terminal',cat:'PhysicalPoints',icon:'N',physical:true,noExec:true,input:p=>p.typePar===0||p.typePar===2||p.typePar===-1,help:'A terminal that can be an input or an output. Set In Type Par first, then the In Characteristic Par that matches the wired device: NTC20K for a 20k thermistor, SetPT10K for a setpoint knob, Direct 0..10 Volt for a 0-10 V actuator. An open sensor reads +inf and a shorted one -inf.',
@@ -125,8 +122,8 @@ const IRM=(()=>{
     par('pin','Pin',E,0,{opts:pinOpts('UioTerminal'),row:'Pin'}),par('typePar','In Type Par',E,-1,{opts:TYPES,row:'P: In Type Par',resets:'charPar'}),par('charPar','In Characteristic Par',E,-1,{opts:p=>[DI,DO,AI,AO][p.typePar]||[[-1,'Unused']],row:'P: In Characteristic Par'})],
    exec:c=>{const type=c.v('type'),k=c.v('char'),pin=pinName('UioTerminal',c.p.pin);
     if(c.fault||type===-1||k===-1){c.o.out=null;c.o.cause=1;return;}
-    if(type===0){c.o.out=readContact(c,k===1,c.plant?.read(pin));c.o.cause=2;}
-    else if(type===2){const [v,cause]=readAnalog(k,c.plant?.read(pin));c.o.out=v;c.o.cause=cause;}
+    if(type===0){c.o.out=readContact(c,k===1,c.plant?.read(pin,'contact'));c.o.cause=2;}
+    else if(type===2){const [v,cause]=readAnalog(k,c.plant?.read(pin,k));c.o.out=v;c.o.cause=cause;}
     else if(type===3){c.o.out=drive(c,pin,k);c.o.cause=2;}
     else{const on=c.i.in!==null&&c.i.in!==0;c.plant?.write(pin,on===(k===1)?10:0);c.o.out=c.i.in;c.o.cause=2;}}},
   FlowSensor:{label:'Flow Sensor',name:'Flow Sensor',cat:'PhysicalPoints',icon:'N',physical:true,input:()=>true,noExec:true,help:'The airflow pickup built into the VAV controller: duct pressure difference in inches of water and airflow in CFM.',
@@ -191,7 +188,7 @@ const IRM=(()=>{
     const err=(op===1?-1:1)*(cv-sp),range=Math.abs(c.v('range')||0),db=Math.abs(c.v('deadband')||0),max=c.v('max')||0,min=c.v('min')||0,abs=Math.abs(err)-db;
     if(abs>0&&range>db){const x=Math.min(1,abs/(range-db));s.y+=Math.sign(err)*((max-min)*x**3+min)*c.dt;}
     if(s.last!==null)s.y+=(c.v('gain')||0)*(err-s.last);s.last=err;s.y=clamp(s.y,0,100);c.o.out=s.y;}},
-  Stager:{label:'Stager',name:'Stager',cat:'ControlLoop',icon:'select',help:'Turns a 0 to 100 % demand into a number of stages. With 3 stages they come on above 0, 33 and 67 %. Hysteresis, minimum times and inter-stage delays stop short cycling.',
+  Stager:{label:'Stager',name:'Stager',cat:'ControlLoop',icon:'stage',help:'Turns a 0 to 100 % demand into a number of stages. With 3 stages they come on above 0, 33 and 67 %. Hysteresis, minimum times and inter-stage delays stop short cycling.',
    slots:[...stageSlots,par('hyst','Hysteresis',N,0)],
    exec:c=>{if(stagesOff(c))return;const max=clamp(Math.round(c.v('maxStg')||1),1,255),demand=c.v('in')??0;c.o.stage=stages(c,thresholdStages(c,demand,max,c.p.hyst||0),max);}},
   Cycler:{label:'Cycler',name:'Cycler',cat:'ControlLoop',icon:'select',help:'Like Stager, but the last stage cycles on and off to match a demand between stages. CPH is the most cycles per hour, reached halfway between two stages. CPH 0 works exactly like Stager.',
@@ -204,7 +201,7 @@ const IRM=(()=>{
     if(part>0.02&&part<0.98){const onFor=900/(cph*(1-part)),offFor=900/(cph*part);if(c.s.phase===undefined)c.s.phase=true;if(c.s.t>=(c.s.phase?onFor:offFor)){c.s.phase=!c.s.phase;c.s.t=0;}on=c.s.phase;}
     else{on=part>=0.98;c.s.phase=undefined;c.s.t=0;}
     c.o.stage=stages(c,Math.min(max,base+(on?1:0)),max);}},
-  FlowControl:{label:'Flow Control',name:'FlowControl',cat:'ControlLoop',icon:'loop',help:'The second half of pressure-independent VAV control. Cmd Flow Percent picks an airflow setpoint between Min and Max, and Damper Pos moves until Sensed Flow matches it. If the flow sensor fails, the damper follows the command directly.',
+  FlowControl:{label:'Flow Control',name:'FlowControl',cat:'ControlLoop',icon:'stage',help:'The second half of pressure-independent VAV control. Cmd Flow Percent picks an airflow setpoint between Min and Max, and Damper Pos moves until Sensed Flow matches it. If the flow sensor fails, the damper follows the command directly.',
    slots:[out('eff','Eff Flow Sp'),out('damper','Damper Pos'),inn('cmd','Cmd Flow Percent'),inn('sensed','Sensed Flow'),inn('min','Min Flow Sp'),inn('max','Max Flow Sp'),inn('override','Manual Flow Override',N,whole),inn('manual','Manual Flow Value'),inn('area','Duct Area'),
     par('cmdPar','Cmd Flow Percent Par',N,0),par('sensedPar','Sensed Flow Par',N,0),par('minPar','Min Flow Sp Par',N,0),par('maxPar','Max Flow Sp Par',N,0),par('overridePar','Manual Flow Override Par',N,0),par('manualPar','Manual Flow Value Par',N,0),par('areaPar','Duct Area Par',N,0.1),par('motor','Motor Speed',N,90,{unit:'s'})],
    exec:c=>{const s=c.s,cmd=clamp(finite(c.v('cmd'))?c.v('cmd'):0,0,100),min=c.v('min'),max=c.v('max'),code=c.v('override');
@@ -284,7 +281,7 @@ const IRM=(()=>{
  };
 
  // The honIrmControl palette in its own order. Folders and blocks that aren't simulated yet are listed and say so.
- const folders={PhysicalPoints:['BoTerminal','BiTerminal','UiTerminal','AoTerminal','UioTerminal','ServicePinTerminal','FlowSensor','ActuatorPositionFeedback'],
+ const folders={PhysicalPoints:['BoTerminal','BiTerminal','CoTerminal','UiTerminal','AoTerminal','UioTerminal','ServicePinTerminal','FlowSensor','ActuatorPositionFeedback'],
   BacnetObjects:['BacnetNumericInput','BacnetBooleanInput','BacnetNumericOutput','BacnetBooleanOutput','BacnetEnumOutput','BacnetNumericValue','BacnetBooleanValue','BacnetEnumValue','RefIn','RefOut'],
   Arithmetic:['Add','Aggregation','Divide','Psychrometric','Exponential','Limit','LinearGraph','MathOperation','Multiply','Negative','Reset','Subtract','DigitalFilter','FlowVelocity','Encode'],
   BitFunctions:['BitAnd','BitOr','NumericToBit'],ControlLoop:['Aia','PidA','Pid','Stager','StageDriver','FlowControl','Cycler'],Conversion:['BinaryToNumeric'],
@@ -296,6 +293,8 @@ const IRM=(()=>{
   Outputs:['Floating','Pwm','Stg123Outp'],Light:['LightA'],Sunblind:['BlindA'],Wallmodule:['WmConfigHvacA'],Modbus:['ModbusDevice'],DataFunction:['Alarm','Counter'],
   ZoneArbitration:['GeneralSetpointCalculator','OccupancyArbitrator','SetTemperatureMode','TemperatureSetpointCalculator'],
   Sylk:['ControllerValue','OccupancyStatus','SystemStatus','TimeOfDay','SylkActuatorInput','CO2','HUMIDITY','OccupancyOverrideCommand','ROOMTEMP','SensorOffset','ValueFromWallModule','SylkActuatorOutput','BypassTime','FanCommand','NetworkSetpoint','SystemCommand','TimeField']};
+ // Names the palette shows for the terminals; every other entry shows its type.
+ const paletteLabels={BoTerminal:'BO Terminal',BiTerminal:'BI Terminal',CoTerminal:'CO Terminal',UiTerminal:'UI Terminal',AoTerminal:'AO Terminal',UioTerminal:'UIO Terminal',ServicePinTerminal:'Service Pin Terminal',FlowSensor:'Flow Sensor'};
  const palette=[['IrmFolder',null],['IrmWsTextBlock',null],...Object.entries(folders)];
 
  // Terminals need a pin, and a pin can serve one terminal.
@@ -303,18 +302,18 @@ const IRM=(()=>{
   const map=new Map(),pins=new Map();
   for(const b of program.blocks){
    const def=blocks[b.type];if(!PINS[b.type])continue;
-   const pin=pinName(b.type,b.params.pin||0),model=models.find(m=>m.id===program.model)||models[0];
+   const pin=pinName(b.type,b.params.pin||0),model=IrmModels.of(program.model);
    if(!pin){map.set(b.id,'Pin is not assigned');continue;}
-   if(!model.has(pin)){map.set(b.id,'This controller has no '+pin+'. Device Model Name is '+model.label);continue;}
+   if(!model.has(pin)){map.set(b.id,model.label+' has no '+pin+'. Check Device Model Name in Control Manager');continue;}
    pins.set(pin,[...(pins.get(pin)||[]),b]);
   }
   // Floating drives its two relays itself, so they count as used pins too.
-  for(const b of program.blocks)for(const pin of blocks[b.type].relays?.(b.params)||[]){if(!(models.find(m=>m.id===program.model)||models[0]).has(pin))map.set(b.id,'This controller has no '+pin);pins.set(pin,[...(pins.get(pin)||[]),b]);}
+  for(const b of program.blocks)for(const pin of blocks[b.type].relays?.(b.params)||[]){if(!IrmModels.of(program.model).has(pin))map.set(b.id,'This controller has no '+pin);pins.set(pin,[...(pins.get(pin)||[]),b]);}
   for(const [pin,list]of pins)if(list.length>1)for(const b of list)map.set(b.id,'Pin '+pin+' is used more than once');
   return map;
  }
 
- const sheets=[{id:'periodic',label:'Periodic program',note:'Runs every 500 ms'},{id:'event',label:'Event program',note:'Runs every second and when a binary input changes'},{id:'io',label:'On board IO',note:'The terminals of the controller'}];
+ const sheets=[{id:'periodic',label:'Periodic program',note:'Runs every 500 ms'},{id:'event',label:'Event program',note:'Runs every second and when a binary input changes'},{id:'io',label:'On board IO',note:'The terminals of the controller'},{id:'alarms',label:'Alarms',note:'The notification classes of the controller',locked:'Nothing can be added to Alarms. It holds the fixed notification classes of the controller.'}];
  function schedule(controller,dt){
   const input=cell=>!!cell.def.input?.(controller.params(cell));
   controller.runSheet('io',dt,input);
@@ -325,6 +324,6 @@ const IRM=(()=>{
   controller.runSheet('periodic',dt);
   controller.runSheet('io',dt,cell=>!input(cell));
  }
- return {id:'honeywell-irm',blocks,palette,clock:Date.UTC(2026,0,5,7,0),kit:{N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS,pinOpts,pinName},sheets,models,ioSheet:'io',maxNesting:5,maxBlocks:400,cycle:0.5,schedule,faults,PINS,pinName,curves:CURVES,
-  messages:{physical:'Physical points go on the On board IO sheet. Open On board IO in the Nav tree and drop it there.',logicOnIo:'Only physical points go on On board IO. Open Periodic program or Event program for this block.',nesting:'IRM allows five levels of folders. This would be the sixth.',badFile:'That file isn’t a program saved from this simulator.'}};
+ return {id:'honeywell-irm',blocks,palette,paletteLabels,clock:Date.UTC(2026,0,5,7,0),kit:{N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS,pinOpts,pinName},sheets,models:IrmModels.list,ioSheet:'io',maxNesting:5,maxBlocks:1500,cycle:0.5,schedule,faults,PINS,pinName,curves:CURVES,oldFile:IrmModels.oldFile,
+  messages:{physical:'Physical points go on the On board IO sheet. Open On board IO in the Nav tree and drop it there.',logicOnIo:'Only PhysicalPoints go on On board IO. Open Periodic program or Event program for this block.',nesting:'IRM allows five levels of folders. This would be the sixth.',badFile:'That file isn’t a program saved from this simulator.'}};
 })();

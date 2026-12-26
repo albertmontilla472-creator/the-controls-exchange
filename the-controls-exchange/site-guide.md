@@ -176,7 +176,7 @@ Count badges show immediate contents. They are computed, never hand-typed.
 | `hvac-smarty-pants-explorer-split-v1` | Tree/palette split (legacy name, kept on purpose). |
 | `controls-exchange-theme-v1` | `dark` when the visitor chose Dark mode (edition 5.48); removed when they switch back. Read by the head script on every page. |
 | `controls-exchange-look-v1` | `lucid`, `zebra`, `distech` or `nordomatic` when the visitor chose that look under Tools > Theme… (edition 5.59); removed for Optimizer, the default. Read by the head script on every page. |
-| `controls-exchange-irm-sim-v1` | IRM simulator (edition 5.69): the practice program, the taught program, zone settings, hand-set inputs, exercise step and view. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
+| `controls-exchange-irm-sim-v1` | IRM simulator (edition 5.69): the practice program with its points, the taught program, values written to points and objects, hand-set inputs, the last snapshot, and the open tabs and panes. Written only after the visitor starts using the simulator; File > Erase Saved Work removes it. |
 
 Never rename these keys. Nothing is written just by browsing, only when the visitor saves something.
 
@@ -227,8 +227,10 @@ One shared pair of functions drives every search box (top "Find by name", folder
 ## 7d. Program simulators (edition 5.69)
 
 - **One page per simulator**, as close to the maker's tool as possible (Albert). `honeywell-irm-simulator.html` is generated from `tools/codex/simulators/`; never edit the root file by hand. `irm-page.mjs` joins the files into one script under the usual strict CSP. Page URLs and storage keys are permanent.
-- **Files:** `engine.js` (brand-neutral: editing rules, controller, teach differences) · `irm-blocks.js` + `irm-blocks-more.js` (101 blocks, palette order, controller models) · `irm-zone.js` (simulated VAV zone and wiring) · `irm-programs.js` (examples, exercise) · `irm-help.js` (Help pages) · `irm-icons.js`, `irm-route.js`, `irm-panel.js`, `irm-ui.js`, `irm-sim.css`. A new brand reuses `engine.js`, the router and the page pattern with its own block library.
+- **Files:** `engine.js` (brand-neutral: editing rules, controller, teach differences) · `irm-models.js` (controller models, their terminals, Onboard IO presets, moving a program to another model) · `irm-blocks.js` + `irm-blocks-more.js` (101 blocks, palette order) · `irm-bench.js` (inputs set by hand, outputs) · `irm-station.js` (BACnet objects of the taught program, Discover, points, priorities) · `irm-programs.js` (empty program, two examples) · `irm-help.js` (Help pages) · `irm-menus.js` (right-click menus per object) · `irm-views.js` (property sheets, Control Manager, Point Manager, Terminal Assignment) · `irm-panel.js` (right side: Simulator and BACnet Points) · `irm-ui.js` (tree, tabs, wire sheet, menus, Reorder) · `irm-icons.js`, `irm-route.js`, `irm-sim.css`. A new brand reuses `engine.js`, the router and the page pattern with its own block library.
 - **Block behavior follows Honeywell's public guide.** Change a block only against the guide, and keep its Help page true. Where the guide is unclear, the Help page says what was approximated. Wording and drawings are ours; never copy text, images or icons from the maker.
+- **The reference is Albert's recording of the real tool** (December 25, 2026). Match names, menu order and window layout to it, with our own drawings and wording. Menu entries that belong to the real tool but do nothing here stay in the menu, greyed out. Never put frames of the recording or names from his job in the repo.
+- **Rules that are easy to break:** right-clicking never changes the open page (`nodeMenu` works on the object that was clicked); Ctrl+click, middle click or Ctrl+Enter opens a new tab; Discover reads the program in the *controller*, so nothing shows before a teach; blocks run in the order of the Reorder window, and a block that runs before the block that feeds it is one cycle behind; opening the page stores nothing. Terminal counts come from Honeywell's public data sheets. The RS3N has no public sheet, so it works like the RS4N and says so.
 - **Tests** (run all of them after any change in that folder, together with the site checks):
 
 ```bash
@@ -238,7 +240,7 @@ node the-controls-exchange/tools/codex/simulators/test-ui.js
 ```
 
   `test-ui.js` drives the built page with mouse, keyboard and phone, and adds light and dark accessibility checks when `CONTROLS_EXCHANGE_AXE` is set.
-- **Not simulated:** alarms, Master Sync, Out Save, network points from other devices and the 22 blocks listed in Help as not simulated. Only the VAV models have a practice room; the unitary controller's inputs are set by hand on the I/O tab.
+- **Not simulated:** alarms, schedules, trends, Master Sync, Out Save, network points from other devices, and the 23 blocks listed in Help as not simulated (the CO Terminal is not in Honeywell's public guide). There is no simulated room: the visitor sets every input on the I/O tab. Albert had the practice room and the guided exercise removed.
 
 ## 8. Static collection pages
 

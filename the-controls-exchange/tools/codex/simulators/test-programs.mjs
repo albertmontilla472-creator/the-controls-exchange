@@ -1,22 +1,67 @@
-// Runs the built-in programs in the practice zone and checks that they control the room.
+// Checks the controller models, the Onboard IO presets, the BACnet points and the two example programs.
+// Run: node the-controls-exchange/tools/codex/simulators/test-programs.mjs
 import fs from 'node:fs';
 const here=new URL('.',import.meta.url);
-const source=['engine.js','irm-blocks.js','irm-blocks-more.js','irm-zone.js','irm-programs.js'].map(f=>fs.readFileSync(new URL(f,here),'utf8')).join('\n');
-const {SimEngine,IRM,VavZone,IrmPrograms}=new Function(source+';return {SimEngine,IRM,VavZone,IrmPrograms}')();
-let bad=0;const say=(ok,text)=>{console.log((ok?'ok   ':'FAIL ')+text);if(!ok)bad++;};
-const start=(program,set)=>{const z=new VavZone.Zone(IRM.curves,set),c=new SimEngine.Controller(IRM,z);z.model=program.model;c.load(program);return {z,c,run:min=>{for(let k=0;k<min*120;k++)c.step();}};};
-for(const make of [()=>IrmPrograms.empty(),()=>IrmPrograms.empty('compact'),()=>IrmPrograms.empty('unitary'),IrmPrograms.exercise.make,...IrmPrograms.examples.map(e=>e.make)]){
- const p=make(),again=SimEngine.sanitize(IRM,JSON.parse(JSON.stringify(p))),d=SimEngine.differences(again,p);
- say(d.changed.size===0&&d.removed===0&&again.links.length===p.links.length,`${p.title}: saves and opens unchanged (${p.blocks.length} blocks, ${p.links.length} links)`);
- say([...IRM.faults(p)].length===0,`${p.title}: no faults ${[...IRM.faults(p).values()]}`);
+const source=['engine.js','irm-models.js','irm-blocks.js','irm-blocks-more.js','irm-bench.js','irm-station.js','irm-programs.js','irm-help.js','irm-menus.js'].map(f=>fs.readFileSync(new URL(f,here),'utf8')).join('\n');
+const {SimEngine,IRM,IrmModels,IrmBench,IrmStation,IrmPrograms,IrmHelp,IrmMenus}=new Function(source+';return {SimEngine,IRM,IrmModels,IrmBench,IrmStation,IrmPrograms,IrmHelp,IrmMenus}')();
+let bad=0,good=0;const say=(ok,text)=>{if(ok)good++;else{console.log('FAIL '+text);bad++;}},flat=v=>JSON.stringify(v,(k,x)=>typeof x==='number'?Math.round(x*1e6)/1e6:x),same=(a,b,text)=>say(flat(a)===flat(b),`${text}: got ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`);
+const start=(program,hand={})=>{const b=new IrmBench.Bench(IRM.curves),c=new SimEngine.Controller(IRM,b);b.load(hand);c.load(program);const s=new IrmStation.Station(c);return {b,c,s,out:(n,o='out')=>c.output(c.program.blocks.find(x=>x.name===n).id,o),run:(cycles,list=[])=>{for(let k=0;k<cycles;k++){c.step();s.tick(list);}}};};
+
+// Programs save and open unchanged, with nothing wrong in them
+for(const p of [IrmPrograms.empty(),IrmPrograms.empty('RL6N'),...IrmPrograms.examples.map(e=>e.make())]){
+ const again=SimEngine.sanitize(IRM,JSON.parse(JSON.stringify(p))),d=SimEngine.differences(again,p);say(d.changed.size===0&&d.removed===0&&again.links.length===p.links.length&&again.model===p.model,p.title+' saves and opens unchanged');same([...IRM.faults(p).values()],[],p.title+' has no faults');
 }
-let s=start(IrmPrograms.examples[0].make());s.run(90);say(Math.abs(s.z.room-72)<0.5,`Cooling example holds 72 F: ${s.z.room.toFixed(2)} at ${s.z.cfm.toFixed(0)} CFM, damper ${s.z.pos.toFixed(0)} %`);
-s.z.set.load=10000;let worst=0;for(let k=0;k<60;k++){s.run(1);worst=Math.max(worst,Math.abs(s.z.room-72));}say(Math.abs(s.z.room-72)<0.5,`and recovers from 10,000 BTU/h: ${s.z.room.toFixed(2)}, worst ${worst.toFixed(2)} F away`);
-s=start(IrmPrograms.examples[1].make());const id=n=>s.c.program.blocks.find(b=>b.name===n).id,out=(n,o='out')=>s.c.output(id(n),o);
-s.run(1);console.log('     setpoints',out('EffCoolSp'),out('EffHeatSp'),'occupancy',out('Occupancy','eff'));
-s.run(90);say(Math.abs(s.z.room-74)<0.7,`VAV example cools to 74 F: ${s.z.room.toFixed(2)}, flow ${s.z.cfm.toFixed(0)} of ${out('AirflowLoop','eff').toFixed(0)} CFM`);
-s.z.set.static=1.8;s.run(5);say(Math.abs(s.z.cfm-out('AirflowLoop','eff'))<45,`airflow holds when duct pressure jumps: ${s.z.cfm.toFixed(0)} of ${out('AirflowLoop','eff').toFixed(0)} CFM`);
-s.z.set.load=-5000;s.run(180);say(Math.abs(s.z.room-70)<0.8,`and heats to 70 F in winter: ${s.z.room.toFixed(2)}, valve ${s.z.valve.toFixed(0)} %, discharge ${s.z.duct.toFixed(0)} F, ${s.z.cfm.toFixed(0)} CFM`);
-s.z.set.occupied=false;s.run(20);say(out('Occupancy','eff')===3,'empty room goes to standby after 15 minutes: '+out('EffHeatSp')+' / '+out('EffCoolSp'));
-s.z.set.sensor='open';s.run(1);say(out('RoomTemp')===Infinity,'an open sensor reads +inf');say(out('CoolingPid')===0,'and the Pid stops at 0');
-process.exitCode=bad?1:0;
+same(IrmPrograms.empty().blocks.length,0,'a new program starts empty');
+
+// Controller models: terminals from the data sheets
+const pins=id=>{const {UIO=0,UI=0,AO=0,RO=0,SSR=0,TO=0,DO=0}=IrmModels.of(id).pins;return [UIO,UI,AO,RO,SSR,TO,DO];};
+for(const [id,want]of Object.entries({RL4N:[0,10,6,4,0,4,0],RS4N:[0,4,4,4,0,2,0],VA423B24N:[0,4,2,0,0,0,3],VA75I24NM:[7,0,0,0,5,0,0],VA00IB24NM:[0,0,0,0,0,0,0],RS0844MS24NM:[8,0,0,4,4,0,0],RL1644MS24NM:[16,0,0,4,4,0,0],RL1684MS24NM:[16,0,0,4,8,0,0]}))same(pins(id),want,id+' terminals');
+for(const m of IrmModels.list){
+ const q=IrmModels.presetFor(m.id);if(m.id==='Unknown'){say(!q,'Unknown has no preset');continue;}say(!!q,m.id+' has an Onboard IO preset');
+ const p=IrmPrograms.empty(m.id),made=IrmModels.fill(IRM,p,m.id),n=Object.entries(m.pins).filter(([k])=>k!=='AC').reduce((s,[,v])=>s+v,0)+1+(m.flow?1:0)+(m.pins.AC?1:0);
+ say(made.length===n&&IRM.faults(p).size===0,`${m.id} preset fits its controller (${made.length} of ${n})`);say(IrmModels.fill(IRM,p,m.id,'missing').length===0,m.id+' has nothing missing after its preset');
+}
+// Another controller: pins stay where they can, and move where they must
+{const p=IrmPrograms.empty('RL1644MS24NM');IrmModels.fill(IRM,p,p.model);p.model='RL1684MS24NM';same(IrmModels.migrate(p),{moved:[],lost:[]},'a bigger controller of the same family keeps every pin');p.model='VA75I24NM';const r=IrmModels.migrate(p);same(r.moved,['RO_1 to SSR-5'],'a relay moves to a free solid state output');same([r.lost.length,[...new Set(IRM.faults(p).values())]],[12,['Pin is not assigned']],'what has no place is left without a pin');}
+// Saves from before the real model names
+{const p=SimEngine.sanitize(IRM,{tool:IRM.id,v:1,title:'Old',model:'uio',blocks:[{id:'b1',type:'BoTerminal',name:'Fan',sheet:'io',x:0,y:0,params:{pin:1}},{id:'b2',type:'UioTerminal',name:'Room',sheet:'io',x:0,y:150,params:{pin:1,typePar:2,charPar:33}}],links:[]});same([p.model,IRM.faults(p).size,p.blocks.length],['VA75I24NM',0,2],'an older save opens on a real model');}
+
+// Execution order: a block that runs before the block that feeds it is one cycle behind
+{const p=IrmPrograms.empty(),a=SimEngine.addBlock(IRM,p,'BacnetNumericValue','periodic',0,0,'A',{defaultValue:5}),b=SimEngine.addBlock(IRM,p,'Add','periodic',300,0,'B',{inHPar:1});SimEngine.addLink(IRM,p,[a.id,'out'],[b.id,'inA']);
+ let t=start(p);t.run(1);same(t.out('B'),6,'in order, the sum is right in the same cycle');SimEngine.reorder(p,b.id,1);t=start(p);t.run(1);same(t.out('B'),1,'out of order, the first cycle misses the value');t.run(1);same(t.out('B'),6,'and has it one cycle later');}
+
+// The same for a folder: its blocks run where the folder is in the order, in the order inside the folder
+{const p=IrmPrograms.empty(),a=SimEngine.addBlock(IRM,p,'BacnetNumericValue','periodic',0,0,'A',{defaultValue:5}),f=SimEngine.addBlock(IRM,p,'IrmFolder','periodic',300,0,'F'),b=SimEngine.addBlock(IRM,p,'Add',f.id,0,0,'B',{inHPar:1}),c=SimEngine.addBlock(IRM,p,'Add',f.id,300,0,'C',{inHPar:1}),d=SimEngine.addBlock(IRM,p,'Add','periodic',600,0,'D',{inHPar:1});
+ for(const [x,y]of [[a,b],[b,c],[c,d]])SimEngine.addLink(IRM,p,[x.id,'out'],[y.id,'inA']);
+ const cycles=()=>{const t=start(p);let n=0;do{t.run(1);n++;}while(t.out('D')!==8&&n<9);return n;};
+ same(cycles(),1,'through a folder in one cycle');SimEngine.reorder(p,c.id,1);same(cycles(),2,'a wrong order inside the folder costs a cycle');SimEngine.reorder(p,b.id,1);same(cycles(),1,'and is right again');SimEngine.reorder(p,f.id,1);same(cycles(),2,'a folder that runs before its source costs a cycle');SimEngine.reorder(p,d.id,1);same(cycles(),3,'and one more for the block after it');}
+
+// Points: only what the controller runs, and writes that reach the logic
+{const p=IrmPrograms.empty('VA75I24NM'),io=Object.fromEntries(IrmModels.fill(IRM,p,p.model).map(b=>[b.name,b])),add=(type,name,params)=>SimEngine.addBlock(IRM,p,type,'periodic',0,0,name,params),room=add('BacnetNumericInput','Room'),sp=add('BacnetNumericValue','Setpoint',{defaultValue:72}),en=add('BacnetBooleanValue','Enable'),cmd=add('BacnetNumericOutput','Damper'),diff=add('Subtract','Diff');
+ Object.assign(io.UIO_1.params,{typePar:2,charPar:33});SimEngine.addLink(IRM,p,[io.UIO_1.id,'out'],[room.id,'in']);SimEngine.addLink(IRM,p,[room.id,'out'],[diff.id,'inA']);SimEngine.addLink(IRM,p,[sp.id,'out'],[diff.id,'inB']);SimEngine.addLink(IRM,p,[diff.id,'out'],[cmd.id,'in15']);
+ const t=start(IrmPrograms.empty('VA75I24NM'),{'UIO-1':{kind:'temp',value:80}});same(IrmStation.discover(t.c),[],'Discover finds nothing before the program is taught');t.c.load(p);t.run(2);
+ same(IrmStation.discover(t.c).map(o=>o.object+' '+o.name),['analogInput:1 Room','analogOutput:1 Damper','analogValue:1 Setpoint','binaryValue:1 Enable'],'Discover lists the BACnet objects of the taught program');
+ const point=(object,t_,w,prop='presentValue')=>IrmStation.addPoint(p,{name:object,object,prop,t:t_,w}),pr=point('analogInput:1','n',0),ps=point('analogValue:1','n',1),pd=point('analogOutput:1','n',1),pe=point('binaryValue:1','b',1),po=point('analogInput:1','b',1,'outOfService'),all=IrmStation.points(p);
+ same([t.s.text(pr),t.s.text(ps),t.s.text(pd),t.s.text(pe)],['80.00 {ok}','72.00 {ok}','8.00 {ok}','false {ok}'],'points read the live values');
+ t.s.put(ps,17,70);t.run(2,all);same([t.out('Diff'),t.s.text(ps)],[10,'70.00 {ok} @ def'],'Set reaches the program');t.s.override(ps,75);t.run(2,all);same([t.out('Diff'),t.s.text(ps)],[5,'75.00 {overridden} @ 8'],'an override wins');t.s.put(ps,1,60);t.run(2,all);same(t.s.text(ps),'60.00 {overridden} @ 1','emergency beats an override');t.s.put(ps,1,null);t.s.put(ps,8,null);t.run(2,all);same(t.s.text(ps),'70.00 {ok} @ def','Auto goes back to the value that was set');
+ t.s.override(pd,35);t.run(2,all);same(t.out('Damper','pv'),35,'an override at 8 beats In15 of the program');t.s.put(pd,8,null);t.s.put(pd,16,50);t.run(2,all);same(t.out('Damper','pv'),10,'In16 is weaker than the program');t.s.put(pd,16,null);
+ t.s.put(pe,8,1);t.run(2,all);same(t.out('Enable'),1,'a boolean value takes true');
+ t.s.put(po,17,1);t.run(1,all);const cell=t.s.cell(pr);cell.live.pv=60;t.run(2,all);same([t.out('Room'),t.out('Diff')],[60,-10],'Out Of Service lets a test value into the logic');t.s.put(po,17,0);t.run(2,all);same(t.out('Room'),80,'and back in service the sensor is used again');
+ t.s.override(ps,74,60);t.run(100,all);same(t.s.level(ps),8,'a timed override holds');t.run(30,all);same(t.s.level(ps),17,'and ends after its time');
+ t.s.override(pd,20);t.c.restart();t.s.again(all);t.run(2,all);same(t.out('Damper','pv'),20,'the station writes its values again after a restart');
+ const q=SimEngine.sanitize(IRM,JSON.parse(JSON.stringify(p)));same(q.points,p.points,'points are saved with the program');SimEngine.removeBlocks(p,[cmd.id]);t.c.load(p);t.run(1,all);say(/fault/.test(t.s.text(pd))&&IrmStation.discover(t.c).length===3,'a point without its object shows a fault');
+ const dup=add('BacnetNumericValue','Second');same(dup.oid,2,'the next object gets the next instance');
+}
+
+// The examples control a small room model: supply air of 55 °F against a heat load, with a reheat coil
+const room=(e,{temp=75,load=3000,occupied=1}={})=>{const t=start(e.make(),e.hand),z={...t,temp,load,occupied,duct:60};z.minutes=n=>{for(let k=0;k<n*120;k++){
+  const v=pin=>Math.max(0,Math.min(1,(t.b.out[pin]||0)/10)),damper=v('UIO-5'),cfm=e.id==='cooling'?1000*damper:1100*Math.max(0,damper);z.pos=(z.pos??0)+Math.max(-0.5/90,Math.min(0.5/90,damper-(z.pos??0)));const flow=1100*z.pos;z.cfm=flow;z.duct+=((55+(flow>20?Math.min(45,v('UIO-6')*30000/(1.08*flow)):0))-z.duct)*0.02;
+  z.temp+=(z.load+1.08*flow*(z.duct-z.temp))/3600*0.5/12;t.b.set('UIO-1','temp',{value:z.temp});t.b.set('UIO-3','temp',{value:z.duct});t.b.set('UIO-4','contact',{value:z.occupied});t.b.set('FLOW','flow',{value:flow});t.c.step();}};return z;};
+let z=room(IrmPrograms.examples[0]);z.minutes(120);say(Math.abs(z.temp-72)<0.7,`the cooling example holds 72 °F: ${z.temp.toFixed(2)}`);z.load=8000;z.minutes(120);say(Math.abs(z.temp-72)<0.7,`and recovers from a bigger load: ${z.temp.toFixed(2)}`);
+z=room(IrmPrograms.examples[1],{load:8000});z.minutes(120);say(Math.abs(z.temp-74)<0.9,`the VAV example cools to 74 °F: ${z.temp.toFixed(2)}`);say(Math.abs(z.cfm-z.out('AirflowLoop','eff'))<60,`and holds its airflow: ${z.cfm.toFixed(0)} of ${z.out('AirflowLoop','eff').toFixed(0)}`);
+z.load=-5000;z.minutes(240);say(Math.abs(z.temp-70)<1,`and heats to 70 °F in winter: ${z.temp.toFixed(2)}`);z.occupied=0;z.minutes(20);same(z.out('Occupancy','eff'),3,'an empty room goes to standby after 15 minutes');
+
+// Every palette entry has a name and a Help page, and every menu entry that has a shortcut exists
+for(const [cat,types]of IRM.palette)for(const t of types||[cat])say(!!(IRM.blocks[t]?IrmHelp.pages[t]:IrmHelp.later[t]),t+' has a Help page');
+const names=new Set([...Object.values(IrmMenus.VIEWS),...Object.values(IrmMenus.ACTIONS),IrmMenus.NEW,...IrmMenus.REST].flat());for(const k of Object.keys(IrmMenus.KEYS))say(names.has(k),'menu entry '+k);
+console.log(`${good} model, point and example checks passed${bad?', '+bad+' failed':''}`);process.exitCode=bad?1:0;
