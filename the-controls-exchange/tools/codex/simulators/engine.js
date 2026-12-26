@@ -17,7 +17,7 @@ const SimEngine=(()=>{
  function rows(lib,program,block){
   const def=lib.blocks[block.type],p={};for(const s of def.slots)if(s.k==='par')p[s.id]=Object.hasOwn(block.params,s.id)?block.params[s.id]:s.def;
   const linked=new Set();for(const l of program.links){if(l.to[0]===block.id)linked.add(l.to[1]);if(l.from[0]===block.id)linked.add(l.from[1]);}
-  const list=[];if(!def.textBlock&&!def.noExec)list.push({exec:true});
+  const list=[];if(!def.textBlock&&!def.noExec&&!lib.noOrder)list.push({exec:true});
   if(def.folder)for(const [id,slot,label]of block.expose||[]){const inner=blockOf(program,id),s=inner&&slotOf(lib.blocks[inner.type],slot);if(s)list.push({slot:s,block:inner,label});}
   for(const s of def.slots){
    if(s.k==='par'){if(s.row)list.push({slot:s,block,label:s.row});continue;}
@@ -59,7 +59,7 @@ const SimEngine=(()=>{
   const s=slotOf(lib.blocks[a.type],from[1]),t=slotOf(lib.blocks[b.type],to[1]);
   if(!s||s.k!=='out'||s.noLink)return 'Start the link at an output.';
   if(!t||t.k!=='in'||t.noLink)return 'End the link at an input.';
-  if(program.links.some(l=>l.to[0]===to[0]&&l.to[1]===to[1]))return b.name+' '+t.label+' already has a link. Delete that link first.';
+  if(!lib.fanIn?.(b,to[1])&&program.links.some(l=>l.to[0]===to[0]&&l.to[1]===to[1]))return b.name+' '+t.label+' already has a link. Delete that link first.';
   return lib.linkRule?.(program,a,from,b,to)||'';
  }
  function addLink(lib,program,from,to){

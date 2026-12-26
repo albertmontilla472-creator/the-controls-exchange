@@ -1,0 +1,40 @@
+// Runs every example, every worked example of the Help pages and the schedule rules of the KitControl simulator: node test-kit-programs.mjs
+import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8'),{SimEngine,KitEngine,KitPlan,KIT,KitPrograms,KitHelp,KitIcons,SimIcons}=new Function(['engine.js','kit-engine.js','kit-blocks.js','kit-plan.js','irm-icons.js','kit-icons.js','kit-programs.js','kit-help.js'].map(read).join('\n')+';return {SimEngine,KitEngine,KitPlan,KIT,KitPrograms,KitHelp,KitIcons,SimIcons};')();
+let ok=0,bad=0;const say=(good,name)=>{if(good)ok++;else{bad++;console.log('FAIL '+name);}},eq=(got,want,name)=>say(JSON.stringify(got)===JSON.stringify(want),name+': '+JSON.stringify(got)+' instead of '+JSON.stringify(want));
+const {F}=KitEngine,first=b=>{const t=KIT.blocks[b.type].reads,v=b.params.first;return {v:v??(t==='s'?'':0),f:0};};
+// An example on a station. set(name, value) moves a sensor, val(name) reads Out.
+function start(id,edit){
+ const i=KitPrograms.list.find(x=>x.id===id),c=KitPrograms.clip(i),p={tool:KIT.id,v:1,title:'t',seq:c.blocks.length,blocks:structuredClone(c.blocks),links:structuredClone(c.links)},bench={},by=n=>p.blocks.find(b=>b.name===n);edit?.(p,by);
+ const s=new KitEngine.Station(KIT,x=>bench[x]??first(p.blocks.find(b=>b.id===x)));s.load(p);
+ const t={s,p,by,set(n,v,f=0){bench[by(n).id]={v,f};s.touch(by(n).id);return t;},go(sec){s.run(sec);return t;},val:(n,slot='out')=>s.cells.get(by(n).id).o[slot].v,flag:(n,slot='out')=>s.cells.get(by(n).id).o[slot].f,act(n,a,v,sec){s.act(by(n).id,a,v,sec);return t;}};return t;
+}
+for(const i of KitPrograms.list){const c=KitPrograms.clip(i),p={blocks:c.blocks,links:c.links};eq(c.links.map(l=>SimEngine.linkProblem(KIT,{...p,links:c.links.filter(x=>x!==l)},l.from,l.to)).filter(Boolean),[],i.name+' links');say(i.help.length>30&&c.blocks.every(b=>/^[A-Za-z0-9 ]+$/.test(b.name)),i.name+' names');say(!KIT.faults(p).size,i.name+' has no setup faults');}
+
+{const t=start('fan');t.act('FanCommand','active').go(29);eq(t.val('FanAlarm'),0,'fan: no alarm at 29 s');t.go(2);eq(t.val('FanAlarm'),1,'fan: alarm after 30 s');t.set('FanStatus',1);eq(t.val('FanAlarm'),0,'fan: proof clears it');}
+{const t=start('econ');eq(t.val('EconomizerEnable'),1,'economizer: 58 outside');t.set('OutdoorTemp',80);eq(t.val('EconomizerEnable'),0,'economizer: 80 outside');t.set('OutdoorTemp',20);eq(t.val('EconomizerEnable'),0,'economizer: too cold');t.set('OutdoorTemp',55).set('FanStatus',0);eq(t.val('EconomizerEnable'),0,'economizer: fan off');}
+{const t=start('reset');for(const [x,y]of [[10,180],[35,150],[60,120],[90,120]]){t.set('OutdoorTemp',x);eq(t.val('HwSetpoint'),y,'hot water at '+x);}}
+{const t=start('cool');t.go(1);say(Math.abs(t.val('ChwValve')-40)<1,'cooling loop starts near 40 %: '+t.val('ChwValve'));t.set('SpaceTemp',72).go(1);say(t.val('ChwValve')<2,'cooling loop closes: '+t.val('ChwValve'));t.set('SpaceTemp',80).go(1);eq(t.val('ChwValve'),100,'cooling loop full');t.set('FanStatus',0).go(1);eq(t.val('ChwValve'),0,'cooling loop with the fan off');}
+{const t=start('heat');eq(t.val('Heater'),0,'heater at setpoint');t.set('SpaceTemp',68.5);eq(t.val('Heater'),1,'heater starts');t.set('SpaceTemp',72);eq(t.val('Heater'),1,'heater keeps its minimum time');t.go(121);eq(t.val('Heater'),0,'heater stops');}
+{const t=start('pumps');t.act('PumpCall','set',1);eq([t.val('Pump1'),t.val('Pump2')],[1,0],'pump 1 first');t.go(3601);eq([t.val('Pump1'),t.val('Pump2')],[0,1],'pump 2 after an hour');t.act('PumpCall','set',0);eq([t.val('Pump1'),t.val('Pump2')],[0,0],'pumps off');t.act('PumpCall','set',1);eq([t.val('Pump1'),t.val('Pump2')],[0,1],'the pump with the least time');}
+{const t=start('stages');t.set('SupplyTemp',75).go(1);eq(t.val('Stages','desiredStagesOn'),4,'all stages wanted');eq(t.val('Stage1'),0,'stage 1 waits');t.go(120);eq([1,2,3,4].map(k=>t.val('Stage'+k)),[1,0,0,0],'one stage after 2 minutes');t.go(360);eq([1,2,3,4].map(k=>t.val('Stage'+k)),[1,1,1,1],'four stages after 8 minutes');}
+{const t=start('occ');eq(t.val('ActiveSetpoint'),72,'occupied at 8:00');t.s.setClock(KIT.clock+10*36e5);eq(t.val('ActiveSetpoint'),80,'unoccupied at 18:00');}
+{const t=start('split');t.set('SupplyTemp',60).go(1);eq([t.val('HeatingValve'),t.val('CoolingValve')],[0,0],'split: both closed at setpoint');t.set('SupplyTemp',55).go(0.5);say(t.val('HeatingValve')>45&&t.val('CoolingValve')===0,'split: heating '+t.val('HeatingValve'));t.set('SupplyTemp',66).go(0.5);say(t.val('CoolingValve')>50&&t.val('HeatingValve')===0,'split: cooling '+t.val('CoolingValve'));}
+{const t=start('runtime',(p,by)=>{by('FilterAlarm').params['=limit']=600;});eq(t.val('ChangeFilter'),0,'filter is clean');t.go(605);eq(t.val('ChangeFilter'),1,'filter alarm');}
+{const t=start('override');eq(t.val('OaDamper'),20,'damper at minimum');t.act('OaDamper','override',100);t.go(3599);eq(t.val('OverrideAlarm'),0,'override: not yet');t.go(2);eq(t.val('OverrideAlarm'),1,'override: after an hour');t.act('OaDamper','auto');eq([t.val('OaDamper'),t.val('OverrideAlarm')],[20,0],'override released');t.act('OaDamper','override',50,60);eq(t.val('OaDamper'),50,'a timed override');t.go(61);eq(t.val('OaDamper'),20,'a timed override ends');}
+{const t=start('optimum');t.s.setClock(KIT.clock-2*36e5);t.go(1);eq(t.val('UnitEnable'),0,'optimum: 6:00 is too early');t.s.setClock(KIT.clock-79*6e4);t.go(31);eq(t.val('UnitEnable'),1,'optimum: 8 °F short starts 80 minutes early');}
+{const t=start('average');eq([t.val('ZoneTemp'),t.val('WarmestRoom')],[73,76],'average of four');t.set('Room4',0,F.fault);eq([t.val('ZoneTemp'),t.val('WarmestRoom')],[72,73],'a broken sensor drops out');}
+{const t=start('hilimit');t.set('ServerRoom',90).go(59);eq(t.val('AlarmLight'),0,'high limit waits');t.go(2);eq([t.val('AlarmLight'),t.flag('ServerRoom')&F.alarm],[1,F.alarm],'high limit alarm');t.set('ServerRoom',84);eq(t.val('AlarmLight'),1,'the deadband holds it');t.set('ServerRoom',82);eq(t.val('AlarmLight'),0,'back to normal');}
+
+// Help: a page for every block, words for every slot, and examples that run
+for(const [type,d]of Object.entries(KIT.blocks)){
+ const page=KitHelp.PAGE[type];say(!!page&&d.help===page[0]&&/\.$/.test(page[0]),type+' has a Help page');if(!page)continue;say(!!SimIcons.art['kc-'+type]?.length,type+' has an icon');
+ const ids=new Set(d.slots.map(s=>s.id));for(const w of (page[3]||'').split('|').filter(Boolean))say(ids.has(w.slice(0,w.indexOf('='))),type+' has no slot '+w);
+ for(const kind of ['out','in','par','act'])for(const [n,w]of KitHelp.slots(type,kind))say(!!w,type+' '+n+' is explained');
+ for(const ex of [page[2]].flat().filter(Boolean)){const r=KitHelp.runExample(type,ex);say(r.rows.length===ex.rows.length&&r.rows.every(q=>q.length===r.outs.length&&q.every(v=>typeof v==='string'&&v&&!/undefined|NaN/.test(v))),type+' example runs');}
+}
+const row=(type,k,n=0)=>KitHelp.runExample(type,[KitHelp.PAGE[type][2]].flat()[n]).rows.map(r=>r[k]);
+eq(row('LoopPoint',0),['0.0 % {ok}','0.0 % {ok}','20.0 % {ok}','60.0 % {ok}','100.0 % {ok}'],'LoopPoint P-only');eq(row('LoopPoint',0,1),['30.0 % {ok}','40.0 % {ok}','50.0 % {ok}'],'LoopPoint with integral');eq(row('Tstat',0),['false {ok}','true {ok}','true {ok}','false {ok}'],'Tstat cooling');eq(row('NumericWritable',0),['40.0 % {ok} @ 16','100.0 % {ok} @ 10','40.0 % {ok} @ 16','0.0 % {ok} @ def'],'NumericWritable');eq(row('RaiseLower',1),['false {ok}','false {ok}','false {ok}','true {ok}','false {ok}'],'RaiseLower');eq(row('OptimizedStartStop',0),['false {ok}','true {ok}','true {ok}'],'OptimizedStartStop');
+for(const [id,label,parts]of KitHelp.topics)say(id&&label&&parts.length,'topic '+id);for(const k of Object.keys(KitHelp.words))say(k[0]==='#'?KitHelp.topics.some(t=>'#'+t[0]===k):!!KIT.blocks[k],'search words of '+k);
+const words=JSON.stringify([KitHelp.topics,KitHelp.PAGE,KitPrograms.list.map(i=>[i.name,i.help])]);say(!/[—–]/.test(words),'no dashes in the texts');say(!/\bplease\b|!"/i.test(words),'plain wording');
+console.log(`${ok} KitControl program and help checks passed${bad?', '+bad+' failed':''}`);process.exitCode=bad?1:0;

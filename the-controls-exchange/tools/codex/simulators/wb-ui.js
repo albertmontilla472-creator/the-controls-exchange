@@ -297,12 +297,12 @@ const Workbench=make=>{
  async function slotsDialog(b){
   const d=def(b),open=new Set(rows(T.lib,st.p,b).filter(r=>r.slot&&r.slot.k!=='par').map(r=>r.slot.id)),pinned=id=>st.p.links.some(l=>(l.to[0]===b.id&&l.to[1]===id)||(l.from[0]===b.id&&l.from[1]===id));
   const checks=d.slots.filter(s=>s.k!=='par'&&(!s.shown||s.shown(params(b)))&&!s.quiet).map(s=>{const box=h('input',{type:'checkbox',disabled:pinned(s.id)});box.checked=open.has(s.id);return [s,box];});
-  const ok=await dialog({title:'Pin Slots',body:[h('p',{class:'pin-name'},T.blockIcon(b),h('b',{},b.name)),h('div',{class:'pins'},checks.map(([s,box])=>h('label',{class:s.k},box,h('i',{class:'pin','aria-hidden':'true'}),s.label))),h('p',{class:'dim'},'A pinned slot shows on the wire sheet. A linked slot always shows.')]});
+  const ok=await dialog({title:'Pin Slots',body:[h('p',{class:'pin-name'},T.blockIcon(b),h('b',{},b.name)),h('div',{class:'pins'},checks.map(([s,box])=>h('label',{class:s.k+(s.act?' act':'')},box,h('i',{class:'pin','aria-hidden':'true'}),s.label))),h('p',{class:'dim'},'A pinned slot shows on the wire sheet. A linked slot always shows.')]});
   if(ok)edit(p=>{const x=blockOf(p,b.id);for(const [s,box]of checks){if(box.disabled)continue;if(box.checked===!!s.on){if(x.vis)delete x.vis[s.id];}else(x.vis??={})[s.id]=box.checked?1:0;}if(x.vis&&!Object.keys(x.vis).length)delete x.vis;},{layout:true});
  }
  // Composite: slots of blocks inside a folder that show on the folder itself.
  async function compositeDialog(f){
-  const list=inside(st.p,f.id).slice(1).map(id=>blockOf(st.p,id)).filter(b=>b&&!def(b).folder&&!isText(b));
+  const list=inside(st.p,f.id).slice(1).map(id=>blockOf(st.p,id)).filter(b=>b&&def(b).slots.some(s=>s.k!=='par')&&!isText(b));
   if(!list.length){toast('Put blocks in the folder first. Then you can show their slots on it.',true);return;}
   const checks=[],groups=list.map(b=>h('fieldset',{},h('legend',{},b.name),h('div',{class:'checks'},def(b).slots.filter(s=>s.k!=='par'&&!s.noLink&&(!s.shown||s.shown(params(b)))).map(s=>{const now=f.expose.find(x=>x[0]===b.id&&x[1]===s.id),box=h('input',{type:'checkbox'});box.checked=!!now;checks.push([b,s,box,now]);return h('label',{class:'k-'+s.k},box,s.label+(def(b).pass?s.k==='in'?' (in)':' (out)':''));}))));
   const ok=await dialog({title:'Composite',wide:true,body:[h('p',{class:'dim'},'Choose the slots of the inner blocks to show on '+f.name+'. A link to a composite slot goes to the real block.'),...groups]});
@@ -313,9 +313,9 @@ const Workbench=make=>{
  function link(from,to){return edit(p=>{SimEngine.addLink(T.lib,p,from,to);T.linked?.(p,from,to);});}
  // Pick one output and one input. Folders offer their composite slots.
  async function linkDialog(a,b,preset={}){
-  const side=(x,k)=>def(x).folder?(x.expose||[]).map(([id,slot,label])=>({ref:[id,slot],s:slotOf(def(blockOf(st.p,id)),slot),label})).filter(e=>e.s?.k===k):def(x).slots.filter(s=>s.k===k&&!s.noLink&&(!s.shown||s.shown(params(x)))).map(s=>({ref:[x.id,s.id],s,label:s.label}));
+  const side=(x,k)=>[...(x.expose||[]).map(([id,slot,label])=>({ref:[id,slot],s:slotOf(def(blockOf(st.p,id)),slot),label})).filter(e=>e.s?.k===k),...def(x).slots.filter(s=>s.k===k&&!s.noLink&&(!s.shown||s.shown(params(x)))).map(s=>({ref:[x.id,s.id],s,label:s.label}))];
   const outs=side(a,'out'),ins=side(b,'in');if(!outs.length||!ins.length){toast(!outs.length?a.name+' has no output to link.':b.name+' has no input to link.'+(def(b).folder?' Use Composite to show one.':''),true);return;}
-  const pick=(list,want,name,other)=>{const box=h('div',{class:'pick',role:'radiogroup','aria-label':name});for(const e of list){const taken=other&&st.p.links.some(l=>l.to[0]===e.ref[0]&&l.to[1]===e.ref[1]),r=h('input',{type:'radio',name,disabled:taken});r.entry=e;r.checked=!taken&&want===e.ref[1];box.append(h('label',{},r,e.label,taken?h('span',{class:'dim'},'linked'):null));}if(!box.querySelector(':checked')&&!want){const first=box.querySelector('input:not(:disabled)');if(first)first.checked=true;}return box;};
+  const pick=(list,want,name,other)=>{const box=h('div',{class:'pick',role:'radiogroup','aria-label':name});for(const e of list){const taken=other&&!T.lib.fanIn?.(blockOf(st.p,e.ref[0]),e.ref[1])&&st.p.links.some(l=>l.to[0]===e.ref[0]&&l.to[1]===e.ref[1]),r=h('input',{type:'radio',name,disabled:taken});r.entry=e;r.checked=!taken&&want===e.ref[1];box.append(h('label',{class:e.s.act?'act':null},r,e.label,taken?h('span',{class:'dim'},'linked'):null));}if(!box.querySelector(':checked')&&!want){const first=box.querySelector('input:not(:disabled)');if(first)first.checked=true;}return box;};
   const left=pick(outs,preset.out,'Source',false),right=pick(ins,preset.in,'Target',true);
   const ok=await dialog({title:'Link',wide:true,body:[h('div',{class:'linker'},h('div',{},h('b',{},a.name),h('span',{class:'dim'},'Source'),left),h('div',{},h('b',{},b.name),h('span',{class:'dim'},'Target'),right))],buttons:[['OK',()=>left.querySelector(':checked')&&right.querySelector(':checked')?true:(toast('Pick one source and one target slot.',true),undefined)],['Cancel',false]],focus:right.querySelector(':checked')||right.querySelector('input:not(:disabled)')||undefined});
   if(ok)link(left.querySelector(':checked').entry.ref,right.querySelector(':checked').entry.ref);
@@ -335,7 +335,7 @@ const Workbench=make=>{
    const el=h('div',{class:'blk',tabindex:0,role:'group','aria-label':b.name+', '+label+(mark?', '+mark.text:'')+(fault?', '+fault:''),'data-id':b.id},h('div',{class:'bh'},h('b',{title:b.name},b.name),h('span',{},label),fault?warn('fault'):mark?warn(mark.kind):T.blockIcon(b,'bd')));
    if(W!==180)el.style.width=W+'px';if(fault)el.title=fault;
    rs.forEach((r,k)=>{
-    const v=h('span',{class:'v'}),row=h('div',{class:'br'+(r.slot&&r.slot.k!=='par'?' '+r.slot.k:'')},h('span',{class:'l'},r.exec?look().exec:r.label),v);
+    const v=h('span',{class:'v'}),row=h('div',{class:'br'+(r.slot&&r.slot.k!=='par'?' '+r.slot.k+(r.slot.act?' act':''):'')},h('span',{class:'l'},r.exec?look().exec:r.label),v);
     if(r.exec)v.textContent=b.exec;else if(r.slot.k==='par')v.textContent=showParam(r.slot,get(r.block,r.slot.id),params(r.block));
     else{const key=r.block.id+'.'+r.slot.id;if(!r.slot.noLink){row.dataset.slot=key;ends.set(key,{host:b.id,side:r.slot.k,dx:r.slot.k==='out'?W:0,dy:30+k*G+G/2});
       // A Pass Thru row takes a link on its left side and gives one on its right side.
@@ -368,7 +368,7 @@ const Workbench=make=>{
  function collect(){
   wires=[];const knobs=[],within=(host,id)=>blockOf(st.p,host)?.expose&&inside(st.p,host).includes(id);
   for(const l of st.p.links){const a=ends.get(l.from.join('.')),b=ends.get(l.to.join('.'));
-   if(a&&b){if(a.host!==b.host)wires.push({l,a,b,id:l.to.join('.')});}
+   if(a&&b){if(a.host!==b.host)wires.push({l,a,b,id:l.to.join('.')+(T.lib.fanIn?.(blockOf(st.p,l.to[0]),l.to[1])?'<'+l.from.join('.'):'')});}
    else if(a&&!within(a.host,l.to[0]))knobs.push({l,e:a,side:'out',other:l.to});else if(b&&!within(b.host,l.from[0]))knobs.push({l,e:b,side:'in',other:l.from});}
   return knobs;
  }
