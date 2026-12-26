@@ -1,0 +1,114 @@
+// The editor for SFC: steps, transitions, branches, jumps and actions in the usual chart.
+const QxSfc=(()=>{
+ const {on,h}=Wb,{S}=QxState,{pic}=QxIcons,G=QxGraph,O=QxOnline,A=QxAssist,X=QxTypes,s=QxNets.s,tw=QxCfc.tw,up=t=>String(t).toUpperCase(),QQ='???',txt=t=>t&&t.trim()?t:QQ;let ui=null;const attach=x=>{ui=x;};
+ const SH=50,AR=18,V=12;
+ // ---- Places ---- Every part is drawn around the line in the middle: l and r are the widths on both sides.
+ function seqBox(list,o){
+  const parts=[];let y=0,l=30,r=30;const add=(p,dy)=>{for(const q of p)parts.push({...q,y:q.y+dy,x:q.x});};
+  list.forEach((e,i)=>{
+   if(i)parts.push({k:'v',x:0,y,h:V}),y+=V;const b=one(e,o);add(b.parts,y);l=Math.max(l,b.l);r=Math.max(r,b.r);y+=b.h;
+  });return {l,r,h:y,parts,open:list.at(-1)?.k!=='jump'};
+ }
+ function one(e,o){
+  if(e.k==='step'){const w=Math.max(88,Math.ceil(tw(e.n)+34)),acts=e.acts||[],q=Math.max(24,...acts.map(a=>tw(a.q+(a.t?' '+a.t:''))+12)),nw=Math.max(60,...acts.map(a=>tw(txt(a.n))+14)),parts=[{k:'step',e,x:-w/2,y:0,w,h:SH}];acts.forEach((a,i)=>parts.push({k:'act',e,i,a,x:w/2+14,y:i*AR+(i?0:0),q,w:q+nw,h:AR}));if(acts.length)parts.push({k:'h',x:w/2,y:AR/2,w:14});return {l:w/2+8,r:w/2+(acts.length?14+q+nw:0)+10,h:Math.max(SH,acts.length*AR),parts:[...parts,...(acts.length*AR>SH?[{k:'v',x:0,y:SH,h:acts.length*AR-SH}]:[])]};}
+  if(e.k==='tr'){const t=e.t?e.t:e.n||QQ;return {l:20,r:22+tw(t)+(o.live?46:0),h:3,parts:[{k:'tr',e,x:-7.5,y:0,w:15,h:3,t}]};}
+  if(e.k==='jump')return {l:20,r:26+tw(txt(e.to)),h:24,parts:[{k:'jump',e,x:0,y:0,h:24,t:txt(e.to)}]};
+  const bs=e.list.map(q=>seqBox(q,o)),gap=26,dbl=e.k==='par',top=dbl?6:3,H=Math.max(...bs.map(b=>b.h)),wide=bs.reduce((n,b)=>n+b.l+b.r,0)+gap*(bs.length-1);let x=-wide/2;const xs=bs.map(b=>{const c=x+b.l;x+=b.l+b.r+gap;return c;}),mid=(xs[0]+xs.at(-1))/2,parts=[];for(let i=0;i<xs.length;i++)xs[i]-=mid;
+  const all=top+V+H+V+top,ends=bs.map((b,i)=>b.open?xs[i]:null).filter(v=>v!==null);bs.forEach((b,i)=>{parts.push({k:'v',x:xs[i],y:top,h:V});for(const p of b.parts)parts.push({...p,x:p.x+xs[i],y:p.y+top+V});if(b.open)parts.push({k:'v',x:xs[i],y:top+V+b.h,h:H-b.h+V});});
+  parts.push({k:'bar',e,dbl,x:xs[0]-(dbl?20:0),y:0,w:xs.at(-1)-xs[0]+(dbl?40:0)});if(ends.length)parts.push({k:'bar',e,dbl,x:Math.min(0,...ends)-(dbl?20:0),y:all-top,w:Math.max(0,...ends)-Math.min(0,...ends)+(dbl?40:0),low:true});
+  return {l:-xs[0]+bs[0].l,r:xs.at(-1)+bs.at(-1).r,h:all,parts};
+ }
+ function paintPart(p,o){
+  const cls=(c,e)=>c+(e&&o.sel?.has(e.id)?' sel':''),t=(x,y,v,c,a,m={})=>s('text',{x,y,class:c,'text-anchor':a,...m},v);
+  if(p.k==='v')return s('path',{class:'sl',d:`M${p.x} ${p.y}v${p.h}`});if(p.k==='h')return s('path',{class:'sl',d:`M${p.x} ${p.y}h${p.w}`});
+  if(p.k==='bar'){const g=s('g',{class:cls('sb',p.e),'data-id':p.e.id});g.append(s('path',{class:'sl',d:`M${p.x} ${p.y+1}h${p.w}`+(p.dbl?`M${p.x} ${p.y+5}h${p.w}`:'')}),s('rect',{class:'hit',x:p.x-4,y:p.y-4,width:p.w+8,height:p.dbl?14:10}));return g;}
+  if(p.k==='step'){const e=p.e,g=s('g',{class:cls('ss',e),'data-id':e.id,transform:`translate(${p.x} ${p.y})`},s('rect',{class:'shade',x:3,y:3,width:p.w,height:p.h}),s('rect',{class:'body',x:0,y:0,width:p.w,height:p.h}));if(e.init)g.append(s('rect',{class:'in2',x:3,y:3,width:p.w-6,height:p.h-6}));g.append(t(p.w/2,16,e.n,'nm','middle',{'data-part':'n'}));if(e.main)g.append(s('path',{class:'mk',d:`M${p.w-11} 0h11v11z`}));if(e.entry)g.append(s('rect',{class:'mkb',x:0,y:p.h-11,width:11,height:11}),t(5.5,p.h-2,'E','mkt','middle'));if(e.exit)g.append(s('rect',{class:'mkb',x:p.w-11,y:p.h-11,width:11,height:11}),t(p.w-5.5,p.h-2,'X','mkt','middle'));return g;}
+  if(p.k==='tr'){const g=s('g',{class:cls('st',p.e),'data-id':p.e.id},s('rect',{class:'body',x:p.x,y:p.y,width:p.w,height:p.h}),s('rect',{class:'hit',x:p.x-4,y:p.y-8,width:p.w+8,height:p.h+16}),t(p.x+p.w+4,p.y+5.5,p.t,p.e.t?'':'q','start',{'data-part':'t'}));return g;}
+  if(p.k==='jump')return s('g',{class:cls('sj',p.e),'data-id':p.e.id},s('path',{class:'sl',d:`M${p.x} ${p.y}v10`}),s('path',{class:'ar',d:`M${p.x} ${p.y+4}l10 6-10 6z`}),s('rect',{class:'hit',x:p.x-6,y:p.y,width:22,height:22}),t(p.x+14,p.y+14,p.t,/^\?/.test(p.t)?'q':'','start',{'data-part':'to'}));
+  if(p.k==='act'){const a=p.a,id=p.e.id+'/'+p.i,g=s('g',{class:'sa'+(o.sel?.has(id)?' sel':''),'data-id':id,transform:`translate(${p.x} ${p.y})`},s('rect',{class:'body',x:0,y:0,width:p.w,height:p.h}),s('path',{class:'sl',d:`M${p.q} 0v${p.h}`}),t(p.q/2,13,a.q+(a.t?' '+a.t:''),'','middle',{'data-part':'q'}),t(p.q+7,13,txt(a.n),/^\?/.test(txt(a.n))?'q':'','start',{'data-part':'n'}));return g;}
+ }
+ function picture(seq){const b=seqBox(seq,{}),w=b.l+b.r+16,g=s('g',{transform:`translate(${b.l+8} 6)`},...b.parts.map(p=>paintPart(p,{})));return s('svg',{class:'sfc-pic',viewBox:`0 0 ${w} ${b.h+14}`,width:w,height:b.h+14,role:'img'},g);}
+ const step=(n,o={})=>({k:'step',id:G.uid(),n,min:'',max:'',entry:'',main:'',exit:'',note:'',acts:[],...o}),tr=(t,n='')=>({k:'tr',id:G.uid(),n,t}),jump=to=>({k:'jump',id:G.uid(),to}),alt=(...list)=>({k:'alt',id:G.uid(),list}),par=(...list)=>({k:'par',id:G.uid(),list});
+ // Place of an element: {e, list, i, up: branch it belongs to, b: number of the branch}
+ function find(seq,id,up_=null,b=0){for(const [i,e]of seq.entries()){if(e.id===id)return {e,list:seq,i,up:up_,b};if(e.list)for(const [k,q]of e.list.entries()){const r=find(q,id,e,k);if(r)return r;}}return null;}
+
+ // ---- The editor ----
+ function create(o){
+  const E={o,kind:'sfc'},svg=s('svg',{class:'sfc-svg'}),cells=h('div',{class:'cells'}),sheet=h('div',{class:'cfc-sheet'},svg,cells),el=h('div',{class:'sfc',tabindex:0,role:'group','aria-label':'Chart of '+o.name},sheet),status=h('p',{class:'sr','aria-live':'polite'}),wrap=h('div',{class:'gwrap'},el,status);E.el=wrap;const sel=new Set();let edit=null,live=[];
+  const seq=()=>o.sfc,at=id=>{const [a,n]=String(id).split('/'),f=find(seq(),a);return f&&{...f,act:n===undefined?null:+n};},change=(run,same)=>QxState.change(run,same),online=()=>S.online,steps=()=>G.sfcSteps(seq()),holder=()=>A.holder(o);
+  function paint(){
+   edit?.end();for(const i of [...sel])if(!at(i)||at(i).act!==null&&!at(i).e.acts[at(i).act])sel.delete(i);const fr=online()?O.frame(o):null,b=seqBox(seq(),{live:!!fr}),x=Math.max(b.l+20,Math.min(360,(el.clientWidth||600)/2)),w=x+b.r+40,hh=b.h+80;svg.setAttribute('width',w);svg.setAttribute('height',hh);sheet.style.setProperty('--z',S.opt.zoom/100);
+   svg.replaceChildren(s('g',{transform:`translate(${x} 20)`},...b.parts.filter(p=>p.k==='v'||p.k==='h').map(p=>paintPart(p,{sel})),...b.parts.filter(p=>p.k!=='v'&&p.k!=='h').map(p=>paintPart(p,{sel}))));cells.replaceChildren();live=[];if(!E.seen&&el.clientWidth){E.seen=true;el.scrollLeft=Math.max(0,x*S.opt.zoom/100-el.clientWidth/2);}
+   if(fr)for(const p of b.parts){const g=p.e&&svg.querySelector(`[data-id="${p.k==='act'?p.e.id+'/'+p.i:p.e.id}"]`);if(p.k==='step'){const t=h('span',{class:'sf-t'});t.style.left=(x+p.x+6)+'px';t.style.top=(20+p.y+24)+'px';cells.append(t);live.push({k:'step',g,t,id:p.e.id});}else if(p.k==='act')live.push({k:'act',g,n:up(p.a.n),e:p.e.id});else if(p.k==='tr'){const c=h('span',{class:'val cv'});c.style.left=(x+p.x+p.w+10+tw(p.t))+'px';c.style.top=(20+p.y-7)+'px';cells.append(c);live.push({k:'tr',g,t:c,id:p.e.id,x:p.e.t||''});}}
+   tick();
+  }
+  function tick(){
+   if(!online())return;const fr=O.frame(o),st=fr?.f?.$s,here=O.here(),bad=S.plc.state==='exception';for(const l of live){if(l.k==='step'){const on_=!!st?.on[l.id],t=on_?X.show(st.step[l.id].T,X.T.TIME):'';l.g.classList.toggle('on',on_);if(l.t.textContent!==t)l.t.textContent=t;const k=o.id+':'+l.id,m=O.mark(k);l.g.classList.toggle('bp',m==='bp');l.g.classList.toggle('here',here===k&&!bad);l.g.classList.toggle('boom',here===k&&bad);}
+    else if(l.k==='act')l.g.classList.toggle('on',!!st?.act[l.n]?.on);else{let v=st?.tr?.[l.id];if(!/\w\s*\(/.test(l.x)&&fr?.D?.trs?.has(l.id))try{v=!!fr.D.trs.get(l.id)(fr.f);}catch{}const t=v===undefined?'':v?'TRUE':'FALSE';if(l.t.textContent!==t){l.t.textContent=t;l.t.hidden=!t;l.t.className='val cv'+(v?' t':' f');}l.g.classList.toggle('on',v===true);}}
+  }
+  // ---- Selection ----
+  const nameOf=f=>!f?'':f.act!==null?'Action '+txt(f.e.acts[f.act]?.n):{step:'Step '+f.e.n,tr:'Transition '+(f.e.t||f.e.n),jump:'Jump to '+f.e.to,alt:'Alternative branch',par:'Parallel branch'}[f.e.k];
+  function select(id,more){edit?.end();const f=id&&at(id);if(more&&f&&f.act===null){const a=[...sel].map(at).find(q=>q&&q.list===f.list);if(a){const [x,y]=[Math.min(a.i,f.i),Math.max(a.i,f.i)];sel.clear();for(let i=x;i<=y;i++)sel.add(f.list[i].id);}else{sel.clear();sel.add(id);}}else{sel.clear();if(f)sel.add(id);}paint();status.textContent=nameOf(one());ui.focus(E);ui.place();}
+  const one=()=>sel.size===1?at([...sel][0]):null,range=()=>{const l=[...sel].map(at).filter(f=>f&&f.act===null);if(!l.length||l.some(f=>f.list!==l[0].list))return null;const i=l.map(f=>f.i);return {list:l[0].list,a:Math.min(...i),z:Math.max(...i),up:l[0].up,b:l[0].b};};
+  const newStep=()=>{let k=0;while(steps().some(e=>up(e.n)==='STEP'+k))k++;return step('Step'+k);},count=()=>{let n=0;const go=q=>{for(const e of q){if(e.k==='tr')n++;if(e.list)e.list.forEach(go);}};go(seq());return n;},newTr=()=>tr('','Trans'+count()),jumpTo=()=>jump(steps().find(e=>e.init)?.n||steps()[0]?.n||'');
+  const off=()=>{if(online())Wb.toast('Log out to change the program.',true);return online();};
+  // Step and transition always come as a pair, so the chart stays in order.
+  function pair(after){
+   if(off())return;const r=range()||{list:seq(),a:seq().length-1,z:seq().length-1};let e=r.list[after?r.z:r.a];const n=newStep(),t=newTr();if(!e){change(()=>r.list.push(n));return select(n.id);}if(after&&e.k==='jump'){after=false;}const isTr=e.k==='tr'||e.k==='alt',put=after?(isTr?[n,t]:[t,n]):(isTr?[t,n]:e.k==='jump'?[n,t]:[n,t]),i=after?r.z+1:r.a;change(()=>{r.list.splice(i,0,...put);});select(n.id);
+  }
+  // Transitions get an alternative branch, steps a parallel one.
+  function branch(right=true){
+   if(off())return;const r=range();if(!r)return Wb.toast('Select a step or a transition first.',true);const first=r.list[r.a],last=r.list[r.z],kind=first.k==='tr'||first.k==='alt'?'alt':first.k==='step'||first.k==='par'?'par':'',fits=kind==='alt'?['tr','alt','jump'].includes(last.k):['step','par'].includes(last.k);
+   if(first===last&&first.list)return add(first,right?first.list.length:0);if(!kind||!fits)return Wb.toast('A branch starts and ends with the same kind of element: transitions for an alternative branch, steps for a parallel branch.',true);
+   if(r.up&&r.up.k===kind&&r.a===0&&r.z===r.list.length-1)return add(r.up,right?r.b+1:r.b);
+   const e=kind==='alt'?newTr():newStep();change(()=>{const part=r.list.slice(r.a,r.z+1),b={k:kind,id:G.uid(),list:right?[part,[e]]:[[e],part]};r.list.splice(r.a,part.length,b);if(kind==='par'&&r.list[r.a+1]?.k==='par')void 0;});select(e.id);
+   function add(b,i){const n=b.k==='alt'?newTr():newStep();change(()=>{b.list.splice(i,0,[n]);});select(n.id);}
+  }
+  function addJump(){if(off())return;const r=range()||{list:seq(),z:seq().length-1},e=r.list[r.z];if(e?.k==='jump'||r.list.at(-1)?.k==='jump')return Wb.toast('This branch already ends with a jump.',true);if(r.list.at(-1)?.k!=='tr'&&r.list.at(-1)?.k!=='alt'){const j=jumpTo(),t=newTr();change(()=>{r.list.push(t,j);});return select(j.id);}const j=jumpTo();change(()=>{r.list.push(j);});select(j.id);type(at(j.id));}
+  function addAct(){if(off())return;const f=one();if(!f||f.e.k!=='step')return Wb.toast('Select a step first.',true);const i=f.act===null?f.e.acts.length:f.act+1;change(()=>{f.e.acts.splice(i,0,{q:'N',t:'',n:''});});select(f.e.id+'/'+i);type(at(f.e.id+'/'+i));}
+  // Entry, main and exit action of a step are actions of the program. They are made when they are opened for the first time.
+  async function openAct(f,which){const e=f.e;if(e[which]){const q=S.prj.pous.find(p=>p.kind==='action'&&p.parent===holder().id&&up(p.name)===up(e[which]));if(q)return ui.open('p:'+q.id);}if(off())return;let lang='ST';const nm=e.n+'_'+{entry:'entry',main:'active',exit:'exit'}[which],ok=await Wb.dialog({title:{entry:'Add Entry Action',main:'Add Action',exit:'Add Exit Action'}[which],body:[h('p',{},'Create a new action'),Wb.lines(Wb.line('Name:',h('b',{},nm)),Wb.line('Implementation language:',Wb.choice(A.LANG,lang,v=>{lang=v;})))],buttons:[['Add',true],['Cancel',false]]});if(!ok)return;const taken=S.prj.pous.filter(p=>p.parent===holder().id).map(p=>p.name),name=A.freshName(nm,taken),q=QxState.object('action',name,lang,{parent:holder().id});change(p=>{p.pous.push(q);e[which]=name;});ui.open('p:'+q.id);}
+  function type(f=one(),part,start){
+   if(!f)return;const e=f.e;if(online())return;if(f.act!==null&&part==='q')return props(f);const g=svg.querySelector(`[data-id="${f.act===null?e.id:e.id+'/'+f.act}"]`);if(!g||e.list)return;const t=g.querySelector('text[data-part="'+(f.act!==null?'n':e.k==='step'?'n':e.k==='tr'?'t':'to')+'"]'),r=t.getBoundingClientRect(),act=f.act!==null,was=act?txt(e.acts[f.act].n):e.k==='step'?e.n:e.k==='tr'?txt(e.t):txt(e.to);
+   edit=A.inline({o:holder(),wrap,rect:{left:r.left-4,top:r.top,width:Math.max(90,r.width),height:r.height},was,start,back:()=>el.focus({preventScroll:true}),cancel:()=>{edit=null;},done:async v=>{edit=null;
+    if(act){change(()=>{e.acts[f.act].n=v;});if(v&&QxState.WORD.test(v)&&!S.prj.pous.some(p=>p.parent===holder().id&&up(p.name)===up(v))&&!A.known(o,v))if(await A.check1(o,v,'BOOL'))ui.refresh();return;}
+    if(e.k==='step'){if(!QxState.WORD.test(v)||steps().some(q=>q!==e&&up(q.n)===up(v)))return Wb.toast('Type a step name that is not in use: letters, digits and underscores.',true);const old=up(e.n);change(()=>{e.n=v;const go=q=>{for(const x of q){if(x.k==='jump'&&up(x.to)===old)x.to=v;if(x.list)x.list.forEach(go);}};go(seq());});}
+    else if(e.k==='tr'){change(()=>{e.t=v;});if(v&&await A.check1(o,v,'BOOL'))ui.refresh();}else change(()=>{e.to=v;});}});
+  }
+  async function props(f=one()){
+   if(!f)return;const e=f.e;if(f.act!==null){const a=e.acts[f.act];let q=a.q;const t=h('input',{type:'text',maxlength:80,autocomplete:'off',spellcheck:'false'}),n=h('input',{type:'text',maxlength:120,autocomplete:'off',spellcheck:'false'});t.value=a.t;n.value=a.n;const time=()=>{t.disabled=!/^(L|D|SD|DS|SL)$/.test(q);};const ok=await Wb.dialog({title:'Properties',body:[Wb.lines(Wb.line('Qualifier:',Wb.choice(G.QUAL.map(x=>[x,x+'   '+QUALTEXT[x]]),q,v=>{q=v;time();})),Wb.line('Time:',t),Wb.line('Action:',n))],buttons:[['OK',true],['Cancel',false]]});time();if(ok)change(()=>{a.q=q;a.t=/^(L|D|SD|DS|SL)$/.test(q)?t.value.trim()||'t#5s':'';a.n=n.value.trim();});return;}
+   if(e.k!=='step')return;const f2=k=>{const i=h('input',{type:'text',maxlength:80,autocomplete:'off',spellcheck:'false'});i.value=e[k]||'';return i;},min=f2('min'),max=f2('max'),note=h('textarea',{rows:2,maxlength:400});note.value=e.note||'';let init=!!e.init;const ok=await Wb.dialog({title:'Properties - '+e.n,wide:'mid',body:[Wb.lines(Wb.line('Name:',h('b',{},e.n)),Wb.line('Comment:',note),Wb.line('Minimal active:',min),Wb.line('Maximal active:',max),Wb.line('Initial step:',Wb.check('',init,v=>{init=v;}))),h('p',{class:'dim'},'Times are written like t#5s. The step stays active for at least the minimal time. Longer than the maximal time sets SFCError, if this variable is declared.')],buttons:[['OK',()=>{for(const i of [min,max])if(i.value.trim()&&X.parse(i.value.trim(),X.T.TIME).err&&!A.known(o,i.value.trim())){i.setAttribute('aria-invalid','true');i.focus();Wb.toast('Type a time like t#5s.',true);return undefined;}return true;}],['Cancel',false]]});
+   if(ok)change(()=>{e.min=min.value.trim();e.max=max.value.trim();e.note=note.value.trim();if(init){for(const q of steps())delete q.init;e.init=true;}else delete e.init;});
+  }
+  const initStep=()=>{const f=one();if(f?.e.k==='step'&&!off())change(()=>{for(const q of steps())delete q.init;f.e.init=true;});};
+  function remove(){
+   if(online()||!sel.size)return;const f=one();if(f?.act!==null&&f)return change(()=>{f.e.acts.splice(f.act,1);});const r=range();if(!r)return;let {a,z}=r;const l=r.list;if(f&&f.e.k==='step'){if(l[z+1]?.k==='tr'&&l[a-1]?.k!=='alt')z++;else if(l[a-1]?.k==='tr')a--;}
+   if(l===seq()&&!l.slice(0,a).concat(l.slice(z+1)).some(e=>e.k==='step'||e.list))return Wb.toast('A chart needs at least one step.',true);sel.clear();change(()=>{const hadInit=G.sfcSteps(l.slice(a,z+1)).some(e=>e.init);l.splice(a,z-a+1);if(!l.length&&r.up){r.up.list.splice(r.b,1);if(r.up.list.length===1){const p=find(seq(),r.up.id);p.list.splice(p.i,1,...r.up.list[0]);}}if(hadInit&&steps()[0])steps()[0].init=true;});
+  }
+  function copy(cut){const r=range();if(!r)return;S.clip={k:'sfc',x:structuredClone(r.list.slice(r.a,r.z+1))};if(cut)remove();}
+  function paste(){if(S.clip?.k!=='sfc'||off())return;const r=range()||{list:seq(),z:seq().length-1},x=JSON.parse(JSON.stringify(S.clip.x),(k,v)=>k==='id'?G.uid():v),names=steps().map(e=>e.n);for(const e of G.sfcSteps(x)){delete e.init;e.n=A.freshName(e.n,names);names.push(e.n);}change(()=>{r.list.splice(r.z+1,0,...x);});select(x[0].id);}
+  // ---- Mouse and keys ----
+  on(svg,'pointerdown',e=>{if(e.button!==0)return;const g=e.target.closest('[data-id]');el.focus({preventScroll:true});if(!g)return select(null);const id=g.dataset.id,again=sel.has(id)&&sel.size===1&&!e.shiftKey;E.again=again?e.target.dataset.part||'n':null;if(!again)select(id,e.shiftKey);});
+  on(svg,'click',()=>{if(E.again){const p=E.again;E.again=null;type(one(),p);}});
+  on(svg,'dblclick',e=>{const g=e.target.closest('[data-id]');if(!g)return;const f=at(g.dataset.id);if(!f)return;edit?.end();if(f.act!==null){const q=S.prj.pous.find(p=>p.kind==='action'&&p.parent===holder().id&&up(p.name)===up(f.e.acts[f.act].n));if(q)return ui.open('p:'+q.id);return type(f,e.target.dataset.part);}if(f.e.k==='step')return openAct(f,'main');type(f);});
+  on(el,'contextmenu',e=>{e.preventDefault();const g=e.target.closest('[data-id]');if(g&&!sel.has(g.dataset.id))select(g.dataset.id);Wb.menu(e.clientX,e.clientY,menu(),el);});
+  function walk(d){const all=[...svg.querySelectorAll('[data-id]')].map(g=>({id:g.dataset.id,r:g.getBoundingClientRect()})).filter((q,i,a)=>a.findIndex(x=>x.id===q.id)===i),me=all.find(q=>sel.has(q.id));if(!me)return select(all[0]?.id);const c=r=>[r.left+r.width/2,r.top+r.height/2],[x,y]=c(me.r),b=all.filter(q=>q!==me).map(q=>{const [a,z]=c(q.r),dx=a-x,dy=z-y;return {q,ok:d[0]?dx*d[0]>6:dy*d[1]>4,v:Math.abs(dx)*(d[0]?1:3)+Math.abs(dy)*(d[1]?1:3)};}).filter(q=>q.ok).sort((p,q)=>p.v-q.v)[0];if(b){select(b.q.id);svg.querySelector(`[data-id="${b.q.id}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});}}
+  on(el,'keydown',e=>{if(edit&&el.contains(edit.input))return;const c=e.ctrlKey||e.metaKey,k=e.key,go=run=>{e.preventDefault();e.stopPropagation();run();},a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(a&&!c)return go(()=>walk(a));if(k==='Escape'&&sel.size)return go(()=>select(null));if((k==='Enter'||k==='F2'&&!e.shiftKey)&&one())return go(()=>type());if(online())return;if(k==='Delete'||k==='Backspace')return go(remove);if(c&&!e.altKey){const m={t:()=>pair(false),e:()=>pair(true),c:()=>copy(false),x:()=>copy(true),v:paste}[k.toLowerCase()];if(m)return go(m);}});
+  // ---- Menus ----
+  function menu(){
+   const f=!online(),q=one(),st=q?.e.k==='step'&&q.act===null,x=(label,icon,run,off_,key)=>({label,icon,run,key,off:!f||!!off_}),r=range();
+   return [x('Cut','cut',()=>copy(true),!r,'Ctrl+X'),{label:'Copy',icon:'copy',key:'Ctrl+C',run:()=>copy(false),off:!r},x('Paste','paste',paste,S.clip?.k!=='sfc','Ctrl+V'),x('Delete','delete',remove,!sel.size,'Del'),'-',x('Init Step','sfcinit',initStep,!st),{label:st&&q.e.entry?'Open Entry Action':'Add Entry Action',icon:'sfcact',run:()=>openAct(q,'entry'),off:!st||!f&&!q.e.entry},{label:st&&q.e.exit?'Open Exit Action':'Add Exit Action',icon:'sfcact',run:()=>openAct(q,'exit'),off:!st||!f&&!q.e.exit},{label:st&&q.e.main?'Open Action':'Add Action',icon:'action',run:()=>openAct(q,'main'),off:!st||!f&&!q.e.main},'-',
+    x('Insert Step-Transition','sfcstep',()=>pair(false),!r,'Ctrl+T'),x('Insert Step-Transition After','sfcstep',()=>pair(true),false,'Ctrl+E'),x('Insert Branch','sfcalt',()=>branch(false),!r),x('Insert Branch Right','sfcpar',()=>branch(true),!r),x('Insert Action Association','sfcact',addAct,q?.e.k!=='step'),x('Insert Jump','sfcjump',addJump),x('Insert Macro',null,null,true),'-',x('Properties\u2026','edit',()=>props(),q?.e.k!=='step'),{label:'Help on SFC',icon:'help',run:()=>ui.help('SFC')}];
+  }
+  const toolbox=()=>[['SFC',[['Step','sfcstep','step'],['Transition','sfctr','step'],['Action','sfcact','act'],['Jump','sfcjump','jump'],['Macro','insbox',null],['Branch','sfcpar','branch']].map(([label,icon,k])=>({label,icon,item:k?{k}:{off:'Not part of this simulator'}}))]];
+  function insert(item){({step:()=>pair(true),act:addAct,jump:addJump,branch:()=>branch(true)})[item.k]?.();}
+  const near=(x,y)=>document.elementFromPoint(x,y)?.closest?.('.sfc [data-id]')?.dataset.id;
+  function over(x,y){for(const g of svg.querySelectorAll('.hot'))g.classList.remove('hot');const id=near(x,y);if(id)svg.querySelector(`[data-id="${id}"]`).classList.add('hot');return !!document.elementFromPoint(x,y)?.closest?.('.sfc');}
+  function drop(x,y,item){const ok=over(x,y),id=near(x,y);E.end();if(!ok)return;if(id){sel.clear();sel.add(id);}insert(item);}
+  const go=id=>{const f=at(id);if(!f){const g=at(String(id).split('/')[0]);if(!g)return;}select(id);svg.querySelector(`[data-id="${id}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});};
+  Object.assign(E,{paint,tick,insert,menu,toolbox,over,drop,end:()=>{for(const g of svg.querySelectorAll('.hot'))g.classList.remove('hot');},go,copy,paste,remove,toggle:()=>{},select,sel,focus:()=>el.focus({preventScroll:true}),resize:paint,editSel:()=>type(),bp:()=>one()?.e.k==='step'?o.id+':'+one().e.id:'',status:()=>nameOf(one()),
+   barItems:()=>[['sfcinit','Init Step',initStep],['sfcstep','Insert Step-Transition',()=>pair(false)],['sfctr','Insert Step-Transition After',()=>pair(true)],['sfcalt','Insert Branch',()=>branch(false)],['sfcpar','Insert Branch Right',()=>branch(true)],['sfcact','Insert Action Association',addAct],['sfcjump','Insert Jump',addJump]]});return E;
+ }
+ const QUALTEXT={N:'as long as the step is active',R:'resets an action that was set',S:'sets the action, it stays active',L:'active for a limited time',D:'active after a delay',P:'one pulse when the step starts',SD:'set after a delay, even if the step ends',DS:'set after a delay, if the step is still active',SL:'set for a limited time',P0:'one pulse when the step ends',P1:'one pulse when the step starts'};
+ return {attach,create,picture,step,tr,jump,alt,par,find,QUALTEXT};
+})();
