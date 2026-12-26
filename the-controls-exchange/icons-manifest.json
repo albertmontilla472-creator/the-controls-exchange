@@ -16,6 +16,41 @@
    "width": 128,
    "height": 128
   },
+  "icons/control-panel-1440.webp": {
+   "sha256": "65022e5d25403eddde47e870e8e068eb52e0a4dbbb39cad10240f255b355661d",
+   "width": 1440,
+   "height": 1488
+  },
+  "icons/control-panel-720.webp": {
+   "sha256": "69c31de3b2b7e613fe8ad82574e2d1afb5b3ac26f857263af2dd8afefded1b41",
+   "width": 720,
+   "height": 744
+  },
+  "icons/control-panel-door-1440.webp": {
+   "sha256": "a920fc23185f7ab110fec430400805c1c27cbbac3d882ee62a3d580104c02da5",
+   "width": 1440,
+   "height": 1488
+  },
+  "icons/control-panel-door-720.webp": {
+   "sha256": "4ff4aab430ef01e815537c626a08d95daa46926f4c8f28e07c4b210ad0c5c06d",
+   "width": 720,
+   "height": 744
+  },
+  "icons/control-panel-front.webp": {
+   "sha256": "a83f2c75339a6cae4e5e7df01ad6ff875bfbe8733ae26cb111748caa76bcfd68",
+   "width": 992,
+   "height": 1171
+  },
+  "icons/control-panel-inside.webp": {
+   "sha256": "f15a71ce8cd7344bab6392cc7c666c5ca75019ffe6cd1f1ad9b5bde1abf24345",
+   "width": 992,
+   "height": 1172
+  },
+  "icons/control-panel-parts.webp": {
+   "sha256": "a3a994efd6722c1dbfb31364033f0bc1faef26600c93715aefc2317831716944",
+   "width": 1440,
+   "height": 1488
+  },
   "icons/creator-alvasys-automation.png": {
    "sha256": "4c65f2f0b8f7dcf66815d5be4891f49c49c894f59884552d23ef57aace675c59",
    "width": 128,

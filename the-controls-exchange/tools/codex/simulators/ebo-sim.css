@@ -117,3 +117,5 @@ dialog{padding:0;border:1px solid var(--edge);background:var(--face);color:var(-
 @media (pointer:coarse){.x{min-width:28px;min-height:28px;align-items:center;justify-content:center}}
 @media print{.title,.taskrow,.mbar,#ws-tools,.addr,#ws-left,#side,.split,#ws-bottom,#se-ribbon,.rtab,#se-right,#se-bottom,#se-bstrip,#phone,.sbar,.gbar,.itabs,#ws-tabs,#toast{display:none!important}html,body{height:auto;overflow:visible}#work,#stage,.win,#fbe-main,#se-main,#se-center,#ws-main,#ws-right{display:block}.win[hidden]{display:none!important}#fbe-scroll,#gv,#se-scroll,#ws-view,.inner{overflow:visible}}
 @media (forced-colors:active){.trow.on,.prow.on,[role=tab][aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}}
+/* Edition 6.0: Home and the simulators fade into each other. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

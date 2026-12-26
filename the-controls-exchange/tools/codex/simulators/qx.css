@@ -88,3 +88,5 @@ pre.st{white-space:pre-wrap;overflow-wrap:break-word;margin:0 0 7px;padding:6px 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Line icons of the editors stay readable on dark: their dark strokes turn light, except where they stand on white paper. */
 :root[data-theme=dark] :is(#bar2,#box,#menu,#submenu) .pic [stroke="#2b3238"]{stroke:#c9d0d8}:root[data-theme=dark] :is(#bar2,#box,#menu,#submenu) .pic [fill="#2b3238"]{fill:#c9d0d8}:root[data-theme=dark] :is(#bar2,#box,#menu,#submenu) .pic [stroke="#1f4fa0"]{stroke:#8fb6ff}:root[data-theme=dark] :is(#bar2,#box,#menu,#submenu) .pic [stroke="#2f49c8"]{stroke:#9db0ff}:root[data-theme=dark] :is(#bar2,#box,#menu,#submenu) .pic [fill="#2f49c8"]{fill:#9db0ff}
+/* Edition 6.0: Home and the simulators fade into each other. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

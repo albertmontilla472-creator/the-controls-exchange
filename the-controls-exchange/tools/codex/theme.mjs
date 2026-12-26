@@ -33,9 +33,9 @@ export function stripDark(css) {
 
 // Rules whose colors must stay as they are in the dark theme: white backings behind creator logos.
 // The theme picker's swatches and the Nordomatic logo show the same colors in every theme and mode.
-const DARK_KEEP = /logo-image|vendor-crop|-crop\b|home-building|theme-swatch|look-logo/;
+const DARK_KEEP = /logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch|look-logo/;
 // Drawn icons keep their colors in every look (Albert, Dec 13 2026: "keep icons the same for all themes").
-const LOOK_KEEP = /folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-building|theme-swatch|look-logo/;
+const LOOK_KEEP = /folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch|look-logo/;
 
 export function withDark(css, extra = '') {
   const light = stripDark(css);
