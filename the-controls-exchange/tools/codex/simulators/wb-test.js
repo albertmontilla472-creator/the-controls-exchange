@@ -1,14 +1,14 @@
 // Shared browser harness for the simulators built on wb-ui.js: opens the page, drives it like a person would, and counts the checks.
 // Set CONTROLS_EXCHANGE_AXE to a local axe.min.js to add the accessibility checks. Needs Playwright, as smoke-test.js does.
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
-module.exports=async function run({file,key,home,flows,name}){
+module.exports=async function run({file,key,home,flows,name,ready='#nav-tree .row',extra=()=>({})}){
  file=path.resolve(process.argv[2]||path.join(__dirname,'../../../..',file));const shots=process.argv[3],only=process.argv[4],esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console.log('FAIL '+text);}};
  const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{}),url=await require('./serve-page.js')(file);
  async function open(name,opts={}){
   const context=await browser.newContext({viewport:{width:1440,height:900},...opts}),p=await context.newPage();p.setDefaultTimeout(6000);
   p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});
-  await p.goto(url);await p.waitForSelector('#nav-tree .row',{state:'attached'});
+  await p.goto(url);await p.waitForSelector(ready,{state:'attached'});
   const t={p,context,home,
    blk:n=>p.locator('#blocks .blk').filter({has:p.locator('.bh b',{hasText:new RegExp('^'+esc(n)+'$')})}),
    row:(n,l)=>t.blk(n).locator('.br').filter({has:p.locator('.l',{hasText:new RegExp('^'+esc(l)+'$')})}),
@@ -33,7 +33,7 @@ module.exports=async function run({file,key,home,flows,name}){
    add:async(type,name,at)=>{const r=await t.find(type);if(at){const s=await p.locator('#scroll').boundingBox();await t.drag(r,{x:s.x+at[0],y:s.y+at[1]},[50,8]);}else await r.dblclick();if(name!==false)await t.answer(name);},
    out:async n=>(await p.locator('.io').filter({has:p.locator('.link-to',{hasText:new RegExp('^'+esc(n)+'$')})}).locator('output').textContent()),io:n=>p.locator('.io').filter({has:p.locator('.link-to',{hasText:new RegExp('^'+esc(n)+'$')})}),
    wires:()=>p.locator('#wires .wire').count(),shot:async n=>{if(shots)await p.screenshot({path:path.join(shots,n+'.png')});}};
-  return t;
+  return Object.assign(t,extra(t,p));
  }
  // Accessibility: visit(t,run) opens the places to look at and calls run(name) at each of them, in light and in dark.
  async function access(visit){

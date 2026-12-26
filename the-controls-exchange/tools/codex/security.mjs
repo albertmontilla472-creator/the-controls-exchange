@@ -7,6 +7,9 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Carrier document library and Automated Logic educator site (edition 5.73): sources of the Snap simulator Help, reviewed December 26, 2026.
+ 'www.shareddocs.com',
+ 'eikonforeducators.automatedlogic.com',
  // Schneider Electric document portal (edition 5.68): Andover Continuum xP data sheet, reviewed December 23, 2026.
  'iportal.se.com',
  // Distech Controls documentation center (edition 5.66): Allure and ECLYPSE I/O documents, reviewed December 22, 2026.

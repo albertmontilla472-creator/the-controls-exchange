@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
     const axe = fs.readFileSync(axePath, 'utf8');
     const views = ['index.html#library/home', 'index.html#library/protocol-lon-ft10', 'index.html#news/news', 'index.html#events/events',
       'index.html#software/downloads', 'index.html#recommended/recommended', 'index.html#programming/programming',
-      'niagara-4.html', 'privacy.html', 'lon-ft10-field-checklist.html', '404.html', 'honeywell-irm-simulator.html', 'schneider-ebo-simulator.html', 'honeywell-spyder-simulator.html', 'niagara-kitcontrol-simulator.html'];
+      'niagara-4.html', 'privacy.html', 'lon-ft10-field-checklist.html', '404.html', 'honeywell-irm-simulator.html', 'schneider-ebo-simulator.html', 'honeywell-spyder-simulator.html', 'niagara-kitcontrol-simulator.html', 'carrier-snap-simulator.html'];
     const audits = [], contexts = [];
     for (const [label, viewport, isMobile] of [['desktop', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
       const context = await browser.newContext({ viewport, isMobile, hasTouch: isMobile, bypassCSP: true });
