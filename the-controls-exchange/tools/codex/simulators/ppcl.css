@@ -63,3 +63,5 @@ dialog{border-radius:2px;background:var(--card)}dialog .dlg-head{background:line
  #phone{grid-template-columns:repeat(4,1fr)}
 }
 @media print{body{overflow:visible;background:#fff;color:#000}.app,#toast,#tip,.callout,.float{display:none!important}#print{display:block;padding:12px}#print pre{font:12px/1.5 monospace;white-space:pre-wrap;tab-size:8}}
+/* Edition 6.0: Home and the simulators fade into each other. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

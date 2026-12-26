@@ -204,6 +204,55 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 320,
     "sha256": "08ac021beda41bca9b1a278a260a6debf7a14d34266a8b01434d5cbd53587709"
   },
+  "icons/control-panel-720.webp": {
+    "width": 720,
+    "height": 744,
+    "sha256": "69c31de3b2b7e613fe8ad82574e2d1afb5b3ac26f857263af2dd8afefded1b41",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-1440.webp": {
+    "width": 1440,
+    "height": 1488,
+    "sha256": "65022e5d25403eddde47e870e8e068eb52e0a4dbbb39cad10240f255b355661d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-door-720.webp": {
+    "width": 720,
+    "height": 744,
+    "sha256": "4ff4aab430ef01e815537c626a08d95daa46926f4c8f28e07c4b210ad0c5c06d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-door-1440.webp": {
+    "width": 1440,
+    "height": 1488,
+    "sha256": "a920fc23185f7ab110fec430400805c1c27cbbac3d882ee62a3d580104c02da5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-front.webp": {
+    "width": 992,
+    "height": 1171,
+    "sha256": "a83f2c75339a6cae4e5e7df01ad6ff875bfbe8733ae26cb111748caa76bcfd68",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-inside.webp": {
+    "width": 992,
+    "height": 1172,
+    "sha256": "f15a71ce8cd7344bab6392cc7c666c5ca75019ffe6cd1f1ad9b5bde1abf24345",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-panel-parts.webp": {
+    "width": 1440,
+    "height": 1488,
+    "sha256": "a3a994efd6722c1dbfb31364033f0bc1faef26600c93715aefc2317831716944",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/niagara-generations.webp": {
     "width": 763,
     "height": 576,
@@ -433,8 +482,14 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
 }).map(([file,metadata])=>[file,Object.freeze(metadata)])));
 export function validateIconAsset(file,bytes){
  const approved=ICON_ASSETS[file];
- if(!approved||!Buffer.isBuffer(bytes)||bytes.length<33||bytes.length>150000)throw Error('Unapproved icon asset: '+file);
+ if(!approved||!Buffer.isBuffer(bytes)||bytes.length<33||bytes.length>(approved.alpha?420000:150000))throw Error('Unapproved icon asset: '+file);
  const pinned=createHash('sha256').update(bytes).digest('hex')===approved.sha256;
+ // Edition 6.0: our own renders of the control panel have a transparent background (extended WebP).
+ if(approved.alpha){
+  const width=1+bytes.readUIntLE(24,3),height=1+bytes.readUIntLE(27,3);
+  if(!pinned||bytes.toString('ascii',0,4)!=='RIFF'||bytes.readUInt32LE(4)!==bytes.length-8||bytes.toString('ascii',8,16)!=='WEBPVP8X'||width!==approved.width||height!==approved.height)throw Error('Icon asset differs from the inspected original: '+file);
+  return bytes;
+ }
  if(approved.type==='webp'){
   const width=bytes.readUInt16LE(26)&0x3fff,height=bytes.readUInt16LE(28)&0x3fff;
   if(!pinned||bytes.toString('ascii',0,4)!=='RIFF'||bytes.readUInt32LE(4)!==bytes.length-8||bytes.toString('ascii',8,16)!=='WEBPVP8 '||bytes.subarray(23,26).toString('hex')!=='9d012a'||width!==approved.width||height!==approved.height)throw Error('Icon asset differs from the inspected original: '+file);

@@ -27,3 +27,5 @@ fieldset.box{border:1px solid var(--line);border-radius:3px;padding:6px 10px 10p
 @media (max-width:480px){.line{flex-wrap:wrap}}
 #found button>span:not(.ic,.dim){flex:1}#found button>.ic,#found button>svg{flex:none}
 .force td:nth-child(3){white-space:normal;min-width:74px;line-height:1.2}.force td:last-child{min-width:0}.force input[type=text]{width:84px!important}.force th,.force td{padding:2px 6px}
+/* Edition 6.0: Home and the simulators fade into each other. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
