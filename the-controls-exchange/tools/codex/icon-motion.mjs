@@ -160,6 +160,31 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-flame2{transform-origin:8px 12px;animation:i-flame .9s ease-in-out}
  .is-live .i-stamp{transform-origin:11.3px 10px;animation:i-stamp .6s .35s cubic-bezier(.3,0,.2,1) backwards}
  .is-live .i-globe{transform-origin:5.9px 5.9px;animation:i-globe 1.1s ease-in-out}
+ .is-live .i-hat{transform-origin:10px 14px;animation:i-hat .8s .1s ease-in-out}
+ .is-live .i-tagswing{transform-origin:8px 1px;animation:i-tagswing .95s ease-in-out}
+ .is-live :is(.i-calc1,.i-calc2,.i-calc3){animation:i-calc .2s .05s ease-out 1}
+ .is-live .i-calc2{animation-delay:.25s}
+ .is-live .i-calc3{animation-delay:.45s}
+ .is-live .i-coin{transform-origin:11.8px 11.4px;animation:i-coin .7s .35s ease-in-out}
+ .is-live :is(.i-bar1,.i-bar2,.i-bar3){transform-box:fill-box;transform-origin:0 50%;animation:i-bar .3s cubic-bezier(.3,0,.2,1) backwards}
+ .is-live .i-bar2{animation-delay:.25s}
+ .is-live .i-bar3{animation-delay:.5s}
+ .is-live :is(.i-tick1,.i-tick2,.i-tick3){stroke-dasharray:1;animation:i-write2 .25s .05s linear backwards}
+ .is-live .i-tick2{animation-delay:.35s}
+ .is-live .i-tick3{animation-delay:.65s}
+ .is-live .i-wrench{transform-origin:9px 9px;animation:i-wrench .85s cubic-bezier(.3,0,.2,1)}
+ .is-live .i-turnlight{transform-origin:8px 5px;animation:i-turnlight 1s linear}
+ .is-live .i-flash{animation:i-flash 1s steps(1)}
+ .is-live .i-sweep{transform-origin:8px 6.9px;animation:i-sweep 1s cubic-bezier(.4,0,.3,1)}
+ .is-live .i-tassel{transform-origin:8px 5.9px;animation:i-tassel .95s ease-in-out}
+ .is-live :is(.i-bub1,.i-bub2,.i-bub3){animation:i-bub .9s ease-in}
+ .is-live .i-bub2{animation-delay:.15s}
+ .is-live .i-bub3{animation-delay:.3s}
+ .is-live .i-drive{transform-origin:9px 11.8px;animation:i-drive .9s ease-in-out}
+ .is-live .i-toggle{transform-origin:4.7px 10.2px;animation:i-toggle 1s cubic-bezier(.3,0,.2,1)}
+ .is-live .i-glow{transform-origin:11.2px 8.2px;animation:i-glow 1s ease-out}
+ .is-live .i-jawa{transform-origin:11px 5.6px;animation:i-jawa .9s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-jawb{transform-origin:11px 5.6px;animation:i-jawb .9s cubic-bezier(.4,0,.2,1)}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -264,6 +289,21 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-msg3{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0;transform:translate(5.3px,4.6px)}}
 @keyframes i-stamp{0%{opacity:0;transform:translateY(-3px) scale(1.5)}55%{opacity:1;transform:scale(.92)}100%{transform:none}}
 @keyframes i-globe{0%{transform:scaleX(.1)}50%{transform:scaleX(1.9)}100%{transform:none}}
+@keyframes i-hat{0%,100%{transform:none}30%{transform:translateY(-2px) rotate(-9deg)}65%{transform:translateY(-.6px) rotate(4deg)}}
+@keyframes i-tagswing{0%,100%{transform:none}20%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}75%{transform:rotate(-3deg)}}
+@keyframes i-calc{50%{fill:#8fc2f2}}
+@keyframes i-coin{0%,100%{transform:none}50%{transform:scaleX(.12)}}
+@keyframes i-wrench{0%,100%{transform:none}35%{transform:translateY(-1.2px) rotate(-14deg)}65%{transform:translateY(-1px) rotate(10deg)}}
+@keyframes i-turnlight{0%,100%{transform:none}25%,75%{transform:scaleX(.15)}50%{transform:scaleX(1.5)}}
+@keyframes i-flash{0%,50%{opacity:1}25%,75%{opacity:0}}
+@keyframes i-sweep{0%{transform:none}55%{transform:rotate(88deg)}75%{transform:rotate(78deg)}100%{transform:none}}
+@keyframes i-tassel{0%,100%{transform:none}30%{transform:rotate(-7deg)}65%{transform:rotate(5deg)}}
+@keyframes i-bub{0%{transform:none}70%{opacity:1}100%{transform:translateY(-3px);opacity:0}}
+@keyframes i-drive{0%,100%{transform:none}25%,75%{transform:rotate(10deg)}50%{transform:rotate(-10deg)}}
+@keyframes i-toggle{0%{transform:rotate(-28deg)}30%{transform:rotate(-28deg)}50%,100%{transform:none}}
+@keyframes i-glow{0%,45%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
+@keyframes i-jawa{0%,100%{transform:none}30%{transform:rotate(7deg)}65%{transform:rotate(-9deg)}}
+@keyframes i-jawb{0%,100%{transform:none}30%{transform:rotate(-5deg)}65%{transform:rotate(6deg)}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
