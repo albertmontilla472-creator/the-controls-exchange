@@ -265,87 +265,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 320,
     "sha256": "08ac021beda41bca9b1a278a260a6debf7a14d34266a8b01434d5cbd53587709"
   },
-  "icons/air-handler-1000.webp": {
-    "width": 1000,
-    "height": 452,
-    "sha256": "e932e787cf9cf22ae915c3e888d1771559a3045609afd8c5589d852d8eb0735f",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-2000.webp": {
-    "width": 2000,
-    "height": 905,
-    "sha256": "223c78c8d9e9e189fc78824f4599b38ee1f308e44c578c002726c2bdef9d0146",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-belt.webp": {
-    "width": 328,
-    "height": 342,
-    "sha256": "0530c2858bbaf9e4af057fbd83206a927080b992d81189c22c0552e5bacb5558",
-    "type": "webp"
-  },
-  "icons/air-handler-dampers-outside.webp": {
-    "width": 238,
-    "height": 6726,
-    "sha256": "1afcae9382d85882aa7201b1e7e145a47743a8eccbd5e5f068c64901e15cabbe",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-dampers-relief.webp": {
-    "width": 175,
-    "height": 3306,
-    "sha256": "ce6db91cb7a810968a21a1d1109a1f3d4598ac5c961d2f8e0632b98f465ae038",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-dampers-return.webp": {
-    "width": 244,
-    "height": 2793,
-    "sha256": "b3dd5f0e2a89e0217edcbc6b4913a9b2c34d2a9260d2c34e377597ac9355a35b",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-filter.webp": {
-    "width": 200,
-    "height": 443,
-    "sha256": "7abbacdd820b9a6308b2f897943d727e1a7cf447b67931581f0f2f701b8ddc72",
-    "type": "webp"
-  },
-  "icons/air-handler-hub-motor.webp": {
-    "width": 180,
-    "height": 180,
-    "sha256": "d53a873f64ea4e1140272ccf61a663f9dd52f5afad2f0a09c70b616f27c2c15c",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-hub.webp": {
-    "width": 180,
-    "height": 180,
-    "sha256": "fce2bd30d900cb4f3ed9f9b09919bf8fb91f95cf5bb7609d4889f58160973ea0",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/air-handler-wheel.webp": {
-    "width": 209,
-    "height": 2025,
-    "sha256": "a78a68e56a8cdfdb5328c08eee39070e23be06810b9a28b07d242ab2026baef8",
-    "type": "webp"
-  },
-  "icons/scene-air-handler-a.webp": {
-    "width": 640,
-    "height": 400,
-    "sha256": "addd2d4fa2a7ee5f79d1b703104c7d4ad0d9e4bf379bc5fe6eee90af05a4ed21",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/scene-air-handler-b.webp": {
-    "width": 640,
-    "height": 400,
-    "sha256": "1c81550e3a2f8b7ea815437498edba80860c4ed053d479cecce9586b1f0be35c",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/scene-chilled-water-plant-a.webp": {
     "width": 640,
     "height": 400,
@@ -1090,6 +1009,104 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "sha256": "416f5cc7f73ab0ce256d570daae4562fb4afa7a8e744ed2a43a33c454d98a9f2",
     "type": "webp",
     "alpha": false
+  },
+  "icons/air-handler-1000.webp": {
+    "width": 1000,
+    "height": 452,
+    "sha256": "d2fc1ef0dd5977d96521f5d27a3fdb59f1463ecbfb07f5b19a0f6423ba276900",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-2000.webp": {
+    "width": 2000,
+    "height": 905,
+    "sha256": "20cb01a87eedd2447a2ab33472d6ff0121febd7b9eb32141e2385f940712162f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-belt.webp": {
+    "width": 283,
+    "height": 324,
+    "sha256": "42943101b630f1c71eeadbb16c901cdd8ba926eed66d70b3cf733d29583e4893",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/air-handler-dampers-outside.webp": {
+    "width": 228,
+    "height": 6631,
+    "sha256": "4c4c366d7ce36e4da53391ed3e0ae39b3b46f9b28a8639796a8d00f5983960b3",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-dampers-relief.webp": {
+    "width": 187,
+    "height": 3211,
+    "sha256": "52be9ccbc589cc2eadd5045f8eb2556138437791b571a9b83186212cf3f0a5a0",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-dampers-return.webp": {
+    "width": 242,
+    "height": 2774,
+    "sha256": "22bc25428cf996e3e98db7a776d181a8f4f70f7519e7e0486e7dedfdf6207610",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-filter.webp": {
+    "width": 182,
+    "height": 426,
+    "sha256": "5bd7ece3ee8b75cd6fc0d93341b8070e4017c4f841a83698047aad4ffad05b89",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/air-handler-hub-motor.webp": {
+    "width": 200,
+    "height": 200,
+    "sha256": "b98a2dc91e0a955c6c38aa025d0506c83b20be8a344ab41ae89608fe69b16301",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-hub.webp": {
+    "width": 200,
+    "height": 200,
+    "sha256": "c7b2139d2362139374f2afc1aacd2ab1123f2da2cf9255848fca5aa1504dcfe0",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-panels-1000.webp": {
+    "width": 1000,
+    "height": 452,
+    "sha256": "1d1f92fe09b1d99f92f3c437ed58617fcdf62a781172cccc76cadd82a81bd66e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-panels-2000.webp": {
+    "width": 2000,
+    "height": 905,
+    "sha256": "83b8d0dd233dedde00d94f6ddbe0a872fea20199dc3980a406357dfcb51d500e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-wheel.webp": {
+    "width": 143,
+    "height": 1395,
+    "sha256": "36a8a43362322b82fe718a6e5d28b6df67124a6ba46d96d5c9caad0f6e236a4c",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/scene-air-handler-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "c8e28c73b3843c284ae05d0f6695b055b45a8d9cd9de5dcd4b204f9614b2b01c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-air-handler-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "8b6ddce7987d0a801be0ea1ef305a2728979f7aeee003e342b1f63ddc71bf977",
+    "type": "webp",
+    "alpha": true
   },
   "icons/control-panel-parts.webp": {
     "width": 1440,

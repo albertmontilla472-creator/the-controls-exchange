@@ -183,3 +183,5 @@ Edition 6.25 gives the places with nothing to show a small picture of the same k
 Edition 6.26 turns the icons of the Nav tree, the folders and the menus into small 3D objects, about 110 of them, and each one moves: gears turn, a drawer opens, the fox looks around. The marks of the manufacturers stay as they are.
 
 Edition 6.27 brings the circuit board of the menu bar to the other themes, each in its own colors: khaki with copper lanes for Lucid, light gray for Zebra, slate gray with green lanes for Evergreen, indigo with crimson and orange lanes for Indigo. That theme shows only the CX mark now, like the others.
+
+Edition 6.28 rebuilds the air handler in 3D after real units. It opens with its doors and panels on, a button takes them off to look for the fault inside, and two new parts explain the panels and the disconnect switch.
