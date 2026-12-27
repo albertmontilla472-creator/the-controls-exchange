@@ -152,6 +152,14 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-flame{transform-origin:7.6px 12px;animation:i-flame .9s ease-in-out}
  .is-live .i-night{transform-origin:7.3px 7.3px;animation:i-turn 1s cubic-bezier(.45,0,.2,1)}
  .is-live .i-roll{animation:i-roll .8s cubic-bezier(.3,.8,.4,1)}
+ .is-live .i-write2{stroke-dasharray:1;animation:i-write2 .5s .45s cubic-bezier(.4,0,.6,1) backwards}
+ .is-live .i-plugin{animation:i-plugin2 .8s cubic-bezier(.3,0,.2,1)}
+ .is-live .i-msg1{animation:i-msg1 .85s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-msg2{animation:i-msg2 .85s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-msg3{animation:i-msg3 .85s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-flame2{transform-origin:8px 12px;animation:i-flame .9s ease-in-out}
+ .is-live .i-stamp{transform-origin:11.3px 10px;animation:i-stamp .6s .35s cubic-bezier(.3,0,.2,1) backwards}
+ .is-live .i-globe{transform-origin:5.9px 5.9px;animation:i-globe 1.1s ease-in-out}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -249,6 +257,13 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-walk{0%{transform:translate(-2.8px,-3px)}65%{transform:translate(2.8px,3px)}}
 @keyframes i-flame{25%{transform:scale(.86,1.13)}50%{transform:scale(1.06,.9)}75%{transform:scale(.92,1.08)}}
 @keyframes i-roll{0%{transform:translateY(-9.6px)}}
+@keyframes i-write2{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes i-plugin2{0%{transform:none}35%{transform:translateX(-3px)}70%{transform:translateX(.3px)}}
+@keyframes i-msg1{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0;transform:translateY(-6.3px)}}
+@keyframes i-msg2{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0;transform:translate(-5.3px,4.6px)}}
+@keyframes i-msg3{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0;transform:translate(5.3px,4.6px)}}
+@keyframes i-stamp{0%{opacity:0;transform:translateY(-3px) scale(1.5)}55%{opacity:1;transform:scale(.92)}100%{transform:none}}
+@keyframes i-globe{0%{transform:scaleX(.1)}50%{transform:scaleX(1.9)}100%{transform:none}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
