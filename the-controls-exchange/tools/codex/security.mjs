@@ -7,6 +7,11 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Makers' own sites for wall modules and I/O modules (edition 6.5), reviewed December 27, 2026.
+ 'deltacontrols.com',
+ 'www.deltacontrols.de',
+ 'ismacontrolli.com',
+ 'www.automatedlogic.com',
  // Public PPCL introduction of a college instructor (edition 5.78): linked from the Help of the PPCL simulator, reviewed December 26, 2026.
  'www.quia.com',
  // Carrier document library and Automated Logic educator site (edition 5.73): sources of the Snap simulator Help, reviewed December 26, 2026.
@@ -209,8 +214,8 @@ export function validatePublicData(data){
   if(item.track==='niagara'&&(!Array.isArray(item.niagaraVersions)||!item.niagaraVersions.length||new Set(item.niagaraVersions).size!==item.niagaraVersions.length||item.niagaraVersions.some(version=>!generations.has(version))))throw Error('Invalid Niagara generation membership: '+item.id);
   if(item.serviceModules!==undefined&&(!Array.isArray(item.serviceModules)||!item.serviceModules.length||new Set(item.serviceModules).size!==item.serviceModules.length||item.serviceModules.some(id=>!slugId.test(id)||reservedIds.has(id))))throw Error('Invalid station service module membership: '+item.id);
   if(item.protocols!==undefined&&(!Array.isArray(item.protocols)||!item.protocols.length||new Set(item.protocols).size!==item.protocols.length||item.protocols.some(protocol=>!['wireless','bacnet','modbus','lon','n2','opcua'].includes(protocol))))throw Error('Invalid communication protocol membership: '+item.id);
-  // Edition 5.68: a resource that also appears in a Siemens or Schneider module folder.
-  if(item.moduleFolders!==undefined&&(!Array.isArray(item.moduleFolders)||!item.moduleFolders.length||new Set(item.moduleFolders).size!==item.moduleFolders.length||item.moduleFolders.some(id=>!['tool-siemens-i-o-modules-tx-i-o-modules','tool-schneider-wall-modules-se8000-room-controllers'].includes(id))))throw Error('Invalid module folder membership: '+item.id);
+  // Edition 5.68: a resource that also appears in a module folder of its own or another brand (more brands since edition 6.5).
+  if(item.moduleFolders!==undefined&&(!Array.isArray(item.moduleFolders)||!item.moduleFolders.length||new Set(item.moduleFolders).size!==item.moduleFolders.length||item.moduleFolders.some(id=>!['tool-siemens-i-o-modules-tx-i-o-modules','tool-schneider-wall-modules-se8000-room-controllers','tool-trane-i-o-modules-xm-expansion-modules','tool-kmc-wall-modules-ste-9000-netsensor','tool-kmc-i-o-modules-can-5900-expansion-modules','tool-delta-wall-modules-o3-sense-edge-and-hub','tool-delta-wall-modules-ezns-eznt-and-bacstat','tool-delta-i-o-modules-red5-and-entelibus-modules','tool-carrier-i-o-modules-open-i-o-expanders','tool-alc-wall-modules-zs-and-rs-pro-sensors','tool-alc-wall-modules-equipment-touch-and-system-touch'].includes(id))))throw Error('Invalid module folder membership: '+item.id);
   // Edition 5.67: I/O-module membership (Honeywell > I/O modules).
   if(item.ioModules!==undefined&&(!Array.isArray(item.ioModules)||!item.ioModules.length||new Set(item.ioModules).size!==item.ioModules.length||item.ioModules.some(id=>!['honeywell-optimizer-advanced','honeywell-panel-bus','honeywell-ciper30','honeywell-sylk'].includes(id))))throw Error('Invalid I/O module membership: '+item.id);
   // Edition 5.65: wall-module membership (Honeywell > Wall modules).
