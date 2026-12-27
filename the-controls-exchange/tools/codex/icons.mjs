@@ -363,20 +363,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/scene-hot-water-plant-a.webp": {
-    "width": 640,
-    "height": 400,
-    "sha256": "66ed4326a549848f0e29dc7fa16446012bd66eb5aed79c87b50479e8c0a73397",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/scene-hot-water-plant-b.webp": {
-    "width": 640,
-    "height": 400,
-    "sha256": "b86362319d0520290d6813f797e58d029cc52f0dea0a7f4daf7d81af9fb0d051",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/vav-box-1000.webp": {
     "width": 1000,
     "height": 570,
@@ -652,27 +638,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 168,
     "sha256": "7f62b94b4143628b8f376d52a688656630a5f279b6c4513625b2da97f7ee78b8",
     "type": "webp"
-  },
-  "icons/hot-plant-1000.webp": {
-    "width": 1000,
-    "height": 565,
-    "sha256": "932bf69c2ff6be41dbcb100e03b5f46c424e329dcb282b781a6aeb71f913995e",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/hot-plant-2000.webp": {
-    "width": 2000,
-    "height": 1130,
-    "sha256": "1a67f4bbe212401a877209f1f7a0087cc69b1636e672b9287d57cfcf24ad4b6e",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/hot-plant-snow.webp": {
-    "width": 1146,
-    "height": 324,
-    "sha256": "0d183cdbad45a0a69d0d2120ff632a65cfa3ccd0e240d5fd8414a5be531006ae",
-    "type": "webp",
-    "alpha": true
   },
   "icons/control-panel-720.webp": {
     "width": 720,
@@ -1105,6 +1070,55 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 640,
     "height": 400,
     "sha256": "8b6ddce7987d0a801be0ea1ef305a2728979f7aeee003e342b1f63ddc71bf977",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/hot-plant-1000.webp": {
+    "width": 1000,
+    "height": 575,
+    "sha256": "b8bf1dffe8258f306b455dc1b78ef101254b82089ec63a215a7d898db48ed782",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/hot-plant-2000.webp": {
+    "width": 2000,
+    "height": 1150,
+    "sha256": "f28aeac9e80306d4bb46329e376f63f177eb773b1e27e515b1d10bf22d794759",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/hot-plant-covers-1000.webp": {
+    "width": 1000,
+    "height": 575,
+    "sha256": "1df3c85e158c55237a8161481ae8157f79ee182a5bab23caf53e949b3b938e14",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/hot-plant-covers-2000.webp": {
+    "width": 2000,
+    "height": 1150,
+    "sha256": "d5d25348bf7e2001025e6daaccfd460f15c1c294248a2afe18f9fc2af62b4eca",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/hot-plant-snow.webp": {
+    "width": 985,
+    "height": 286,
+    "sha256": "594f5ace044a4eb93c9660412bcbb8a2427ab73586edffdc67caddac5f85fed5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-hot-water-plant-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "9a7d1ed4a25d9ece3781a96c93769f15c7e9936be3bbc8d4329dafa67bd511b2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-hot-water-plant-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "284140f7af6632223b5c65cbbc36db8d62545edfc9ba5b38599889c34dba663a",
     "type": "webp",
     "alpha": true
   },

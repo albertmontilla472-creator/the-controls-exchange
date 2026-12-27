@@ -447,19 +447,29 @@
    "height": 3072
   },
   "icons/hot-plant-1000.webp": {
-   "sha256": "932bf69c2ff6be41dbcb100e03b5f46c424e329dcb282b781a6aeb71f913995e",
+   "sha256": "b8bf1dffe8258f306b455dc1b78ef101254b82089ec63a215a7d898db48ed782",
    "width": 1000,
-   "height": 565
+   "height": 575
   },
   "icons/hot-plant-2000.webp": {
-   "sha256": "1a67f4bbe212401a877209f1f7a0087cc69b1636e672b9287d57cfcf24ad4b6e",
+   "sha256": "f28aeac9e80306d4bb46329e376f63f177eb773b1e27e515b1d10bf22d794759",
    "width": 2000,
-   "height": 1130
+   "height": 1150
+  },
+  "icons/hot-plant-covers-1000.webp": {
+   "sha256": "1df3c85e158c55237a8161481ae8157f79ee182a5bab23caf53e949b3b938e14",
+   "width": 1000,
+   "height": 575
+  },
+  "icons/hot-plant-covers-2000.webp": {
+   "sha256": "d5d25348bf7e2001025e6daaccfd460f15c1c294248a2afe18f9fc2af62b4eca",
+   "width": 2000,
+   "height": 1150
   },
   "icons/hot-plant-snow.webp": {
-   "sha256": "0d183cdbad45a0a69d0d2120ff632a65cfa3ccd0e240d5fd8414a5be531006ae",
-   "width": 1146,
-   "height": 324
+   "sha256": "594f5ace044a4eb93c9660412bcbb8a2427ab73586edffdc67caddac5f85fed5",
+   "width": 985,
+   "height": 286
   },
   "icons/io-board-1000.webp": {
    "sha256": "bdc11f95c033a4e428372b40cfcb2595bf528b1404ec801052e53d2c36ced08d",
@@ -787,12 +797,12 @@
    "height": 400
   },
   "icons/scene-hot-water-plant-a.webp": {
-   "sha256": "66ed4326a549848f0e29dc7fa16446012bd66eb5aed79c87b50479e8c0a73397",
+   "sha256": "9a7d1ed4a25d9ece3781a96c93769f15c7e9936be3bbc8d4329dafa67bd511b2",
    "width": 640,
    "height": 400
   },
   "icons/scene-hot-water-plant-b.webp": {
-   "sha256": "b86362319d0520290d6813f797e58d029cc52f0dea0a7f4daf7d81af9fb0d051",
+   "sha256": "284140f7af6632223b5c65cbbc36db8d62545edfc9ba5b38599889c34dba663a",
    "width": 640,
    "height": 400
   },
