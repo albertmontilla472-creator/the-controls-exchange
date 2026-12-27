@@ -264,6 +264,73 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 320,
     "sha256": "08ac021beda41bca9b1a278a260a6debf7a14d34266a8b01434d5cbd53587709"
   },
+  "icons/air-handler-1000.webp": {
+    "width": 1000,
+    "height": 452,
+    "sha256": "e932e787cf9cf22ae915c3e888d1771559a3045609afd8c5589d852d8eb0735f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-2000.webp": {
+    "width": 2000,
+    "height": 905,
+    "sha256": "223c78c8d9e9e189fc78824f4599b38ee1f308e44c578c002726c2bdef9d0146",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-belt.webp": {
+    "width": 328,
+    "height": 342,
+    "sha256": "0530c2858bbaf9e4af057fbd83206a927080b992d81189c22c0552e5bacb5558",
+    "type": "webp"
+  },
+  "icons/air-handler-dampers-outside.webp": {
+    "width": 238,
+    "height": 6726,
+    "sha256": "1afcae9382d85882aa7201b1e7e145a47743a8eccbd5e5f068c64901e15cabbe",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-dampers-relief.webp": {
+    "width": 175,
+    "height": 3306,
+    "sha256": "ce6db91cb7a810968a21a1d1109a1f3d4598ac5c961d2f8e0632b98f465ae038",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-dampers-return.webp": {
+    "width": 244,
+    "height": 2793,
+    "sha256": "b3dd5f0e2a89e0217edcbc6b4913a9b2c34d2a9260d2c34e377597ac9355a35b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-filter.webp": {
+    "width": 200,
+    "height": 443,
+    "sha256": "7abbacdd820b9a6308b2f897943d727e1a7cf447b67931581f0f2f701b8ddc72",
+    "type": "webp"
+  },
+  "icons/air-handler-hub-motor.webp": {
+    "width": 180,
+    "height": 180,
+    "sha256": "d53a873f64ea4e1140272ccf61a663f9dd52f5afad2f0a09c70b616f27c2c15c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-hub.webp": {
+    "width": 180,
+    "height": 180,
+    "sha256": "fce2bd30d900cb4f3ed9f9b09919bf8fb91f95cf5bb7609d4889f58160973ea0",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/air-handler-wheel.webp": {
+    "width": 209,
+    "height": 2025,
+    "sha256": "a78a68e56a8cdfdb5328c08eee39070e23be06810b9a28b07d242ab2026baef8",
+    "type": "webp"
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,

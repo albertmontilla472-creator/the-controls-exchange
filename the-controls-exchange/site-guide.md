@@ -450,6 +450,17 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
+## 7f. Air handler in 3D (edition 6.13)
+
+- **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`PLACES`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
+- **Direct links:** `#air-handler` and `#control-panel` (`SCENES`, `openScene`). Both scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
+- **Drawing:** one canvas above the picture. `SCENE.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
+- **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
+- **Rules:** no manufacturer names. It has a pause button, stops when it is out of sight, and with less motion it waits and jumps to the final state after each change. Every part has a tip and at least two lessons (`TEACH`).
+- **Small motions of the same edition:** folder rows show how many lessons you studied (only after the first one), sorting and filtering by mouse moves the rows to their new place, Back comes from the left and Forward from the right, the slash key goes to the search.
+- **Test:** `node the-controls-exchange/tools/test-air-handler.js` (about 40 seconds).
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
