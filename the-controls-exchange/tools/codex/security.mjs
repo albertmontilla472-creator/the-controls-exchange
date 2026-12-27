@@ -7,6 +7,20 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // HVAC control sequences (edition 6.10): national laboratories, universities, public offices and trade magazines, reviewed December 27, 2026.
+ 'cfm.va.gov',
+ 'education.wbdg.org',
+ 'facilities.duke.edu',
+ 'nvlpubs.nist.gov',
+ 'online2.ogs.ny.gov',
+ 'www.achrnews.com',
+ 'www.architects.uga.edu',
+ 'www.csemag.com',
+ 'www.kutztown.edu',
+ 'www.pnnl.gov',
+ 'www.smu.edu',
+ 'www.uvm.edu',
+ 'www.wbdg.org',
  // Panel and field wiring lessons (edition 6.6): college labs, a podcast transcript and makers' guides, reviewed December 27, 2026.
  'www.waketech.edu',
  'podcast.smartbuildingsacademy.com',
@@ -221,7 +235,7 @@ export function validatePublicData(data){
   if(item.serviceModules!==undefined&&(!Array.isArray(item.serviceModules)||!item.serviceModules.length||new Set(item.serviceModules).size!==item.serviceModules.length||item.serviceModules.some(id=>!slugId.test(id)||reservedIds.has(id))))throw Error('Invalid station service module membership: '+item.id);
   if(item.protocols!==undefined&&(!Array.isArray(item.protocols)||!item.protocols.length||new Set(item.protocols).size!==item.protocols.length||item.protocols.some(protocol=>!['wireless','bacnet','modbus','lon','n2','opcua'].includes(protocol))))throw Error('Invalid communication protocol membership: '+item.id);
   // Edition 5.68: a resource that also appears in a module folder of its own or another brand (more brands since edition 6.5).
-  if(item.moduleFolders!==undefined&&(!Array.isArray(item.moduleFolders)||!item.moduleFolders.length||new Set(item.moduleFolders).size!==item.moduleFolders.length||item.moduleFolders.some(id=>!['tool-siemens-i-o-modules-tx-i-o-modules','tool-schneider-wall-modules-se8000-room-controllers','tool-trane-i-o-modules-xm-expansion-modules','tool-kmc-wall-modules-ste-9000-netsensor','tool-kmc-i-o-modules-can-5900-expansion-modules','tool-delta-wall-modules-o3-sense-edge-and-hub','tool-delta-wall-modules-ezns-eznt-and-bacstat','tool-delta-i-o-modules-red5-and-entelibus-modules','tool-carrier-i-o-modules-open-i-o-expanders','tool-alc-wall-modules-zs-and-rs-pro-sensors','tool-alc-wall-modules-equipment-touch-and-system-touch','general-bas-wiring-control-drawings','general-bas-wiring-24-vac-power','general-bas-wiring-relays','general-bas-wiring-sensors-and-inputs','general-bas-wiring-outputs-and-actuators','general-bas-wiring-rs-485-and-ms-tp-wiring','general-bas-wiring-test-instruments'].includes(id))))throw Error('Invalid module folder membership: '+item.id);
+  if(item.moduleFolders!==undefined&&(!Array.isArray(item.moduleFolders)||!item.moduleFolders.length||new Set(item.moduleFolders).size!==item.moduleFolders.length||item.moduleFolders.some(id=>!['tool-siemens-i-o-modules-tx-i-o-modules','tool-schneider-wall-modules-se8000-room-controllers','tool-trane-i-o-modules-xm-expansion-modules','tool-kmc-wall-modules-ste-9000-netsensor','tool-kmc-i-o-modules-can-5900-expansion-modules','tool-delta-wall-modules-o3-sense-edge-and-hub','tool-delta-wall-modules-ezns-eznt-and-bacstat','tool-delta-i-o-modules-red5-and-entelibus-modules','tool-carrier-i-o-modules-open-i-o-expanders','tool-alc-wall-modules-zs-and-rs-pro-sensors','tool-alc-wall-modules-equipment-touch-and-system-touch','general-bas-sequences-zones-and-vav-boxes','general-bas-sequences-air-handlers','general-bas-sequences-economizers-and-outdoor-air','general-bas-sequences-resets-and-control-loops','general-bas-sequences-chilled-water-plants','general-bas-sequences-hot-water-plants','general-bas-sequences-schedules-and-energy-saving','general-bas-sequences-complete-sequences-to-read','general-bas-sequences-trends-and-testing','general-bas-wiring-control-drawings','general-bas-wiring-24-vac-power','general-bas-wiring-relays','general-bas-wiring-sensors-and-inputs','general-bas-wiring-outputs-and-actuators','general-bas-wiring-rs-485-and-ms-tp-wiring','general-bas-wiring-test-instruments'].includes(id))))throw Error('Invalid module folder membership: '+item.id);
   // Edition 5.67: I/O-module membership (Honeywell > I/O modules).
   if(item.ioModules!==undefined&&(!Array.isArray(item.ioModules)||!item.ioModules.length||new Set(item.ioModules).size!==item.ioModules.length||item.ioModules.some(id=>!['honeywell-optimizer-advanced','honeywell-panel-bus','honeywell-ciper30','honeywell-sylk'].includes(id))))throw Error('Invalid I/O module membership: '+item.id);
   // Edition 5.65: wall-module membership (Honeywell > Wall modules).

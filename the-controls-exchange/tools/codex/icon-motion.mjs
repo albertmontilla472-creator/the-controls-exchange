@@ -144,6 +144,14 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-odd{transform-origin:8.6px 11.1px;animation:i-odd 1s cubic-bezier(.3,1.2,.6,1)}
  .is-live .i-badge{animation:i-badge 1s cubic-bezier(.4,0,.2,1)}
  .is-live .i-crane{animation:i-crane .8s cubic-bezier(.4,0,.3,1) backwards}
+ .is-live .i-vane{transform-origin:6.95px 8px;animation:i-vane 1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-coilon{animation:i-coilon 1s ease-in-out}
+ .is-live .i-gust{animation:i-gust .8s ease-in-out}
+ .is-live .i-slat{transform-box:fill-box;transform-origin:center;animation:i-slat 1.1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-walk{animation:i-walk 1.1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-flame{transform-origin:7.6px 12px;animation:i-flame .9s ease-in-out}
+ .is-live .i-night{transform-origin:7.3px 7.3px;animation:i-turn 1s cubic-bezier(.45,0,.2,1)}
+ .is-live .i-roll{animation:i-roll .8s cubic-bezier(.3,.8,.4,1)}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -234,6 +242,13 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-odd{0%,55%{transform:scaleY(.45)}}
 @keyframes i-badge{0%,100%{transform:none}35%,65%{transform:translateX(1.7px)}}
 @keyframes i-crane{from{transform:translateY(-3.4px)}}
+@keyframes i-vane{0%{transform:rotate(30deg)}55%,70%{transform:rotate(-58deg)}100%{transform:none}}
+@keyframes i-coilon{0%,30%{opacity:.35}65%,100%{opacity:1}}
+@keyframes i-gust{0%{opacity:0;transform:translateX(-1.6px)}60%{opacity:1;transform:translateX(.5px)}}
+@keyframes i-slat{0%{transform:scaleY(1.9)}55%,75%{transform:scaleY(.45)}100%{transform:none}}
+@keyframes i-walk{0%{transform:translate(-2.8px,-3px)}65%{transform:translate(2.8px,3px)}}
+@keyframes i-flame{25%{transform:scale(.86,1.13)}50%{transform:scale(1.06,.9)}75%{transform:scale(.92,1.08)}}
+@keyframes i-roll{0%{transform:translateY(-9.6px)}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
