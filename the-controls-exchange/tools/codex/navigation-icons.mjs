@@ -27,12 +27,13 @@ export function resolveFolderIcon(node={}){
   'Events / troubleshooting':'services','Troubleshooting':'config','Hardware / lineup':'lineup','Lineup':'lineup',
   'Documentation':'document','Software / licensing':'software','Licensing / compatibility':'security',
   'Migration':'route','Migration / compatibility':'route','Niagara 5':'niagara-n5','Release notes':'release','Wall modules':'wall-module','Backup / restore':'backup','Software modules':'software',
-  'Control drawings':'wire-drawing','24 VAC power':'wire-power','Relays':'wire-relay','Sensors and inputs':'wire-sensor','Outputs and actuators':'wire-actuator','Grounding and shielding':'wire-ground','RS-485 and MS/TP wiring':'wire-bus','Test instruments':'wire-meter'
+  'Control drawings':'wire-drawing','24 VAC power':'wire-power','Relays':'wire-relay','Sensors and inputs':'wire-sensor','Outputs and actuators':'wire-actuator','Grounding and shielding':'wire-ground','RS-485 and MS/TP wiring':'wire-bus','Test instruments':'wire-meter',
+  'Setup and cloud portal':'cloud-portal','Niagara Data Service':'cloud-data','Niagara Recover':'cloud-recover','Niagara Remote':'cloud-remote','Analytics':'analytics','Access control':'badge','Containers and licensing':'container'
  };
  if(topics[topic])return topics[topic];
  const tools={
   'BAS fundamentals':'bas','Niagara station':'station','Niagara platform':'platform','Niagara PX':'graphics',
-  'Niagara Workbench':'niagara','Niagara development':'niagara','Niagara release information':'release','Niagara integration':'drivers',
+  'Niagara Workbench':'niagara','Niagara Cloud Suite':'cloud-suite','Niagara development':'niagara','Niagara release information':'release','Niagara integration':'drivers',
   'Honeywell suite':'honeywell','IRM':'irm','Optimizer Advanced':'optimizer','Optimizer Essential':'optimizer',
   'Honeywell BMS Startup':'honeywell','Classic Spyder':'spyder','CIPer Model 30':'ciper-30','CIPer Model 50':'ciper-50','WEB-HMI':'honeywell',
   'APLT':'cct','FX system':'fx','FX Workbench':'fx','CCT':'cct','MAP Gateway':'cct','FX controller firmware':'fx',
