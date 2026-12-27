@@ -476,6 +476,76 @@
    "width": 128,
    "height": 128
   },
+  "icons/scene-air-handler-a.webp": {
+   "sha256": "addd2d4fa2a7ee5f79d1b703104c7d4ad0d9e4bf379bc5fe6eee90af05a4ed21",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-air-handler-b.webp": {
+   "sha256": "1c81550e3a2f8b7ea815437498edba80860c4ed053d479cecce9586b1f0be35c",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-chilled-water-plant-a.webp": {
+   "sha256": "16dc206482243946bda470fbc28348264aa9ffecf37997ae607a938ff7b76ce6",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-chilled-water-plant-b.webp": {
+   "sha256": "0d27863c4874ab41c37fb490039809c3972faa164b34d8b114b2fabe698a29d9",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-control-loop-a.webp": {
+   "sha256": "46d5369759c6ff3c80e6b43d4ba3414c2fd24991b1659827b49c41c927095046",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-control-loop-b.webp": {
+   "sha256": "b08ac4be4777911b7df487a8fc10fd037160f9d4fc4208935fa246708de64077",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-control-panel-a.webp": {
+   "sha256": "6024e011237b2d23bd031203ac75d34a633890da80b96df32b56d131b6818062",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-control-panel-b.webp": {
+   "sha256": "b4ae4a75a7ba90d87fd4020b834582d0ac1f6caf78829804a2d2c0616c19a4ec",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-inputs-and-outputs-a.webp": {
+   "sha256": "ba9a7c2a20bdc1cfab4f288f58131c2edc4bfd4f4221696479138041ee6c4c03",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-inputs-and-outputs-b.webp": {
+   "sha256": "879f14f7df99a257e641599ea56dc8c6906000201fa878be35963a532bedc902",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-mstp-bus-a.webp": {
+   "sha256": "a08519e585f1dd4dad0ad927f83e0f5feeff85fad39a1062c8ddda6dc500441e",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-mstp-bus-b.webp": {
+   "sha256": "303eae1dff3ed09154311dc88bd44f55b84963337abbb7ce3a7ad2eef0f8caee",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-vav-box-a.webp": {
+   "sha256": "7cd99e3640cdf1fab83513f997c167130df8c656936440b2884dcea0bf3713da",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-vav-box-b.webp": {
+   "sha256": "c59fb2f917a22a56083b5d15e2bdc23cf3eedcf2996d35524674fd7f02528581",
+   "width": 640,
+   "height": 400
+  },
   "icons/vav-box-1000.webp": {
    "sha256": "1deea27c08ac7f9ad86e1e59ccbb20a2f966e9f99acaef1c04486b750a48329f",
    "width": 1000,

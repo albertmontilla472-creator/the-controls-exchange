@@ -124,6 +124,7 @@ export const ICON_ART=Object.freeze({
   "lab-switch": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"0.8\" y=\"3.2\" width=\"14.4\" height=\"11.4\" rx=\"0.9\" fill=\"url(#cxl-steel)\" stroke=\"#4c545b\" stroke-width=\"0.8\"/><path d=\"M1.700 4h12.500\" stroke=\"#fff\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"4.7\" cy=\"10.2\" r=\"2.4\" fill=\"url(#cxl-dark)\" stroke=\"#22272b\" stroke-width=\"0.5\"/><circle cx=\"4.7\" cy=\"10.2\" r=\"1.3\" fill=\"url(#cxl-steelh)\" stroke=\"#4c545b\" stroke-width=\"0.4\"/><g class=\"i-toggle\"><path d=\"M4.700 10.2V5.300\" stroke=\"#565e66\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.700 10V5.300\" stroke=\"#eef0f2\" stroke-width=\"1.05\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M7.400 10.2h1.200\" stroke=\"#69717a\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"i-only\"><circle class=\"i-glow\" cx=\"11.2\" cy=\"8.2\" r=\"4.3\" fill=\"#ffe36b\" fill-opacity=\".55\"/></g><rect x=\"9.4\" y=\"10.1\" width=\"3.6\" height=\"1.7\" rx=\"0.3\" fill=\"url(#cxl-steelh)\" stroke=\"#4c545b\" stroke-width=\"0.5\"/><path d=\"M8.900 10.2V7.900a2.300 2.3 0 0 1 4.6 0v2.300z\" fill=\"url(#cxl-bgreen)\" stroke=\"#1c5a1d\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M10.100 8.2c0-.7.4-1.100.9-1.200\" stroke=\"#fff\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 13.2h2.500M3.500 13.5h2.400\" stroke=\"#565e66\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
   "lab-crimp": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M.8 4.5h3.700\" stroke=\"#174886\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M.8 4.5h3.700\" stroke=\"#7fc0f2\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"4.2\" y=\"2.9\" width=\"3.6\" height=\"3.2\" rx=\"0.4\" fill=\"#eaf4fb\" stroke=\"#565e66\" stroke-width=\"0.6\"/><path d=\"M6.200 3.7h1.300M6.200 4.5h1.300M6.200 5.3h1.300\" stroke=\"#c98a14\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"i-jawb\"><path d=\"M7.400 7.5 5.2 6.7V5.600l5.300.3 1 1.7-1.700 1.6z\" fill=\"url(#cxl-steelh)\" stroke=\"#4c545b\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M10 8.6 12.5 14.6\" stroke=\"#7c1d12\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10.200 9.1 12.5 14.6\" stroke=\"#e8412e\" stroke-width=\"1.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"i-jawa\"><path d=\"M7.200 1.3 5.2 2.2v1.100l5.200.8 3-.2.3-1.700z\" fill=\"url(#cxl-steelh)\" stroke=\"#4c545b\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M11.600 4.9 6.7 13.9\" stroke=\"#7c1d12\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.400 5.4 6.7 13.9\" stroke=\"#e8412e\" stroke-width=\"1.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><circle cx=\"11\" cy=\"5.6\" r=\"1.6\" fill=\"url(#cxl-steel)\" stroke=\"#4c545b\" stroke-width=\"0.6\"/><circle cx=\"11\" cy=\"5.6\" r=\"0.6\" fill=\"url(#cxl-char)\"/></svg>",
   "lab-gate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M.9 5.5h4M.9 10.5h4M11.300 8h3\" stroke=\"#434b52\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M.9 5.5h4M.9 10.5h4M11.300 8h3\" stroke=\"#aeb7bf\" stroke-width=\"0.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"i-only\"><path d=\"M.9 5.5h4M.9 10.5h4\" stroke=\"#4fd64a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-line1\"/><path d=\"M11.300 8h3\" stroke=\"#4fd64a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-pop3\"/></g><path d=\"M4.200 2.5h3.700a5.500 5.5 0 0 1 0 11H4.200z\" fill=\"url(#cxl-blue)\" stroke=\"#143a73\" stroke-width=\"0.85\" stroke-linejoin=\"round\"/><path d=\"M5.300 3.6h2.600a4.400 4.4 0 0 1 3.3 1.5\" stroke=\"#e2f2ff\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.700 9.9 6.3 7.6a.85.85 0 1 1 1.25-.2L6 8.9a.95.95 0 0 0 1.3 1.3l1.400-1.700\" stroke=\"#fff\" stroke-width=\"0.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"i-led1\" cx=\"1.3\" cy=\"5.5\" r=\".95\" fill=\"#6bf05f\" stroke=\"#1f5a1e\" stroke-width=\".4\"/><circle class=\"i-led2\" cx=\"1.3\" cy=\"10.5\" r=\".95\" fill=\"#6bf05f\" stroke=\"#1f5a1e\" stroke-width=\".4\"/><circle class=\"i-pop3\" cx=\"14.3\" cy=\"8\" r=\"1.2\" fill=\"url(#cxl-goldh)\" stroke=\"#7a4b05\" stroke-width=\".5\"/></svg>",
+  "scene3d": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><ellipse cx=\"8\" cy=\"12.6\" rx=\"6.9\" ry=\"2.6\" fill=\"url(#cxl-steel)\" stroke=\"#4c545b\" stroke-width=\"0.75\"/><path d=\"M2.200 12.200c.9-1.300 3-1.900 5.800-1.900\" stroke=\"#fff\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"8\" cy=\"12.3\" rx=\"4.6\" ry=\"1.5\" fill=\"#2b3238\" fill-opacity=\".32\"/><g class=\"i-cube\"><path d=\"M8 .8 13 3.300 8 5.900 3 3.300z\" fill=\"url(#cxl-gold)\" stroke=\"#7a4b05\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M3 3.300 8 5.900v6.300L3 9.500z\" fill=\"url(#cxl-blue)\" stroke=\"#143a73\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M13 3.300 8 5.900v6.300l5-2.700z\" fill=\"url(#cxl-red)\" stroke=\"#86190e\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M8 1.700 11.200 3.300\" stroke=\"#fff9dc\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3.750 4.550v4.500\" stroke=\"#d9ecff\" stroke-width=\"0.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.700 6.350v4.700\" stroke=\"#ffd2ca\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M1.300 13.300c1.200 1.700 4 2.200 6.900 2.200 2.400 0 4.500-.4 5.900-1.300\" stroke=\"#2f8f2c\" stroke-width=\"0.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-write2\" pathLength=\"1\"/><path d=\"M15.300 12.500l-.25 2.350-2.050-1.150z\" fill=\"#2f8f2c\"/></svg>",
   "irm": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4.7 .7v2M4.7 13.3v2M.7 4.7h2M13.3 4.7h2\" stroke=\"#4d555c\" stroke-width=\"1.5\"/><path d=\"M4.7 .9v1.5M4.7 13.5v1.5M.9 4.7h1.5M13.5 4.7h1.5\" stroke=\"#dfe4e8\" stroke-width=\".6\"/><path d=\"M8 .7v2M8 13.3v2M.7 8h2M13.3 8h2\" stroke=\"#4d555c\" stroke-width=\"1.5\"/><path d=\"M8 .9v1.5M8 13.5v1.5M.9 8h1.5M13.5 8h1.5\" stroke=\"#dfe4e8\" stroke-width=\".6\"/><path d=\"M11.3 .7v2M11.3 13.3v2M.7 11.3h2M13.3 11.3h2\" stroke=\"#4d555c\" stroke-width=\"1.5\"/><path d=\"M11.3 .9v1.5M11.3 13.5v1.5M.9 11.3h1.5M13.5 11.3h1.5\" stroke=\"#dfe4e8\" stroke-width=\".6\"/><rect x=\"2.6\" y=\"2.6\" width=\"10.8\" height=\"10.8\" rx=\"1\" fill=\"url(#cxl-case)\" stroke=\"#434b52\" stroke-width=\".8\"/><path d=\"M3.5 3.4h9\" stroke=\"#fff\" stroke-width=\".5\" stroke-linecap=\"round\" stroke-opacity=\"0.85\"/><rect x=\"4.7\" y=\"4.7\" width=\"6.6\" height=\"6.6\" rx=\".5\" fill=\"url(#cxl-purple)\" stroke=\"#4c2a88\" stroke-width=\".6\"/><path d=\"M5.4 5.5h5.2v1.7q-2.6.9-5.2.2z\" fill=\"#fff\" fill-opacity=\".35\"/><path d=\"M6 9.7h1.4l.6-1.5.8 2.4.5-.9H10\" stroke=\"#fff\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-pulse\"/><circle cx=\"4\" cy=\"12\" r=\".45\" fill=\"#d52e24\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#e20100\"/></svg>",
   "spyder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M5.6 6 3.3 4.9 1.5 1.6M5.3 9.6 3 10.3 1.3 14\" stroke=\"#6d4a3b\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-legs1\"/><path d=\"M5.3 7.7 2.7 7.2.9 5M5.6 11 4.1 12.5 3.5 15.2\" stroke=\"#6d4a3b\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-legs2\"/><path d=\"M10.4 6l2.3-1.1 1.8-3.3M10.7 9.6l2.3.7 1.7 3.7\" stroke=\"#6d4a3b\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-legs2\"/><path d=\"M10.7 7.7l2.6-.5 1.8-2.2M10.4 11l1.5 1.5.6 2.7\" stroke=\"#6d4a3b\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"i-legs1\"/><ellipse cx=\"8\" cy=\"10\" rx=\"3.7\" ry=\"4.7\" fill=\"url(#cxl-bred)\" stroke=\"#571409\" stroke-width=\".75\"/><circle cx=\"8\" cy=\"4.7\" r=\"2.35\" fill=\"url(#cxl-bred)\" stroke=\"#571409\" stroke-width=\".75\"/><path d=\"M8 7.3l1.2 1.7L8 10.7 6.8 9zM8 11.1l.9 1.1-.9 1.2-.9-1.2z\" fill=\"#ffd9a0\" stroke=\"#8a3c14\" stroke-width=\".35\"/><circle cx=\"7.1\" cy=\"4\" r=\".5\" fill=\"#fff\"/><circle cx=\"8.9\" cy=\"4\" r=\".5\" fill=\"#fff\"/><circle cx=\"7.2\" cy=\"3.9\" r=\".25\" fill=\"#1f1002\"/><circle cx=\"9\" cy=\"3.9\" r=\".25\" fill=\"#1f1002\"/><path d=\"M7.2 2.5 6.5 1.3M8.8 2.5l.7-1.2\" stroke=\"#6d4a3b\" stroke-width=\".8\" stroke-linecap=\"round\"/></svg>",
   "niagara": "<span class=\"niagara-crop ng-core\"><img src=\"icons/niagara-generations.webp\" alt=\"\" width=\"763\" height=\"576\" decoding=\"async\"></span>",
@@ -330,6 +331,104 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 2025,
     "sha256": "a78a68e56a8cdfdb5328c08eee39070e23be06810b9a28b07d242ab2026baef8",
     "type": "webp"
+  },
+  "icons/scene-air-handler-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "addd2d4fa2a7ee5f79d1b703104c7d4ad0d9e4bf379bc5fe6eee90af05a4ed21",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-air-handler-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "1c81550e3a2f8b7ea815437498edba80860c4ed053d479cecce9586b1f0be35c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-chilled-water-plant-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "16dc206482243946bda470fbc28348264aa9ffecf37997ae607a938ff7b76ce6",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-chilled-water-plant-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "0d27863c4874ab41c37fb490039809c3972faa164b34d8b114b2fabe698a29d9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-control-loop-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "46d5369759c6ff3c80e6b43d4ba3414c2fd24991b1659827b49c41c927095046",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-control-loop-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "b08ac4be4777911b7df487a8fc10fd037160f9d4fc4208935fa246708de64077",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-control-panel-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "6024e011237b2d23bd031203ac75d34a633890da80b96df32b56d131b6818062",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-control-panel-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "b4ae4a75a7ba90d87fd4020b834582d0ac1f6caf78829804a2d2c0616c19a4ec",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-inputs-and-outputs-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "ba9a7c2a20bdc1cfab4f288f58131c2edc4bfd4f4221696479138041ee6c4c03",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-inputs-and-outputs-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "879f14f7df99a257e641599ea56dc8c6906000201fa878be35963a532bedc902",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-mstp-bus-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "a08519e585f1dd4dad0ad927f83e0f5feeff85fad39a1062c8ddda6dc500441e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-mstp-bus-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "303eae1dff3ed09154311dc88bd44f55b84963337abbb7ce3a7ad2eef0f8caee",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-vav-box-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "7cd99e3640cdf1fab83513f997c167130df8c656936440b2884dcea0bf3713da",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-vav-box-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "c59fb2f917a22a56083b5d15e2bdc23cf3eedcf2996d35524674fd7f02528581",
+    "type": "webp",
+    "alpha": true
   },
   "icons/vav-box-1000.webp": {
     "width": 1000,
