@@ -201,7 +201,49 @@ def files(t):
     for i,(x,h,r) in enumerate(((-3,12,-2.2),(3,19,1.6),(-1,8,0))):
         e=bpy.data.objects.new('pg',None); link(e); e.location=v(x,2+h*u*(1-.12*i),-.8+i*1.2); e.rotation_euler=(0,math.radians(r*u),0); Q=Part('pg'); Q.box(-29,0,0,29,46,.35,pm,.05); Q.done(0,0,0,e); decal('sheet%d'%i,-29,0,.45,58,e)
     f=bpy.data.objects.new('fr',None); link(f); f.location=v(0,0,3); f.rotation_euler=(math.radians(8+18*u),0,0); F=Part('fr'); F.box(-39,0,0,39,45,1.4,y,.7,3); F.done(0,0,0,f); decal('fmark',-9,13,1.5,18,f); return (0,34,0),108
-OBJ=dict(files=files,config=config,services=services,drivers=drivers,programming=programming,building=building,simulators=simulators,protocols=protocols,wiring=wiring,networks=networks,projects=projects,labs=labs,standard=standard,host=host,platform=platform)
+def lost(t):
+    # the trunk goes on, one controller is gone: its plug hangs free and swings
+    r=M('bus','#cf2f26',.42); w=M('case','#dfe3e4',.42); dk=M('casd','#3b444b',.5); g=M('grn','#2e8a50',.5); tube([(-66,46,0),(66,46,0)],r,2.4)
+    k=int(round(t*(N-1))); blink=k in (3,4,8,9,13,14)
+    for x in (-44,44):
+        D=Part('dev'); D.box(x-15,2,-8,x+15,24,8,w,1.6,3); D.box(x-12,22.4,-5,x+12,25.6,9,g,.4)
+        for i in range(5): D.cyl(x-9+i*4.5,24,8.9,9.3,.9,steel_(),seg=12)
+        D.cyl(x+9,9,7.9,9.2,1.9,M('ledon','#39d26a',.4,emit=6) if x<0 or not blink else M('ledoff','#8fa396',.5),seg=22); D.box(x-10,5,7.9,x+4,14,8.2,M('labw','#f8f8f5',.6),.2); D.box(x-8,8.6,8.2,x+2,9.6,8.3,dk,0); D.done(); tube([(x,25,2),(x,46,2)],r,1.5); K=Part('tee'); K.cyl(46,0,x-3.4,x+3.4,3.3,dk,axis='x',seg=26); K.done()
+    K=Part('tee'); K.cyl(46,0,-3.4,3.4,3.3,dk,axis='x',seg=26); K.done(); a=math.radians(17)*math.cos(t*math.tau*1.5)*(1-t)**1.2+math.radians(5); e=bpy.data.objects.new('sw',None); link(e); e.location=v(0,46,2); e.rotation_euler=(0,-a,0)
+    before=set(bpy.data.objects); tube([(0,0,0),(0,-17,0)],r,1.5); P=Part('plug'); P.box(-7,-25,-4,7,-16,4,g,.7); 
+    for i in (-1,0,1): P.cyl(i*4.4,-20.4,3.9,4.5,1.5,steel_(),seg=18); P.box(i*4.4-1.1,-20.7,4.4,i*4.4+1.1,-20.1,4.7,dk,0); P.box(i*4.4-1.5,-25.2,-2,i*4.4+1.5,-24.6,2,dk,0)
+    P.done()
+    for o in set(bpy.data.objects)-before:
+        if o.parent is None and o is not e: o.parent=e
+    F=Part('foot'); c=M('dash','#9aa4ab',.6)
+    for i in range(6): F.box(-15+i*5.4,0,-8,-12+i*5.4,.25,-7.2,c,0); F.box(-15+i*5.4,0,7.2,-12+i*5.4,.25,8,c,0)
+    for i in range(3): F.box(-15,0,-6.6+i*5.4,-14.2,.25,-3.6+i*5.4,c,0); F.box(14.2,0,-6.6+i*5.4,15,.25,-3.6+i*5.4,c,0)
+    F.done(); return (0,26,0),140
+def nothing(t):
+    # a glass goes over a list and finds an empty line
+    P=Part('desk'); P.box(-34,0,-1.6,34,58,0,M('brd2','#c98f4e',.6,bump=.1,bscale=14),1.4,3); P.done(); decal('blank',-30,5,.25,60); u=ease(t); x=-15+30*u+5*math.sin(u*math.pi); y=44-22*u; z=15; e=bpy.data.objects.new('gl',None); link(e); e.location=v(x,y,z); m=M('rim','#cf2f26',.35,.2); s=M('rimm','#d3d9dc',.2,1); G=Part('glass'); G.ring(0,0,-1.6,1.6,13.4,11.4,s) if hasattr(G,'ring') else None
+    lathe_(G,0,0,[(11.6,-1.4),(13.4,-1.4),(13.9,0),(13.4,1.4),(11.6,1.4),(11.6,-1.4)],s,64); a=math.radians(-48); G.done(0,0,0,e); L=Part('lens'); lathe_(L,0,0,[(.01,.7),(6,.55),(11.7,0),(6,-.55),(.01,-.7)],M('lens','#eaf6ff',.02,trans=.96,ior=1.12),64); L.done(0,0,0,e)
+    h=bpy.data.objects.new('hd',None); link(h,e); h.rotation_euler=(0,-a,0); H=Part('hand'); H.cyl(0,0,13.4,17.4,1.9,s,axis='x',seg=28); H.cyl(0,0,17,20,2.6,s,axis='x',seg=28); H.cyl(0,0,19.8,42,3,m,axis='x',seg=32); H.cyl(0,0,41.8,43.4,2.7,s,axis='x',seg=28); H.done(0,0,0,h); return (4,27,4),100
+def saved(t):
+    # a card drops into an empty tray with a star on the front
+    b=M('tray','#c4ccd0',.42,.2); dk=M('trd','#5c666d',.55); P=Part('tray'); P.box(-32,0,-28,32,2,20,b,.8,3); P.box(-32,0,-28,-29.6,24,20,b,.8,3); P.box(29.6,0,-28,32,24,20,b,.8,3); P.box(-32,0,-28,32,30,-25.8,b,.8,3); P.box(-32,0,18,32,20,20.4,M('trf2','#d5dbde',.42,.12),.8,3); P.box(-29.6,1.9,-25.8,29.6,2.1,18,dk,0); P.done(); decal('star',-10,2.6,20.7,20)
+    for i,(z,c) in enumerate(((-20,'#e8bc4a'),(-13,'#5a8fc0'))): Q=Part('dv'); m=M('dv%d'%i,c,.7); Q.box(-28.6,2.2,z,28.6,27,z+.8,m,.1); Q.box(-26+i*18,26.6,z,-9+i*18,32,z+.8,m,.5); Q.done()
+    u=1-(1-min(1,t/.8))**2.2; e=bpy.data.objects.new('cd',None); link(e); e.location=v(0,2.6+44*(1-u),2); e.rotation_euler=(math.radians(-5),math.radians(7*(1-u)),0); C=Part('cd'); C.box(-26,0,0,26,30,.6,M('pap','#f7f6f1',.8),.2); C.done(0,0,0,e); decal('card',-26,0,.7,52,e); return (0,24,0),104
+def notes(t):
+    # a pencil writes the first line
+    e=bpy.data.objects.new('nb',None); link(e); e.location=v(0,3,0); e.rotation_euler=(math.radians(-58),0,0); cv=M('cov2','#2f6f9f',.5); pm=M('pap','#f7f6f1',.8); P=Part('nb'); P.box(-27,-1,-2.6,27,62,-1.6,cv,.8,3); P.box(-26,0,-1.6,26,60,0,pm,.3); P.done(0,0,0,e); decal('lines',-26,0,.12,52,e); s=steel_()
+    R_=Part('sp')
+    for i in range(15): R_.cyl(-23.8+i*3.4,59,-3.4,1.6,.55,s,seg=10); R_.cyl(-23.8+i*3.4,62.2,-3.4,1.6,.55,s,seg=10); R_.box(-24.3+i*3.4,58.6,1.2,-23.3+i*3.4,62.6,2,s,.2)
+    R_.done(0,0,0,e); L=[(42.5,34),(36.1,40),(29.7,24)]; tot=sum(w for y,w in L); at=t*tot; W_=Part('ink'); ink=M('ink','#2d4f86',.5); px,py=-20,42.5
+    for y,w in L:
+        q=max(0,min(w,at)); at-=w
+        if q>.3:
+            n=max(1,int(q/1.5))
+            for i in range(n): x=-20+i*1.5; yy=.75*math.sin(i*2.1)+.5*math.sin(i*1.3+y); W_.box(x,y+yy-.35,.12,x+1.65,y+yy+.35+.5*math.sin(i*1.7),.3,ink,0)
+            px,py=-20+q,y
+    W_.done(0,0,0,e); p=bpy.data.objects.new('pc',None); link(p,e); p.location=v(px+.4,py,.3); lift=.0; p.rotation_euler=(math.radians(-34),math.radians(33),0)
+    K=Part('pen'); lathe_(K,0,0,[(.05,0),(.5,1.6)],M('lead','#2b2f33',.4),18); lathe_(K,0,0,[(.5,1.6),(2.1,7)],M('cone','#e3c08d',.7),18); K.cyl(0,0,7,44,2.15,M('pnc','#e9b22c',.4),seg=6,smooth=False); K.cyl(0,0,44,48,2.2,steel_(),seg=24); K.cyl(0,0,48,52,2.05,M('rubb','#d9767a',.7),seg=24); K.done(0,0,0,p); return (3,24,16),92
+OBJ=dict(lost=lost,nothing=nothing,saved=saved,notes=notes,files=files,config=config,services=services,drivers=drivers,programming=programming,building=building,simulators=simulators,protocols=protocols,wiring=wiring,networks=networks,projects=projects,labs=labs,standard=standard,host=host,platform=platform)
 # ---------------------------------------------------------------- light, ground that only shows the shadow, camera
 def keep(o): o['keep']=1; return o
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#eef1f3'); bg.inputs[1].default_value=.75

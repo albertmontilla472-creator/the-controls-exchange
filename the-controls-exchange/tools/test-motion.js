@@ -2,7 +2,7 @@
 // Usage: NODE_PATH=$(npm root -g) node the-controls-exchange/tools/test-motion.js
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),types={'.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
-const server=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});fs.createReadStream(f).pipe(s);});
+const server=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/^\/the-controls-exchange\/icons\//,'/icons/'));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});fs.createReadStream(f).pipe(s);});
 let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console.log('FAIL',name,note);}};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/`,browser=await chromium.launch();
@@ -67,8 +67,8 @@ let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console
    const cut=await p.evaluate(()=>[...document.querySelectorAll('.wb-icon')].filter(i=>{const s=i.firstElementChild;if(!s||!i.checkVisibility()||getComputedStyle(i).overflow==='visible')return false;const a=i.getBoundingClientRect(),r=s.getBoundingClientRect();return Math.max(a.left-r.left,r.right-a.right,a.top-r.top,r.bottom-a.bottom)>.6;}).map(i=>i.dataset.icon+' in '+i.parentElement.className));check('no icon is cut off, '+name+' '+page,cut.length===0,cut.join());}await p.context().close();}
  },
  async()=>{ // the page for a wrong address
-  const p=await open({},'404.html');check('the CX mark tries to connect',await p.locator('.body svg path').last().evaluate(n=>getComputedStyle(n).animationName)==='cx-try');await p.context().close();
-  const q=await open({reducedMotion:'reduce'},'404.html');check('and rests with less motion',await q.locator('.body svg path').last().evaluate(n=>getComputedStyle(n).animationName)==='none');await q.context().close();
+  const p=await open({},'404.html');check('the object of the wrong address moves once',await p.locator('.lost img').evaluate(n=>getComputedStyle(n).animationName+n.naturalWidth)==='cx-try384');await p.context().close();
+  const q=await open({reducedMotion:'reduce'},'404.html');check('and rests with less motion',await q.locator('.lost img').evaluate(n=>getComputedStyle(n).animationName)==='none');await q.context().close();
  }];
  await Promise.all(jobs.map(async job=>{try{await job();}catch(e){check('test ran',false,e.message.split('\n').slice(0,3).join(' '));}}));
  console.log(good+' passed, '+bad+' failed');await browser.close();server.close();process.exit(bad?1:0);

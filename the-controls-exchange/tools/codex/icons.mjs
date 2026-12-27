@@ -902,6 +902,34 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/empty-lost.webp": {
+    "width": 384,
+    "height": 4096,
+    "sha256": "fd216c70a66c143e279bd6ed6d9ef13b5f68c999023cb2dcc2d53ca0c205fc88",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/empty-nothing.webp": {
+    "width": 384,
+    "height": 4096,
+    "sha256": "da057ed37acf6287a13d3ec47d20e3f5ca893e37d01ebacef881b58dc159523f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/empty-saved.webp": {
+    "width": 384,
+    "height": 4096,
+    "sha256": "5d07511b1b6b93c90a979cd5bc5aa6a2c0595688ec683f6e495cd4cb4826d484",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/empty-notes.webp": {
+    "width": 384,
+    "height": 4096,
+    "sha256": "d0625a7ad68943088c696652f8c9d7808e633605ed3ec87d1d24f8524b1fff67",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,
