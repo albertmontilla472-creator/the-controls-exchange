@@ -1,0 +1,5 @@
+# finish.py <frames dir> <out dir> <size> <name...>: trims to size, adds the fine dark outline of the workbench icons
+import sys; import numpy as np; from PIL import Image,ImageFilter
+def one(p,size,line=.62):
+    im=Image.open(p).convert('RGBA'); W=im.width; k=W/size; a=im.getchannel('A'); r=max(1,round(k*size/56*1.1)); big=a.filter(ImageFilter.MaxFilter(2*r+1)).filter(ImageFilter.GaussianBlur(k*.35)); A=np.asarray(a,float)/255; B=np.asarray(big,float)/255*line; F=np.asarray(im,float).copy(); out=A+B*(1-A); c=np.array([22,30,38.]); rgb=(F[...,:3]*A[...,None]+c*(B*(1-A))[...,None])/np.maximum(out,1e-4)[...,None]; q=np.dstack([rgb,out*255]).round().clip(0,255).astype('uint8'); im=Image.fromarray(q,'RGBA')
+    pm=np.asarray(im,float); al=pm[...,3:]/255; pm=np.dstack([pm[...,:3]*al,pm[...,3:]]); pm=np.dstack([np.asarray(Image.fromarray(pm[...,i].astype('float32')).resize((size,size),Image.LANCZOS)) for i in range(4)]); al=np.clip(pm[...,3:],0,255); rgb=np.where(al>0,pm[...,:3]/np.maximum(al/255,1e-3),0); return Image.fromarray(np.dstack([rgb,al]).clip(0,255).round().astype('uint8'),'RGBA')

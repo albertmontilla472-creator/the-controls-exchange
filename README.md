@@ -179,3 +179,5 @@ Edition 6.22 turns the red band with the menus into a small circuit board, model
 Edition 6.24 shows the icon of the main folders as a real object, modeled in 3D, with one small movement: the drawer of Config opens, the gears of Services turn, a plug goes into the controller of Drivers.
 
 Edition 6.25 gives the places with nothing to show a small picture of the same kind: a wrong address, a search without a result, and empty lists of saved lessons and notes.
+
+Edition 6.26 turns the icons of the Nav tree, the folders and the menus into small 3D objects, about 110 of them, and each one moves: gears turn, a drawer opens, the fox looks around. The marks of the manufacturers stay as they are.

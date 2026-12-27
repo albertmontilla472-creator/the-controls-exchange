@@ -581,6 +581,41 @@
    "width": 99,
    "height": 94
   },
+  "icons/nav-icons-1.webp": {
+   "sha256": "f48ef14ca6e8fe95c69a174b0144302ed646849bf7d7c16537ce34667ac39bc7",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons-2.webp": {
+   "sha256": "b48e3a0c92657af70d3ef199d1dd4aa15a053f873eef7a5359b1b95d878c53d9",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons-3.webp": {
+   "sha256": "a38662411f1ab8beeca319a3b1fb56999fd9f75c19f9a7106c832c1143597a6e",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons-4.webp": {
+   "sha256": "b649b94247496360e8815313db7e504bf720a088bb9261c6e2e112f815e5ca3d",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons-5.webp": {
+   "sha256": "1cb75059a73941b578415122cc9d43d5bc9a3a3296698901385f09e77e403601",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons-6.webp": {
+   "sha256": "b4d0acebdb386b201878db04d94da814431a1f626c88fa8e5ef62caac94fe277",
+   "width": 1360,
+   "height": 816
+  },
+  "icons/nav-icons.webp": {
+   "sha256": "dd023f53815a8bccf5d7fdb71f43087817c8a8800aa4b4fe1cf55417b999522e",
+   "width": 748,
+   "height": 680
+  },
   "icons/niagara-generations.webp": {
    "sha256": "fdfc556cfd0eb36cc7448dc83be69f898553be0b76aec762d20fd179126dbda3",
    "width": 763,

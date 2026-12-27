@@ -3,7 +3,8 @@
 // each color is mapped by the job it does (text, background, line), keeping hues and the brand reds.
 // Hand-tuned exceptions live in DARK_OVERRIDES; rules that already mention data-theme are left alone.
 //
-// Edition 5.59: Tools > Theme adds four looks beside the default Optimizer look: Lucid, Zebra, Distech and Nordomatic.
+// Edition 5.59: Tools > Theme adds four looks beside the default look: Lucid, Zebra, Distech and Nordomatic.
+// Edition 6.26: visitors read CX Original (optimizer) and Evergreen (distech). The saved values keep their first names.
 // Each look is the same light rules with their colors moved to the look's palette (LOOKS below). Only declarations whose
 // color changes get a twin, and each twin sits right after its rule with :where(), so it has the rule's own specificity
 // and the light cascade is kept exactly. Dark twins for a look follow each generic dark twin the same way.
@@ -252,7 +253,7 @@ export function darkCss(lightCss) {
 export const LOOKS = {
   lucid: { name: 'Lucid', accent: '#105ccd', neutralHue: 100, neutralChroma: 0.5, surfaceChroma: 0.024, darkHue: 95, darkChroma: 1.2 },
   zebra: { name: 'Zebra', accent: '#105ccd', neutralChroma: 0, darkChroma: 0 },
-  distech: { name: 'Distech', accent: '#007139', neutralHue: 258, neutralChroma: 0.55, blueHue: 262, darkHue: 262, darkChroma: 2 },
+  distech: { name: 'Evergreen', accent: '#007139', neutralHue: 258, neutralChroma: 0.55, blueHue: 262, darkHue: 262, darkChroma: 2 },
   nordomatic: { name: 'Nordomatic', accent: '#250d61', neutralHue: 295, neutralChroma: 0.5, blueHue: 292, darkHue: 292, darkChroma: 2.6, darkAccentChroma: 0.13 },
 };
 const BASE_RED = rgbToOklch(hexToRgb('#a82821').slice(0, 3));

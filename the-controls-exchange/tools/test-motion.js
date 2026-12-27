@@ -7,14 +7,14 @@ let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/`,browser=await chromium.launch();
  const open=async(options={},page='index.html')=>{const c=await browser.newContext({viewport:{width:1440,height:900},...options}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>check('no page error',false,e.message));p.on('console',m=>{if(m.type()==='error')check('no console error',false,m.text());});await p.goto(base+page);await p.reload();await p.waitForTimeout(350);return p;};
- const live=l=>l.evaluate(n=>n.classList.contains('is-live')||!!n.querySelector('.is-live')),running=l=>l.evaluate(n=>n.getAnimations({subtree:true}).filter(a=>/^i-/.test(a.animationName||'')).length);
+ const live=l=>l.evaluate(n=>n.classList.contains('is-live')||!!n.querySelector('.is-live')),running=l=>l.evaluate(n=>n.getAnimations({subtree:true}).filter(a=>/^i-/.test(a.animationName||a.id||'')).length);
  const jobs=[
  async()=>{ // icons answer the pointer, once, in every place
   const p=await open();await p.locator('#home-panel-pause').click();
   for(const [name,selector]of [['palette row','.nav-item[href="#news"]'],['Nav tree row','#track-nav [data-folder=config]'],['Home card','[data-home-folder=communication-protocols]'],['simulator button','.home-sim >> nth=2'],['toolbar','#nav-home'],['search field','.quick-find-field']]){
    const l=p.locator(selector).first();await p.mouse.move(720,890);await l.hover();await p.mouse.move(720,890);await p.waitForTimeout(1250);await l.hover();await p.waitForTimeout(150);check(name+' moves',await live(l)&&await running(l)>0);await p.waitForTimeout(1150);check(name+' comes to rest',!await live(l));
   }
-  const gear=await p.evaluate(()=>{const icon=document.createElement('span');icon.className='wb-icon is-live';icon.innerHTML='<svg viewBox="0 0 16 16"><g class="i-gear2"><path d="M0 0"/></g></svg>';document.body.append(icon);const o=getComputedStyle(icon.querySelector('g')).transformOrigin;icon.remove();return o;});check('the small gear turns around its own hub',gear==='12px 12px',gear);
+  const leaf=await p.evaluate(()=>{const icon=document.createElement('span');icon.className='wb-icon is-live';icon.innerHTML='<svg viewBox="0 0 16 16"><g class="i-leaf"><path d="M0 0"/></g></svg>';document.body.append(icon);const o=getComputedStyle(icon.querySelector('g')).transformOrigin;icon.remove();return o;});check('the page of the calendar turns at its binding',leaf==='8px 5.8px',leaf);
   await p.mouse.move(100,300);await p.mouse.wheel(0,200);await p.waitForTimeout(60);
   await p.context().close();
  },
