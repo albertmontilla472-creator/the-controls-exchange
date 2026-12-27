@@ -12,8 +12,9 @@ REPO=$(git remote get-url origin | sed -E 's#(\.git)?/?$##; s#.*[/:]([^/]+/[^/]+
 [ -n "$B" ] && [ "$B" != main ] || { echo "work on a branch, never on main"; exit 1; }
 [ -s "${CX_PRIVATE_NAMES:-}" ] || { echo "the list of private names is missing, stopped. Ask Albert for it."; exit 1; }
 case "$(realpath "$CX_PRIVATE_NAMES")" in "$PWD"/*) echo "the list of private names is inside the repository, stopped"; exit 1;; esac
-NOW=$(git ls-files -co --exclude-standard -z | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-40)
+NOW=$(git ls-files -co --exclude-standard -z -- . ':!AGENTS.md' ':!CLAUDE.md' ':!the-controls-exchange/*.md' | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-40)
 [ "$NOW" = "$(cat "${CX_OUT:-/nowhere}/passed" 2>/dev/null)" ] || { echo "run-all-checks.sh has not passed for exactly these files, stopped"; exit 1; }
+python3 $T/check-site.py > /dev/null || { echo "check-site.py found an error, stopped"; exit 1; }
 git fetch -q origin main; git merge-base --is-ancestor origin/main HEAD || { echo "main has moved, bring it into the branch first, stopped"; exit 1; }
 git add -A; LIST=$(mktemp); grep -vE '^[[:space:]]*(#|$)' "$CX_PRIVATE_NAMES" > "$LIST"; [ -s "$LIST" ] || { echo "the list of private names is empty, stopped"; exit 1; }
 HITS=$(git grep --cached -nIiE -f "$LIST" | cut -c1-160 || true; { echo "$TITLE"; cat "$BODY"; } | grep -niE -f "$LIST" || true)

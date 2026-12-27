@@ -20,7 +20,7 @@ Everything needed to continue The Controls Exchange is in this repository. This 
 bash the-controls-exchange/tools/build-edition.sh start ../cx-work
 bash the-controls-exchange/tools/build-edition.sh apply ../cx-work
 
-# every test of the site, the scenes and the simulators (about 15 minutes on four cores)
+# every test of the site, the scenes and the simulators (about 6 minutes on four cores)
 bash the-controls-exchange/tools/run-all-checks.sh
 
 # after Albert's "publish": pull request, merge, live check
