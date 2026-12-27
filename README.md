@@ -169,3 +169,5 @@ Edition 6.17 opens Resets and control loops with a control loop in 3D: a hot wat
 Edition 6.18 opens Panel and field wiring with inputs and outputs in 3D: a training board with a controller, a temperature sensor, a pressure transmitter, a current switch, a relay, a damper actuator and a transformer. A multimeter measures at every terminal, wires can be taken off, and eight faults can be tried. The direct address is `#inputs-and-outputs`.
 
 Edition 6.19 adds the folder Explore in 3D to General BAS Learning. It shows all 3D scenes side by side; moving the pointer over a scene blends between two of its settings. The direct address is `#library/general-bas-3d`.
+
+Edition 6.20 opens Networks and cybersecurity with a building of two floors and its network in 3D. A laptop looks for eight BACnet devices with a Who-Is, a ping or by reading values. The visitor can switch the BBMDs off and pick one of nine faults. The direct address is `#building-network`.

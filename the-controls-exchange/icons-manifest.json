@@ -66,6 +66,41 @@
    "width": 128,
    "height": 128
   },
+  "icons/building-network-1000.webp": {
+   "sha256": "79c2f93b1954d6be707eff0a61e24dbb93a3b7a38ba2991e4ba750fe9b90dc3e",
+   "width": 1000,
+   "height": 538
+  },
+  "icons/building-network-2000.webp": {
+   "sha256": "339347da7b94ccaf0d66c71fcb57a4d325412b5df8e04493a769a4e157a2a7f1",
+   "width": 2000,
+   "height": 1075
+  },
+  "icons/building-network-laptop-floor-1.webp": {
+   "sha256": "b5fa416d04ee6e58c28777bfec1956f4a904ec235974bbf84c6a806889f714c6",
+   "width": 520,
+   "height": 430
+  },
+  "icons/building-network-laptop-floor-2.webp": {
+   "sha256": "3bd92e356161c2de330647f949aad226faa7bbec925c00f0faebc930d7ac5bd6",
+   "width": 570,
+   "height": 380
+  },
+  "icons/building-network-loose-cable.webp": {
+   "sha256": "f7a6d0fc1ece5119aa698510f5f2b8e3673a08713bdcbdfb0a01f55d4ec120c6",
+   "width": 166,
+   "height": 346
+  },
+  "icons/building-network-patch-cable-laptop.webp": {
+   "sha256": "87c08ef9b4ffe0b2b0d75f78f4300df9f5752e79e0f32e71c8929f4aa123bea1",
+   "width": 163,
+   "height": 168
+  },
+  "icons/building-network-patch-cable.webp": {
+   "sha256": "7f62b94b4143628b8f376d52a688656630a5f279b6c4513625b2da97f7ee78b8",
+   "width": 163,
+   "height": 168
+  },
   "icons/control-loop-1000.webp": {
    "sha256": "7e4c1334caee06e0cd6297dc4cb9420de00d0b472877c695f79f60f69d53b15f",
    "width": 1000,
@@ -483,6 +518,16 @@
   },
   "icons/scene-air-handler-b.webp": {
    "sha256": "1c81550e3a2f8b7ea815437498edba80860c4ed053d479cecce9586b1f0be35c",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-building-network-a.webp": {
+   "sha256": "97d2472cf478f5c7f7ca6854cef04b01063b70add074c1636cf1ca3acee57907",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-building-network-b.webp": {
+   "sha256": "3179e658690d92a19929540eeb1a8379d0fcb1c825ed47fbf2979dcdcbaace10",
    "width": 640,
    "height": 400
   },

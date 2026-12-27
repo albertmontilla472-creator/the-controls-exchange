@@ -451,14 +451,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15), MS/TP bus (6.16), control loop (6.17) and inputs and outputs (6.18)
+## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15), MS/TP bus (6.16), control loop (6.17), inputs and outputs (6.18) and building network (6.20)
 
 **Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`. Since edition 6.16 the parts of the control panel on Home can do the same (bus connector, token, zone temperature, supply air, duct pressure).
 
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus`, `#control-loop`, `#inputs-and-outputs` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus`, `#control-loop`, `#inputs-and-outputs`, `#building-network` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
 - **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
@@ -515,6 +515,15 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Faults:** `big` (Cv 74 instead of 19), `stick` (the stem waits and jumps), `far` (the controller uses T2), `reverse` (wrong direction), `cold` (no hot water, which shows windup).
 - **Drawn live:** water in the open pipes and through the valve, the plug, air with the temperature it has at every place (`now.trail`), signals along the three cables, thermometers, the screen of the controller with its trend and the bar of both parts, the name plate of the valve, and the trend in `#loop-trend` (own colors for light and dark).
 - **Test:** `node the-controls-exchange/tools/test-control-loop.js` (about 60 seconds).
+
+### Building network (edition 6.20)
+
+- **Where:** a card in `general-bas-networks`, also in its folders IP networks, BACnet on IP networks and Find network faults, and in the driver folder BACnet/IP. Ids begin with `net-`.
+- **Rules:** `check(set)` says for every device whether it answers a ping, a Who-Is and a read request. `set` has the floor of the laptop, the BBMDs, the question and the fault. `build()` turns one round into messages with a path and a time. The table, the sentence and the laptop screen all come from the same result.
+- **Invented addresses:** floor 1 is 192.168.10.0/24, floor 2 is 192.168.20.0/24. Device IDs 1000 to 1102 are on floor 1, 2001 to 2003 on floor 2. The BACnet router and AHU-1 are the BBMDs.
+- **Pictures:** `icons/building-network-2000.webp` and `-1000.webp` are the empty building. The laptop on each floor, the loose cable and the patch cable are small pictures on top. `after()` fills the table.
+- **Cables:** `ways` holds the points of each cable, taken from the 3D model. `gaps` are the parts behind a duct or a wall, where no light is drawn.
+- **Test:** `test-building-network.js` compares all 120 combinations with rules that are written down a second time in the test. Change both when a rule changes.
 
 ### Explore in 3D (edition 6.19)
 
