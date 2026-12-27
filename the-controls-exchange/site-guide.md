@@ -446,6 +446,7 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Two layers:** `menuBoard` in the app script draws the five lanes as SVG from the real places of the five menus. The parts on the right are pictures from `tools/menu-board-model/` (`icons/menu-board.webp`, and `menu-board-lit.webp` for the two lamps). Names are never covered: lanes pass above or below them, and on phones only the lamps and the screw are shown (`is-small`, `is-tiny`).
 - **Signals:** a click that opens a menu uses its own lane, a new page uses all five. RX blinks when the signal arrives, TX when the page has opened. Nothing for the keyboard, nothing with less motion.
 - **By itself:** only on Home, where the two lamps repeat what the CX-9000 of the control panel sends and hears. They stop with its pause button.
+- `menu-board-lit.webp` is the right end of the board (60 of 250 units) and shows only the two lamps, the rest is transparent. The styles cut it into an upper part (TX) and a lower part (RX).
 - The board is `aria-hidden` and never takes a click.
 - **Test:** `node the-controls-exchange/tools/test-menu-board.js` (about 26 seconds).
 

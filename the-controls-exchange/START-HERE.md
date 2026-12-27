@@ -4,7 +4,7 @@ Everything needed to continue The Controls Exchange is in this repository. This 
 
 ## Where it stands (December 27, 2026)
 
-- Live: **edition 6.22**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
+- Live: **edition 6.23**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
 - Live website = `main`. `python3 the-controls-exchange/tools/check-live.py` proves it file by file.
 - In progress since December 27, 2026: (1) the 3D scenes get rebuilt so that they look and are set up like the real systems. Albert wants to see examples **before** these are published. (2) More of the page gets the 3D look and motion: main folder pages, then the empty places (page not found, search without a result, nothing saved). These may be published as they are finished.
 - Other open ideas: more free lessons for Automated Logic, Classic Spyder, CIPer and Delta.
@@ -25,7 +25,7 @@ bash the-controls-exchange/tools/build-edition.sh apply ../cx-work
 bash the-controls-exchange/tools/run-all-checks.sh
 
 # after Albert's "publish": pull request, merge, live check
-bash the-controls-exchange/tools/publish.sh "Edition 6.23: <title>" <file with the description>
+bash the-controls-exchange/tools/publish.sh "Edition 6.24: <title>" <file with the description>
 ```
 
 Needed on the computer: Node.js, Playwright with Chromium, Python 3 and `gh` with access to this repository. Optional: `npm install axe-core` outside the repository for the accessibility checks. Blender is needed only to change a 3D model; each model's README installs it as a Python module. All nine scene models were rendered again from the files in this repository on December 27, 2026.

@@ -805,11 +805,11 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "alpha": false
   },
   "icons/menu-board-lit.webp": {
-    "width": 192,
+    "width": 240,
     "height": 124,
-    "sha256": "9d63cf4a0a5f87e568b434827842130dbb042faa1b7955aba1e49c204bf7066d",
+    "sha256": "0cbb0e1e3bedc95cac3789a4eca5c8a629ce3ae42a22e86c32ca0f617ae0ba4d",
     "type": "webp",
-    "alpha": false
+    "alpha": true
   },
   "icons/control-panel-parts.webp": {
     "width": 1440,

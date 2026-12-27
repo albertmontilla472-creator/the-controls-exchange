@@ -34,6 +34,14 @@ const pool=async(list,size,run)=>{const rest=[...list];await Promise.all(Array.f
   await p.locator('#home-panel-pause').click();await p.waitForTimeout(200);check('pause turns both lamps off',await p.locator('.menu-board-lamp.is-on').count()===0);await reset(p);await p.waitForTimeout(2500);check('paused: nothing moves',(await count(p)).join()==='0,',(await count(p)).join());
   await p.locator('#home-panel-pause').click();await p.waitForTimeout(1500);await p.locator('.home-system-node').first().click();await p.waitForTimeout(1700);check('away from Home the lamps are off',await p.locator('.menu-board-lamp.is-on').count()===0);await reset(p);await p.waitForTimeout(1500);check('away from Home nothing moves by itself',(await count(p)).join()==='0,');await p.context().close();
  },
+ async()=>{ // a lamp that comes on changes nothing but itself
+  for(const options of [{},{viewport:{width:390,height:844}},{viewport:{width:320,height:640}}]){const p=await open({deviceScaleFactor:2,...options});
+   const box=await p.locator('#workbench-menu').boundingBox(),unit=box.height/31.061,clip={x:box.x+box.width-54*unit,y:box.y,width:54*unit,height:box.height},shot=async()=>(await p.screenshot({clip})).toString('base64');
+   const off=await shot();for(const [name,from,to]of [['tx',11.5,21.5],['rx',20,31]]){await p.evaluate(n=>document.querySelector('.menu-board-lamp.is-'+n).classList.add('is-on'),name);const on=await shot();await p.evaluate(n=>document.querySelector('.menu-board-lamp.is-'+n).classList.remove('is-on'),name);
+    const area=await p.evaluate(async([a,b])=>{const read=async d=>{const i=await createImageBitmap(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:'image/png'})),c=new OffscreenCanvas(i.width,i.height),x=c.getContext('2d');x.drawImage(i,0,0);return x.getImageData(0,0,i.width,i.height);};const A=await read(a),B=await read(b),r=[1e9,1e9,-1,-1];for(let y=0;y<A.height;y++)for(let x=0;x<A.width;x++){const k=(y*A.width+x)*4;if(Math.abs(A.data[k]-B.data[k])+Math.abs(A.data[k+1]-B.data[k+1])+Math.abs(A.data[k+2]-B.data[k+2])>45){r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y);}}return r.map(v=>v/A.height*31.061);},[off,on]);
+    const [x0,y0,x1,y1]=area,x=196;check(name+' lights only its own lamp at '+box.width+' px',x1>0&&x0+x>=209.5&&x1+x<=224&&y0>=from&&y1<=to,area.map(v=>v.toFixed(1)).join());}
+   await p.context().close();}
+ },
  async()=>{ // less motion
   const p=await open({reducedMotion:'reduce'});await p.locator('#workbench-menu summary').nth(1).click();await p.locator('#track-nav [data-folder=config]').first().click();await p.waitForTimeout(900);check('no signal and no lamp with reduced motion',(await count(p)).join()==='0,');check('the board is still there',await p.locator('.menu-board-lanes path').count()===10);await p.context().close();
  },

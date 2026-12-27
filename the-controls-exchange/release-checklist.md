@@ -64,6 +64,6 @@ The diff lists how much of each view changed and writes before | after | changes
 ## 5. Publish (only after Albert says "publish")
 
 - `bash the-controls-exchange/tools/publish.sh "Edition 6.22: <title>" <file with the description>` does the steps below and stops when a check has not passed, a private name is found or `main` has moved. It needs Albert's private word list (`CX_PRIVATE_NAMES`), which is not in this repository.
-- Commit message style: `Edition 6.22: <what changed>`.
+- Commit message style: `Edition 6.23: <what changed>`.
 - `main` is live. Claude pushes its `claude/...` branch, opens a pull request and merges it into `main`, only after Albert's OK. (Codex, which used to commit to `main` directly, was retired on November 23, 2026.)
 - GitHub Pages usually updates within a minute or two of the change reaching `main`.
