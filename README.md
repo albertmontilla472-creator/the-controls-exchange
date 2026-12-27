@@ -173,3 +173,5 @@ Edition 6.19 adds the folder Explore in 3D to General BAS Learning. It shows all
 Edition 6.20 opens Networks and cybersecurity with a building of two floors and its network in 3D. A laptop looks for eight BACnet devices with a Who-Is, a ping or by reading values. The visitor can switch the BBMDs off and pick one of nine faults. The direct address is `#building-network`.
 
 Edition 6.21 adds a hot water plant in 3D to the folder Hot water plants: two condensing boilers, a pump, a bypass valve and a heated room. The visitor changes the weather, switches the outside air reset off or picks one of six faults, and compares the gas with and without the reset. The direct address is `#hot-water-plant`.
+
+Edition 6.22 turns the red band with the menus into a small circuit board, modeled in 3D. Five lanes run from the five menus to a controller. A click on a menu or a page sends a signal along them, and two lamps blink. On Home the lamps follow the network of the control panel.

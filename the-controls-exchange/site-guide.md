@@ -1,6 +1,6 @@
 # Site guide: how The Controls Exchange is built
 
-Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026). Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
+Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
 
 ## 1. What the site is
 
@@ -439,6 +439,15 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Simulator buttons:** `simulatorRow` builds them from the `program-simulators` folder. A new simulator shows up by itself; give it a short name in `simulatorNames` if its folder name is long.
 - **The large view teaches** (edition 6.4): `TEACH` in the app script holds twenty parts in five groups (Controllers, Power, Network, Wiring, Devices), each with a text, an "On the job" tip, lesson ids from the library and sometimes a folder. `SPOTS` places the click areas in units of the picture, `stateLine` tells what the visitor changed (plugs, breakers, setpoint). The list beside the picture (`#panel-index`) reaches every part with the keyboard; the click areas themselves are for mouse and touch. On Home nothing changed: the click areas show only in `#panel-dialog`. Keep texts to two or three short sentences, check facts, and when a lesson is retired pick another id (the test fails on an unknown one).
 - **Test:** `node the-controls-exchange/tools/test-home.js` (about 40 seconds).
+
+### The red band is a circuit board (edition 6.22)
+
+- **Only in the Optimizer look.** The other looks have their own bar, and the pictures are not loaded there. Size, menus and the red (`#e12f23`) are as before, also in dark mode.
+- **Two layers:** `menuBoard` in the app script draws the five lanes as SVG from the real places of the five menus. The parts on the right are pictures from `tools/menu-board-model/` (`icons/menu-board.webp`, and `menu-board-lit.webp` for the two lamps). Names are never covered: lanes pass above or below them, and on phones only the lamps and the screw are shown (`is-small`, `is-tiny`).
+- **Signals:** a click that opens a menu uses its own lane, a new page uses all five. RX blinks when the signal arrives, TX when the page has opened. Nothing for the keyboard, nothing with less motion.
+- **By itself:** only on Home, where the two lamps repeat what the CX-9000 of the control panel sends and hears. They stop with its pause button.
+- The board is `aria-hidden` and never takes a click.
+- **Test:** `node the-controls-exchange/tools/test-menu-board.js` (about 26 seconds).
 
 ### Icons that move (edition 6.1)
 

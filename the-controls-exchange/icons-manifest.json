@@ -451,6 +451,16 @@
    "width": 160,
    "height": 77
   },
+  "icons/menu-board-lit.webp": {
+   "sha256": "9d63cf4a0a5f87e568b434827842130dbb042faa1b7955aba1e49c204bf7066d",
+   "width": 192,
+   "height": 124
+  },
+  "icons/menu-board.webp": {
+   "sha256": "274821ad4c1a57b9320a08eab53fdcb2582e3dc4a9a69ee10b118c0af4c1c77b",
+   "width": 1000,
+   "height": 124
+  },
   "icons/mstp-bus-1000.webp": {
    "sha256": "810b12a08f9f00e7db8c08a8628ecacb1468ef6f03ab7f19536c945328825616",
    "width": 1000,

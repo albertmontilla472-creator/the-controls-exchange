@@ -797,6 +797,20 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/menu-board.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "274821ad4c1a57b9320a08eab53fdcb2582e3dc4a9a69ee10b118c0af4c1c77b",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-lit.webp": {
+    "width": 192,
+    "height": 124,
+    "sha256": "9d63cf4a0a5f87e568b434827842130dbb042faa1b7955aba1e49c204bf7066d",
+    "type": "webp",
+    "alpha": false
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,
