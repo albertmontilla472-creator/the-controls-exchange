@@ -1,6 +1,6 @@
 # Site guide: how The Controls Exchange is built
 
-Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
+Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band, edition 6.24 the objects of the main folders. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
 
 ## 1. What the site is
 
@@ -449,6 +449,15 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - `menu-board-lit.webp` is the right end of the board (60 of 250 units) and shows only the two lamps, the rest is transparent. The styles cut it into an upper part (TX) and a lower part (RX).
 - The board is `aria-hidden` and never takes a click.
 - **Test:** `node the-controls-exchange/tools/test-menu-board.js` (about 26 seconds).
+
+### Main folders show their icon as a real object (edition 6.24)
+
+- **Where:** beside the text at the top of thirteen folder pages: My Host, Platform, Station, Config, Services, Drivers, Programming, General BAS Learning, Projects and service, Hands-on labs, Controls Standard, Program Simulators and Files. A folder that already has a 3D scene gets none, and neither do the brand folders.
+- **One picture per folder:** `icons/folder-<name>.webp`, 288 x 3072, holds sixteen steps of 288 x 192 under each other. The last step is how the object rests. `folderObject` in the app script knows which folder has which (`OBJECTS`), and loads a picture only when its page opens.
+- **Movement:** once (960 ms) when a click opens the page, there and back when a mouse rests on it or a finger taps it. Nothing for the keyboard, nothing with less motion. It is decoration: `aria-hidden`, no Tab stop.
+- **Size:** 144 x 96, on phones 96 x 64. The list below must stay in view, so do not make it bigger.
+- **Model:** `tools/folder-model/` (its README tells how to render again).
+- **Test:** `node the-controls-exchange/tools/test-folder-objects.js`.
 
 ### Icons that move (edition 6.1)
 

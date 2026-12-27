@@ -4,9 +4,9 @@ Everything needed to continue The Controls Exchange is in this repository. This 
 
 ## Where it stands (December 27, 2026)
 
-- Live: **edition 6.23**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
+- Live: **edition 6.24**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
 - Live website = `main`. `python3 the-controls-exchange/tools/check-live.py` proves it file by file.
-- In progress since December 27, 2026: (1) the 3D scenes get rebuilt so that they look and are set up like the real systems. Albert wants to see examples **before** these are published. (2) More of the page gets the 3D look and motion: main folder pages, then the empty places (page not found, search without a result, nothing saved). These may be published as they are finished.
+- In progress since December 27, 2026: (1) the 3D scenes get rebuilt so that they look and are set up like the real systems. Albert wants to see examples **before** these are published. The first one is the air handler: Albert has seen it closed and open, and wants both views with a button that takes the panels off and puts them back. (2) More of the page gets the 3D look and motion: the main folder pages are done (6.24), the empty places come next (page not found, search without a result, nothing saved). These may be published as they are finished.
 - Other open ideas: more free lessons for Automated Logic, Classic Spyder, CIPer and Delta.
 - The simulators get small fixes only. New simulator features wait until Albert asks for them.
 

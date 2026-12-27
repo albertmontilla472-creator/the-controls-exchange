@@ -40,7 +40,9 @@ class Part:
     def _finish(s,geom,m,smooth=False):
         i=s.mi(m)
         for f in geom: f.material_index=i; f.smooth=smooth
+    count=0
     def box(s,x0,y0,z0,x1,y1,z1,m,bev=.35,seg=2):
+        Part.count+=1; e=.004+.03*(Part.count*.61803%1); x0,x1=min(x0,x1)-e,max(x0,x1)+e; y0,y1=min(y0,y1)-e,max(y0,y1)+e; z0,z1=min(z0,z1)-e,max(z0,z1)+e   # never two faces in exactly the same plane: they would turn black
         old=set(s.bm.faces); r=bmesh.ops.create_cube(s.bm,size=1)
         for q in r['verts']: q.co=v((x0+x1)/2+q.co.x*(x1-x0),(y0+y1)/2+q.co.z*(y1-y0),(z0+z1)/2-q.co.y*(z1-z0))
         lim=.45*min(abs(x1-x0),abs(y1-y0),abs(z1-z0)); bev=min(bev,lim)
