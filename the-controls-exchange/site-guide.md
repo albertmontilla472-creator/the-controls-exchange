@@ -451,14 +451,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15), MS/TP bus (6.16) and control loop (6.17)
+## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15), MS/TP bus (6.16), control loop (6.17) and inputs and outputs (6.18)
 
 **Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`. Since edition 6.16 the parts of the control panel on Home can do the same (bus connector, token, zone temperature, supply air, duct pressure).
 
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus`, `#control-loop` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus`, `#control-loop`, `#inputs-and-outputs` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
 - **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
@@ -515,6 +515,17 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Faults:** `big` (Cv 74 instead of 19), `stick` (the stem waits and jumps), `far` (the controller uses T2), `reverse` (wrong direction), `cold` (no hot water, which shows windup).
 - **Drawn live:** water in the open pipes and through the valve, the plug, air with the temperature it has at every place (`now.trail`), signals along the three cables, thermometers, the screen of the controller with its trend and the bar of both parts, the name plate of the valve, and the trend in `#loop-trend` (own colors for light and dark).
 - **Test:** `node the-controls-exchange/tools/test-control-loop.js` (about 60 seconds).
+
+### Inputs and outputs
+
+- **Where:** a card (`#io-card`) at the top of Panel and field wiring and of its folders Sensors and inputs, Outputs and actuators, Relays, 24 VAC power, and Test instruments. Large view `#io-dialog`, address `#inputs-and-outputs`.
+- **Pictures:** `icons/io-board-*.webp`, renders of our own model in `tools/io-board-model/`. `-1000` and `-2000` are the whole board. `-off-…` shows the loose wires of one terminal, five small ones show a fault (`-broken-wire`, `-touching-wires`, `-swapped-wires`, `-loose-strand`, `-jumper`). `-fan` has eight positions of the blades and a blurred one, `-damper` 16 positions from closed to open.
+- **The circuit** (`circuit(set,now)`): works out resistance, voltage and current at every terminal from the settings, the fault and the loose wire. The screen, the meter, the lamps, the sentence and the four steps below the picture all use it, so they agree.
+- **Thermistor:** Steinhart and Hart equation, 10,000 ohms at 77 °F, type 2 and type 3, below a resistor of 10,000 ohms at 5 volts. Transmitter 4 to 20 mA over 500 ohms, 0 to 2 in. of water.
+- **Measure at** goes through the six terminals (`POINTS`). **Wire on** off takes the wire away; the meter then measures the loose wire (ohms, mA or volts). Going to another terminal puts it back.
+- **Faults:** `open`, `short`, `type`, `swapt`, `jumper`, `strand` (trips the breaker), `coil`, `ct`. As long as the meter is somewhere else, the sentence only says what one sees and where to look. At the right terminal it explains the reading.
+- **Drawn live:** water, ice and steam in the beaker, signals along the cables, both screens, lamps, breaker, relay contact, burnt coil, the meter with its leads.
+- **Test:** `node the-controls-exchange/tools/test-io-board.js` (about 40 seconds).
 
 ## 8. Static collection pages
 

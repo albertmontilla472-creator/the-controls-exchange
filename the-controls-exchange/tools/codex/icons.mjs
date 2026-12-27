@@ -470,6 +470,98 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/io-board-1000.webp": {
+    "width": 1000,
+    "height": 555,
+    "sha256": "bdc11f95c033a4e428372b40cfcb2595bf528b1404ec801052e53d2c36ced08d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/io-board-2000.webp": {
+    "width": 2000,
+    "height": 1110,
+    "sha256": "8cc627f265616a8d00823a356f027d79d45360e8e8bd21640c90fb98ce475f7e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/io-board-broken-wire.webp": {
+    "width": 160,
+    "height": 77,
+    "sha256": "35380164fd82d9030c2b274c07f1dec1800783d1cce7ccd02fa9f717a3a296df",
+    "type": "webp"
+  },
+  "icons/io-board-damper.webp": {
+    "width": 158,
+    "height": 5152,
+    "sha256": "b57f64660483a7c8d61b73810b13c3effaaaae16e1dbdf9e37f2fb6d1b1f3c67",
+    "type": "webp"
+  },
+  "icons/io-board-fan.webp": {
+    "width": 205,
+    "height": 1908,
+    "sha256": "d00a57ca1b480cac5f14d09a12a6a5aaa2d4d1a270d07692026d8f74fae3fdec",
+    "type": "webp"
+  },
+  "icons/io-board-jumper.webp": {
+    "width": 94,
+    "height": 54,
+    "sha256": "1ea3b8fdd458e0ce1850d0ff892e20716a07bc36e64f4341904c85d3be2a31ae",
+    "type": "webp"
+  },
+  "icons/io-board-loose-strand.webp": {
+    "width": 114,
+    "height": 90,
+    "sha256": "e8cc69859d36ebeebacb9559c6ef52ce87f0c230fa4fc0bee96317a41e903153",
+    "type": "webp"
+  },
+  "icons/io-board-off-24-vac.webp": {
+    "width": 112,
+    "height": 125,
+    "sha256": "255aa7997fa1f87f3a0582f4e69161610a3193899ee9cd083f22975176db658d",
+    "type": "webp"
+  },
+  "icons/io-board-off-in-1.webp": {
+    "width": 113,
+    "height": 125,
+    "sha256": "7326852221022144406bf72fdfd3e481d863ab12fed807144877fbb3e20afdd0",
+    "type": "webp"
+  },
+  "icons/io-board-off-in-2.webp": {
+    "width": 112,
+    "height": 123,
+    "sha256": "6fc15fcb38affe4598e96ad1e19a7d7576b980a54208c0747e502349135db5b0",
+    "type": "webp"
+  },
+  "icons/io-board-off-in-3.webp": {
+    "width": 111,
+    "height": 126,
+    "sha256": "9e40514139aee87f4c9b38d078e62c3282fa3729248d11d398087bb9dc86f7a3",
+    "type": "webp"
+  },
+  "icons/io-board-off-out-1.webp": {
+    "width": 112,
+    "height": 127,
+    "sha256": "f3426e899d373eb0c4cff252ed7621a14c660899ebfb8f6d9ca0a23f4bbe499e",
+    "type": "webp"
+  },
+  "icons/io-board-off-out-2.webp": {
+    "width": 111,
+    "height": 127,
+    "sha256": "1954dbc26b7ab58d14fc901df7c1ff9b5887094daced0f918b016f471dcec226",
+    "type": "webp"
+  },
+  "icons/io-board-swapped-wires.webp": {
+    "width": 109,
+    "height": 88,
+    "sha256": "df48e250536bab18498a0e10a9ada23938956941e40e6370d6afc7f220173dc2",
+    "type": "webp"
+  },
+  "icons/io-board-touching-wires.webp": {
+    "width": 160,
+    "height": 77,
+    "sha256": "b5d892e94cdcdf9201fe863c0a01a64fd714ef165096d4a51e241bc73e0a4f76",
+    "type": "webp"
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,
