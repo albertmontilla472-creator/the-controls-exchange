@@ -24,4 +24,4 @@ env/bin/python pics.py site
 
 A quick draft: `env/bin/python ahu.py pass=base px=800 spp=14`. `crop=x0,y0,x1,y1` renders a part of the 800 x 362 picture. `oa=`, `ra=` and `ea=` set the dampers from 0 to 1.
 
-After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `SCENE` in the air handler block of the app script. `M` is the camera: it turns a point of the model into a point of the picture, so everything the page draws (air, needles, lamps, places to click) uses the measures of the model.
+After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `scene` of the air handler block in the app script. `M` is the camera: it turns a point of the model into a point of the picture, so everything the page draws (air, needles, lamps, places to click) uses the measures of the model.

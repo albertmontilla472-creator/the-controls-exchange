@@ -450,16 +450,29 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. Air handler in 3D (edition 6.13)
+## 7f. 3D scenes: air handler (edition 6.13) and VAV box (edition 6.14)
 
-- **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`PLACES`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler` and `#control-panel` (`SCENES`, `openScene`). Both scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+**Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`.
+
+### Air handler
+
+- **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
+- **Direct links:** `#air-handler`, `#vav-box` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
-- **Drawing:** one canvas above the picture. `SCENE.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
+- **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
 - **Rules:** no manufacturer names. It has a pause button, stops when it is out of sight, and with less motion it waits and jumps to the final state after each change. Every part has a tip and at least two lessons (`TEACH`).
 - **Small motions of the same edition:** folder rows show how many lessons you studied (only after the first one), sorting and filtering by mouse moves the rows to their new place, Back comes from the left and Forward from the right, the slash key goes to the search.
 - **Test:** `node the-controls-exchange/tools/test-air-handler.js` (about 40 seconds).
+
+### VAV box
+
+- **Where:** a card (`#vav-card`) at the top of Zones and VAV boxes, large view `#vav-dialog`, address `#vav-box`. The supply duct leads to the air handler, and the duct pressure of the air handler leads back.
+- **Pictures:** `icons/vav-box-*.webp`, renders of our own model in `tools/vav-box-model/`. `-1000` and `-2000` are the whole scene, `-damper` holds 19 positions from closed to open, `-tube`, `-copier` and `-sun` lie above the picture and are transparent where nothing changes.
+- **Model of the box** (`step`): one second is one minute in the room. Supply air 55 °F, 200 to 800 cfm, up to 400 cfm for heating, 1,050 cfm with the damper wide open at 1 inch. Setpoint 72 °F with 1 °F to each side, 65 and 80 °F when nobody is there. Two PI loops for the room. Heating warms the air to 90 °F first and gives more air after that. The room load goes from -8,000 to 16,000 Btu/h, and about 15,500 is the most the box can take.
+- **Faults:** low duct pressure (0.15 in.), damper stuck at 30 %, tube off the flow sensor (reads 0, the damper opens wide), reheat valve leaks, room sensor above a copier (4 °F too high). After 8 seconds below 70 % of its airflow setpoint the box shows an alarm.
+- **Drawn live:** the display of the room sensor, the trend on the screen in the room and the larger one below the picture (`curve`), snow and night in the window when the room loses heat, sunlight when it gains heat, hot water in the pipes. Cold air sinks into the room, warm air stays at the ceiling.
+- **Test:** `node the-controls-exchange/tools/test-vav-box.js` (about 40 seconds).
 
 ## 8. Static collection pages
 
