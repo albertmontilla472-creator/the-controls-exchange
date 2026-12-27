@@ -51,3 +51,4 @@ dialog.cfg{width:min(880px,96vw)}.cfg-bar{display:flex;align-items:center;gap:2p
 .ex-box{overflow-x:auto;scrollbar-width:thin;margin:0 0 10px}
 /* Edition 6.0: Home and the simulators fade into each other. */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media (max-width:400px){.rt{padding:9px 7px}.rt.file{padding:9px 10px}}
