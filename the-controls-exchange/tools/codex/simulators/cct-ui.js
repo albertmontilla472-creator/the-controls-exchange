@@ -1,10 +1,10 @@
 // The window of the CCT simulator: menus, modes, panels, simulation clock, status bar, search, I/O and Help.
 {
  const {$,h,on,icon,menu,toast,plain,treeRow}=Wb,{ci}=CCTIcons,G=CCTEngine,T=CCT.types,X=CCTState,{S}=X,O=CCTOps,C=CCTControl,L=CCTLogic,Ft=CCTFeatures,Dt=CCTDetails,Dg=CCTDialogs,PV=G.PV;
- const app=$('app'),run=()=>S.mode==='sim',cfg=()=>S.mode==='config'&&!!S.sys,go=f=>f();let message='',clock=0,paused=false,shown=0,acc=0,then=0;
+ const app=$('app'),PAGE=document.title,run=()=>S.mode==='sim',cfg=()=>S.mode==='config'&&!!S.sys,go=f=>f();let message='',clock=0,paused=false,shown=0,acc=0,then=0;
  // ---- What is on the screen ----
  function refresh(){
-  const n=S.sys?.name||'';$('sys-name').textContent=n;$('doc-title').textContent=n?n+(S.dirty?' *':''):'';document.title=(n?n+' | ':'')+'CCT Simulator | The Controls Exchange';
+  const n=S.sys?.name||'';$('sys-name').textContent=n;$('doc-title').textContent=n?n+(S.dirty?' *':''):'';document.title=(n?n+' | ':'')+PAGE;
   app.dataset.tab=S.opt.tab;app.dataset.full=S.opt.full;app.classList.toggle('no-dock',!S.opt.dock);app.dataset.mode=S.mode;
   for(const b of $('a-tabs').children){const me=b.dataset.tab===S.opt.tab;b.setAttribute('aria-selected',String(me));b.tabIndex=me?0:-1;}$('v-control').hidden=S.opt.tab!=='control';$('v-logic').hidden=S.opt.tab!=='logic';
   for(const [id,panel]of [['app','Application'],['feat','Features']])for(const b of $('p-'+id).querySelectorAll('.win-btn')){const big=S.opt.full===id,max=b.dataset.do==='max';b.disabled=max?big:false;b.title=max?'Maximize '+panel:big?'Restore '+panel:'Minimize '+panel;b.setAttribute('aria-label',b.title);}

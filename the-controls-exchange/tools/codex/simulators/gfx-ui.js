@@ -1,11 +1,11 @@
 // The window of the gfx simulator: ribbon, document tabs, status bar, search, keys, and the device that runs the code.
 {
- const {$,h,on,menu,toast,plain,small}=Wb,{S,change}=GfxState,G=GfxEngine,L=GFX,B=GfxBoard,P=GfxPanels,Q=GfxDialogs,{gi,chip}=GfxIcons,app=$('app'),run={on:false,sim:null,timer:0,fresh:0};
+ const {$,h,on,menu,toast,plain,small}=Wb,{S,change}=GfxState,G=GfxEngine,L=GFX,B=GfxBoard,P=GfxPanels,Q=GfxDialogs,{gi,chip}=GfxIcons,app=$('app'),PAGE=document.title,run={on:false,sim:null,timer:0,fresh:0};
  const ui={run,refresh,changed,note,pane,edit,help,watch,errors,closeAll,tick,send,restart,sameAsDevice,start:begin,dialogs:Q};let message='',errs=null;const prog=()=>S.prog,off=f=>run.on?undefined:f;
  function errors(){return errs??=G.check(L,prog());}
  // ---- What is on the screen ----
  function refresh(){
-  errs=null;const p=prog(),dev=G.device(L,p).name;$('doc-title').textContent=p.name+(S.dirty?' *':'')+' ('+dev+'\\Local Device)'+(run.on?' [Debugging]':'');document.title=p.name+' | EC-gfxProgram Simulator | The Controls Exchange';
+  errs=null;const p=prog(),dev=G.device(L,p).name;$('doc-title').textContent=p.name+(S.dirty?' *':'')+' ('+dev+'\\Local Device)'+(run.on?' [Debugging]':'');document.title=p.name+' | '+PAGE;
   tabs();B.render();P.left();P.right();P.low();ribbon();status();GfxState.store();
  }
  function changed(what){if(what==='doc'){halt();run.sim=null;run.fresh++;B.V.sel.clear();B.V.arm=null;B.V.shown=false;message='';$('idle').hidden=true;P.reset();refresh();requestAnimationFrame(()=>$('scroll').scrollTo(0,0));}else refresh();}

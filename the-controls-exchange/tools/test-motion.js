@@ -44,6 +44,12 @@ let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console
   const p=await open();const turn=()=>p.evaluate(()=>new Promise(r=>{const seen=new Set(),id=setInterval(()=>document.querySelectorAll('.home-sims .is-live').forEach(n=>seen.add(n.dataset.icon)),60);setTimeout(()=>{clearInterval(id);r([...seen]);},7400);}));
   const first=await turn();check('simulator buttons take turns',first.length>=1&&first.length<=3,first.join());await p.locator('#home-panel-pause').click();await p.mouse.move(700,890);await p.waitForTimeout(1200);check('the pause button stops them',(await turn()).length===0);await p.context().close();
  },
+ async()=>{ // the programming icons of Program Simulators play one after another when the folder opens, and again when pointed at
+  const p=await open({},'index.html#library/program-simulators');const seen=await p.evaluate(()=>new Promise(r=>{const order=[],id=setInterval(()=>document.querySelectorAll('.folder-row .is-live').forEach(n=>{if(!order.includes(n.dataset.icon))order.push(n.dataset.icon);}),30);setTimeout(()=>{clearInterval(id);r(order);},3600);}));
+  const rows=await p.locator('.folder-row .wb-icon').evaluateAll(l=>l.map(n=>n.dataset.icon));check('seven different programming icons',rows.length===7&&new Set(rows).size===7&&rows.every(k=>k.startsWith('prog-')),rows.join());check('they play in order',seen.join()===rows.join(),seen.join());
+  await p.waitForTimeout(900);check('and rest',await p.locator('.folder-row .is-live').count()===0);const row=p.locator('.folder-row').nth(3);await row.hover();await p.waitForTimeout(150);check('a brand icon moves when pointed at',await live(row));
+  const q=await open({reducedMotion:'reduce'},'index.html#library/program-simulators');await q.waitForTimeout(1200);check('they rest with less motion',await q.locator('.is-live').count()===0);await q.context().close();await p.context().close();
+ },
  async()=>{ // less motion
   const p=await open({reducedMotion:'reduce'},'index.html#library/track-spyder');await p.locator('.nav-item[href="#news"]').hover();await p.waitForTimeout(150);check('icons rest with less motion',await p.locator('.is-live').count()===0);
   await p.locator('[data-select]').first().click();await p.locator('[data-save]').click();await p.waitForTimeout(100);check('no star with less motion',await p.locator('.cx-star').count()===0&&await p.locator('#saved-count').textContent()==='1');check('the clock still shows the time',await p.evaluate(()=>!!document.documentElement.style.getPropertyValue('--cx-hour')));await p.context().close();

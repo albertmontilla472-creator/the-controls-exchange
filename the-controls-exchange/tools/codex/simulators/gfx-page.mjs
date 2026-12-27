@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf} from '../security.mjs';
 import {THEME_BOOT} from '../theme.mjs';
+import {NOTICE_CSS,NOTICE_JS,noticeDialog,simulatorDescription,simulatorHeading,simulatorLine,simulatorName} from './notice.mjs';
 
 export const GFX_FILE='distech-gfx-simulator.html';
 const BASE='https://albertmontilla472-creator.github.io/the-controls-exchange/',read=file=>normalizeLf(fs.readFileSync(new URL(file,import.meta.url),'utf8'));
@@ -10,13 +11,13 @@ const PHONE=[['sheet','Sheet','M2.4 2.4h11.2v11.2H2.4zM4.4 5h3v2h-3zM8.8 9h3v2h-
 export const GFX_SCRIPTS=['irm-icons.js','wb-core.js','irm-route.js','gfx-engine.js','gfx-blocks.js','gfx-draw.js','gfx-icons.js','gfx-programs.js','gfx-help.js','gfx-state.js','gfx-board.js','gfx-panels.js','gfx-dialogs.js','gfx-ui.js'];
 
 export function buildGfxPage({version}){
- const title='EC-gfxProgram Simulator: Distech Controls',description='Practice Distech Controls EC-gfxProgram for free. Place blocks, draw links, use references, custom blocks and For Loops, then debug the code on a simulated ECLYPSE controller. Every block has a Help page.';
- const css=['irm-sim.css','wb.css','gfx.css'].map(read).join('\n'),js='(()=>{\n'+GFX_SCRIPTS.map(read).join('\n')+'})();\n',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
+ const title=simulatorName('gfx'),description=simulatorDescription('gfx','Practice Distech Controls EC-gfxProgram for free. Place blocks, draw links, use references, custom blocks and For Loops, then debug the code on a simulated ECLYPSE controller. Every block has a Help page.');
+ const css=['irm-sim.css','wb.css','gfx.css'].map(read).join('\n')+'\n'+NOTICE_CSS,js='(()=>{\n'+GFX_SCRIPTS.map(read).join('\n')+'})();\n'+NOTICE_JS,csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
  if(/<\/script/i.test(js))throw Error('The simulator script would end its own tag');
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><meta name="robots" content="index,follow"><title>${title} | The Controls Exchange</title><meta name="description" content="${description}"><link rel="canonical" href="${BASE}${GFX_FILE}"><meta property="og:type" content="website"><meta property="og:site_name" content="The Controls Exchange"><meta property="og:title" content="${title} | Free BAS Learning"><meta property="og:description" content="${description}"><meta property="og:url" content="${BASE}${GFX_FILE}"><meta property="og:image" content="${BASE}controls-exchange-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Controls Exchange, free BAS learning with credited creators"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=${version}"><script>${THEME_BOOT}</script><style>${css}</style></head><body>
 <a class="skip" href="#scroll">Skip to the programming sheet</a>
 <div id="app" class="app" data-pane="sheet">
- <header class="title">${MARK}<div id="quick" role="toolbar" aria-label="Quick access"></div><h1>EC-gfxProgram Simulator</h1><span id="doc-title"></span><p>Practice only. Independent, drawn by The Controls Exchange, not Distech Controls software.</p><button type="button" class="tool" id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-f" d="M13.4 9.8A6 6 0 0 1 6.2 2.6 6 6 0 1 0 13.4 9.8z"/></svg></button><a href="./" aria-label="The Controls Exchange"><span class="long">The Controls Exchange</span><span class="short">Home</span></a></header>
+ <header class="title">${MARK}<div id="quick" role="toolbar" aria-label="Quick access"></div>${simulatorHeading('gfx')}<span id="doc-title"></span><p>${simulatorLine('gfx')}</p><button type="button" class="tool" id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-f" d="M13.4 9.8A6 6 0 0 1 6.2 2.6 6 6 0 1 0 13.4 9.8z"/></svg></button><a href="./" aria-label="The Controls Exchange"><span class="long">The Controls Exchange</span><span class="short">Home</span></a></header>
  <div id="ribbon-tabs" role="group" aria-label="Ribbon"><span class="grow"></span><div class="find"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s2" d="M6.8 11.2a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8zM10.2 10.2 14 14"/></svg><input id="find" type="search" placeholder="Quick Search" aria-label="Quick Search: blocks, help and preset programs" autocomplete="off" spellcheck="false"><div id="found" role="listbox" aria-label="Search results" hidden></div></div></div>
  <div id="ribbon" role="toolbar" aria-label="Tools"></div>
  <main class="work">
@@ -34,6 +35,7 @@ export function buildGfxPage({version}){
  <nav id="phone" aria-label="Panes">${PHONE.map(([id,label,d])=>`<button type="button" data-pane-go="${id}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p-s" d="${d}"/></svg>${label}</button>`).join('')}</nav>
 </div>
 <div id="tip" hidden></div><div id="menu" role="menu" hidden></div><div id="submenu" role="menu" hidden></div><div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json,application/json" aria-label="Import a project or a piece of code" hidden>
+${noticeDialog('gfx')}
 <noscript><p>The simulator needs JavaScript. It runs only in your browser and sends nothing anywhere.</p></noscript>
 <script>${js}</script></body></html>
 `;

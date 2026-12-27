@@ -93,6 +93,29 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-line2{animation-delay:.2s}
  .is-live .i-line3{animation-delay:.4s}
  .is-live .i-line4{animation-delay:.6s}
+ .is-live :is(.i-wire1,.i-wire2){stroke-dasharray:9;animation:i-wire .4s cubic-bezier(.4,0,.6,1) backwards}
+ .is-live .i-wire2{animation-delay:.12s}
+ .is-live .i-runa{animation:i-runa .45s .4s linear}
+ .is-live .i-runb{animation:i-runb .45s .48s linear}
+ .is-live .i-lit{animation:i-lit 1s steps(1)}
+ .is-live .i-lit2{animation:i-lit2 1s steps(1)}
+ .is-live .i-bracel{animation:i-bracel .5s cubic-bezier(.23,1,.32,1)}
+ .is-live .i-bracer{animation:i-bracer .5s cubic-bezier(.23,1,.32,1)}
+ .is-live :is(.i-pop1,.i-pop2,.i-pop3){transform-box:fill-box;transform-origin:center;animation:i-pop .3s .3s cubic-bezier(.3,1.5,.6,1) backwards}
+ .is-live .i-pop2{animation-delay:.46s}
+ .is-live .i-pop3{animation-delay:.62s}
+ .is-live :is(.i-snap1,.i-snap2,.i-snap3){animation:i-snap .38s cubic-bezier(.3,1.3,.6,1) backwards}
+ .is-live .i-snap2{animation-delay:.2s}
+ .is-live .i-snap3{animation-delay:.4s}
+ .is-live .i-visit{animation:i-visit 1s cubic-bezier(.45,0,.55,1)}
+ .is-live :is(.i-state1,.i-state2,.i-state3){transform-box:fill-box;transform-origin:center;animation:i-state .26s .3s ease-in-out}
+ .is-live .i-state3{animation-delay:.6s}
+ .is-live .i-state1{animation-delay:.76s}
+ .is-live .i-loop{animation:i-turn 1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-beat{animation:i-press .4s .5s ease-in-out}
+ .is-live :is(.i-key1,.i-key2){transform-box:fill-box;transform-origin:0 50%;animation:i-type .28s .05s steps(4) backwards}
+ .is-live .i-key2{animation-delay:.36s}
+ .is-live .i-cursor{animation:i-cursor 1s steps(1)}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -151,6 +174,18 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-hopd{0%{opacity:1}35%{opacity:1;transform:translateX(1.4px)}70%{opacity:1;transform:translate(1.4px,2px)}100%{opacity:1;transform:translate(2.4px,2px)}}
 @keyframes i-show{0%,100%{opacity:1}}
 @keyframes i-type{from{transform:scaleX(0)}}
+@keyframes i-wire{from{stroke-dashoffset:9}to{stroke-dashoffset:0}}
+@keyframes i-runa{0%{opacity:1}32%{opacity:1;transform:translateX(2.1px)}70%{opacity:1;transform:translate(2.1px,3.3px)}100%{opacity:1;transform:translate(4.2px,3.3px)}}
+@keyframes i-runb{0%{opacity:1}32%{opacity:1;transform:translateX(2.1px)}70%{opacity:1;transform:translate(2.1px,-3.3px)}100%{opacity:1;transform:translate(4.2px,-3.3px)}}
+@keyframes i-lit{0%,55%{opacity:0}56%,68%{opacity:1}69%,76%{opacity:0}77%{opacity:1}}
+@keyframes i-lit2{0%,86%{opacity:0}87%{opacity:1}}
+@keyframes i-bracel{from{transform:translateX(3.4px)}}
+@keyframes i-bracer{from{transform:translateX(-3.4px)}}
+@keyframes i-pop{from{transform:scale(0)}}
+@keyframes i-snap{from{opacity:0;transform:translate(4px,1.6px)}}
+@keyframes i-visit{12%{transform:none}38%,46%{transform:translate(5px,8.6px)}68%,76%{transform:translate(-5px,8.6px)}}
+@keyframes i-state{50%{transform:scale(1.16)}}
+@keyframes i-cursor{0%{opacity:0;transform:translateY(0)}62%{opacity:1}75%{opacity:0}87%{opacity:1}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};

@@ -9,7 +9,7 @@ let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console
  const exe=process.env.CONTROLS_EXCHANGE_CHROMIUM_PATH,browser=await chromium.launch(exe?{executablePath:exe}:{}),url=await require('./serve-page.js')(file);
  async function open(name,opts={}){
   const {dark,...more}=opts,context=await browser.newContext({viewport:{width:1440,height:900},...more}),p=await context.newPage();p.setDefaultTimeout(5000);if(dark)await p.addInitScript(()=>localStorage.setItem('controls-exchange-theme-v1','dark'));
-  p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});await p.goto(url);await p.waitForSelector('#ws-tree .trow',{state:'attached'});
+  p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});await p.goto(url);await p.waitForSelector('#ws-tree .trow',{state:'attached'});await p.click('#unofficial button');
   const t={p,context,eq:(a,b,text)=>say(JSON.stringify(a)===JSON.stringify(b),name+', '+text+': '+JSON.stringify(a)+' is not '+JSON.stringify(b)),ok:(v,text)=>say(!!v,name+', '+text),
    row:n=>p.locator('#ws-tree .trow').filter({has:p.locator('.tn',{hasText:exact(n)})}).first(),
    item:(n,sub)=>p.locator((sub?'#submenu':'#menu')+' button').filter({has:p.locator('.ml',{hasText:n instanceof RegExp?n:exact(n)})}).first(),
@@ -26,7 +26,7 @@ let failed=0,passed=0;const say=(ok,text)=>{if(ok)passed++;else{failed++;console
  }
  const RUN={
   async start(){
-   const t=await open('start'),{p}=t;t.eq(await p.title(),'Schneider EBO Program Simulator | The Controls Exchange','title');t.eq(await t.tabs(),['AHU 1 Control'],'the example opens its program');t.ok((await p.locator('#gv-svg .fb').count())>25,'live diagram');await p.waitForTimeout(700);t.eq(await p.evaluate(k=>localStorage.getItem(k),KEY),null,'opening the page stores nothing');
+   const t=await open('start'),{p}=t;t.eq(await p.title(),'Practice simulator for Schneider EBO (unofficial) | The Controls Exchange','title');t.eq(await t.tabs(),['AHU 1 Control'],'the example opens its program');t.ok((await p.locator('#gv-svg .fb').count())>25,'live diagram');await p.waitForTimeout(700);t.eq(await p.evaluate(k=>localStorage.getItem(k),KEY),null,'opening the page stores nothing');
    await t.axe('WorkStation');
    // One click selects, a double-click opens, a right-click never moves the main view, Ctrl+click opens a tab behind.
    await t.row('Exhaust Fan').click();t.eq(await t.tabs(),['AHU 1 Control'],'a click does not open');await t.row('Occupied').click({button:'right'});t.eq(await t.tabs(),['AHU 1 Control'],'a right-click does not open');await p.keyboard.press('Escape');

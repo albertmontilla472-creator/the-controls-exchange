@@ -8,7 +8,7 @@ module.exports=async function run({file,key,home,flows,name,ready='#nav-tree .ro
  async function open(name,opts={}){
   const context=await browser.newContext({viewport:{width:1440,height:900},...opts}),p=await context.newPage();p.setDefaultTimeout(6000);
   p.on('pageerror',e=>say(false,name+' page error: '+(e.stack||e.message)));p.on('console',m=>{if(m.type()==='error')say(false,name+' console: '+m.text());});
-  await p.goto(url);await p.waitForSelector(ready,{state:'attached'});
+  await p.goto(url);await p.waitForSelector(ready,{state:'attached'});await p.click('#unofficial button');
   const t={p,context,home,
    blk:n=>p.locator('#blocks .blk').filter({has:p.locator('.bh b',{hasText:new RegExp('^'+esc(n)+'$')})}),
    row:(n,l)=>t.blk(n).locator('.br').filter({has:p.locator('.l',{hasText:new RegExp('^'+esc(l)+'$')})}),

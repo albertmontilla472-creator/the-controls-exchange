@@ -2,10 +2,10 @@
 {
  const {$,h,on,icon,menu,below,toast,plain,small}=Wb,{S,doc}=SnapState,G=SnapEngine,L=SNAP,D=SnapDraw,B=SnapBoard,Dg=SnapDialogs;
  const sim={on:false,s:null,run:false,fast:false,timer:0},ui={sim,refresh,changed,note,pane,edit,help,simulate,results,closeAll,common:Dg.common,usages:Dg.usages,addFavorite:Dg.addFavorite,exportSymbol:Dg.exportSymbol};let message='',found=null;
- const prog=()=>doc().prog,off=f=>sim.on?undefined:f,app=$('app');
+ const prog=()=>doc().prog,off=f=>sim.on?undefined:f,app=$('app'),PAGE=document.title;
  // ---- What is on the screen ----
  function refresh(){
-  const d=doc(),n=d.prog.name;$('doc-title').textContent=(sim.on?'Snap/EIKON Simulator':'Snap/EIKON')+' - [ '+n+' ]'+(d.dirty?' *':'');document.title=n+' | Snap/EIKON Simulator | The Controls Exchange';
+  const d=doc(),n=d.prog.name;$('doc-title').textContent=(sim.on?'Snap/EIKON Simulator':'Snap/EIKON')+' - [ '+n+' ]'+(d.dirty?' *':'');document.title=n+' | '+PAGE;
   B.render();SnapProps.render();bar();strip();status();if($('results').dataset.kind==='errors')$('results').hidden||showErrors();SnapState.store();
  }
  function changed(what){if(what==='doc'){if(sim.on)stopSim();B.V.sel.clear();B.V.arm=null;B.V.hl=null;B.glowBox();found=null;$('results').hidden=true;message='';SnapProps.reset();refresh();requestAnimationFrame(()=>$('scroll').scrollTo(0,0));}else{if(sim.on)sim.s.build();refresh();}}
