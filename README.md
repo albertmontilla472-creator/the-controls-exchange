@@ -185,3 +185,5 @@ Edition 6.26 turns the icons of the Nav tree, the folders and the menus into sma
 Edition 6.27 brings the circuit board of the menu bar to the other themes, each in its own colors: khaki with copper lanes for Lucid, light gray for Zebra, slate gray with green lanes for Evergreen, indigo with crimson and orange lanes for Indigo. That theme shows only the CX mark now, like the others.
 
 Edition 6.28 rebuilds the air handler in 3D after real units. It opens with its doors and panels on, a button takes them off to look for the fault inside, and two new parts explain the panels and the disconnect switch.
+
+Edition 6.29 rebuilds the hot water plant in 3D after real plants. The heated room has a finned-tube baseboard below the window. The plant opens with its covers on, and a button takes them off to show the fire tubes, the water in the pipes and the fins.
