@@ -430,6 +430,20 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/scene-building-network-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "97d2472cf478f5c7f7ca6854cef04b01063b70add074c1636cf1ca3acee57907",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-building-network-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "3179e658690d92a19929540eeb1a8379d0fcb1c825ed47fbf2979dcdcbaace10",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/vav-box-1000.webp": {
     "width": 1000,
     "height": 570,
@@ -659,6 +673,51 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 160,
     "height": 77,
     "sha256": "b5d892e94cdcdf9201fe863c0a01a64fd714ef165096d4a51e241bc73e0a4f76",
+    "type": "webp"
+  },
+  "icons/building-network-1000.webp": {
+    "width": 1000,
+    "height": 538,
+    "sha256": "79c2f93b1954d6be707eff0a61e24dbb93a3b7a38ba2991e4ba750fe9b90dc3e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-network-2000.webp": {
+    "width": 2000,
+    "height": 1075,
+    "sha256": "339347da7b94ccaf0d66c71fcb57a4d325412b5df8e04493a769a4e157a2a7f1",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-network-laptop-floor-1.webp": {
+    "width": 520,
+    "height": 430,
+    "sha256": "b5fa416d04ee6e58c28777bfec1956f4a904ec235974bbf84c6a806889f714c6",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-network-laptop-floor-2.webp": {
+    "width": 570,
+    "height": 380,
+    "sha256": "3bd92e356161c2de330647f949aad226faa7bbec925c00f0faebc930d7ac5bd6",
+    "type": "webp"
+  },
+  "icons/building-network-loose-cable.webp": {
+    "width": 166,
+    "height": 346,
+    "sha256": "f7a6d0fc1ece5119aa698510f5f2b8e3673a08713bdcbdfb0a01f55d4ec120c6",
+    "type": "webp"
+  },
+  "icons/building-network-patch-cable-laptop.webp": {
+    "width": 163,
+    "height": 168,
+    "sha256": "87c08ef9b4ffe0b2b0d75f78f4300df9f5752e79e0f32e71c8929f4aa123bea1",
+    "type": "webp"
+  },
+  "icons/building-network-patch-cable.webp": {
+    "width": 163,
+    "height": 168,
+    "sha256": "7f62b94b4143628b8f376d52a688656630a5f279b6c4513625b2da97f7ee78b8",
     "type": "webp"
   },
   "icons/control-panel-720.webp": {
