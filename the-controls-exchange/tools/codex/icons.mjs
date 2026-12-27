@@ -443,6 +443,33 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "sha256": "9f200fc7ad182506d59689d28ff99beb7576ab97101a8750ae988bddaa651de6",
     "type": "webp"
   },
+  "icons/control-loop-1000.webp": {
+    "width": 1000,
+    "height": 550,
+    "sha256": "7e4c1334caee06e0cd6297dc4cb9420de00d0b472877c695f79f60f69d53b15f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-loop-2000.webp": {
+    "width": 2000,
+    "height": 1100,
+    "sha256": "b8b4f3baa2c9424bcd4b875760c58ad1b4336af0ddf20a849b59b9892f94c23e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/control-loop-valve-body.webp": {
+    "width": 227,
+    "height": 336,
+    "sha256": "a65a3798d14af7178b652b40914ff2b1c53b249ad8633f856c2b95b88f2da5ca",
+    "type": "webp"
+  },
+  "icons/control-loop-valve-plug.webp": {
+    "width": 99,
+    "height": 4624,
+    "sha256": "359a87d518b9ba0fe008d2f036fad66644ba93fda76152b7e4ec8c23d2a14f40",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,
