@@ -147,7 +147,7 @@ function parse(css) {
       j++;
     }
     const body = css.slice(open + 1, j - 1);
-    if (prelude.startsWith('@media') || prelude.startsWith('@supports')) nodes.push({ at: prelude, children: parse(body) });
+    if (prelude.startsWith('@media') || prelude.startsWith('@supports') || prelude.startsWith('@container')) nodes.push({ at: prelude, children: parse(body) });
     else if (!prelude.startsWith('@')) nodes.push({ selector: prelude, body });
     i = j;
   }
@@ -367,7 +367,7 @@ export function withLooks(lightCss) {
         else if (c === '}') depth--;
         j++;
       }
-      if (prelude.startsWith('@media') || prelude.startsWith('@supports')) walk(open + 1, j - 1);
+      if (prelude.startsWith('@media') || prelude.startsWith('@supports') || prelude.startsWith('@container')) walk(open + 1, j - 1);
       else if (!prelude.startsWith('@')) {
         const twins = lookLightTwins(prelude.replace(/\s+/g, ' '), masked.slice(open + 1, j - 1), resolve);
         if (twins) inserts.push([j, twins]);

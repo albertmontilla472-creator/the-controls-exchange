@@ -306,6 +306,41 @@
    "width": 720,
    "height": 320
   },
+  "icons/mstp-bus-1000.webp": {
+   "sha256": "810b12a08f9f00e7db8c08a8628ecacb1468ef6f03ab7f19536c945328825616",
+   "width": 1000,
+   "height": 555
+  },
+  "icons/mstp-bus-2000.webp": {
+   "sha256": "56bc1d48b8bf06fcb8aa7b95e5d16220898a0c2e193a7f5d761685d1728dd12d",
+   "width": 2000,
+   "height": 1110
+  },
+  "icons/mstp-bus-broken-wire.webp": {
+   "sha256": "e8652d9ff14c29c29bd31db815829183329d346953e16855cd5fe9dae9caaf03",
+   "width": 157,
+   "height": 123
+  },
+  "icons/mstp-bus-no-terminator.webp": {
+   "sha256": "9376733d849cb5d1f2f8f87353c33490551e309900e2f335e841c123b68698dd",
+   "width": 96,
+   "height": 96
+  },
+  "icons/mstp-bus-same-address.webp": {
+   "sha256": "d8459f80abb7f5a270db1d95ef10d0a21daeaaea0914fb65560a4d3aab470516",
+   "width": 97,
+   "height": 51
+  },
+  "icons/mstp-bus-swapped-wires.webp": {
+   "sha256": "7d4a800614457430ab9973ab52b55ff837609dfeeb2024394def2f2deb82dd90",
+   "width": 99,
+   "height": 100
+  },
+  "icons/mstp-bus-third-terminator.webp": {
+   "sha256": "9f200fc7ad182506d59689d28ff99beb7576ab97101a8750ae988bddaa651de6",
+   "width": 99,
+   "height": 94
+  },
   "icons/niagara-generations.webp": {
    "sha256": "fdfc556cfd0eb36cc7448dc83be69f898553be0b76aec762d20fd179126dbda3",
    "width": 763,
