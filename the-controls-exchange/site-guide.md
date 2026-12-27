@@ -1,6 +1,6 @@
 # Site guide: how The Controls Exchange is built
 
-Reference for anyone (Claude or a person) changing the site. It describes the site as of **edition 5.48 (November 27, 2026)**. Update this file when the architecture changes.
+Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026). Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
 
 ## 1. What the site is
 
@@ -16,7 +16,7 @@ The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu
 
 | File | What it is |
 | --- | --- |
-| `index.html` (~1.2 MB) | The whole learning workbench app: inline CSS, an inline JSON data block with every resource, and one inline app script. |
+| `index.html` (~4 MB) | The whole learning workbench app: inline CSS, an inline JSON data block with every resource, and one inline app script. |
 | `collections.html` | Index of the 19 shareable collection pages. |
 | `bas-fundamentals.html`, `communication-protocols.html`, `niagara-ax.html`, `niagara-4.html`, `niagara-5.html`, `honeywell-optimizer-irm.html`, `honeywell-classic-spyder.html`, `honeywell-spyder-model-5-7.html`, `honeywell-ciper.html`, `jci-fx-cct.html`, `distech-gfx.html`, `carrier-ivu.html`, `alc-webctrl.html`, `isma-controlli.html`, `schneider-ecostruxure.html`, `siemens-desigo-apogee.html`, `trane-tracer.html`, `delta-controls.html`, `kmc-controls.html` | **Pre-rendered** static collection pages (work without JavaScript). Each has its own small CSS and a tiny search script. |
 | `privacy.html`, `terms.html` | Static notices. Their text mirrors `publicSite.privacy` / `publicSite.terms` in the data (keep both in sync). Since 5.48 their `<style>` is `the-controls-exchange/tools/codex/legal.css` (only the rules these pages use, about 6 KB). No scripts. |
@@ -230,7 +230,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 - Each item: `id` (`EV-…`, permanent), `title`, `organizer`, `start`/`end` (`YYYY-MM-DD`), `time`, `format` (`Online`, `In person` or `Hybrid`), `location`, `cost` (as the organizer states it, e.g. "Free with registration", "Paid"), `topics`, `summary`, `url` (the organizer's own page, on an approved host), `checked`. Optional `sessions` (title, date within the event, time, room, type) with `sessionsLabel`, and `links` (`[name, url]` pairs). `security.mjs` validates all of it.
 - **Past events drop off by themselves**: the page, Home and search only show items whose `end` is today or later in the visitor's own time zone; past sessions inside an event drop off too. Old entries can be pruned in the weekly review.
 - Home shows a small "Coming up" link under "New to BAS?" with the next event. Search finds the page ("BAS coming up", "events", "webinars", "calendar", "trade shows") and every upcoming event by title.
-- **The weekly check** runs Mondays at 5:37 a.m. Eastern as a scheduled task that resumes Albert's main Claude session, which has this repository attached. The first version started a fresh session without the repository and could not push (November 30, 2026), so keep it bound to a session with the repo.
+- **The weekly check** runs Mondays at 5:37 a.m. Eastern as a scheduled task that resumes Albert's main Claude session, which has this repository attached. The first version started a fresh session without the repository and could not push (November 30, 2026), so keep it bound to a session with the repo. Its full instructions are in `weekly-events-check.md`.
 - Only dates read on the organizer's own page go in. If a page shows no date, leave the event out. Since December 16, 2026 the weekly check publishes without waiting (Albert: "These updates you can publish without asking"): once `check-site.py`, `generate-public.mjs --check` and `smoke-test.js` pass, it opens the pull request, merges it, checks the live site and then sends Albert the screenshots and a summary. Every other change still waits for "publish".
 
 
@@ -609,7 +609,7 @@ The shared public inventory is `the-controls-exchange/icons-manifest.json`. Afte
 
 The reusable modules and `generate-public.mjs` adapter are in `the-controls-exchange/tools/codex/`, with their own README. The adapter reads the current public checkout instead of the nonpublic authoring archive. It can extract the current public template, CSS, app and data, then render a draft into an explicitly chosen directory outside the checkout. It does not bump editions, change the checkout or publish.
 
-Run `node the-controls-exchange/tools/codex/generate-public.mjs --check` for a write-free comparison. All sixteen generated files reproduce the current edition exactly. See the tools README for extraction and draft-output commands. These utilities require only Node built-ins; the separate browser smoke test requires Playwright and Chromium.
+Run `node the-controls-exchange/tools/codex/generate-public.mjs --check` for a write-free comparison. Every generated file reproduces the current edition exactly. `tools/build-edition.sh` wraps the extraction, rendering, copying and hash steps; tried from a fresh copy of the repository on December 27, 2026: 182 files, none different. See the tools README for extraction and draft-output commands. These utilities require only Node built-ins; the separate browser smoke test requires Playwright and Chromium.
 
 Always pull latest `main` and read `AGENTS.md` and this folder first. Preserve changes made by either assistant. A stale external authoring tree must not overwrite newer public files. Reconcile changes to data, app code, CSS, icon mappings and pins before regenerating. If a manual edit differs from the renderer, review and update the helper rather than silently replacing the edit.
 
