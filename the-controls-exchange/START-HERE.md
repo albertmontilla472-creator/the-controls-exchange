@@ -4,9 +4,9 @@ Everything needed to continue The Controls Exchange is in this repository. This 
 
 ## Where it stands (December 27, 2026)
 
-- Live: **edition 6.27**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
+- Live: **edition 6.28**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
 - Live website = `main`. `python3 the-controls-exchange/tools/check-live.py` proves it file by file.
-- In progress since December 27, 2026: (1) the 3D scenes get rebuilt so that they look and are set up like the real systems. Albert wants to see examples **before** these are published. The first one is the air handler: Albert has seen it closed and open, and wants both views with a button that takes the panels off and puts them back. (2) More of the page gets the 3D look and motion: the main folder pages (6.24) and the empty places (6.25) are done. The icons of the Nav tree, the folders and the menus followed in 6.26: small 3D objects that all move, except the manufacturers' marks. In 6.27 the circuit board bar came to the other four themes, each in its own colors. More of this may be published as it is finished.
+- In progress since December 27, 2026: (1) the 3D scenes get rebuilt so that they look and are set up like the real systems. Albert wants to see examples **before** these are published. The air handler is done (6.28): closed and open with a button for its panels, Albert saw it and said "I like it". Next are the VAV box, the chilled and hot water plants, the control valve, the bus and I/O boards, the network and the control panel on Home. (2) More of the page gets the 3D look and motion: the main folder pages (6.24) and the empty places (6.25) are done. The icons of the Nav tree, the folders and the menus followed in 6.26: small 3D objects that all move, except the manufacturers' marks. In 6.27 the circuit board bar came to the other four themes, each in its own colors. More of this may be published as it is finished.
 - Other open ideas: more free lessons for Automated Logic, Classic Spyder, CIPer and Delta.
 - The simulators get small fixes only. New simulator features wait until Albert asks for them.
 
@@ -25,7 +25,7 @@ bash the-controls-exchange/tools/build-edition.sh apply ../cx-work
 bash the-controls-exchange/tools/run-all-checks.sh
 
 # after Albert's "publish": pull request, merge, live check
-bash the-controls-exchange/tools/publish.sh "Edition 6.26: <title>" <file with the description>
+bash the-controls-exchange/tools/publish.sh "Edition <number>: <title>" <file with the description>
 ```
 
 Needed on the computer: Node.js, Playwright with Chromium, Python 3 and `gh` with access to this repository. Optional: `npm install axe-core` outside the repository for the accessibility checks. Blender is needed only to change a 3D model; each model's README installs it as a Python module. All nine scene models were rendered again from the files in this repository on December 27, 2026.

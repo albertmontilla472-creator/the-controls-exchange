@@ -1,7 +1,7 @@
 // Takes the two pictures of a 3D scene for the folder "Explore in 3D", on a clear background.
 //   node the-controls-exchange/tools/scene-tiles/shots.js <address> "<control=value ...:seconds>" "<control=value ...:seconds>" <out folder>
 // Example: shots.js hot-water-plant "hot-out=55:16" "hot-out=5:26" ../tiles
-// A control is the id of a slider or list in the scene. The seconds give the animation time to settle.
+// A control is the id of a slider or list in the scene. A name with ! at its end presses that button: shots.js air-handler "ahu-outside=45:6" "ahu-panels!:6" ../tiles. The seconds give the animation time to settle.
 // Then: python3 the-controls-exchange/tools/scene-tiles/bake.py <address> <out folder>, and copy the two WebP files to icons/.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const [, , address, first, second, out] = process.argv, root = path.resolve(__dirname, '../../..');
@@ -15,7 +15,7 @@ const CLEAR = 'html,body,dialog,dialog *:not(img):not(canvas):not(svg):not(svg *
   await page.goto('http://127.0.0.1:' + server.address().port + '/index.html#' + address); await page.waitForTimeout(1200); await page.addStyleTag({ content: CLEAR });
   for (const [name, text] of [['a', first], ['b', second]]) {
     const [settings, seconds] = text.split(':');
-    for (const pair of settings.split(' ').filter(Boolean)) await page.evaluate(([id, value]) => { const n = document.getElementById(id); if (!n) throw new Error('no control ' + id); n.value = value; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, pair.split('='));
+    for (const pair of settings.split(' ').filter(Boolean)) if (pair.endsWith('!')) await page.click('#' + pair.slice(0, -1)); else await page.evaluate(([id, value]) => { const n = document.getElementById(id); if (!n) throw new Error('no control ' + id); n.value = value; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, pair.split('='));
     await page.waitForTimeout(1000 * (seconds || 5)); await page.locator('dialog[open] .scene-stage').first().screenshot({ path: path.join(out, name + '.png'), omitBackground: true });
   }
   await browser.close(); server.close(); console.log('saved a.png and b.png in ' + out);

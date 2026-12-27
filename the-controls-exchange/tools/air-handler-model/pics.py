@@ -12,6 +12,7 @@ g=Image.new('L',(1,H)); y0,y1=351*u,361.5*u                          # the slab 
 for y in range(H): t=min(1,max(0,(y-y0)/(y1-y0))); g.putpixel((0,y),round(255*(1-t*t*(3-2*t))))
 a=ImageChops.multiply(a,g.resize((W,H))); base.putalpha(a)
 save(base,'2000',86); save(base.resize((1000,round(1000*H/W)),Image.LANCZOS),'1000',88)
+p=L('fin/panels.png'); save(p,'panels-2000',86); save(p.resize((1000,round(1000*H/W)),Image.LANCZOS),'panels-1000',88)      # the closed unit, only its panels (cover.py)
 def strip(name,frames,q):
     w,h=frames[0].size; s=Image.new('RGBA',(w,h*len(frames)))
     for i,f in enumerate(frames): assert f.size==(w,h); s.paste(f,(0,i*h))
