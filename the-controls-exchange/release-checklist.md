@@ -24,7 +24,7 @@ Changes that only touch this `the-controls-exchange/` folder, `AGENTS.md` or `CL
 8. `newInEdition`: `true` only on resources added in this edition. Set the previous edition's additions back to `false` (it shows as "New in this edition").
 9. `publicSummary` on the new `maintenance` entry: one short, public sentence for the Home Change history. No internal process, private details, security specifics or names of who asked. Without it the edition is not listed.
 
-Shortcut for steps 4, 5 and 7 plus all CSP hashes: after editing the data in `index.html` (steps 1–3), render with `node the-controls-exchange/tools/codex/generate-public.mjs --output-dir <folder outside the repo>` and copy back only the `.html` files that differ. Editions 5.40 and 5.41 were released this way.
+Shortcut for steps 4, 5 and 7 plus all CSP hashes: `bash the-controls-exchange/tools/build-edition.sh start ../cx-work`, edit the four files there (steps 1–3), then `build-edition.sh apply ../cx-work`. By hand: after editing the data in `index.html`, render with `node the-controls-exchange/tools/codex/generate-public.mjs --output-dir <folder outside the repo>` and copy back only the `.html` files that differ. Editions 5.40 and 5.41 were released this way.
 
 Dark theme and events (edition 5.48): after any visual change, run the axe pass in both themes (light, then with the `controls-exchange-theme-v1` storage key set to `dark`). If `404.html`'s CSS changes, rebuild its style with `theme-cli.mjs dark`. For BAS coming up, add only items whose date you read on the organizer's own page, add new link hosts to `APPROVED_HOSTS` and `security.approvedHosts`, and keep `events.reviewed` current.
 
@@ -39,6 +39,8 @@ node the-controls-exchange/tools/smoke-test.js
 ```
 
 Both must end with 0 errors / "All pages loaded without errors". Also open the page and look at the area you changed (desktop and phone width).
+
+Before publishing run everything: `bash the-controls-exchange/tools/run-all-checks.sh` (about 6 minutes on four cores, ends with "VERDICT passed").
 
 Optional but recommended (edition 5.48):
 
@@ -61,6 +63,7 @@ The diff lists how much of each view changed and writes before | after | changes
 
 ## 5. Publish (only after Albert says "publish")
 
-- Commit message style: `Release 5.39: <what changed>` or `<What changed> (5.39)`.
+- `bash the-controls-exchange/tools/publish.sh "Edition 6.22: <title>" <file with the description>` does the steps below and stops when a check has not passed, a private name is found or `main` has moved. It needs Albert's private word list (`CX_PRIVATE_NAMES`), which is not in this repository.
+- Commit message style: `Edition 6.21: <what changed>`.
 - `main` is live. Claude pushes its `claude/...` branch, opens a pull request and merges it into `main`, only after Albert's OK. (Codex, which used to commit to `main` directly, was retired on November 23, 2026.)
 - GitHub Pages usually updates within a minute or two of the change reaching `main`.
