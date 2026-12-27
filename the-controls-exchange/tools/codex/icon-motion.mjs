@@ -133,6 +133,17 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-send{animation:i-send .9s linear}
  .is-live .i-dial{transform-origin:8px 9.6px;animation:i-dial .9s cubic-bezier(.45,0,.3,1)}
  .is-live .i-read{animation:i-read .9s steps(1)}
+ .is-live :is(.i-rise1,.i-rise2,.i-rise3){animation:i-rise .7s ease-in backwards}
+ .is-live .i-rise2{animation-delay:.2s}
+ .is-live .i-rise3{animation-delay:.4s}
+ .is-live .i-fall{animation:i-fall .45s ease-in 2}
+ .is-live .i-back{transform-origin:8px 10px;animation:i-back .9s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-hand{transform-origin:8px 10.3px;animation:i-back .9s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-point{animation:i-point .9s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-scan{animation:i-scan 1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-odd{transform-origin:8.6px 11.1px;animation:i-odd 1s cubic-bezier(.3,1.2,.6,1)}
+ .is-live .i-badge{animation:i-badge 1s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-crane{animation:i-crane .8s cubic-bezier(.4,0,.3,1) backwards}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -215,6 +226,14 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-send{0%{opacity:1}94%{opacity:1;transform:translateX(8.8px)}100%{opacity:0;transform:translateX(8.8px)}}
 @keyframes i-dial{0%{transform:rotate(-120deg)}60%,100%{transform:none}}
 @keyframes i-read{0%{opacity:0}60%{opacity:1}70%{opacity:0}80%{opacity:1}}
+@keyframes i-rise{from{transform:translateY(2px)}to{transform:translateY(-3.4px)}}
+@keyframes i-fall{from{transform:translateY(-1.6px)}to{transform:translateY(2px)}}
+@keyframes i-back{to{transform:rotate(-360deg)}}
+@keyframes i-point{0%{transform:translate(-2.6px,1.4px)}60%{transform:none}72%{transform:scale(.8)}84%,100%{transform:none}}
+@keyframes i-scan{0%{transform:translate(-4.6px,0)}70%,100%{transform:none}}
+@keyframes i-odd{0%,55%{transform:scaleY(.45)}}
+@keyframes i-badge{0%,100%{transform:none}35%,65%{transform:translateX(1.7px)}}
+@keyframes i-crane{from{transform:translateY(-3.4px)}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
