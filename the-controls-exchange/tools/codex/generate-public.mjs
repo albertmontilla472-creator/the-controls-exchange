@@ -8,6 +8,7 @@ import {contentSecurityPolicy, normalizeLf, validatePublicData, validatePublicat
 import {buildCollectionPages} from './collection-pages.mjs';
 import {withDark,stripDark,THEME_BOOT} from './theme.mjs';
 import {ICON_ASSETS} from './icons.mjs';
+import {ICON_MOTION_CSS} from './icon-motion.mjs';
 import {SIMULATOR_FILE,buildSimulatorPage} from './simulators/irm-page.mjs';
 import {EBO_FILE,buildEboPage} from './simulators/ebo-page.mjs';
 import {SPYDER_FILE,buildSpyderPage} from './simulators/spy-page.mjs';
@@ -53,6 +54,7 @@ if(options['source-dir']){
  data=JSON.parse(read(path.join(source,'data.json')));
 }
 validatePublicData(data);
+if(!css.includes(ICON_MOTION_CSS.trim()))throw Error('The icon motion rules of the workbench differ from icon-motion.mjs');
 if(data.items.some(resource=>Object.hasOwn(resource,'verification')||!resource.publicFree))throw Error('Use public resource data only');
 if(options['extract-dir']){
  const output=outsideCheckout(options['extract-dir']);
