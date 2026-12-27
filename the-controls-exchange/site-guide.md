@@ -516,6 +516,13 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Drawn live:** water in the open pipes and through the valve, the plug, air with the temperature it has at every place (`now.trail`), signals along the three cables, thermometers, the screen of the controller with its trend and the bar of both parts, the name plate of the valve, and the trend in `#loop-trend` (own colors for light and dark).
 - **Test:** `node the-controls-exchange/tools/test-control-loop.js` (about 60 seconds).
 
+### Explore in 3D (edition 6.19)
+
+- **Where:** folder `general-bas-3d`, last in General BAS Learning. It has no lessons, only `#scene-gallery` with one tile per scene (`SCENE_TILES`: address, sentence, name of the first and of the second setting).
+- **Pictures:** `icons/scene-<address>-a.webp` and `-b.webp`, 640 x 400, screenshots of the scenes on a clear background. They load when the folder opens.
+- **Motion:** the pointer blends from the first to the second picture (`--mix`). Without a mouse every tile shows its second setting once when it comes into view, and with the keyboard when it gets the focus. Nothing moves by itself with "less motion".
+- **A new scene** needs a line in `SCENE_NAMES` and in `SCENE_TILES` and two pictures. `test-scenes.js` checks that no scene is missing.
+
 ### Inputs and outputs
 
 - **Where:** a card (`#io-card`) at the top of Panel and field wiring and of its folders Sensors and inputs, Outputs and actuators, Relays, 24 VAC power, and Test instruments. Large view `#io-dialog`, address `#inputs-and-outputs`.

@@ -185,6 +185,7 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live .i-glow{transform-origin:11.2px 8.2px;animation:i-glow 1s ease-out}
  .is-live .i-jawa{transform-origin:11px 5.6px;animation:i-jawa .9s cubic-bezier(.4,0,.2,1)}
  .is-live .i-jawb{transform-origin:11px 5.6px;animation:i-jawb .9s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-cube{transform-origin:8px 12px;animation:i-cube .9s ease-in-out}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -304,6 +305,7 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-glow{0%,45%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
 @keyframes i-jawa{0%,100%{transform:none}30%{transform:rotate(7deg)}65%{transform:rotate(-9deg)}}
 @keyframes i-jawb{0%,100%{transform:none}30%{transform:rotate(-5deg)}65%{transform:rotate(6deg)}}
+@keyframes i-cube{0%,100%{transform:none}28%{transform:translateY(-1.1px) scaleX(.72)}52%{transform:translateY(-1.1px) scaleX(1.04)}76%{transform:translateY(-.3px) scaleX(.9)}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
