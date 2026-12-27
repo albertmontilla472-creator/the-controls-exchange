@@ -1,6 +1,6 @@
 # Site guide: how The Controls Exchange is built
 
-Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band, edition 6.24 the objects of the main folders. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
+Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band, edition 6.24 the objects of the main folders, edition 6.25 the pictures of the empty places. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
 
 ## 1. What the site is
 
@@ -458,6 +458,13 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Size:** 144 x 96, on phones 96 x 64. The list below must stay in view, so do not make it bigger.
 - **Model:** `tools/folder-model/` (its README tells how to render again).
 - **Test:** `node the-controls-exchange/tools/test-folder-objects.js`.
+
+### Places with nothing to show have a picture (edition 6.25)
+
+- **Where:** a search or filter without a result, Saved lessons and Study notes without an entry (`#empty-object` in the empty box, `emptyObject` in the app script), and the page for a wrong address (`404.html`).
+- **Pictures:** `icons/empty-<nothing|saved|notes|lost>.webp`, 384 x 4096, sixteen steps of 384 x 256. The app script moves them with the same helper as the folder objects (`object3d`). `404.html` has no script, so CSS steps through the picture once, and again under the mouse.
+- **Address on the 404 page:** it is shown under any wrong address, so its picture has the full path `/the-controls-exchange/icons/...`. Test servers map that path to `icons/`.
+- **Test:** the last part of `test-folder-objects.js`, and the 404 part of `test-motion.js`.
 
 ### Icons that move (edition 6.1)
 

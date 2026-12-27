@@ -356,6 +356,26 @@
    "width": 600,
    "height": 375
   },
+  "icons/empty-lost.webp": {
+   "sha256": "fd216c70a66c143e279bd6ed6d9ef13b5f68c999023cb2dcc2d53ca0c205fc88",
+   "width": 384,
+   "height": 4096
+  },
+  "icons/empty-notes.webp": {
+   "sha256": "d0625a7ad68943088c696652f8c9d7808e633605ed3ec87d1d24f8524b1fff67",
+   "width": 384,
+   "height": 4096
+  },
+  "icons/empty-nothing.webp": {
+   "sha256": "da057ed37acf6287a13d3ec47d20e3f5ca893e37d01ebacef881b58dc159523f",
+   "width": 384,
+   "height": 4096
+  },
+  "icons/empty-saved.webp": {
+   "sha256": "5d07511b1b6b93c90a979cd5bc5aa6a2c0595688ec683f6e495cd4cb4826d484",
+   "width": 384,
+   "height": 4096
+  },
   "icons/facility-explorer.png": {
    "sha256": "08ac021beda41bca9b1a278a260a6debf7a14d34266a8b01434d5cbd53587709",
    "width": 720,
