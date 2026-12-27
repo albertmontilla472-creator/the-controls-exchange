@@ -15,7 +15,7 @@ export function resolveFolderIcon(node={}){
  if(node.ioModule||node.ioModuleBrand)return 'points';
  // A format branch identifies what opens there; its parent retains the subject icon.
  if(id.endsWith('-videos'))return 'video';
- if(node.view==='docs'||id.endsWith('-docs'))return 'document';
+ if(id.endsWith('-docs')||node.view==='docs'&&!id.startsWith('niagara-n4-docs-'))return 'document';
  if(tool==='VYKON Pro')return 'vykon-pro';
  const topics={
   'Foundations':'bas','Electrical fundamentals':'points','Control modes':'program','System architecture':'drivers',
@@ -28,7 +28,8 @@ export function resolveFolderIcon(node={}){
   'Documentation':'document','Software / licensing':'software','Licensing / compatibility':'security',
   'Migration':'route','Migration / compatibility':'route','Niagara 5':'niagara-n5','Release notes':'release','Wall modules':'wall-module','Backup / restore':'backup','Software modules':'software',
   'Control drawings':'wire-drawing','24 VAC power':'wire-power','Relays':'wire-relay','Sensors and inputs':'wire-sensor','Outputs and actuators':'wire-actuator','Grounding and shielding':'wire-ground','RS-485 and MS/TP wiring':'wire-bus','Test instruments':'wire-meter',
-  'Setup and cloud portal':'cloud-portal','Niagara Data Service':'cloud-data','Niagara Recover':'cloud-recover','Niagara Remote':'cloud-remote','Analytics':'analytics','Access control':'badge','Containers and licensing':'container'
+  'Setup and cloud portal':'cloud-portal','Niagara Data Service':'cloud-data','Niagara Recover':'cloud-recover','Niagara Remote':'cloud-remote','Analytics':'analytics','Access control':'badge','Containers and licensing':'container',
+  'iSMA-B-FCU':'fan-coil','Fan coils with RAC18-IP':'fan-coil','RS-485 network':'wire-bus','Controller manuals':'controller','Ready-made applications':'program','Gateways':'drivers'
  };
  if(topics[topic])return topics[topic];
  const tools={
@@ -38,7 +39,7 @@ export function resolveFolderIcon(node={}){
   'Honeywell BMS Startup':'honeywell','Classic Spyder':'spyder','CIPer Model 30':'ciper-30','CIPer Model 50':'ciper-50','WEB-HMI':'honeywell',
   'APLT':'cct','FX system':'fx','FX Workbench':'fx','CCT':'cct','MAP Gateway':'cct','FX controller firmware':'fx',
   'Distech engineering':'engineering','EC-gfxProgram':'distech','Xpressgfx Points':'points','ECLYPSE tools':'eclypse','ECLYPSE / ENVYSION':'graphics',
-  'Wall modules':'wall-module','nano EDGE ENGINE (iC Tool / nE2 Link)':'creator-isma-controlli','MAC36 / RAC18 (Niagara)':'niagara','AAC20 & iSMA Tool (Sedona)':'creator-isma-controlli','I/O modules':'points',
+  'Wall modules':'wall-module','nano EDGE ENGINE (iC Tool / nE2 Link)':'creator-isma-controlli','MAC36 / RAC18 (Niagara)':'niagara','AAC20 & iSMA Tool (Sedona)':'creator-isma-controlli','I/O modules':'points','Fan coil controllers (FCU)':'fan-coil',
   'i-Vu':'creator-carrier','Open controllers & networks':'drivers','WebCTRL':'creator-automated-logic','ASHRAE standards and guidelines':'creator-ashrae',
   'EcoStruxure Building Operation (EBO)':'creator-schneider-electric','SmartX & SpaceLogic controllers':'controller','Andover Continuum':'creator-schneider-electric','Desigo':'creator-siemens','APOGEE':'creator-siemens',
   'Tracer SC+ & Tracer apps':'creator-trane','Symbio & UC controllers':'controller','enteliWEB & enteliVIZ':'creator-delta-controls','GCL+ programming':'program','Delta systems & devices':'controller','TruVu controllers':'controller',
