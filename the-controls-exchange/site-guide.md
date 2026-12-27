@@ -234,6 +234,15 @@ One shared pair of functions drives every search box (top "Find by name", folder
 
 ## 7d. Program simulators (since edition 5.69)
 
+### Names, notice and marks (edition 6.2)
+
+- **One source:** `tools/codex/simulators/notice.mjs` holds the name, short name and makers of every simulator. The page title, heading, header line, description and notice of all pages come from there. A new simulator gets an entry in `SIMULATORS` first.
+- **Name:** "Practice simulator for Honeywell IRM (unofficial)" in the browser tab, the header, the notice, search (`searchLabel`) and the folder list. Short form "IRM (unofficial)" in the Nav tree and on phones. The Home buttons show only the tool ("IRM") with the full name as tooltip. Old folder names stay in `searchAlso`. In the search results a simulator is sorted under its tool (`entry.order`, "EBO program simulator"), not under P for "Practice".
+- **Notice:** `notice.css` and `notice.js`. It opens on every visit, not on a reload or with the Back button, stores nothing, and closes with its button or Escape.
+- **Words visitors read** (descriptions, Help, About) never say that a simulator looks like, copies or follows the look of the maker's tool. Say what it does, which public guides the functions follow, and where it is simplified.
+- **Marks:** no company logos here. Each brand folder has an animated programming icon of our own that fits its tool: `prog-wires` (Honeywell), `prog-braces` (Schneider), `prog-blocks` (Niagara), `prog-gate` (Carrier/ALC), `prog-states` (Johnson Controls), `prog-loop` (Distech), `prog-terminal` (Siemens). They play one after another when the Program Simulators folder opens (`showOff`) and when pointed at. A new brand gets a new one, never a plain folder. Simulator icons are our own drawings too (`irm-sim` is the IRM chip without the H). The learning folders under Drivers keep the owner's mark.
+- **Test:** `node the-controls-exchange/tools/codex/simulators/test-notice.js` (about 15 seconds). The other simulator tests close the notice before they start.
+
 ### Honeywell IRM
 
 - **One page per simulator**, as close to the maker's tool as possible (Albert). `honeywell-irm-simulator.html` is generated from `tools/codex/simulators/`; never edit the root file by hand. `irm-page.mjs` joins the files into one script under the usual strict CSP. Page URLs and storage keys are permanent.

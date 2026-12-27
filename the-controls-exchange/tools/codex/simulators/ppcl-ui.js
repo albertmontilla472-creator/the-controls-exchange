@@ -1,6 +1,6 @@
 // The PPCL simulator page: header, navigation, PPCL Editor and the clock that runs the panel.
 {
- const {$,on,h,small}=Wb,{pic}=PpclIcons,E=PpclEngine,L=PpclLang,Ed=PpclEdit,A=PpclAssist,Q=PpclPoints,R=PpclRight,{S}=PpclState,app=$('app');
+ const {$,on,h,small}=Wb,{pic}=PpclIcons,E=PpclEngine,L=PpclLang,Ed=PpclEdit,A=PpclAssist,Q=PpclPoints,R=PpclRight,{S}=PpclState,app=$('app'),PAGE=document.title;
  const device=()=>PpclState.device(),program=()=>PpclState.program(),ptec=()=>device()?.kind==='ptec';
  const artOf=p=>E.statesOf(p)?(E.statesOf(p).length>2?'multi':'dig'):'ana';
  const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -93,7 +93,7 @@
   const g=program(),has=!!g?.lines.length,d=Ed.dirty();$('now').textContent=g?'Now editing '+g.name+' on '+S.dev:S.dev?'No program is open.':'Select a device and a program.';$('prio').value=g?.priority??'';
   for(const [id,off]of [['refresh',!g],['enable',!has],['disable',!has],['delete',!has],['trace',!has],['import',!g],['export',!Ed.text.trim()],['print',!Ed.text.trim()],['find',!Ed.text.trim()]])$('btn-'+id).disabled=off;$('btn-save').disabled=!d;
   const errs=Ed.V.read.errors,rows=errs.map(e=>h('tr',{tabindex:0,onclick:()=>Ed.go(e.row,e.col),onkeydown:k=>{if(k.key==='Enter')Ed.go(e.row,e.col);}},h('td',{},e.n??''),h('td',{},e.text),h('td',{},'['+e.row+':'+e.col+']')));while(rows.length<4)rows.push(h('tr',{class:'blank'},h('td',{}),h('td',{}),h('td',{})));$('errors').replaceChildren(...rows);
-  document.title=(g?g.name+(d?' *':'')+' | ':'')+'PPCL Simulator | The Controls Exchange';
+  document.title=(g?g.name+(d?' *':'')+' | ':'')+PAGE;
  }
  // The command list opens by itself on the first line of a new program.
  let armed=0;function arm(){clearTimeout(armed);if(!S.opt.assist||small()||S.opt.view!=='ppcl')return;armed=setTimeout(()=>{if(program()&&!Ed.text&&!A.isOpen()&&!Wb.busy()&&document.activeElement===Ed.area)A.assist();},S.opt.wait*1000);}
