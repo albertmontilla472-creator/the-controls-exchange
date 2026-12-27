@@ -159,3 +159,5 @@ Edition 6.12 adds two folders under General BAS Learning. Projects and service i
 Edition 6.13 opens HVAC control sequences with an air handler in 3D that is cut open. The outside temperature, the fan and five faults can be changed, and the dampers, valves, fan speed and the color of the air follow the sequence of operation. A click on one of its 19 parts shows a short explanation, a tip and lessons. The addresses `#air-handler` and `#control-panel` open the two 3D scenes directly.
 
 Edition 6.14 opens Zones and VAV boxes with a VAV box in 3D and the room below it. The load of the room, the setpoint, the occupancy and five faults can be changed. The airflow, the damper, the reheat valve and a trend of the room temperature follow the program. The direct address is `#vav-box`.
+
+Edition 6.15 opens Chilled water plants with a plant in 3D: a chiller that is cut open, two pumps, a bypass, a cooling tower and an air handler. The cooling load, the wet bulb temperature, the resets and five faults can be changed. Switching the plant off and on shows the order of the start, and a bar shows the power of each part. The direct address is `#chilled-water-plant`.

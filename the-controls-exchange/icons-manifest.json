@@ -375,6 +375,26 @@
    "sha256": "1395379ee50e04473b3117694e344859decd1fa83ca06f719be6f4a8b570c291",
    "width": 434,
    "height": 265
+  },
+  "icons/water-plant-1000.webp": {
+   "sha256": "3b1b3793631f22b037da51ac09123368e5b8d523826f141fccb536aa23c26d65",
+   "width": 1000,
+   "height": 570
+  },
+  "icons/water-plant-2000.webp": {
+   "sha256": "b23514997d5790578e9cd5609ce53eecc835efe5c4bc1c9f7757221e2c54184f",
+   "width": 2000,
+   "height": 1140
+  },
+  "icons/water-plant-supply-fan.webp": {
+   "sha256": "6fd621f64d14368bef802954a8f9e6e82e0e9523f5e6bb8569698305483cce9a",
+   "width": 121,
+   "height": 1755
+  },
+  "icons/water-plant-tower-fan.webp": {
+   "sha256": "f4bceda5a84f1c8b1cbe99b7cb3cb93a9e9f0221ae8aa17b8b157517d2a141d7",
+   "width": 312,
+   "height": 747
   }
  }
 }

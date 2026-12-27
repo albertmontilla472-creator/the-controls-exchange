@@ -450,14 +450,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. 3D scenes: air handler (edition 6.13) and VAV box (edition 6.14)
+## 7f. 3D scenes: air handler (edition 6.13), VAV box (edition 6.14) and chilled water plant (edition 6.15)
 
 **Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`.
 
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler`, `#vav-box` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
 - **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
@@ -473,6 +473,16 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Faults:** low duct pressure (0.15 in.), damper stuck at 30 %, tube off the flow sensor (reads 0, the damper opens wide), reheat valve leaks, room sensor above a copier (4 °F too high). After 8 seconds below 70 % of its airflow setpoint the box shows an alarm.
 - **Drawn live:** the display of the room sensor, the trend on the screen in the room and the larger one below the picture (`curve`), snow and night in the window when the room loses heat, sunlight when it gains heat, hot water in the pipes. Cold air sinks into the room, warm air stays at the ceiling.
 - **Test:** `node the-controls-exchange/tools/test-vav-box.js` (about 40 seconds).
+
+### Chilled water plant
+
+- **Where:** a card (`#plant-card`) at the top of Chilled water plants, large view `#plant-dialog`, address `#chilled-water-plant`. The cooling coils of the plant and of the air handler lead to each other, so the three scenes form a chain from the room to the tower.
+- **Pictures:** `icons/water-plant-*.webp`, renders of our own model in `tools/water-plant-model/`. `-1000` and `-2000` are the whole scene, `-tower-fan` and `-supply-fan` hold eight positions and a blurred one.
+- **Model of the plant** (`begin`, `advance`, one second is one minute): 500 tons, 1,000 gpm chilled water at 44 to 56 °F, 1,500 gpm condenser water, at least 400 gpm through the evaporator. The power of the chiller follows the temperature lift and the part load, about 0.55 kW per ton at design. With resets the supply water goes from 44 to 50 °F, the pressure from 15 to 6 psi and the tower setpoint follows the wet bulb. Without them all three are fixed (44 °F, 15 psi, 75 °F). `compare` runs a second copy of the model with the other setting for the mark on the power bar.
+- **Start and stop:** chilled water pump, condenser pump after 2.5 seconds, start command after 5, compressor after 8. At the stop the pumps run 6 seconds longer.
+- **Faults:** tower fan stopped (trips above 109 °F condensing), dirty condenser tubes, three-way valves (350 gpm go past the coils), bypass stuck closed (trips below 300 gpm), humidity sensor 9 °F too high. A trip stays until Reset chiller.
+- **Drawn live:** water in the pipes that are cut open (`PIPES`, color by temperature with `WATER_COLORS`), boiling and condensing refrigerant, rain, basin and fog of the tower, air, displays, needles, both fans and the couplings of the pumps.
+- **Test:** `node the-controls-exchange/tools/test-water-plant.js` (about 50 seconds).
 
 ## 8. Static collection pages
 
