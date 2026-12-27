@@ -331,6 +331,47 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "sha256": "a78a68e56a8cdfdb5328c08eee39070e23be06810b9a28b07d242ab2026baef8",
     "type": "webp"
   },
+  "icons/vav-box-1000.webp": {
+    "width": 1000,
+    "height": 570,
+    "sha256": "1deea27c08ac7f9ad86e1e59ccbb20a2f966e9f99acaef1c04486b750a48329f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/vav-box-2000.webp": {
+    "width": 2000,
+    "height": 1140,
+    "sha256": "ba8ff81e27fa36b7849371e8e23096e73b711388f202366832884325120fe59c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/vav-box-copier.webp": {
+    "width": 255,
+    "height": 245,
+    "sha256": "e1da06149313cfa0e595435d2aff764e98fbd36c3245f4e9264a93a23e3e22db",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/vav-box-damper.webp": {
+    "width": 175,
+    "height": 4503,
+    "sha256": "935bce1be5f7cfbc9c3ab9246e27cd6ef3f53122b1b21596c7c4d7386713bfa2",
+    "type": "webp"
+  },
+  "icons/vav-box-sun.webp": {
+    "width": 1077,
+    "height": 515,
+    "sha256": "9fa1807ec802d2faeeea1191e9802dd05b68ab12e0e245855fff41d3ccbf2042",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/vav-box-tube.webp": {
+    "width": 434,
+    "height": 265,
+    "sha256": "1395379ee50e04473b3117694e344859decd1fa83ca06f719be6f4a8b570c291",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,
