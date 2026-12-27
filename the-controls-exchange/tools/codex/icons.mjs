@@ -811,6 +811,97 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/folder-building.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "6cf675913ce16f089a8cc5d9066ecf2dedc40127c399498a9e79d6a21c132aba",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-config.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "56baff09616cfeb0d89aafa36eaf272eef64bb488bfca21dae9006c9bb1a235d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-drivers.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "29dd32a09385f3958a45549a85be1635997cab5aa6df4dc585f19a2bcd8760cd",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-files.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "575c8b94b940165a36031a41b38081d35b1d90ac423810456cfc98092f312953",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-host.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "7328fc1615068f658260038027c134ecd3fc84d1151f9552092b006a45990566",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-labs.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "487245ebddb2b4df314f21dd7858381691738623d7ae8bed0cbdb73d193d3913",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-platform.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "3d78641fcf612a2db388ee3248dcb8c526621611dad8c0afaf766094c65b3f68",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-programming.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "20485eba60acbef4f99322b138f6de75706e324f04dac35eb927bede9252e3bc",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-projects.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "20b3322abdd53ccba98364bddcaeb780bd41c19c2e6ce7bdb30e34444833ffb0",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-services.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "4482712b7a064abea8f9cd2772c8c3b1997089d0373478f5728eebbc7df68119",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-simulators.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "1e82c5c2a15d7d70d66a7c10720aa0556dfb122e49c39f3aed2732cb790e2112",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-standard.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "a21f2378bee2afb2570128eb9973453b24bdd387f48b10bd76a525d638973a64",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/folder-station.webp": {
+    "width": 288,
+    "height": 3072,
+    "sha256": "ea5a73aa26b48bfc4587a6f0b54b624a37b3fde06050d62aca62e7f828170bb4",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,

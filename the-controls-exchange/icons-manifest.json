@@ -361,6 +361,71 @@
    "width": 720,
    "height": 320
   },
+  "icons/folder-building.webp": {
+   "sha256": "6cf675913ce16f089a8cc5d9066ecf2dedc40127c399498a9e79d6a21c132aba",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-config.webp": {
+   "sha256": "56baff09616cfeb0d89aafa36eaf272eef64bb488bfca21dae9006c9bb1a235d",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-drivers.webp": {
+   "sha256": "29dd32a09385f3958a45549a85be1635997cab5aa6df4dc585f19a2bcd8760cd",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-files.webp": {
+   "sha256": "575c8b94b940165a36031a41b38081d35b1d90ac423810456cfc98092f312953",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-host.webp": {
+   "sha256": "7328fc1615068f658260038027c134ecd3fc84d1151f9552092b006a45990566",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-labs.webp": {
+   "sha256": "487245ebddb2b4df314f21dd7858381691738623d7ae8bed0cbdb73d193d3913",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-platform.webp": {
+   "sha256": "3d78641fcf612a2db388ee3248dcb8c526621611dad8c0afaf766094c65b3f68",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-programming.webp": {
+   "sha256": "20485eba60acbef4f99322b138f6de75706e324f04dac35eb927bede9252e3bc",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-projects.webp": {
+   "sha256": "20b3322abdd53ccba98364bddcaeb780bd41c19c2e6ce7bdb30e34444833ffb0",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-services.webp": {
+   "sha256": "4482712b7a064abea8f9cd2772c8c3b1997089d0373478f5728eebbc7df68119",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-simulators.webp": {
+   "sha256": "1e82c5c2a15d7d70d66a7c10720aa0556dfb122e49c39f3aed2732cb790e2112",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-standard.webp": {
+   "sha256": "a21f2378bee2afb2570128eb9973453b24bdd387f48b10bd76a525d638973a64",
+   "width": 288,
+   "height": 3072
+  },
+  "icons/folder-station.webp": {
+   "sha256": "ea5a73aa26b48bfc4587a6f0b54b624a37b3fde06050d62aca62e7f828170bb4",
+   "width": 288,
+   "height": 3072
+  },
   "icons/hot-plant-1000.webp": {
    "sha256": "932bf69c2ff6be41dbcb100e03b5f46c424e329dcb282b781a6aeb71f913995e",
    "width": 1000,
