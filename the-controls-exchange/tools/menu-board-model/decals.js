@@ -1,4 +1,4 @@
-// Draws the flat art of the red circuit board (color, height, gold) and the printed faces of its parts into tex/.
+// decals.js [theme]: draws the flat art of the circuit board (color, height, gold) and the printed faces of its parts into tex/.
 const {chromium}=require('playwright'),fs=require('fs');
 const {W,H,lanes}=JSON.parse(fs.readFileSync('art.json')),S=16;
 const mark=(x,y,s,c,t)=>`<g transform="translate(${x} ${y}) scale(${s/128})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M83 25H47L23 49V79L47 103H83" stroke="${c}" stroke-width="17"/><path d="M76 49L107 80M107 49L76 80" stroke="${t}" stroke-width="15"/></g>`;
@@ -24,14 +24,14 @@ pad(136,6.2,3,5.4);pad(151,6.2,3,5.4);[[137.6,24],[144.6,24]].forEach(([x,y])=>{
 pad(155.6,15,4,4);pad(167.6,15,4,4);pad(185.4,13.4,9,9.4);[14.2,18,21.8].forEach(y=>pad(197.8,y-1.1,4,2.2));
 [7.6,17,26.4].forEach(y=>{pad(213,y-1.5,2.6,3);pad(219.6,y-1.5,2.6,3);});
 const pts=[[176,31],[180,31],[184,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.25"/>`).join('');
-const RED='#dc1c04',GAP='#a51302',LT='#e93a24',GOLD='#e2b45c',SILK='#f6efe9';
+const C=JSON.parse(fs.readFileSync('themes.json'))[process.argv[2]||'cx'],RED=C.paint,GAP=C.gap,LT=C.lane,GOLD='#e2b45c',SILK=C.print;
 const strokes=(c,extra)=>ways.map(([d,w])=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w+extra}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
 const grow=(c,g)=>pads.map(q=>q.replace('/>',` fill="${c}" ${g?`stroke="${c}" stroke-width="${g}"`:''}/>`)).join('')+`<g fill="${c}" ${g?`stroke="${c}" stroke-width="${g}"`:''}>${pts}</g>`;
 const via=(c,r)=>vias.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 const silk=`<g fill="none" stroke="${SILK}" stroke-width=".5"><path d="M37.6 3.4V30.6M49.6 3.4V30.6"/><path d="M134.6 4.6H155.4V13.2H134.6z"/><circle cx="163.6" cy="17" r="7.6"/><circle cx="177.8" cy="12.6" r="5.4"/></g><circle cx="96.4" cy="3.4" r=".9" fill="${SILK}"/><circle cx="55" cy="3.6" r=".9" fill="${SILK}"/>`+T(208.6,9.4,4.6,SILK,'PWR','text-anchor="end"').replace('208.6','211')+T(211,18.8,4.6,SILK,'TX','text-anchor="end"')+T(211,28.2,4.6,SILK,'RX','text-anchor="end"')+T(188,29.8,3.6,SILK,'')+T(143,20.6,3.4,SILK,'Y1','text-anchor="middle"')+T(26,4.6,3.4,SILK,'')+T(4,31.8,3.6,SILK,'');
 const screw=(c,r)=>`<circle cx="239.5" cy="17" r="${r}" fill="${c}"/>`;
 const D={
- color:[W,H,`<rect width="${W}" height="${H}" fill="${RED}"/>`+strokes(GAP,1.5)+grow(GAP,1.3)+via(GAP,1.75)+screw(GAP,8.8)+strokes(LT,0)+via(LT,1.15)+grow(GOLD,0)+screw(GOLD,7.6)+via('#6d120c',.5)+silk],
+ color:[W,H,`<rect width="${W}" height="${H}" fill="${RED}"/>`+strokes(GAP,1.5)+grow(GAP,1.3)+via(GAP,1.75)+screw(GAP,8.8)+strokes(LT,0)+via(LT,1.15)+grow(GOLD,0)+screw(GOLD,7.6)+via(C.hole,.5)+silk],
  height:[W,H,`<rect width="${W}" height="${H}" fill="#8c8c8c"/>`+strokes('#4a4a4a',1.5)+grow('#4a4a4a',1.3)+via('#4a4a4a',1.75)+screw('#4a4a4a',8.8)+strokes('#8c8c8c',0)+via('#8c8c8c',1.15)+grow('#7a7a7a',0)+screw('#7a7a7a',7.6)+via('#101010',.5)+silk.replaceAll(SILK,'#a8a8a8')],
  gold:[W,H,`<rect width="${W}" height="${H}" fill="#000"/>`+grow('#fff',0)+screw('#fff',7.6)],
  mcu:[24,24,`<rect width="24" height="24" fill="#23272b"/>`+mark(5.2,1.6,13.6,'#e9edf0','#ff4a3a')+T(12,19.6,3.5,'#b9c0c6','CX-9000','text-anchor="middle"')+`<circle cx="2.8" cy="21.2" r="1" fill="#15181b"/>`],

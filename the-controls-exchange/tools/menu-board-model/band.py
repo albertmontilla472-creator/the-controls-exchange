@@ -1,6 +1,6 @@
-# The red circuit board of the menu band.  band.py px=2000 spp=40 out=fin/base.png [flat=1] [lit=tx|rx|both] [crop=x0,y0,x1,y1]
+# The circuit board of the menu bar.  band.py theme=cx px=2000 spp=40 out=fin/base.png [flat=1] [lit=tx|rx|both] [crop=x0,y0,x1,y1]
 import sys, time; from kit import *; from bpy_extras.object_utils import world_to_camera_view as w2c
-args=dict(a.split('=',1) for a in sys.argv[1:] if '=' in a); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','fin/base.png'); FLAT='flat' in args; LIT=args.get('lit','')
+args=dict(a.split('=',1) for a in sys.argv[1:] if '=' in a); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','fin/base.png'); FLAT='flat' in args; LIT=args.get('lit',''); C=json.load(open(HERE+'themes.json'))[args.get('theme','cx')]
 A=json.load(open(HERE+'art.json')); W,H,LANES=A['W'],A['H'],A['lanes']; Y=lambda d:H-d      # d: from the top edge, as in the drawing
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 sc=bpy.context.scene
@@ -10,15 +10,15 @@ def tex(n,node,name,color=True):
     return t
 def board():
     m=bpy.data.materials.new('mask'); m.use_nodes=True; n=m.node_tree; b=next(x for x in n.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value=.34; b.inputs['Coat Weight'].default_value=.18; b.inputs['Specular IOR Level'].default_value=.32; b.inputs['Coat Roughness'].default_value=.12
-    if FLAT: b.inputs['Base Color'].default_value=lin(args.get('red','#dc1c04'))
+    if FLAT: b.inputs['Base Color'].default_value=lin(C['paint'])
     else:
         c=tex(n,b,'color'); n.links.new(c.outputs['Color'],b.inputs['Base Color']); g=tex(n,b,'gold',False); n.links.new(g.outputs['Color'],b.inputs['Metallic'])
         h=tex(n,b,'height',False); k=n.nodes.new('ShaderNodeBump'); k.inputs['Strength'].default_value=.55; k.inputs['Distance'].default_value=.06; n.links.new(h.outputs['Color'],k.inputs['Height']); n.links.new(k.outputs['Normal'],b.inputs['Normal']); n.links.new(k.outputs['Normal'],b.inputs['Coat Normal'])
     me=bpy.data.meshes.new('board'); me.from_pydata([v(0,0,0),v(W,0,0),v(W,H,0),v(0,H,0)],[],[(0,1,2,3)]); uv=me.uv_layers.new()
     for i,c in enumerate([(0,0),(1,0),(1,1),(0,1)]): uv.data[i].uv=c
     me.materials.append(m); link(bpy.data.objects.new('board',me))
-    # the same red goes on around the picture, so that nothing dark is reflected or seen at the edge
-    e=mat('around',args.get('red','#dc1c04'),.6); me=bpy.data.meshes.new('around'); me.from_pydata([v(-200,-120,-.02),v(W+200,-120,-.02),v(W+200,H+120,-.02),v(-200,H+120,-.02)],[],[(0,1,2,3)]); me.materials.append(e); link(bpy.data.objects.new('around',me))
+    # the same color goes on around the picture, so that nothing dark is reflected or seen at the edge
+    e=mat('around',C['paint'],.6); me=bpy.data.meshes.new('around'); me.from_pydata([v(-200,-120,-.02),v(W+200,-120,-.02),v(W+200,H+120,-.02),v(-200,H+120,-.02)],[],[(0,1,2,3)]); me.materials.append(e); link(bpy.data.objects.new('around',me))
 def parts():
     black=mat('epoxy','#202427',.42,bump=.05,bscale=40); tin=mat('tin','#d9dcdd',.24,.95); steel=mat('steel','#c9cdd0',.2,1); white=mat('ceramic','#ece7dc',.4); alu=mat('alu','#e3e6e8',.22,.95); sleeve=mat('base','#2a2e32',.5)
     def leg(p,x,y,d):   # gull wing leg to the right (d=1) or left (-1)
@@ -58,7 +58,7 @@ area((40,260,330),(125,17,0),90,float(args.get('key',11500)),'#fff6ec',60); area
 PITCH=math.radians(float(args.get('pitch',24))); c=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',c); sc.collection.objects.link(cam); sc.camera=cam
 c.type='ORTHO'; c.ortho_scale=W*S; FW=W; FH=H*math.cos(PITCH); cam.location=v(W/2,H/2+300*math.sin(PITCH),300*math.cos(PITCH)); cam.rotation_euler=(v(W/2,H/2,0)-cam.location).to_track_quat('-Z','Y').to_euler(); c.clip_end=200
 r=sc.render; r.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SPP; sc.cycles.use_denoising=True; sc.cycles.max_bounces=6; sc.cycles.caustics_reflective=sc.cycles.caustics_refractive=False
-r.resolution_x=PX; r.resolution_y=round(PX*FH/FW); r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=float(args.get('ev',0)); r.threads_mode='FIXED'; r.threads=4
+r.resolution_x=PX; r.resolution_y=round(PX*FH/FW); r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=float(args.get('ev',C.get('ev',0))); r.threads_mode='FIXED'; r.threads=4
 bpy.context.view_layer.update()
 def proj(x,d,z=0): q=w2c(sc,cam,v(x,Y(d),z)); return [round(q.x*FW,3),round((1-q.y)*FH,3)]
 json.dump({'W':FW,'H':round(FH,3),'lanes':[proj(0,y)[1] for y in LANES],'pins':[proj(98,17+(i-2)*2.35)[1] for i in range(5)],'led':{k:proj(217.6,y,2.6) for k,y in (('pwr',7.6),('tx',17),('rx',26.4))}},open(HERE+'out/scene.json','w'))
