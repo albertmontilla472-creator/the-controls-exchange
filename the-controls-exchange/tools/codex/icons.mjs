@@ -979,6 +979,118 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/menu-board-evergreen-dark-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "24b50b10259c77dc18c1aa86e62845e07c9a40d6d8071942e761cf6e36527cd8",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-evergreen-dark.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "737df279e15595cc0cb3f0964ef3b58ef2ac22f58f26b43a83e6beacbda275c0",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-evergreen-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "16ed120a340e9a62a5bfe41715b30b3c01d18cd7acc2d26caec71f8efb6e6071",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-evergreen.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "fef0e1f58713db9a1bfbb741350b89dd5b65f19805a26645fe4eed443fe91954",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-lucid-dark-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "872ff77c01ed5e92be0539f294193b448c9ebfe43faad44275db1b3fe271d27b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-lucid-dark.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "c46064217a3ec6b2e81468ae915119ecbdab3546716cc6d538c2bdfe463b373a",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-lucid-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "c1582b41a0ef33dff432b2e43b300931ec5b6b2e719d00c48ddf855c3ecf0b18",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-lucid.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "dac4c8a27b70ddfb9c44ed2bfda3cca45e30483491139ed1bc9cc2c9656ed716",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-indigo-dark-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "d5876de1426435341a4706e90c9312ac08b0d8ca1ef4bf7fef9c15f1e174eff7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-indigo-dark.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "89196f662b9a502fa50f00fa0e2c043dadd42b81521883ecf15581dc5fbd0d9c",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-indigo-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "4d318a9c2d82ee59524ab3b87df34e8837528521f57a96d8e537f88509fb9624",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-indigo.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "e2fcaf783d9c1d25ad94dd89e96ed0260eb4f8bd449ab88566965df28c00de93",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-zebra-dark-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "2042db2994946fbf44412e2fb139d8771cf925a8e85b090f43a48581e4f4de08",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-zebra-dark.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "1fcdefc499598efc101e1d77d0f50fcb79a5d43bb9e6221549e3764328b3d1af",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/menu-board-zebra-lit.webp": {
+    "width": 240,
+    "height": 124,
+    "sha256": "73dc2e0d90f75fc5b4e340d5b2453f58d9250d3f31d7b7549577baf4f7aaaab2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/menu-board-zebra.webp": {
+    "width": 1000,
+    "height": 124,
+    "sha256": "416f5cc7f73ab0ce256d570daae4562fb4afa7a8e744ed2a43a33c454d98a9f2",
+    "type": "webp",
+    "alpha": false
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,
@@ -1202,16 +1314,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "height": 64,
     "sha256": "28ee679a9cf4b159792558e4f80a1faa241801d403b966fa108902d9755d165b"
   },
-  "icons/brand-nordomatic.png": {
-    "width": 432,
-    "height": 80,
-    "sha256": "45482e24c609d39385473d0f5355cc128dc5db613a2581e83e0c26399b0493d2"
-  },
-  "icons/brand-nordomatic-white.png": {
-    "width": 432,
-    "height": 80,
-    "sha256": "6b1e5ca0ee2fa7215346615761981be2eccc7be1aa7c9ab2d20b1feb63e77146"
-  }
 }).map(([file,metadata])=>[file,Object.freeze(metadata)])));
 export function validateIconAsset(file,bytes){
  const approved=ICON_ASSETS[file];

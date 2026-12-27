@@ -3,7 +3,7 @@
 // each color is mapped by the job it does (text, background, line), keeping hues and the brand reds.
 // Hand-tuned exceptions live in DARK_OVERRIDES; rules that already mention data-theme are left alone.
 //
-// Edition 5.59: Tools > Theme adds four looks beside the default look: Lucid, Zebra, Distech and Nordomatic.
+// Edition 5.59: Tools > Theme adds four looks beside the default look: Lucid, Zebra, Evergreen (value distech) and Indigo.
 // Edition 6.26: visitors read CX Original (optimizer) and Evergreen (distech). The saved values keep their first names.
 // Each look is the same light rules with their colors moved to the look's palette (LOOKS below). Only declarations whose
 // color changes get a twin, and each twin sits right after its rule with :where(), so it has the rule's own specificity
@@ -13,8 +13,9 @@
 export const THEME_KEY = 'controls-exchange-theme-v1';
 // Runs in <head> before the page paints, so a dark visitor never sees a light flash.
 export const LOOK_KEY = 'controls-exchange-look-v1';
-export const LOOK_IDS = ['lucid', 'zebra', 'distech', 'nordomatic'];
-export const THEME_BOOT = "try{var d=document.documentElement,s=localStorage,l=s.getItem('" + LOOK_KEY + "');if(s.getItem('" + THEME_KEY + "')==='dark')d.setAttribute('data-theme','dark');if(/^(" + LOOK_IDS.join('|') + ")$/.test(l))d.setAttribute('data-look',l)}catch(e){}";
+// Indigo was saved under another name until 6.26. That is the only other value a browser can hold, so it becomes indigo here.
+export const LOOK_IDS = ['lucid', 'zebra', 'distech', 'indigo'];
+export const THEME_BOOT = "try{var d=document.documentElement,s=localStorage,l=s.getItem('" + LOOK_KEY + "');if(s.getItem('" + THEME_KEY + "')==='dark')d.setAttribute('data-theme','dark');if(l){if(!/^(" + LOOK_IDS.join('|') + ")$/.test(l))s.setItem('" + LOOK_KEY + "',l='indigo');d.setAttribute('data-look',l)}}catch(e){}";
 export const DARK_MARK = '/* Dark theme: generated from the light rules by tools/codex/theme.mjs. Do not edit by hand. */';
 const DARK = ':root[data-theme="dark"]';
 
@@ -33,10 +34,10 @@ export function stripDark(css) {
 }
 
 // Rules whose colors must stay as they are in the dark theme: white backings behind creator logos.
-// The theme picker's swatches and the Nordomatic logo show the same colors in every theme and mode.
-const DARK_KEEP = /logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch|look-logo/;
+// The theme picker's swatches show the same colors in every theme and mode.
+const DARK_KEEP = /logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
 // Drawn icons keep their colors in every look (Albert, Dec 13 2026: "keep icons the same for all themes").
-const LOOK_KEEP = /folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch|look-logo/;
+const LOOK_KEEP = /folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
 
 export function withDark(css, extra = '') {
   const light = stripDark(css);
@@ -254,7 +255,7 @@ export const LOOKS = {
   lucid: { name: 'Lucid', accent: '#105ccd', neutralHue: 100, neutralChroma: 0.5, surfaceChroma: 0.024, darkHue: 95, darkChroma: 1.2 },
   zebra: { name: 'Zebra', accent: '#105ccd', neutralChroma: 0, darkChroma: 0 },
   distech: { name: 'Evergreen', accent: '#007139', neutralHue: 258, neutralChroma: 0.55, blueHue: 262, darkHue: 262, darkChroma: 2 },
-  nordomatic: { name: 'Nordomatic', accent: '#250d61', neutralHue: 295, neutralChroma: 0.5, blueHue: 292, darkHue: 292, darkChroma: 2.6, darkAccentChroma: 0.13 },
+  indigo: { name: 'Indigo', accent: '#250d61', neutralHue: 295, neutralChroma: 0.5, blueHue: 292, darkHue: 292, darkChroma: 2.6, darkAccentChroma: 0.13 },
 };
 const BASE_RED = rgbToOklch(hexToRgb('#a82821').slice(0, 3));
 const rad = d => d * Math.PI / 180;
@@ -327,7 +328,7 @@ export function lookDark(look, hex, role) {
   return accentDark(look, light, tintDark(look, darkColor(light, role), role), role);
 }
 
-// A deep accent (Nordomatic indigo) lightens to near white in dark mode; this keeps it a clear brand lavender there.
+// A deep accent (Indigo) lightens to near white in dark mode; this keeps it a clear brand lavender there.
 function accentDark(look, light, out, role) {
   const spec = LOOKS[look];
   if (!spec || !spec.darkAccentChroma || role !== 'fg') return out;
