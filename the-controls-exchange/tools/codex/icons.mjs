@@ -399,6 +399,50 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/mstp-bus-1000.webp": {
+    "width": 1000,
+    "height": 555,
+    "sha256": "810b12a08f9f00e7db8c08a8628ecacb1468ef6f03ab7f19536c945328825616",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/mstp-bus-2000.webp": {
+    "width": 2000,
+    "height": 1110,
+    "sha256": "56bc1d48b8bf06fcb8aa7b95e5d16220898a0c2e193a7f5d761685d1728dd12d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/mstp-bus-broken-wire.webp": {
+    "width": 157,
+    "height": 123,
+    "sha256": "e8652d9ff14c29c29bd31db815829183329d346953e16855cd5fe9dae9caaf03",
+    "type": "webp"
+  },
+  "icons/mstp-bus-no-terminator.webp": {
+    "width": 96,
+    "height": 96,
+    "sha256": "9376733d849cb5d1f2f8f87353c33490551e309900e2f335e841c123b68698dd",
+    "type": "webp"
+  },
+  "icons/mstp-bus-same-address.webp": {
+    "width": 97,
+    "height": 51,
+    "sha256": "d8459f80abb7f5a270db1d95ef10d0a21daeaaea0914fb65560a4d3aab470516",
+    "type": "webp"
+  },
+  "icons/mstp-bus-swapped-wires.webp": {
+    "width": 99,
+    "height": 100,
+    "sha256": "7d4a800614457430ab9973ab52b55ff837609dfeeb2024394def2f2deb82dd90",
+    "type": "webp"
+  },
+  "icons/mstp-bus-third-terminator.webp": {
+    "width": 99,
+    "height": 94,
+    "sha256": "9f200fc7ad182506d59689d28ff99beb7576ab97101a8750ae988bddaa651de6",
+    "type": "webp"
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,

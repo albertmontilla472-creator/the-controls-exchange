@@ -239,6 +239,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 One shared pair of functions drives every search box (top "Find by name", folder filters, collection pages): `normalizeControlsSearch` and `controlsTermMatches` in `the-controls-exchange/tools/codex/search-matching.mjs`. The same source is copied into `index.html` and each collection page; edit the module and the copies together (`generate-public.mjs --check` reports drift).
 
 - Every typed word must match (any order). Spelling variants (MSTP, Cipher, Niagara 4 → n4 and so on) live in the normalizer.
+- The keys for matching are made lazily (edition 6.16): `QuickEntry` normalizes its words on first use, and `prepareSearch` does it in small pieces while the browser is idle. `resourceMatches` returns early when nothing is typed. Don't normalize all words while the page loads; that took half of the start time.
 - Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
 - Word forms (Albert, December 11, 2026): a word of four or more letters that doesn't match as typed also tries its base form as a whole word (heating → heat, alarms → alarm, boxes → box, batteries → battery, trending → trend). Short codes such as VAV, IRM, CCT and IO still need an exact word.
 
@@ -450,14 +451,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. 3D scenes: air handler (edition 6.13), VAV box (edition 6.14) and chilled water plant (edition 6.15)
+## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15) and MS/TP bus (6.16)
 
-**Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`.
+**Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`. Since edition 6.16 the parts of the control panel on Home can do the same (bus connector, token, zone temperature, supply air, duct pressure).
 
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
 - **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
@@ -483,6 +484,26 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Faults:** tower fan stopped (trips above 109 °F condensing), dirty condenser tubes, three-way valves (350 gpm go past the coils), bypass stuck closed (trips below 300 gpm), humidity sensor 9 °F too high. A trip stays until Reset chiller.
 - **Drawn live:** water in the pipes that are cut open (`PIPES`, color by temperature with `WATER_COLORS`), boiling and condensing refrigerant, rain, basin and fog of the tower, air, displays, needles, both fans and the couplings of the pumps.
 - **Test:** `node the-controls-exchange/tools/test-water-plant.js` (about 50 seconds).
+
+**What every scene has in common** (edition 6.16, `test-scenes.js`):
+
+- One large view at a time (`closeLarge`). It closes when the page changes, so Back never leaves it over another folder.
+- The readings stand in the picture when it is at least 600 px wide (`@container`), otherwise below it. New readings need room at 1366 x 768 and at 1200 x 800.
+- The dialog never gets smaller than 900 px, or the width of the window. A low window scrolls.
+- `put` skips a picture that is not there, and the model runs on. After four seconds a scene starts even when pictures are missing.
+- Sliders and fault lists have `autocomplete="off"`. Without it the browser puts old values back, and the model does not know them.
+- `show` reads a new alarm out (`say`), because trips come by themselves.
+- `codex/theme.mjs` makes dark twins for rules inside `@container` too. Before, a background in there stayed white in the dark theme.
+
+### MS/TP bus
+
+- **Where:** a card (`#bus-card`) at the top of BACnet MS/TP, RS-485 and MS/TP wiring, and Find network faults. Large view `#bus-dialog`, address `#mstp-bus`.
+- **Pictures:** `icons/mstp-bus-*.webp`, renders of our own model in `tools/mstp-bus-model/`. `-1000` and `-2000` are the whole board. The five others are small patches that `put` lays over it for a fault: terminator missing, third terminator, swapped wires, same address, broken wire.
+- **The cable** (`pieceOf`, `ends`, `resistance`, `idle`, `wave`): 120 ohm line with the bias resistors in the supervisor. `wave` adds up the echoes of a real 55 FF start and returns the voltages for the oscilloscope and `margin`, the voltage of the weakest bit. `risk` turns the margin into the share of damaged messages. Quiet bus: 0.28 V with both terminators, 0.53 V with one, 0.19 V with three. Power off: about 60, 120 and 45 ohms.
+- **The messages** (`life`, `newRing`, `runRing`): token, poll for master, request and reply, search at the start, collisions. Lengths follow the baud rate, shown 150 times slower. A broken wire makes two rings. After a change of the power or the fault the devices are found again one by one. `bytes` builds the real header with its checksum.
+- **Faults:** `noend`, `third`, `swap` (VAV-2), `broken` (between VAV-2 and the pump drive), `same` (VAV-2 has address 2), `baud` (drive stays at 9,600), `max` (drive asks only up to address 4).
+- **Drawn live:** signals along the cables with their echo in red, token, lamps, displays, oscilloscope, multimeter with its dial, both test leads, and the strip of messages in `#bus-frames` (own colors for light and dark, damaged messages are hatched).
+- **Test:** `node the-controls-exchange/tools/test-mstp-bus.js` (about 45 seconds).
 
 ## 8. Static collection pages
 
