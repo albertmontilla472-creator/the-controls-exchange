@@ -7,6 +7,7 @@ Our own 3D model of the panel, built with Blender as a Python module. Nothing he
 | `decals.js` | Draws the printed faces (controllers, transformer label, tapes, name plate, ladder drawing) as pictures in `tex/`. Needs Playwright. |
 | `kit.py` | Small helpers: materials, boxes, cylinders, profiles, printed faces, wires. |
 | `panel.py` | The whole panel: enclosure, wire duct, rails, devices, terminals, wires, door, light and camera. Renders one view and writes the positions of the lights to `out/anchors.json`. |
+| `card.py`, `cardtex.js` | The picture for shared links (`controls-exchange-share.jpg`): the same model with lit controllers in front of a red wall with raised letters. |
 | `pics.py` | Adds the soft shadow, fades the cables, cuts the door faces and the changed parts, and writes the WebP files and `site/anchors.json`. |
 
 Outside the repository, in a copy of this folder (about 12 minutes on four cores):
@@ -21,3 +22,5 @@ env/bin/python pics.py fin site
 A quick draft: `env/bin/python panel.py pass=base px=720 spp=14` (8 seconds). `crop=x0,y0,x1,y1` renders a part of the 360 x 372 picture.
 
 After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the positions from `site/anchors.json` (`led`, `spot`, `alt`) into `AT` in the Home panel block of the app script.
+
+The share picture (about 6 minutes): `node cardtex.js <repository root>`, then `env/bin/python card.py px=2400 spp=90 out=fin/card.png`. Scale it to 1200 x 630, save it as JPEG quality 92 (keep it under 300 KB, some apps skip bigger pictures) and update length and checksum in `tools/codex/share-card.mjs`. A quick draft: `px=900 spp=24`. The letters use the Inter Display font from the system. LinkedIn keeps an old preview for some days; its Post Inspector refreshes it.

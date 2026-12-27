@@ -85,10 +85,10 @@ if(!options['output-dir']||options.check){
 if(options['output-dir']){
  const output=outsideCheckout(options['output-dir']);
  for(const [file,content]of pages)fs.writeFileSync(path.join(output,file),content);
- const assets=['favicon.svg','controls-exchange-icon.svg','controls-exchange-mark.svg','controls-exchange-mark-clear.svg','controls-exchange-mark-clear-dark.svg','controls-exchange-logo.svg','controls-exchange-logo-dark.svg','controls-exchange-share.png','SECURITY.md','README.md','.nojekyll',...Object.keys(ICON_ASSETS),...data.downloads.map(item=>'downloads/'+item.file)];
+ const assets=['favicon.svg','controls-exchange-icon.svg','controls-exchange-mark.svg','controls-exchange-mark-clear.svg','controls-exchange-mark-clear-dark.svg','controls-exchange-logo.svg','controls-exchange-logo-dark.svg','controls-exchange-share.jpg','SECURITY.md','README.md','.nojekyll',...Object.keys(ICON_ASSETS),...data.downloads.map(item=>'downloads/'+item.file)];
  for(const file of assets){
   const bytes=fs.readFileSync(path.join(root,file));
-  validatePublicationFile(file,file.endsWith('.png')||file.endsWith('.webp')?bytes:bytes.toString('utf8'));
+  validatePublicationFile(file,/\.(?:png|webp|jpg)$/.test(file)?bytes:bytes.toString('utf8'));
   const destination=path.join(output,file);fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);
  }
  console.log('Wrote '+(pages.size+assets.length)+' reviewed public files to '+output+'; publication is a separate step.');
