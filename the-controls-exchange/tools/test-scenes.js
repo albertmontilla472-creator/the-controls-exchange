@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '../..'), TYPES = { '.html': 'text/html; ch
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html'); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 let passed = 0; const failed = [], ok = (condition, name, info) => { if (condition) passed++; else failed.push(name + (info === undefined ? '' : ' (' + JSON.stringify(info) + ')')); };
 // address, id, a fault that needs a picture of its own, the biggest slider and a value for it
-const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['vav-box', 'vav', 'stuck', 'load', '16000'], ['chilled-water-plant', 'plant', 'fan', 'load', '100'], ['mstp-bus', 'bus', 'noend', 'feet', '4000']];
+const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['vav-box', 'vav', 'stuck', 'load', '16000'], ['chilled-water-plant', 'plant', 'fan', 'load', '100'], ['mstp-bus', 'bus', 'noend', 'feet', '4000'], ['control-loop', 'loop', 'big', 'point', '95']];
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), problems = [];
   const open = async (hash, options = {}, quiet = false) => {
@@ -33,13 +33,17 @@ const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['vav-box', 'va
     await go(p, 'air-handler'); await go(p, 'vav-box'); ok(await large(p) === 'vav-dialog', 'another scene takes its place', await large(p)); await go(p, 'control-panel'); ok(await large(p) === 'panel-dialog', 'and the control panel too', await large(p)); await go(p, 'library/bas-basics'); ok(await large(p) === '', 'which also closes when the page changes', await large(p)); await go(p, 'library/home');
     await p.click('#home-panel-enlarge'); await p.waitForTimeout(400); await go(p, 'mstp-bus'); ok(await large(p) === 'bus-dialog' && await p.evaluate(() => document.getElementById('bus-dialog').contains(document.activeElement)), 'the control panel makes room, and the focus is in the scene'); await p.context().close();
   });
+  await run('more in 3D', async () => {
+    const p = await open('#library/home'), names = { 'control-panel': 'panel', ...Object.fromEntries(SCENES.map(s => [s[0], s[1]])) }; for (const [link, id] of Object.entries(names)) { await go(p, link); const others = await p.locator('#' + id + '-index .panel-more a').evaluateAll(a => a.map(x => x.getAttribute('href').slice(1))); ok(others.length === Object.keys(names).length - 1 && !others.includes(link) && others.every(o => names[o]), 'links to all other scenes: ' + link, others); }
+    await go(p, 'vav-box'); await p.click('#vav-index .panel-more a[href="#control-loop"]'); await p.waitForTimeout(450); ok(await large(p) === 'loop-dialog', 'a link opens the other scene', await large(p)); await p.goBack(); await p.waitForTimeout(450); ok(await large(p) === '', 'Back closes it again', await large(p)); await p.context().close();
+  });
   await run('clicks beside it', async () => {
     const p = await open('#air-handler'), text = await p.locator('#ahu-card-text p').first().boundingBox(), box = await p.locator('#ahu-dialog').boundingBox(), right = box.x + box.width;
     await p.mouse.move(text.x + 40, text.y + 8); await p.mouse.down(); await p.mouse.move(right + 6, text.y + 30, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150); ok(await large(p) === 'ahu-dialog', 'selecting text up to the edge does not close it'); await p.mouse.click(right + 6, text.y + 30); await p.waitForTimeout(150); ok(await large(p) === '', 'a click beside it does'); await p.context().close();
   });
   for (const [link, id, fault, slider, value] of SCENES) await run(link, async () => {
     // a picture that does not arrive: the model runs on
-    const p = await open('#library/home', {}, true); let blocked = 0; await p.route(/icons\/.*\.webp/, r => { if (new RegExp('^(ahu|vav|plant|bus)$').test(id) && /(loose-tube|copier|tubes|clamp|no-term|swapped|broken|same|third|sun|filter|hub|tower-fan)/.test(r.request().url())) { blocked++; r.abort(); } else r.continue(); }); await go(p, link); await p.waitForTimeout(900);
+    const p = await open('#library/home', {}, true); let blocked = 0; await p.route(/icons\/.*\.webp/, r => { if (new RegExp('^(ahu|vav|plant|bus|loop)$').test(id) && /(loose-tube|copier|tubes|clamp|no-term|swapped|broken|same|third|sun|filter|hub|tower-fan|valve-body)/.test(r.request().url())) { blocked++; r.abort(); } else r.continue(); }); await go(p, link); await p.waitForTimeout(900);
     const sum = () => p.evaluate(id => { const c = document.getElementById(id + '-live'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 97) s = (s * 31 + d[i]) % 1e9; return s; }, id), a = await sum(); await p.waitForTimeout(250); ok(blocked && a !== await sum(), 'it moves although a picture is missing: ' + link, blocked);
     await p.unroute(/icons\/.*\.webp/); await p.context().close();
     // the browser does not put old values back into the list and the slider

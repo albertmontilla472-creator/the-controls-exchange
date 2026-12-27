@@ -451,14 +451,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Other movement:** saved star (`keep`), status lamp and address (`rewrite`), Properties, subfolders and filters, arrows of outgoing links, date tiles in BAS coming up, the CX mark on the 404 page.
 - **Test:** `node the-controls-exchange/tools/test-motion.js` (about 20 seconds; run it alone, not next to other browser tests).
 
-## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15) and MS/TP bus (6.16)
+## 7f. 3D scenes: air handler (edition 6.13), VAV box (6.14), chilled water plant (6.15), MS/TP bus (6.16) and control loop (6.17)
 
 **Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`. Since edition 6.16 the parts of the control panel on Home can do the same (bus connector, token, zone temperature, supply air, duct pressure).
 
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
-- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
+- **Direct links:** `#air-handler`, `#vav-box`, `#chilled-water-plant`, `#mstp-bus`, `#control-loop` and `#control-panel` (`SCENES`, `openScene`). The scenes are in the search with their own words (`scene`), after the folders and before single lessons.
 - **Pictures:** `icons/air-handler-*.webp`, renders of our own model in `tools/air-handler-model/`. `-1000` and `-2000` are the whole unit with the outside and relief dampers almost closed; `-dampers-*` hold 19 positions from closed to open, `-wheel` eight steps of the wheel and a blurred one, `-hub` and `-hub-motor` the turning sheaves, `-filter` the loaded filter, `-belt` the fan without belts.
 - **Drawing:** one canvas above the picture. `scene.M` is the camera of the model, `at(x,y,z)` gives the place in the 800 x 362 picture, so air, needles, lamps and click areas (`PARTS`) use the measures of the model.
 - **Model of the unit** (`aim`, `step`): return air 74 °F, minimum outside air 25 %, free cooling up to 70 °F outside, supply setpoint 55 °F from 60 °F outside and 65 °F below 30 °F, fan heat 1.5 °F, duct pressure 1.5 in. The low limit trips below 38 °F at the coldest spot and needs a reset. Tags show what the program commands, the picture shows where the damper really stands. The status sentence explains the state in plain words.
@@ -493,6 +493,7 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - `put` skips a picture that is not there, and the model runs on. After four seconds a scene starts even when pictures are missing.
 - Sliders and fault lists have `autocomplete="off"`. Without it the browser puts old values back, and the model does not know them.
 - `show` reads a new alarm out (`say`), because trips come by themselves.
+- Every scene and the Home panel end their list of parts with "More in 3D", links to all the others (`otherScenes`, edition 6.17). A new scene needs its name in `SCENE_NAMES`.
 - `codex/theme.mjs` makes dark twins for rules inside `@container` too. Before, a background in there stayed white in the dark theme.
 
 ### MS/TP bus
@@ -504,6 +505,16 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Faults:** `noend`, `third`, `swap` (VAV-2), `broken` (between VAV-2 and the pump drive), `same` (VAV-2 has address 2), `baud` (drive stays at 9,600), `max` (drive asks only up to address 4).
 - **Drawn live:** signals along the cables with their echo in red, token, lamps, displays, oscilloscope, multimeter with its dial, both test leads, and the strip of messages in `#bus-frames` (own colors for light and dark, damaged messages are hatched).
 - **Test:** `node the-controls-exchange/tools/test-mstp-bus.js` (about 45 seconds).
+
+### Control loop
+
+- **Where:** a card (`#loop-card`) at the top of Resets and control loops, Outputs and actuators, and Sensors and inputs. Large view `#loop-dialog`, address `#control-loop`.
+- **Pictures:** `icons/control-loop-*.webp`, renders of our own model in `tools/control-loop-model/`. `-1000` and `-2000` are the whole room, `-valve-body` is the open valve without its plug, `-valve-plug` has 16 positions of plug, stem and pointer on a clear background. The water is drawn between the last two.
+- **The model** (`loopStep`): one step is half a second in the building, and the page runs 15 times faster. PI controller with a gain in % per °F and an integral time in seconds. The integral stops at 0 and 100 %, so it can wind up. With the integral off a fixed 50 % takes its place. Actuator 90 s, equal percentage plug (`flowOf`), coil 40 s, air from the coil to T1 12 s and to T2 45 s, probe 30 s. `GAINS` and `TIMES` are the positions of the two sliders.
+- **What the last minutes look like** (`judge`): `hunting` (three swings in a row that do not get smaller), `offset`, `steady` or `moving`. The sentence below the picture uses it.
+- **Faults:** `big` (Cv 74 instead of 19), `stick` (the stem waits and jumps), `far` (the controller uses T2), `reverse` (wrong direction), `cold` (no hot water, which shows windup).
+- **Drawn live:** water in the open pipes and through the valve, the plug, air with the temperature it has at every place (`now.trail`), signals along the three cables, thermometers, the screen of the controller with its trend and the bar of both parts, the name plate of the valve, and the trend in `#loop-trend` (own colors for light and dark).
+- **Test:** `node the-controls-exchange/tools/test-control-loop.js` (about 60 seconds).
 
 ## 8. Static collection pages
 
