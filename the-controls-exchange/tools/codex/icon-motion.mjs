@@ -116,6 +116,23 @@ export const ICON_MOTION_CSS=String.raw`
  .is-live :is(.i-key1,.i-key2){transform-box:fill-box;transform-origin:0 50%;animation:i-type .28s .05s steps(4) backwards}
  .is-live .i-key2{animation-delay:.36s}
  .is-live .i-cursor{animation:i-cursor 1s steps(1)}
+ .is-live :is(.i-plug1,.i-plug2,.i-plug3){animation:i-plugin .34s cubic-bezier(.3,1.2,.6,1) backwards}
+ .is-live .i-plug2{animation-delay:.16s}
+ .is-live .i-plug3{animation-delay:.32s}
+ .is-live :is(.i-screw1,.i-screw2,.i-screw3){transform-box:fill-box;transform-origin:center;animation:i-screw .5s .3s ease-out}
+ .is-live .i-screw2{animation-delay:.46s}
+ .is-live .i-screw3{animation-delay:.62s}
+ .is-live .i-cross{animation:i-cross .85s linear}
+ .is-live .i-spark{animation:i-spark .8s steps(1)}
+ .is-live .i-arm{transform-origin:4px 2.9px;animation:i-arm 1s cubic-bezier(.4,0,.2,1)}
+ .is-live .i-warm{animation:i-warm 1s ease-out backwards}
+ .is-live .i-heat{animation:i-heat .9s ease-in-out}
+ .is-live .i-blade{transform-origin:8.15px 12.25px;animation:i-blade 1.1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-knob{transform-origin:8px 4.4px;animation:i-blade 1.1s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-drain{animation:i-drain .8s cubic-bezier(.4,0,.6,1)}
+ .is-live .i-send{animation:i-send .9s linear}
+ .is-live .i-dial{transform-origin:8px 9.6px;animation:i-dial .9s cubic-bezier(.45,0,.3,1)}
+ .is-live .i-read{animation:i-read .9s steps(1)}
  .event-date.is-live strong{transform-origin:50% 0;animation:i-leaf .55s cubic-bezier(.4,0,.2,1)}
 }
 @keyframes i-gear1{to{transform:rotate(80deg)}}
@@ -186,6 +203,18 @@ export const ICON_MOTION_CSS=String.raw`
 @keyframes i-visit{12%{transform:none}38%,46%{transform:translate(5px,8.6px)}68%,76%{transform:translate(-5px,8.6px)}}
 @keyframes i-state{50%{transform:scale(1.16)}}
 @keyframes i-cursor{0%{opacity:0;transform:translateY(0)}62%{opacity:1}75%{opacity:0}87%{opacity:1}}
+@keyframes i-plugin{from{transform:translateY(-3.6px)}}
+@keyframes i-screw{to{transform:rotate(360deg)}}
+@keyframes i-cross{0%{opacity:1}92%{opacity:1;transform:translateX(7.8px)}100%{opacity:0;transform:translateX(7.8px)}}
+@keyframes i-spark{0%,30%,60%{opacity:.15}15%,45%,75%{opacity:1}}
+@keyframes i-arm{0%,45%{transform:rotate(-9deg)}60%,100%{transform:none}}
+@keyframes i-warm{from{opacity:0;stroke-dasharray:0 2}to{stroke-dasharray:2 0}}
+@keyframes i-heat{0%{opacity:0;transform:translateY(1.4px)}50%{opacity:1}}
+@keyframes i-blade{50%,60%{transform:rotate(90deg)}}
+@keyframes i-drain{0%{opacity:1}25%{opacity:1;transform:translate(0,2px)}55%{opacity:1;transform:translate(-3.3px,2.6px)}90%{opacity:1;transform:translate(-3.3px,5px)}100%{opacity:0;transform:translate(-3.3px,5px)}}
+@keyframes i-send{0%{opacity:1}94%{opacity:1;transform:translateX(8.8px)}100%{opacity:0;transform:translateX(8.8px)}}
+@keyframes i-dial{0%{transform:rotate(-120deg)}60%,100%{transform:none}}
+@keyframes i-read{0%{opacity:0}60%{opacity:1}70%{opacity:0}80%{opacity:1}}
 `;
 export const ICON_MOTION_SCRIPT=`(()=>{'use strict';const calm=matchMedia('(prefers-reduced-motion: reduce)'),HOST='.collection-card,.resource,.collection-hero,article,h1';let over=null,wait=0;
 const play=part=>{if(!part||calm.matches||part.classList.contains('is-live'))return;part.classList.add('is-live');setTimeout(()=>part.classList.remove('is-live'),1050);};
