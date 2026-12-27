@@ -372,6 +372,33 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/water-plant-1000.webp": {
+    "width": 1000,
+    "height": 570,
+    "sha256": "3b1b3793631f22b037da51ac09123368e5b8d523826f141fccb536aa23c26d65",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/water-plant-2000.webp": {
+    "width": 2000,
+    "height": 1140,
+    "sha256": "b23514997d5790578e9cd5609ce53eecc835efe5c4bc1c9f7757221e2c54184f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/water-plant-supply-fan.webp": {
+    "width": 121,
+    "height": 1755,
+    "sha256": "6fd621f64d14368bef802954a8f9e6e82e0e9523f5e6bb8569698305483cce9a",
+    "type": "webp"
+  },
+  "icons/water-plant-tower-fan.webp": {
+    "width": 312,
+    "height": 747,
+    "sha256": "f4bceda5a84f1c8b1cbe99b7cb3cb93a9e9f0221ae8aa17b8b157517d2a141d7",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-720.webp": {
     "width": 720,
     "height": 744,

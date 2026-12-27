@@ -1,0 +1,18 @@
+// Printed faces of the chilled water plant, drawn as SVG and saved as PNG. Units are the units of the scene.
+const {chromium}=require('playwright'),fs=require('fs');
+const mark=(x,y,s,c,t='#e8362a')=>`<g transform="translate(${x} ${y}) scale(${s/128})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M83 25H47L23 49V79L47 103H83" stroke="${c}" stroke-width="14"/><path d="M76 47L108 79M108 47L76 79" stroke="${t}" stroke-width="11"/></g>`;
+const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',b='font-weight="700"',m='font-weight="600"';
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const band=(w,t,c)=>[w,9,R(0,0,w,9,c)+T(w/2,6.6,5.6,'#fff',t,b+' '+mid)];
+const knob=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#454c52"/>`,drive=n=>[30,46,R(0,0,30,46,'#2c3135','rx="1"')+mark(9.6,2,10.8,'#eef0f2')+R(4,14,22,12,'#0b1512','rx=".8"')+T(15,17.6,2.3,'#8d959b',n,mid)+[8,15,22].map(x=>knob(x,32)).join('')+T(8,38,2,'#aeb6bd','HAND',mid)+T(15,38,2,'#aeb6bd','OFF',mid)+T(22,38,2,'#aeb6bd','AUTO',mid)+T(15,43,2.6,'#dfe3e6','VFD',b+' '+mid)];
+const D={
+ chiller:[86,17,R(0,0,86,17,'#202428','rx="1.2"')+R(1,1,84,15,'none','rx=".8" stroke="#747b82" stroke-width=".3"')+mark(2.6,2,13,'#f1f3f4')+T(18.6,10,7.4,'#f1f3f4','CH-1',b)+T(18.8,13.8,2.6,'#aeb6bd','CX WATER CHILLER · 500 TONS','letter-spacing=".12"')],
+ tower:[60,16,R(0,0,60,16,'#202428','rx="1.2"')+R(1,1,58,14,'none','rx=".8" stroke="#747b82" stroke-width=".3"')+mark(2.4,1.8,12.4,'#f1f3f4')+T(17.5,9.4,6.8,'#f1f3f4','CT-1',b)+T(17.7,13,2.5,'#aeb6bd','CX COOLING TOWER','letter-spacing=".1"')],
+ panel:[44,34,R(0,0,44,34,'#dfe3e5','rx="1.4"')+R(3,3,38,22,'#0b1512','rx="1"')+mark(3.4,26,6.4,'#2b3034')+T(11,30.6,3,'#5a6269','CHILLER PANEL',b)+'<circle cx="38" cy="29.4" r="2.4" fill="#c8281f"/>'],
+ bas:[42,48,R(0,0,42,48,'#d5d9db','rx=".8"')+R(1.4,1.4,39.2,45.2,'none','rx=".6" stroke="#aab2b8" stroke-width=".3"')+mark(13,5,16,'#2b3034')+T(21,27,4,'#2b3034','PLANT',b+' '+mid)+T(21,31.4,2.5,'#5a6269','CONTROLLER',mid)+R(12,37,18,5.6,'#f6c51c','rx=".4"')+T(21,41,3,'#17191b','24 VAC',b+' '+mid)],
+ vct:drive('CT-1 FAN'),vp:drive('CHWP-1'),
+ chws:band(30,'CHWS','#17497f'),chwr:band(30,'CHWR','#3a7cc2'),cws:band(26,'CWS','#1f6b38'),cwr:band(26,'CWR','#3f9a5b'),byp:band(34,'BYPASS','#3a4650'),
+ act:[16,16,R(0,0,16,16,'#e7eaec','rx="1"')+`<circle cx="8" cy="8" r="6.4" fill="#f8f9f9" stroke="#8b949b" stroke-width=".4"/>`+T(8,3.6,2,'#2b3034','0',b+' '+mid)+T(14,8.7,2,'#2b3034','1',b+' '+mid)],
+ gauge:[18,18,`<circle cx="9" cy="9" r="8.8" fill="#fbfbf9"/>`+Array.from({length:11},(_,i)=>{const a=(-135+i*27)*Math.PI/180,q=i%5?6.6:5.9;return `<path d="M${9+Math.sin(a)*7.6} ${9-Math.cos(a)*7.6}L${9+Math.sin(a)*q} ${9-Math.cos(a)*q}" stroke="#1c2024" stroke-width="${i%5?.3:.55}"/>`;}).join('')+T(9,14.4,2.6,'#1c2024','PSI',b+' '+mid)+'<path d="M9 9L12.4 5" stroke="#c8281f" stroke-width=".7" stroke-linecap="round"/><circle cx="9" cy="9" r=".9" fill="#c8281f"/>'],
+};
+(async()=>{const br=await chromium.launch(),S=16;const meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w,h];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();})();
