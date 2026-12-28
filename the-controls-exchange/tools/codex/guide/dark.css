@@ -1,0 +1,6 @@
+
+:root[data-theme="dark"]{--good:#6fcf97}
+:root[data-theme="dark"] .step::before{background:#e8ebee;color:#14181c}
+:root[data-theme="dark"] .is-later::before{background:#3a434c;color:#e8ebee}
+:root[data-theme="dark"] :is(.is-past,.end)::before{background-color:#2c7a4b}
+:root[data-theme="dark"] .answers button[aria-pressed="true"]{background:#4a2320;border-color:#ef6a60;color:#ffc9c4}

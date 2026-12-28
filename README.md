@@ -213,3 +213,5 @@ Edition 6.48 adds thirteen wiring diagrams: typical devices at a controller with
 Edition 6.49 adds points lists for four systems: the usual points with names, types and signals, the place of every device in a 3D picture, and a copy for Excel. The search now forgives typing mistakes.
 
 Edition 6.50 adds checkout sheets for the same four systems: how to test every point and when it is good. The parts of the 3D trainers lead to their points and tests.
+
+Edition 6.51 adds a troubleshooting guide: pick one of 24 problems, answer one question after the other, and the picture shows where to look.
