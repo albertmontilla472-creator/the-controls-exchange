@@ -24,7 +24,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('inputs', async () => {
-    const p = await open('#inputs-and-outputs', still); ok(await p.locator('#io-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + HOME, 'and lands in its folder'); let r;
+    const p = await open('#inputs-and-outputs', still); ok(await p.locator('#io-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === HOME, 'it keeps its address, with its folder behind it'); let r;
     // the table of a type 2 thermistor: 32 °F 32,650 ohms, 77 °F 10,000, 140 °F 2,488, 176 °F 1,255
     for (const [water, ohms, volts] of [[32, 32650, 3.83], [77, 10000, 2.5], [140, 2488, 1], [176, 1255, .56]]) { await set(p, { at: 't', water }); r = await read(p); const got = number(r.steps[1].replace(/,/g, '')); ok(Math.abs(got / ohms - 1) < .005 && near(r.meter, volts, .015) && near(r.steps[3], water, .15) && !r.alarm && r.wrong === '', 'type 2 at ' + water, r); }
     await set(p, { water: 77, wire: false }); r = await read(p); ok(near(r.meter, 10, .005) && /kΩ/.test(r.meter) && /input is open/.test(r.says) && /-40/.test(r.steps[3]), 'the wire off: the sensor alone', r); await set(p, { wire: true });

@@ -21,7 +21,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('program', async () => {
-    const p = await open('#hot-water-plant', still); ok(await p.locator('#hot-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + PLANTS, 'and lands in its folder'); let before = 99, r;
+    const p = await open('#hot-water-plant', still); ok(await p.locator('#hot-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === PLANTS, 'it keeps its address, with its folder behind it'); let before = 99, r;
     for (const out of [0, 10, 20, 30, 40, 50, 55]) {
       await set(p, { out, reset: false }); const fixed = await read(p); await set(p, { reset: true }); r = await read(p); const at = ' at ' + out + ' °F', load = 1000 * (65 - out) / 65, point = Math.round(160 - out * 50 / 55);
       ok(Math.abs(n(r.supply) - point) <= 1 && Math.abs(n(fixed.supply) - 180) <= 1, 'the water follows the reset schedule' + at, [r.supply, point, fixed.supply]); ok(r.room === '70 °F' && fixed.room === '70 °F' && !r.alarm && !fixed.alarm, 'the rooms are warm' + at, [r.room, fixed.room]);

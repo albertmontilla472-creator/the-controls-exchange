@@ -26,7 +26,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('what the laptop gets', async () => {   // the rules of the network, written down a second time
-    const p = await open('#building-network', still); ok(await p.locator('#net-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + HOME, 'and lands in its folder'); const odd = []; let count = 0;
+    const p = await open('#building-network', still); ok(await p.locator('#net-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === HOME, 'it keeps its address, with its folder behind it'); const odd = []; let count = 0;
     ok((await p.locator('#net-fault option').evaluateAll(o => o.map(x => x.value))).join() === FAULTS.join(), 'nine faults');
     for (const fault of FAULTS) for (const floor of [1, 2]) for (const bbmd of [true, false]) for (const ask of ['who', 'ping', 'read']) {
       await set(p, { fault, floor, bbmd, ask }); const r = await read(p), other = floor === 1 ? 2 : 1, find = new Set([...FLOOR[floor], ...(bbmd ? FLOOR[other] : [])]), ping = new Set(ALL.filter(d => !/VAV/.test(d))); let value;

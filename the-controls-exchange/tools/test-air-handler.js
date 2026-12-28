@@ -21,7 +21,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('program', async () => {
-    const p = await open('#air-handler', still); ok(await p.locator('#ahu-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/general-bas-sequences', 'and lands in its folder'); const see = async (state, wanted) => { await set(p, state); const got = await read(p); for (const [key, value] of Object.entries(wanted)) ok(value instanceof RegExp ? value.test(got[key]) : got[key] === value, JSON.stringify(state) + ' ' + key, got[key]); };
+    const p = await open('#air-handler', still); ok(await p.locator('#ahu-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === 'general-bas-sequences', 'it keeps its address, with its folder behind it'); const see = async (state, wanted) => { await set(p, state); const got = await read(p); for (const [key, value] of Object.entries(wanted)) ok(value instanceof RegExp ? value.test(got[key]) : got[key] === value, JSON.stringify(state) + ' ' + key, got[key]); };
     await see({ outside: 45, fault: 'none' }, { oat: '45 °F', oa: '53 %', ea: '38 %', mixed: '59 °F', hw: '0 %', cw: '0 %', supply: '60 °F', fan: '62 %', pressure: '1.50 in.', filter: '0.35 in.', says: /^Free cooling/ });
     await see({ outside: 88 }, { oa: '25 %', ea: '0 %', mixed: /^7[78] °F/, hw: '0 %', supply: '55 °F', says: /Too warm for free cooling/ });
     await see({ outside: 65 }, { oa: '100 %', ea: '100 %', mixed: '65 °F', supply: '55 °F', hw: '0 %', says: /cooling valve does the rest/ });

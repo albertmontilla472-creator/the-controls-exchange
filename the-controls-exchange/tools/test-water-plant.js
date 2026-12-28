@@ -21,7 +21,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('program', async () => {
-    const p = await open('#chilled-water-plant', still); ok(await p.locator('#plant-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + PLANTS, 'and lands in its folder');
+    const p = await open('#chilled-water-plant', still); ok(await p.locator('#plant-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === PLANTS, 'it keeps its address, with its folder behind it');
     for (const wet of [45, 65, 78]) { let before = 0; for (const load of [10, 30, 50, 70, 100]) {
       await set(p, { load, wet, resets: false }); const fixed = await read(p); await set(p, { resets: true }); const r = await read(p), at = load + ' % and ' + wet + ' °F'; ok(r.power <= fixed.power + 1, 'resets never cost power at ' + at, [r.power, fixed.power]); ok(r.power > before, 'more load needs more power at ' + at, [before, r.power]); before = r.power; ok(!r.alarm && !r.reset, 'no alarm at ' + at);
       ok(n(r.flow) >= 390, 'the evaporator keeps its flow at ' + at, r.flow); ok(Math.abs(n(r.chiller) - load) <= 1, 'the chiller takes the load at ' + at, r.chiller); ok(n(r.chws) >= 44 && n(r.chws) <= 50, 'supply water at ' + at, r.chws); ok(fixed.chws === '44 °F' && Math.abs(n(fixed.dp) - 15) < .3, 'fixed setpoints at ' + at, [fixed.chws, fixed.dp]); ok(n(r.cws) >= wet && n(r.cws) <= wet + 18, 'the tower stays above the wet bulb at ' + at, r.cws);
