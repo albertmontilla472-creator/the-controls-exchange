@@ -1,32 +1,34 @@
-// Printed faces of the building with its network, drawn as SVG and saved as PNG. Units are the units of the scene.
+// Printed faces of the building network, drawn as SVG and saved as PNG. Units are tenths of an inch.
 const {chromium}=require('playwright'),fs=require('fs');
 const mark=(x,y,s,c,t='#e8362a')=>`<g transform="translate(${x} ${y}) scale(${s/128})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M83 25H47L23 49V79L47 103H83" stroke="${c}" stroke-width="14"/><path d="M76 47L108 79M108 47L76 79" stroke="${t}" stroke-width="11"/></g>`;
-const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',end='text-anchor="end"',b='font-weight="700"',m='font-weight="600"';
+const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',end='text-anchor="end"',b='font-weight="700"',INK='#20262b',PALE='#f1f3f4',DIM='#59636c';
 const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
-const lcd=(x,y,w,h)=>R(x,y,w,h,'#0a0e10','rx="1.2"');
-const A='#2368c4',B='#e07a1e',P='#6f4aa6';
-const strip=(w,h,c)=>R(0,h-3.4,w,3.4,c);
-const dev=(w,h,n,s,c,o='')=>[w,h,R(0,0,w,h,'#dfe3e5','rx="1.6"')+mark(3.4,3.4,11,'#2b3034')+T(16.4,9.4,n.length>9?5.1:7,'#2b3034',n,b)+T(16.4,14.4,3.1,'#69727a',s,m)+lcd(4,18,w-8,15)+strip(w,h,c)+o];
-const bays=n=>Array.from({length:n},(_,i)=>R(44+i*6.6,8,5.4,20,'#2a3036','rx=".8"')+R(45+i*6.6,9.4,3.4,2.2,'#4b545c')+R(45+i*6.6,13,3.4,12.6,'#343c43')).join('');
+const sign=(n,net,c,up)=>[560,54,R(0,0,560,54,c,'rx="5"')+R(3,3,554,48,'none','rx="3.5" stroke="#fff" stroke-width="1.6" opacity=".75"')+`<path d="${up?'M30 14l13 22H17z':'M30 40l13-22H17z'}" fill="#fff"/>`+T(56,39,33,'#fff','FLOOR '+n,b)+T(544,39,30,'#fff',net,b+' '+end)];
+const ctl=(name,sub,s=22)=>[74,52,mark(-4,0,30,'#dfe4e7')+T(2,40,s,PALE,name,b+(name.length>7?' textLength="70" lengthAdjust="spacingAndGlyphs"':''))+T(2,49.5,7.6,'#aab3ba',sub)];
+const plate=(t,s='',k=19)=>[120,30,R(0,0,120,30,'#17191b','rx="2.5"')+R(1.6,1.6,116.8,26.8,'none','rx="1.6" stroke="#f1f3f4" stroke-width=".9"')+T(60,s?17.5:21.6,s?16:k,'#f6f7f7',t,b+' '+mid)+(s?T(60,26,6.6,'#c4cacf',s,mid):'')];
+const band=(t,c,dir)=>[100,24,R(0,0,100,24,c)+T(dir>0?42:58,19.5,19,'#fff',t,b+' '+mid)+`<path d="${dir>0?'M80 5l14 7-14 7z':'M20 5L6 12l14 7z'}" fill="#fff"/>`];
+const keysOf=()=>{let o=R(0,0,113,54,'#23282c','rx="2"');for(let r=0;r<5;r++)for(let i=0;i<14;i++)o+=r===4&&i>3&&i<9?(i===4?R(2+i*7.9,2+r*10.2,38.4,8.4,'#3b434a','rx="1.2"'):''):R(2+i*7.9,2+r*10.2,6.9,8.4,'#3b434a','rx="1.2"');return o;};
 const D={
- ahu1:dev(60,50,'AHU-1','IP CONTROLLER',B),ahu2:dev(60,50,'AHU-2','IP CONTROLLER',B),blr:dev(60,50,'BOILER-1','IP CONTROLLER',A),
- gw:dev(60,50,'BACnet ROUTER','IP TO MS/TP',A,R(38,43.2,22,6.8,P)+T(49,42,3.2,'#69727a','MS/TP',b+' '+mid)+T(16,42,3.2,'#69727a','IP',b+' '+mid)),
- drive:[50,60,R(0,0,50,60,'#2f3941','rx="1.8"')+mark(4,4,10,'#f1f3f4')+T(16,10.4,6.6,'#f1f3f4','PUMP-1',b)+T(16,15,3,'#aeb6bd','DRIVE',m)+lcd(4,19,42,15)+[0,1,2].map(i=>R(8+i*12.4,40,9.4,6.6,i==1?'#c9352b':i==2?'#2f8f3a':'#59636b','rx="1.4"')).join('')+strip(50,60,B)],
- vav1:[54,34,R(0,0,54,34,'#dfe3e5','rx="1.4"')+mark(3,3,9.4,'#2b3034')+T(14.6,8.8,6.4,'#2b3034','VAV-1',b)+T(33.8,8.8,3,'#69727a','MS/TP, MAC 1',m)+lcd(4,13,46,13)+strip(54,34,P)],
- vav2:[54,34,R(0,0,54,34,'#dfe3e5','rx="1.4"')+mark(3,3,9.4,'#2b3034')+T(14.6,8.8,6.4,'#2b3034','VAV-2',b)+T(33.8,8.8,3,'#69727a','MS/TP, MAC 2',m)+lcd(4,13,46,13)+strip(54,34,P)],
- sw2:[92,26,R(0,0,92,26,'#39434c','rx="1.2"')+T(3.6,22,7,'#f1f3f4','SWITCH 2',b)],
- sw1:[108,18,R(0,0,108,18,'#39434c','rx="1"')+mark(3,1.6,7,'#f1f3f4')+T(3,14.6,4.2,'#f1f3f4','SWITCH 1',b)],
- ipr:[108,18,R(0,0,108,18,'#8e2a22','rx="1"')+mark(3,1.6,7,'#ffffff','#ffffff')+T(13,9.4,6,'#ffffff','IP ROUTER',b)+T(79.5,6,3.4,'#ffffff','FLOOR 1',b+' '+mid)+T(97.5,6,3.4,'#ffffff','FLOOR 2',b+' '+mid)],
- srv:[108,36,R(0,0,108,36,'#262c31','rx="1.2"')+mark(3,3,9,'#f1f3f4')+T(3.4,19,5.4,'#f1f3f4','BAS',b)+T(3.4,24.6,5.4,'#f1f3f4','SERVER',b)+bays(6)+lcd(86,8,19,12)],
- patch:[108,11,R(0,0,108,11,'#23292e')+Array.from({length:16},(_,i)=>R(4.4+i*6.3,3.2,4.6,4.8,'#0c0f11','rx=".4"')+R(5.2+i*6.3,1.4,3,1.1,'#dfe3e6')).join('')],
- ups:[108,30,R(0,0,108,30,'#2c3338','rx="1.2"')+T(6,10,5,'#dfe3e6','UPS',b)+lcd(36,7,34,14)+Array.from({length:8},(_,i)=>R(78+i*3.2,7,1.5,16,'#14181b')).join('')],
- floor1:[150,11,R(0,0,150,11,A,'rx=".8"')+T(5,8.5,8.2,'#ffffff','FLOOR 1',b)+T(145,8.4,7.6,'#ffffff','192.168.10.0/24',m+' '+end)],
- floor2:[150,11,R(0,0,150,11,'#b85a0c','rx=".8"')+T(5,8.5,8.2,'#ffffff','FLOOR 2',b)+T(145,8.4,7.6,'#ffffff','192.168.20.0/24',m+' '+end)],
- riser:[10,60,`<g transform="translate(7.2 56) rotate(-90)">`+T(0,0,5,'#5a6670','TO FLOOR 2',b)+`</g>`],
- keys:[62,40,R(0,0,62,40,'#c5cbcf','rx="2"')+Array.from({length:5},(_,r)=>Array.from({length:12},(_,k)=>R(5+k*4.4,4+r*4.2,3.7,3.5,'#2b3034','rx=".5"')).join('')).join('')+R(21,27,20,10.6,'#b3babf','rx="1"')],
- lid:[64,42,R(0,0,64,42,'#22282d','rx="2.4"')+R(2.4,2.4,59.2,35.8,'#0a0e10','rx=".8"')+T(32,41,2.2,'#aeb6bd','CX TECH',b+' '+mid)],
- sky:[130,95,'<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfe6"/><stop offset=".75" stop-color="#dcebf6"/><stop offset="1" stop-color="#e9eef0"/></linearGradient></defs><rect width="130" height="95" fill="url(#s)"/>'+[[0,62,22,'#a9b9c6'],[20,50,17,'#9babb9'],[36,68,26,'#b3c1cc'],[60,44,20,'#93a4b3'],[79,60,24,'#a9b9c6'],[102,52,15,'#9babb9'],[116,66,16,'#b3c1cc']].map(([x,y,w,c])=>R(x,y,w,95-y,c)+Array.from({length:Math.floor((95-y)/5)-1},(_,r)=>Array.from({length:Math.floor(w/4)-1},(_,k)=>R(x+2.2+k*4,y+3+r*5,1.8,2.4,'#dfe8ee')).join('')).join('')).join('')+'<path d="M0 88q16-7 34-3t40-1 56 1v10H0z" fill="#8fae86"/>'],
- poster:[64,44,R(0,0,64,44,'#fbfbf9')+mark(17,5,30,'#2b3034')+T(32,39.6,3.6,'#5a6269','THE CONTROLS EXCHANGE',b+' '+mid+' letter-spacing=".3"')],
- ows:[58,34,R(0,0,58,34,'#10181f')+R(0,0,58,4.6,'#d52e24')+T(2.4,3.5,2.8,'#ffffff','BAS SERVER',b)+[['#2368c4',8],['#e07a1e',19]].map(([c,y])=>R(3,y,20,8,c,'rx="1"')).join('')+T(5,13.4,3.2,'#ffffff','Floor 1',b)+T(5,24.4,3.2,'#ffffff','Floor 2',b)+`<path d="M27 27V9M27 27H55" stroke="#5a6670" stroke-width=".5" fill="none"/><path d="M27 24L32 20L37 21L42 14L48 16L55 11" stroke="#4ad07a" stroke-width="1" fill="none"/><path d="M27 18L34 17L41 19L48 12L55 14" stroke="#58a8f0" stroke-width="1" fill="none"/>`],
+ sign1:sign(1,'192.168.10.0/24','#1f5fb0',0),sign2:sign(2,'192.168.20.0/24','#c9661a',1),
+ blr:ctl('BOILER-1','CONTROLLER',17),gw:ctl('BACnet ROUTER','IP TO MS/TP',12),ahu1:ctl('AHU-1','CONTROLLER'),ahu2:ctl('AHU-2','CONTROLLER'),
+ pblr:plate('BOILER-1'),pgw:plate('BACnet ROUTER','',14),pahu1:plate('AHU-1'),pahu2:plate('AHU-2'),ppump:plate('PUMP-1'),
+ uahu1:[200,60,mark(0,2,56,DIM)+T(58,44,42,INK,'AHU-1',b)],uahu2:[200,60,mark(0,2,56,DIM)+T(58,44,42,INK,'AHU-2',b)],
+ boiler:[110,40,mark(0,2,36,'#e4e7e9')+T(38,20,18,PALE,'B-1',b)+T(38,32,7,'#aab3ba','CONDENSING BOILER')],
+ drive:[110,34,mark(0,0,32,'#dfe4e7')+T(33,15,14,PALE,'PUMP-1',b)+T(33,27,8.6,'#aab3ba','10 HP, 480 V')],
+ keys:[104,34,['HAND','OFF','AUTO'].map((t,i)=>R(i*35.4,0,32.6,15,['#59636c','#b3261d','#2e8b45'][i],'rx="3"')+T(i*35.4+16.3,10.8,8.4,'#fff',t,b+' '+mid)).join('')+[0,1,2,3].map(i=>R(i*26.6,19,23.4,14,'#c9ced1','rx="3"')+`<path d="${['M14 22v8l-7-4z','M35 30h8l-4-8z','M61 22h8l-4 8z','M88 22v8l7-4z'][i]}" fill="${INK}"/>`).join('')],
+ warn:[60,26,R(0,0,60,26,'#e3b21f','rx="2"')+'<path d="M13 4L22 21H4z" fill="none" stroke="#17191b" stroke-width="2"/>'+T(13,19,11,'#17191b','!',b+' '+mid)+T(27,12,8,'#17191b','DANGER',b)+T(27,21,8,'#17191b','480 V',b)],
+ vav1:[96,40,mark(0,3,34,DIM)+T(34,20,17,INK,'VAV-1',b)+T(34,33,9.4,DIM,'MS/TP 1')],vav2:[96,40,mark(0,3,34,DIM)+T(34,20,17,INK,'VAV-2',b)+T(34,33,9.4,DIM,'MS/TP 2')],
+ chws:band('CHWS','#1d5fae',-1),chwr:band('CHWR','#5a93cf',1),hws:band('HWS','#b3261d',1),hwr:band('HWR','#d9776f',-1),
+ air:[240,50,T(4,37,31,'#1d5fae','SUPPLY AIR',b)+'<path d="M210 11l24 14-24 14z" fill="#1d5fae"/>'],
+ patch:[170,34,R(0,0,170,34,'#1b1f22','rx="1.5"')+Array.from({length:12},(_,i)=>R(3.6+i*13.8,2.6,11.4,6.4,'#f4f4f1')+T(9.3+i*13.8,8,6,INK,i+1,b+' '+mid)).join('')],
+ sw1:[170,34,T(2.5,30.5,9,PALE,'SWITCH 1',b)+Array.from({length:12},(_,i)=>T(9.3+i*13.8,6.4,5.4,'#b9c1c8',i+1,mid)).join('')],sw2:[170,34,T(2.5,30.5,9,PALE,'SWITCH 2',b)+Array.from({length:12},(_,i)=>T(9.3+i*13.8,6.4,5.4,'#b9c1c8',i+1,mid)).join('')],
+ ipr:[170,34,mark(1,2,30,'#fff','#ffd8d4')+T(32,16,14,'#fff','IP ROUTER',b)+T(32,27,7.4,'#ffd3ce','FIREWALL ON')+T(127,7.2,5,'#fff','FLOOR 1',b+' '+mid)+T(154.8,7.2,5,'#fff','FLOOR 2',b+' '+mid)],
+ srv:[120,24,mark(0,-1,24,'#dfe4e7')+T(25,11,11.5,PALE,'BAS SERVER',b)+T(25,20.5,7.4,'#aab3ba','2 POWER SUPPLIES')],
+ ups:[70,24,T(1,14,14,PALE,'UPS',b)+T(1,22.5,6.8,'#aab3ba','1500 VA')],
+ ply:[110,20,T(55,15,11,'#a98a5c','FIRE RETARDANT TREATED',b+' '+mid+' textLength="104" lengthAdjust="spacingAndGlyphs"')],
+ paper:[90,110,R(0,0,90,110,'#f7f6f1')+R(4,4,82,102,'none','stroke="#6d767c" stroke-width="1"')+Array.from({length:7},(_,i)=>`<path d="M10 ${14+i*10}h${22+i%3*8}M${44+i%2*6} ${14+i*10}h${24+i%2*8}" stroke="#4c6f96" stroke-width="1.6"/>`+R(36+i%3*4,11+i*10,6,6,'none','stroke="#4c6f96" stroke-width="1.2"')).join('')+R(50,88,36,18,'none','stroke="#6d767c" stroke-width="1"')+T(53,98,6,INK,'WIRING',b)],
+ keyb:[113,54,keysOf()],xfmr:[36,20,T(18,9,7,INK,'24 V AC',b+' '+mid)+T(18,17,5.4,DIM,'75 VA',mid)],
+ sleeve:[60,16,R(0,0,60,16,'#c9281f','rx="1.4"')+T(30,11.4,9,'#fff','FIRESTOP',b+' '+mid)],
+ brand:[60,14,mark(0,-1,15,PALE)+T(16,10.4,8.6,PALE,'BUILDING',b)],
 };
-(async()=>{const br=await chromium.launch(),S=14;const meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w,h];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();})();
+(async()=>{const br=await chromium.launch(),meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const S=w>400?3:n==='keyb'||n==='ply'?6:8,p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans','DejaVu Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w/10,h/10];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();console.log(Object.keys(meta).length,'faces');})();

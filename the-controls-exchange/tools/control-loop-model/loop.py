@@ -1,231 +1,224 @@
-# Builds and renders the control loop: duct, coil, control valve, sensors and controller, cut open. Own design; no real product is copied.
+# The control loop at one scale, every measure in inches: a hot water coil in a supply duct, a globe valve with its actuator, two duct sensors and a control panel on the wall.
+# Own design; the sizes follow common 1 1/4 and 2 1/2 inch valves, 2 inch copper and 16 gauge duct work, no maker's product is copied.
+# loop.py pass=base|closed|big|bigc px=.. spp=.. out=..      loop.py seq=trim|btrim n=16      camera and areas go to out/scene.json
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import kit; from kit import *
+import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
+import kit; from kit import *; from parts import *; from solids import *; import fittings; from fittings import *; import numpy as np
 from bpy_extras.object_utils import world_to_camera_view as w2c
-args=dict(a.split('=') for a in sys.argv[1:]); PASS=args.get('pass','base'); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','out/'+PASS+'.png')
-random.seed(7); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
-SPOT={}
+args=dict(a.split('=') for a in sys.argv[1:]); PASS=args.get('pass','base'); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','out/'+PASS+'.png'); sc=bpy.context.scene
+random.seed(7); CLOSED=PASS in('closed','bigc'); BIG=PASS in('big','bigc') or args.get('seq')=='btrim'; SPOT=fittings.SPOT
+YAW,PITCH,DIST=float(args.get('yaw',13)),float(args.get('pitch',7)),float(args.get('dist',84)); fittings.setup(closed=CLOSED,yaw=YAW,pitch=-PITCH,yr=60,yt=64)
 # ---------------------------------------------------------------- materials
-cut=mat('cut','#cf2f26',.5); galv=mat('galv','#b9c0c5',.36,.85,bump=.06,bscale=26); galv2=mat('galv2','#9ea6ac',.4,.8,bump=.05,bscale=26); alu=mat('alu','#d3d8db',.3,.9); steel=mat('steel','#b4babf',.28,1); dark=mat('dark','#0b0c0d',.9); black=mat('black','#1a1c1e',.5)
-shell=mat('shell','#c9ced1',.42,bump=.04,bscale=200); foam=mat('foam','#e3c065',.9,bump=.5,bscale=90); faced=mat('faced','#a3abb0',.95,bump=.3,bscale=240)
-copper=mat('copper','#c9784a',.26,1); brass=mat('brass','#c9a35c',.3,1); finh=mat('finh','#cdd2d5',.34,.8); conc=mat('conc','#bdb9b1',.9,bump=.3,bscale=60); concd=mat('concd','#a9a59d',.95,bump=.5,bscale=40)
-white=mat('white','#eceeed',.4); lgray=mat('lgray','#d6dadc',.42); mgray=mat('mgray','#8d959b',.5); slate=mat('slate','#3d4854',.45); red=mat('red','#d2322a',.4); yellow=mat('yellow','#e8b923',.45); green=mat('green','#2f8f55',.5)
-paint=mat('paint','#e3e6e4',.85); floorm=mat('floorm','#8a949a',.45,bump=.05,bscale=80,coat=.25); base_=mat('base_','#5d666d',.6); brick=mat('brick','#b5583c',.85,bump=.4,bscale=70); roofm=mat('roofm','#767d82',.95,bump=.5,bscale=160); pad=mat('pad','#cfcbc2',.85,bump=.3,bscale=70)
-chil=mat('chil','#6f8796',.38,.1,coat=.3); child=mat('child','#50646f',.42,.1); inside=mat('inside','#26323a',.75); insidec=mat('insidec','#33292a',.75); motorm=mat('motorm','#3f6f8f',.4,.1,coat=.2); cast=mat('cast','#4b5a63',.5,.2)
-chws=mat('chws','#1f5c9c',.4,coat=.3); chwr=mat('chwr','#5c9ad0',.4,coat=.3); cws=mat('cws','#23763f',.4,coat=.3); cwr=mat('cwr','#4fae6c',.4,coat=.3); pinc=mat('pinc','#152c40',.6); ping=mat('ping','#12291b',.6)
-twr=mat('twr','#cfd6d8',.5,.25,bump=.05,bscale=40); twri=mat('twri','#9aa5aa',.7); fill=mat('fill','#8fa0a8',.7); fill2=mat('fill2','#6b7c85',.8); elim=mat('elim','#4a5a63',.8); basinm=mat('basinm','#3c5a66',.5); blade=mat('blade','#e3e7e9',.35); lamp=mat('lamp','#fffaf0',.4,emit=2.6); shaftm=mat('shaftm','#aeb5ba',.25,1); plastic=mat('plastic','#23282d',.45); hws=mat('hws','#b3372b',.4,coat=.3); hwr=mat('hwr','#d1782f',.4,coat=.3); pinh=mat('pinh','#3a1712',.6); body=mat('body','#8d3a2e',.42,.1,coat=.25); bodyi=mat('bodyi','#46211b',.7); casec=mat('casec','#b98a80',.55); packing=mat('packing','#d8c08a',.7); poster=mat('poster','#f3f3f0',.6)
-# ---------------------------------------------------------------- helpers
-def rbox(P,cx,cy,cz,sx,sy,sz,m,ang=0,axis='z',bev=.1,about=None):
-    old=set(P.bm.verts); P.box(cx-sx/2,cy-sy/2,cz-sz/2,cx+sx/2,cy+sy/2,cz+sz/2,m,bev,1); new=[q for q in P.bm.verts if q not in old]
-    if ang: a={'x':'X','y':'Z','z':'Y'}[axis]; sg=-1 if axis=='z' else 1; bmesh.ops.rotate(P.bm,cent=v(*(about or (cx,cy,cz))),matrix=Matrix.Rotation(math.radians(ang)*sg,3,a),verts=new)
-def turn(P,pts,m,axis,c1,c2,seg=48,a0=0,a1=math.tau,smooth=True):
-    """pts: (r,t); turned around a line along x (c1=y, c2=z) or along y (c1=x, c2=z)"""
-    full=abs(a1-a0-math.tau)<1e-6; n=seg if full else seg+1; rings=[]
-    for r,t in pts: rings.append([P.bm.verts.new(v(t,c1+r*math.cos(a0+(a1-a0)*i/seg),c2+r*math.sin(a0+(a1-a0)*i/seg)) if axis=='x' else v(c1+r*math.cos(a0+(a1-a0)*i/seg),t,c2+r*math.sin(a0+(a1-a0)*i/seg))) for i in range(n)])
-    f=[P.bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i])) for a,b in zip(rings,rings[1:]) for i in range(n if full else n-1)]
-    P._finish(f,m,smooth); bmesh.ops.recalc_face_normals(P.bm,faces=f)
-def plate_hole(P,x,y0,y1,z0,z1,cy,cz,r,m,n=48):
-    """Sheet across x with a round hole"""
-    f=[]; C=[]; Q=[]
-    for i in range(n):
-        a=i*math.tau/n+math.pi/4; c,s=math.cos(a),math.sin(a); k=min(((y1-cy) if c>0 else (cy-y0))/max(abs(c),1e-6),((z1-cz) if s>0 else (cz-z0))/max(abs(s),1e-6)); C.append(P.bm.verts.new(v(x,cy+r*c,cz+r*s))); Q.append(P.bm.verts.new(v(x,cy+k*c,cz+k*s)))
-    for i in range(n): j=(i+1)%n; f.append(P.bm.faces.new((C[i],C[j],Q[j],Q[i])))
-    P._finish(f,m)
-def lined(x0,y0,z0,x1,y1,z1,axis,cutside=None,flip=False):
-    """Lined sheet metal: skin outside, insulation, dark facing inside. The cut side gets thin red lines."""
-    P=Part('lin'); a=[x0,y0,z0]; b=[x1,y1,z1]; i='xyz'.index(axis); t=.7; s1,s2=(shell,faced) if not flip else (faced,shell)
-    o1,o2=list(b),list(a); o1[i]=a[i]+t; o2[i]=b[i]-t; P.box(*a,*o1,s1,0); P.box(*o2,*b,s2,0); fa,fb=list(a),list(b); fa[i]+=t; fb[i]-=t; P.box(*fa,*fb,foam,0)
-    if cutside:
-        j='xyz'.index(cutside[1]); s=cutside[0]=='+'; e=b[j] if s else a[j]
-        for w in ((a[i]-.15,a[i]+t+.3),(b[i]-t-.3,b[i]+.15)): q0,q1=list(a),list(b); q0[i],q1[i]=w; q0[j],q1[j]=(e-.6,e+.35) if s else (e-.35,e+.6); P.box(*q0,*q1,cut,0)
+bronze=mat('bronzec','#a9834f',.44,.82,bump=.22,bscale=60); bronzei=mat('bronzei','#6d4a29',.6,.6); cutr=mat('cutr','#e4e8ea',.42,coat=.2); ironc=mat('ironc','#3f5566',.45,.15,bump=.25,bscale=50,coat=.15); ironi=mat('ironi','#33241f',.75,.2); alum=mat('alum','#b9bec2',.42,.85,bump=.12,bscale=70); lidm=mat('lidm','#33393f',.5,bump=.1,bscale=260); basem=mat('basem','#a9afb4',.45,.75,bump=.12,bscale=80)
+brass=mat('brassx','#c39a52',.28,.95); brassc=mat('brassc','#e0bd76',.35,.6); steelx=mat('steelx','#c3c8cb',.2,1); packm=mat('packm','#e8e2d2',.8); liner=mat('liner','#7b858c',.95,bump=.4,bscale=200); linerc=mat('linerc','#e2cf8e',.95,bump=.8,bscale=60); finm=mat('finm','#cfd5d8',.32,.85); redm=mat('redm','#c22a22',.4); bluem=mat('bluem','#2a66a8',.4); plasticw=mat('plasticw','#e9ebeb',.4); encm=mat('encm','#b3bac0',.45,.1,bump=.05,bscale=220); encd=mat('encd','#bcc3c8',.42,.1,bump=.05,bscale=220); gask=mat('gask','#2a2d30',.8); screenm=mat('screenm','#11181d',.12); hoop=mat('hoop','#d9dde0',.35,.8)
+CAST=np.load(HERE+'out/cast.npz')
+def cast(name,p,mats,k=1,angle=32):
+    V=CAST[name+'_v']*k; F=CAST[name+'_f']; me=bpy.data.meshes.new(name); V=np.stack([V[:,0]*S,-V[:,2]*S,V[:,1]*S],1); me.from_pydata(V.tolist(),[],F.tolist()); [me.materials.append(m) for m in mats]; me.polygons.foreach_set('material_index',CAST[name+'_m'].astype('i4')); me.polygons.foreach_set('use_smooth',np.ones(len(F),bool)); me.update(); me.set_sharp_from_angle(angle=rad(angle)); o=bpy.data.objects.new(name,me); link(o); o.location=v(*p); return o
+# ---------------------------------------------------------------- measures
+DX0,DX1,DY0,DY1,DZ0,DZ1=-22,82,14.6,28.0,5,28; CX0,CX1=21.4,29.0; ZP=32.6; YL,YR_=5.6,30.6; HR,HS=23.4,27.0; R2=1.06; T_=1.0; VX=16.4; KS=1.22; PZ=22; X1_,X2_=36.3,51.0
+WX0,WX1,WY0,WY1=-60,110,-60,70
+def wallpart():
+    P=Part('wall'); P.box(WX0,WY0,-6,WX1,WY1,0,wall,0); y=WY0; k=0
+    while y<WY1:
+        P.box(WX0,y-.19,-.05,WX1,y+.19,.012,joint,0); x=WX0+(8 if k%2 else 0)
+        while x<WX1: P.box(x-.19,y,-.05,x+.19,y+8,.012,joint,0); x+=16
+        y+=8; k+=1
     P.done()
-def arc(c,half): return math.radians(c+half),math.radians(c-half+360)
-def openpipe(axis,t0,t1,c1,c2,r,m,inner,half=60,w=1.5,center=None):
-    """Pipe along x (c1=y, c2=z) or y (c1=x, c2=z) with its front cut open; thin red lines on the cut"""
-    c=center if center is not None else (80 if axis=='x' else 70); a0,a1=arc(c,half); P=Part('op'); n=40
-    turn(P,[(r,t0),(r,t1)],m,axis,c1,c2,n,a0,a1); turn(P,[(r-w,t1),(r-w,t0)],inner,axis,c1,c2,n,a0,a1)
-    for t in (t0,t1): turn(P,[(r-w,t),(r,t)],m,axis,c1,c2,n,a0,a1,False)
-    for a in (a0,a1):
-        q,s=(r-w/2)*math.cos(a),(r-w/2)*math.sin(a); d=w/2+.35
-        if axis=='x': P.box(t0,c1+q-d,c2+s-d,t1,c1+q+d,c2+s+d,cut,0)
-        else: P.box(c1+q-d,t0,c2+s-d,c1+q+d,t1,c2+s+d,cut,0)
-    P.done()
-def pipe(axis,t0,t1,c1,c2,r,m): P=Part('pp'); P.cyl(c1,c2,t0,t1,r,m,axis=axis,seg=40); P.done()
-def elbow(x,y,z,r,m,dx,dy,R=None):
-    """Quarter bend in the picture plane. x,y is the corner; the arms leave toward dx and dy"""
-    R=R or r*1.5; P=Part('elb'); cx,cy=x+dx*R,y+dy*R; n,k=14,28; rings=[]
-    for i in range(n+1):
-        a=i/n*math.pi/2; ux,uy=-dx*math.cos(a),-dy*math.sin(a); rings.append([P.bm.verts.new(v(cx+ux*(R+r*math.cos(b)),cy+uy*(R+r*math.cos(b)),z+r*math.sin(b))) for b in (j*math.tau/k for j in range(k))])
-    f=[P.bm.faces.new((a[j],a[(j+1)%k],b[(j+1)%k],b[j])) for a,b in zip(rings,rings[1:]) for j in range(k)]; P._finish(f,m,True); bmesh.ops.recalc_face_normals(P.bm,faces=f); P.done(); return R
-def flange(axis,t,c1,c2,r,m=mgray,w=2.6,bolts=8):
-    P=Part('fl'); P.cyl(c1,c2,t-w,t-.25,r+3.4,m,axis=axis,seg=40); P.cyl(c1,c2,t+.25,t+w,r+3.4,m,axis=axis,seg=40)
-    for i in range(bolts):
-        a=(i+.5)*math.tau/bolts; p,q=c1+(r+1.9)*math.cos(a),c2+(r+1.9)*math.sin(a); P.cyl(p,q,t-w-1.1,t+w+1.1,.95,steel,axis=axis,seg=6,smooth=False)
-    P.done()
-def hanger(x,y,z,r,top=0): P=Part('hg'); P.cyl(x,z,y+r,top,.7,steel,axis='y',seg=10); turn(P,[(r+.2,x-1.6),(r+1.2,x-1.6),(r+1.2,x+1.6),(r+.2,x+1.6)],steel,'x',y,z,36); P.done()
-def sensor(x,y,z,dx=0,dy=1,L=11):
-    """Temperature sensor in a well, with its head"""
-    P=Part('sns')
-    if dy: P.cyl(x,z,min(y,y+dy*L),max(y,y+dy*L),1.5,brass,axis='y',seg=14); P.box(x-4.4,y+dy*L-(0 if dy>0 else 8),z-4,x+4.4,y+dy*L+(8 if dy>0 else 0),z+4,white,1,3)
-    else: P.cyl(y,z,min(x,x+dx*L),max(x,x+dx*L),1.5,brass,axis='x',seg=14); P.box(x+dx*L-(0 if dx>0 else 8),y-4.4,z-4,x+dx*L+(8 if dx>0 else 0),y+4.4,z+4,white,1,3)
-    P.done()
-
-PR=8.6; Z=100; D=118; XL,XR0=8,752; DY0,DY1=258,372
-# ---------------------------------------------------------------- room
-def grain(P,x0,x1,y0,y1,z,n):
-    for i in range(n): x=random.uniform(x0,x1-4); y=random.uniform(y0+1.6,y1-1.6); q=random.uniform(.5,1.5); P.box(x,y,z-.2,x+q*1.4,y+q,z+.25,concd,.2,1)
-def room():
-    P=Part('floor'); P.box(0,-13,0,760,-1,D+12,conc,.2); P.box(0,-1,0,760,0,D+11.6,floorm,0)
-    for y in (-13,-.6): P.box(0,y-.5,D+11.6,760,y+.5,D+12.6,cut,0)
-    grain(P,2,758,-13,-1,D+12,46); P.done()
-    P=Part('bwall'); P.box(0,0,-6,760,398,0,paint,0); P.box(0,0,0,760,6,1,base_,.2)
-    for x in range(126,760,126): P.box(x-.3,6,0,x+.3,398,.22,mgray,0)
-    P.done()
-    P=Part('frame'); P.box(30,112,0,170,216,3,mgray,.6); P.box(33,115,2,167,213,3.4,poster,0); P.done(); decal('poster',34,116,3.6,132)
-# ---------------------------------------------------------------- duct, cut open in front
-def duct():
-    lined(XL,DY0-5,14,XR0,DY0,D,'y','+z',True); lined(XL,DY1,14,XR0,DY1+5,D,'y','+z'); lined(XL,DY0-5,9,XR0,DY1+5,14,'z')
-    P=Part('ducts')
-    for x in (120,300,498,640):
-        for y in (DY0-7.4,DY1+5): P.box(x-1,y,12,x+1,y+2.4,D+2,galv2,.1)
-    for x in (120,498,640):
-        P.box(x-4,DY0-10.4,6,x+4,DY0-7.4,D+8,galv2,.3)
-        for z in (D+5,): P.cyl(x,z,DY0-13,398,.9,steel,axis='y',seg=12)
-    P.done()
-# ---------------------------------------------------------------- coil
-CX0,CX1=200,252; HX=(211,241)
-def coil():
-    y0,y1,z0,z1=DY0+2,DY1-2,17,84; P=Part('coil')
-    for z in (z0-1,z1): P.box(CX0-1,y0,z,CX1+1,y1,z+1.6,galv,.1)
-    for y in (y0-.1,y1-2.9): P.box(CX0-1.3,y,z0-1.3,CX1+1.3,y+3,z1+2,galv,.2)
-    n=44; st=(z1-z0)/n
-    for i in range(n): P.box(CX0,y0+3,z0+i*st+.4,CX1,y1-3,z0+i*st+1.05,finh,0)
-    P.done(); ty=11.6; U=Part('ub'); q=[[],[],[]]
-    for r in range(3):
-        cx=CX0+(r+.5)*(CX1-CX0)/3
-        for k in range(10):
-            cy=y0+8+k*ty+(ty/2 if r%2 else 0)
-            if cy<y1-6: U.cyl(cx,cy,z1+1.4,z1+2.6,2.5,copper,seg=16); q[r].append((cx,cy))
-    U.done()
-    for r in range(3):
-        for i in range(r%2,len(q[r])-1,2): (ax,ay),(bx,by)=q[r][i],q[r][i+1]; wire([(ax,ay,z1+1),(ax,ay+.5,z1+4.8),((ax+bx)/2,(ay+by)/2,z1+7.4),(bx,by-.5,z1+4.8),(bx,by,z1+1)],copper,1.8,key='u')
-    H=Part('hdr')
-    for x,m in zip(HX,(hws,hwr)):
-        H.cyl(x,Z,DY0-5,y1-12,6,copper,axis='y',seg=30); H.cyl(x,Z,y1-12,y1-10.6,5.2,copper,axis='y',seg=30)
-        for k in range(5): H.cyl(x,y0+16+k*20,z1+1,Z-3,2,copper,seg=14)
-        H.cyl(x,Z,DY0-7,DY0-4.6,PR+5,galv2,axis='y',seg=36); H.cyl(x,Z,DY0-.2,DY0+1.2,PR+4,galv2,axis='y',seg=36)
-    H.cyl(HX[1],Z,y1-10.6,y1-5,1.6,brass,axis='y',seg=14); H.done()
-# ---------------------------------------------------------------- pipes
-YP=74; VX=352
-K=1.36
-def pipes():
-    e=PR*1.5; x=HX[0]; openpipe('x',12,x-e,YP,Z,PR,hws,pinh); elbow(x,YP,Z,PR,hws,-1,1); openpipe('y',YP+e,DY0-22,x,Z,PR,hws,pinh); P=Part('red')
-    for xx,m in zip(HX,(hws,hwr)): turn(P,[(PR,DY0-22),(PR,DY0-19),(6.4,DY0-13),(6.4,DY0-6)],m,'y',xx,Z,40)
-    P.done(); x=HX[1]; openpipe('y',YP+e,DY0-22,x,Z,PR,hwr,pinh); elbow(x,YP,Z,PR,hwr,1,1); openpipe('x',x+e,VX-30*K-6,YP,Z,PR,hwr,pinh)
-    X=478; openpipe('x',VX+30*K+6,X-e,YP,Z,PR,hwr,pinh); elbow(X,YP,Z,PR,hwr,-1,-1); pipe('y',2,YP-e,X,Z,PR,hwr); P=Part('slv'); P.cyl(X,Z,0,4,PR+4.4,galv2,axis='y',seg=40); P.done()
-    P=Part('wsl'); P.cyl(YP,Z,-2,3,PR+4.6,galv2,axis='x',seg=40); P.done()
-    # ball valve with its lever in the supply, thermometers
-    P=Part('ball'); P.cyl(YP,Z,58,82,PR+2.6,brass,axis='x',seg=8,smooth=False); P.cyl(YP,Z,54,86,PR+1.4,brass,axis='x',seg=36); P.cyl(70,Z,YP+PR,YP+PR+9,2.4,steel,axis='y',seg=16); P.box(64,YP+PR+8,Z-3.6,104,YP+PR+10.4,Z+3.6,red,.8,3); P.done()
-    for n,xx in (('ts',140),('tr',432)):
-        P=Part('tm'); P.cyl(xx,Z,YP+PR-1,YP+PR+5,2.4,brass,axis='y',seg=16); P.box(xx-4.2,YP+PR+4,Z-2,xx+4.2,YP+PR+31,Z+2.4,brass,1,3); P.done(); decal('therm',xx-4,YP+PR+4.6,Z+2.6,8); SPOT[n]=(xx,YP+PR+7.4,Z+3)
-    for n,xx in (('hws',36),('hwr',462)):
-        if n=='hws': decal(n,xx-15,YP-4.5,Z+PR+1.4,30); P=Part('bn'); P.box(xx-15,YP-4.5,Z+PR-1,xx+15,YP+4.5,Z+PR+1.2,lgray,.2); P.done()
-    o=decal('hwr',0,0,0,24); o.rotation_euler=(0,math.pi/2,0); o.location=v(478-3.6,47,Z+PR+1.4); P=Part('bn2'); P.box(478-3.6,23,Z+PR-1,478+3.6,47,Z+PR+1.2,lgray,.2); P.done()
-    for xx in (112,): P=Part('ft'); P.box(xx-2,0,Z-2,xx+2,YP-PR-1,Z+2,galv2,.3); P.box(xx-7,0,Z-7,xx+7,1.6,Z+7,galv2,.3); turn(P,[(PR+.2,xx-3),(PR+1.4,xx-3),(PR+1.4,xx+3),(PR+.2,xx+3)],galv2,'x',YP,Z,36); P.done()
-# ---------------------------------------------------------------- the control valve: a globe valve, front half removed
-K=1.36; BR=30*K; WALL=4.4*K; YT=YP+BR
-def half(P,pts,m,axis,c1,c2,seg=44): turn(P,pts,m,axis,c1,c2,seg,math.pi,math.tau)
-def valve():
-    P=Part('vb'); outer=[(PR+4,VX-30*K),(PR+4.6,VX-28*K),(18*K,VX-24*K),(25.6*K,VX-17*K),(BR,VX-8*K),(BR,VX+8*K),(25.6*K,VX+17*K),(18*K,VX+24*K),(PR+4.6,VX+28*K),(PR+4,VX+30*K)]; inner=[(PR,VX-30*K),(PR+.6,VX-27*K),(14.4*K,VX-22*K),(21.2*K,VX-15.4*K),(BR-WALL,VX-7.4*K),(BR-WALL,VX+7.4*K),(21.2*K,VX+15.4*K),(14.4*K,VX+22*K),(PR+.6,VX+27*K),(PR,VX+30*K)]
-    half(P,outer,body,'x',YP,Z,56); half(P,inner,bodyi,'x',YP,Z,56)
-    for s in (1,-1):   # the cut face of the casting
-        for (ra,ta),(rb,tb),(ia,ua),(ib,ub) in zip(outer,outer[1:],inner,inner[1:]):
-            f=P.bm.faces.new([P.bm.verts.new(v(t,YP+s*r,Z)) for r,t in ((ra,ta),(rb,tb),(ib,ub),(ia,ua))]); P._finish([f],casec)
-        for ring in (outer,inner):
-            for (ra,ta),(rb,tb) in zip(ring,ring[1:]): L=math.hypot(tb-ta,rb-ra); a=math.degrees(math.atan2(s*(rb-ra),tb-ta)); rbox(P,(ta+tb)/2,YP+s*(ra+rb)/2,Z+.1,L+.6,.9,.8,cut,a,'z',0)
-    P.done()
-    for x in (VX-30*K-3,VX+30*K+3): flange('x',x,YP,Z,PR,body,4,8)
-    # partition with the seat: water comes from the left below the seat and leaves above it to the right
-    W=Part('web'); zb=Z-26*K; sx=11.6*K
-    def slab(a,b_,c_,d_,z0=zb): W.box(a,b_,z0,c_,d_,Z,bodyi,.2)
-    parts=((VX-24*K,YP-2*K,VX-sx,YP+2*K),(VX+sx,YP-2*K,VX+24*K,YP+2*K),(VX-24*K,YP+2*K,VX-20.6*K,YP+19.4*K),(VX+20.6*K,YP-19.4*K,VX+24*K,YP-2*K))
-    for q in parts: slab(*q)
-    W.box(VX-sx,YP-2*K,zb,VX+sx,YP+2*K,Z-sx,bodyi,.2)
-    for a,b_,c_,d_ in parts:
-        W.box(a+.4,b_+.4,Z-.1,c_-.4,d_-.4,Z+.16,casec,0)
-        for q in ((a,b_,c_,b_+.8),(a,d_-.8,c_,d_),(a,b_,a+.8,d_),(c_-.8,b_,c_,d_)): W.box(q[0],q[1],Z,q[2],q[3],Z+.4,cut,0)
-    turn(W,[(sx+.6,YP-3*K),(sx+.6,YP+3.2*K),(9.6*K,YP+3.2*K),(8.6*K,YP+K),(8.6*K,YP-3*K),(sx+.6,YP-3*K)],brass,'y',VX,Z,44,math.pi,math.tau)
-    for s in (-1,1): W.box(VX+s*10.1*K-1.7*K,YP-3*K,Z-.1,VX+s*10.1*K+1.7*K,YP+3.2*K,Z+.3,brass,.1)
-    W.done()
-    # bonnet, packing, yoke with the scale
-    B=Part('bon'); half(B,[(18*K,YT-3),(18*K,YT+5),(12*K,YT+6),(9.6*K,YT+18),(9.6*K,YT+22),(2.6*K,YT+22)],body,'y',VX,Z); half(B,[(5.4*K,YT-3),(5.4*K,YT+19)],bodyi,'y',VX,Z)
+# ---------------------------------------------------------------- the duct: lined sheet metal with flanged joints, its front comes off
+def ductflange(x,front=True,w=.42):
+    P=Part('dfl'); a=1.35
     for s in (-1,1):
-        B.box(VX+s*11.7*K-6.3*K,YT-3,Z-.2,VX+s*11.7*K+6.3*K,YT+5,Z,casec,0); B.box(VX+s*7.5*K-2.1*K,YT+5,Z-.2,VX+s*7.5*K+2.1*K,YT+22,Z,casec,0)
-        for a,b_,c_,d_ in ((VX+s*18*K-.4,YT-3,VX+s*18*K+.4,YT+5),(min(VX+s*18*K,VX+s*9.6*K),YT+4.6,max(VX+s*18*K,VX+s*9.6*K),YT+5.4),(VX+s*9.6*K-.4,YT+5,VX+s*9.6*K+.4,YT+22),(VX+s*5.4*K-.4,YT-3,VX+s*5.4*K+.4,YT+22)): B.box(a,b_,Z-.1,c_,d_,Z+.35,cut,0)
-        for k in range(4): B.cyl(VX+s*3.9*K,YT+4+k*4,Z-2,Z+.2,1.8,packing,seg=16)
-        B.box(VX+s*23*K-2.4,YT+2,Z-14,VX+s*23*K+2.4,YT+62,Z-8,steel,.5)
-    B.box(VX-26*K,YT+20,Z-15,VX+26*K,YT+24,Z-7,steel,.5); B.done()
-    P=Part('scp'); P.box(VX+11*K,YT+25.4,Z-6,VX+11*K+12.6,YT+60,Z-3.4,lgray,.3); P.done(); decal('scale',VX+11*K+.6,YT+26,Z-3.2,10)
-    # actuator on top
-    A=Part('act'); y=YT+60; A.box(VX-38,y,Z-32,VX+38,y+62,Z+22,slate,3,4); A.box(VX-16,y-3,Z-16,VX+16,y+1,Z+16,black,.6); A.cyl(y+16,Z,VX+37,VX+47,4,black,axis='x',seg=18); A.done(); decal('act',VX-33,y+1,Z+22.2,64)
-    P=Part('pl'); P.box(VX-56,YT+22,Z+1,VX-18,YT+41,Z+2,lgray,.3); P.done(); decal('plate',VX-55.4,YT+22.4,Z+2.2,36.8); SPOT['plate']=(VX-55.4,YT+22.4,Z+2.4); wire([(VX-37,YT+40,Z+1.6),(VX-33,YT+48,Z-1),(VX-31,YT+50,Z-8)],steel,.5,key='chain')
-LIFT=20
-def plugset(x):
-    """The moving parts: plug, stem, coupling and pointer. x: 0 closed, 1 open"""
-    d=x*LIFT; P=Part('trim'); y=YP+3.2*K+d
-    turn(P,[(.1,y-13*K),(3*K,y-12.6*K),(5.2*K,y-8*K),(7.2*K,y-3*K),(8.5*K,y),(11.6*K,y+.2),(11.6*K,y+7*K),(9*K,y+9*K),(4*K,y+10*K),(3*K,y+13*K),(2.1*K,y+14*K)],steel,'y',VX,Z,44); P.cyl(VX,Z,y+13*K,YT+62,2.1*K,shaftm,axis='y',seg=22); P.cyl(VX,Z,YT+26+d,YT+34+d,5.4,brass,axis='y',seg=8,smooth=False)
-    q=YT+26+10/9*(30-24)+d*20/LIFT*10/9; P.box(VX+2,q-1,Z-2.6,VX+11*K+6,q+1,Z-.6,red,.2); P.done()
-# ---------------------------------------------------------------- sensors
-PZ=98
-def probes():
-    for n,x in (('near',430),('far',706)):
-        P=Part('prb'); P.cyl(x,PZ,DY0-5,DY0+66,1.7,shaftm,axis='y',seg=18); P.cyl(x,PZ,DY0+64,DY0+74,2.5,steel,axis='y',seg=20); P.cyl(x,PZ,DY0-.4,DY0+1.6,6,black,axis='y',seg=26); P.box(x-9.6,DY0-22,PZ-11,x+9.6,DY0-5,PZ+11,white,1.8,3); P.cyl(x,PZ,DY0-26,DY0-21,2.8,black,axis='y',seg=16); P.done(); decal(n,x-8.5,DY0-20,PZ+11.2,17); SPOT[n]=(x,DY0+69,PZ); SPOT[n+'head']=(x,DY0-26,PZ)
-# ---------------------------------------------------------------- controller on the wall and the cables
-BX,BY=536,46
-def controller():
-    P=Part('ctl'); P.box(BX-3,BY-3,0,BX+193,BY+155,20,plastic,3,4); P.done(); decal('screen',BX,BY,20.2,190); SPOT['screen']=(BX+8,BY+24,20.5); SPOT['power']=(BX+33,BY+152-137.4,20.6); SPOT['alarm']=(BX+33,BY+152-144.8,20.6)
-WAYS={'near':[(430,DY0-26,PZ),(430,DY0-44,PZ-8),(474,DY0-56,46),(560,DY0-52,14),(632,218,9),(632,203,9)],'far':[(706,DY0-26,PZ),(706,DY0-38,PZ-14),(700,224,24),(680,220,9),(654,217,9),(654,203,9)],'out':[(BX-3,150,10),(BX-22,150,12),(BX-52,166,30),(456,186,72),(426,YT+76,98),(VX+46,YT+76,Z)]}
-def cables():
-    for k,m in (('near',lgray),('far',lgray),('out',black)): wire(WAYS[k],m,1.7,key='c'+k)
-    P=Part('gl'); 
-    for x in (632,654): P.cyl(x,9,BY+155,BY+160,3,black,axis='y',seg=16)
-    P.cyl(150,10,BX-8,BX-2,3,black,axis='x',seg=16); P.done()
-room(); duct(); coil(); pipes(); valve(); probes(); controller(); cables()
-if PASS!='empty': plugset(float(args.get('valve',.55)))
+        x0,x1=sorted((x,x+s*w)); P.box(x0,DY1,DZ0-a,x1,DY1+a,DZ1+a,galv2,.06); P.box(x0,DY0-a,DZ0-a,x1,DY0,DZ1+a,galv2,.06); P.box(x0,DY0,DZ0-a,x1,DY1,DZ0,galv2,.06)
+        if front: P.box(x0,DY0,DZ1,x1,DY1,DZ1+a,galv2,.06)
+        else: [P.box(x0,*q,DZ1,x1,galv2,0) if 0 else P.box(x0,q[0],DZ1,x1,q[1],DZ1+a,galv2,.06) for q in ((DY0,DY0+1.1),(DY1-1.1,DY1))]
+    for y,z in ((DY1+a*.55,DZ1+a*.55),(DY0-a*.55,DZ1+a*.55)): P.cyl(y,z,x-w-.35,x+w+.35,.32,inox,axis='x',seg=6,smooth=False)
+    P.done()
+def duct():
+    t=.12; g=1.0
+    for x0,x1 in ((DX0,CX0-.2),(CX1+.2,DX1)):
+        P=Part('duct'); P.box(x0,DY0,DZ0,x1,DY0+t,DZ1,galv,0); P.box(x0,DY1-t,DZ0,x1,DY1,DZ1,galv,0); P.box(x0,DY0,DZ0,x1,DY1,DZ0+t,galv,0)
+        P.box(x0,DY0+t,DZ0+t,x1,DY0+g,DZ1-.2,linerc,0); P.box(x0,DY1-g,DZ0+t,x1,DY1-t,DZ1-.2,linerc,0); P.box(x0,DY0+g,DZ0+t,x1,DY1-g,DZ0+g,linerc,0)       # insulation, its dark face looks to the air
+        P.box(x0,DY0+g,DZ0+g,x1,DY0+g+.09,DZ1-.24,liner,0); P.box(x0,DY1-g-.09,DZ0+g,x1,DY1-g,DZ1-.24,liner,0); P.box(x0,DY0+g,DZ0+g,x1,DY1-g,DZ0+g+.09,liner,0)
+        if CLOSED: P.box(x0,DY0,DZ1-t,x1,DY1,DZ1,galv,0)
+        else: [P.box(x0,y-.09,DZ1-.3,x1,y+.09,DZ1+.03,steelx,0) for y in (DY0+.06,DY1-.06)]
+        P.done()
+    if CLOSED:                                                                                 # cross breaks keep the sheet from drumming
+        for a,b in ((DX0,CX0-.9),(CX1+.9,65.2)):
+            P=Part('xb'); q=[(a,DY0+.05),(b,DY0+.05),(b,DY1-.05),(a,DY1-.05)]; c=P.bm.verts.new(v((a+b)/2,(DY0+DY1)/2,DZ1+.42)); w=[P.bm.verts.new(v(x,y,DZ1+.03)) for x,y in q]; P._finish([P.bm.faces.new((w[i],w[(i+1)%4],c)) for i in range(4)],galv); P.done()
+    ductflange(CX0-.2,CLOSED); ductflange(CX1+.2,CLOSED); ductflange(66,CLOSED)
+    for x in (11.5,72):                                                                      # trapeze of strut under the duct
+        channel((x,DY0-1.35-.95,DZ0-4),(x,DY0-1.35-.95,DZ1+3.4),(1,0,0)); P=Part('rod')
+        for z in (DZ0-2.6,DZ1+2.3): P.cyl(x,z,DY0-3.8,WY1,.19,galvp,axis='y',seg=10); [P.cyl(x,z,DY0-1.35-1.9-.42*s0,DY0-1.35-1.9-.42*s0+.36,.42,inox,axis='y',seg=6,smooth=False) for s0 in (1,-5.6)]
+        P.done()
+    if CLOSED:
+        P=Part('door'); x0,y0,x1,y1=39.4,16.4,47.6,26.2; P.box(x0-.7,y0-.7,DZ1,x1+.7,y1+.7,DZ1+.5,galv2,.1); P.box(x0,y0,DZ1+.4,x1,y1,DZ1+1.0,galv,.16)
+        for y in (y0+2,y1-2): P.box(x1-.6,y-.35,DZ1+1,x1+.9,y+.35,DZ1+1.35,steelx,.1); P.cyl(x1-.3,y,DZ1+1.3,DZ1+1.75,.32,steelx,seg=6,smooth=False); P.box(x0-.7,y-.7,DZ1+.4,x0+.5,y+.7,DZ1+1.15,galv2,.1)
+        P.done(); decal('door',x0+1.05,y0+4.2,DZ1+1.03,6); decal('flow',2.2,21.2,DZ1+.44,6.4)
+# ---------------------------------------------------------------- the coil: fins, tubes, return bends and two headers in front
+def coil():
+    y0,y1,z0,z1=DY0+1.1,DY1-1.1,DZ0+.6,DZ1-.5; P=Part('ccase')
+    for y in (DY0,DY1-.12): P.box(CX0,y,DZ0,CX1,y+.12,DZ1,galv,0)
+    P.box(CX0,DY0,DZ0,CX1,DY1,DZ0+.12,galv,0); P.box(CX0+.3,DY0+.12,DZ1-.12,CX1-.3,DY1-.12,DZ1,galv,.03)
+    for x in (CX0-.2,CX1+.2): [P.box(x-.06,a,DZ0,x+.06,b,DZ1,galv,0) for a,b in ((DY0,DY0+1.05),(DY1-1.05,DY1))]
+    P.done(); F=Part('fins'); fx0,fx1=CX0+.7,CX1-.7; n=int(args.get('fins',66)); st=(z1-z0)/n
+    for i in range(n): F.box(fx0,y0,z0+i*st+st*.3,fx1,y1,z0+i*st+st*.42,finm,0)
+    F.done(); U=Part('tubes'); rows=[]; pit=1.24; N=int((y1-y0)/pit)
+    for k in range(4):
+        x=fx0+(k+.5)*(fx1-fx0)/4; ys=[y0+.62+i*pit+(pit/2 if k%2 else 0) for i in range(N)]; ys=[y for y in ys if y<y1-.35]; rows.append((x,ys))
+        for y in ys: U.cyl(x,y,DZ0+.2,DZ1+.35,.31,cop,seg=18); U.cyl(x,y,DZ1,DZ1+.42,.36,cop,seg=18)
+    U.done(); hh={}
+    def bend(a,b): wire([(*a,DZ1+.3),(a[0]+.02*(b[0]-a[0]),a[1]+.02*(b[1]-a[1]),DZ1+.85),((a[0]+b[0])/2,(a[1]+b[1])/2,DZ1+1.35),(b[0]-.02*(b[0]-a[0]),b[1]-.02*(b[1]-a[1]),DZ1+.85),(*b,DZ1+.3)],cop,.3,key='ub')
+    for (xa,ya),(xb,yb) in ((rows[0],rows[1]),(rows[2],rows[3])):                              # rows are joined in pairs; the outer ones go to the headers
+        for a,b in zip(ya,yb): bend((xa,a),(xb,b)) if 0 else None
+    for k in (1,2):
+        x,ys=rows[k]; [bend((x,ys[i]),(x,ys[i+1])) for i in range(0,len(ys)-1,2)]
+    H=Part('hdr')
+    for x,row in ((HR,rows[0]),(HS,rows[3])):
+        H.cyl(x,ZP,DY0+.9,DY1-.4,.82,cop,axis='y',seg=36)
+        for i,y in enumerate(row[1]):
+            if y<DY1-.9: wire([(row[0],y,DZ1+.2),(row[0],y,DZ1+1.4),((row[0]+x)/2,y,(DZ1+ZP)/2+.3),(x,y,ZP-1.1),(x,y,ZP-.6)],cop,.3,key='feed')
+    turned(H,[(.82,DY0+.9),(.6,DY0+.5),(.02,DY0+.4)],cop,'y',HR,ZP,36); turned(H,[(.82,DY1-.4),(.6,DY1),(.02,DY1+.1)],cop,'y',HS,ZP,36); H.done()
+    P=Part('vent'); P.cyl(HS,ZP,DY1,DY1+1.1,.24,brass,axis='y',seg=14); P.cyl(HS,ZP,DY1+.5,DY1+1.0,.4,brass,axis='y',seg=6,smooth=False); P.cyl(HS,ZP,DY1+1.1,DY1+1.3,.5,brass,axis='y',seg=12); P.done()
+    P=Part('drn'); P.cyl(HR,ZP,DY0-.6,DY0+.5,.24,brass,axis='y',seg=14); P.cyl(HR,ZP,DY0-.9,DY0-.3,.42,brass,axis='y',seg=6,smooth=False); P.done()
+    if CLOSED:                                                                                 # sheet metal cover over the headers
+        C=Part('hbox'); C.box(CX0+.2,DY0+.3,DZ1,CX1-.2,DY1-.3,ZP+2.3,galv,.22,3); [C.cyl(x,y,ZP+2.28,ZP+2.5,.26,steelx,seg=6,smooth=False) for x in (CX0+.8,CX1-.8) for y in (DY0+1,DY1-1)]; C.done(); decal('coil',(CX0+CX1)/2-2.3,DY1-3.4,ZP+2.34,4.6)
+# ---------------------------------------------------------------- the piping
+def dialt(x,y,z,name,R=1.5):
+    """Dial thermometer in a well, its face looks to the viewer; the page draws the needle"""
+    P=Part('dt'); P.cyl(x,y,z-1.8,z,.34,brass,seg=16); P.cyl(x,y,z-1.6,z-.9,.6,brass,seg=6,smooth=False); P.cyl(x,y,z,z+.55,R,steelx,seg=56); turned(P,[(R*.97,z+.5),(R*1.05,z+.55),(R*1.05,z+.75),(R*.97,z+.8),(R*.93,z+.62)],steelx,'z',x,y,56); P.done(); face_at('dial',(x,y,z+.6),(0,0,1),2*R*.95); SPOT[name]=(x,y,z+.62,R*.86)
+def reducer2(x0,x1,r0,r1): P=Part('red'); L=x1-x0; turned(P,[(r0,x0),(r0,x0+L*.25),(r1,x0+L*.75),(r1,x1)],cop,'x',YL,ZP,40); turned(P,[(r0+.1,x0-.5),(r0+.1,x0+.35),(r0,x0+.4)],cop,'x',YL,ZP,40); P.done()
+def supply():
+    z=ZP; r=R2
+    if BIG:
+        a,b=VX-5.0,VX+5.0; pipe([(5.4+3.4,YL,z),(a-1.7,YL,z)],r,T_) if 0 else None; tube([(8.6,YL,z),(a-1.2,YL,z)],cop,r); tube([(b+1.2,YL,z),(24,YL,z)],cop,r)
+        for s in (-1,1):
+            P=Part('cfl'); x=VX+s*4.25; P.cyl(YL,z,*sorted((x+s*.06,x+s*.72)),3.5,iron,axis='x',seg=60); P.cyl(YL,z,*sorted((x,x+s*.1)),2.6,rub,axis='x',seg=48); turned(P,[(1.75,x+s*.6),(1.7,x+s*1.2),(1.25,x+s*1.9),(1.2,x+s*2.3)],iron,'x',YL,z,40)
+            for i in range(4): a_=rad(45+90*i); P.cyl(YL+2.75*math.cos(a_),z+2.75*math.sin(a_),*sorted((x-s*1.35,x+s*1.45)),.3,steelx,axis='x',seg=10); [P.cyl(YL+2.75*math.cos(a_),z+2.75*math.sin(a_),*sorted((x+q,x+q+w)),.55,steelx,axis='x',seg=6,smooth=False) for q,w in ((-s*.66-(.5 if s>0 else 0),.5),(s*.72-(.5 if s<0 else 0),.5))]
+            P.done()
+    else:
+        tube([(8.6,YL,z),(VX-4.7,YL,z)],cop,r); reducer2(VX-5.0,VX-3.9,r+.0,.78); tube([(VX-4.0,YL,z),(VX-2.2,YL,z)],cop,.74); tube([(VX+2.2,YL,z),(VX+4.0,YL,z)],cop,.74); P=Part('red2'); turned(P,[(.78,VX+3.9),(.78,VX+4.2),(r,VX+4.75),(r,VX+5.0)],cop,'x',YL,z,40); P.done(); tube([(VX+4.9,YL,z),(24,YL,z)],cop,r)
+        for s in (-1,1): P=Part('adp'); P.cyl(YL,z,*sorted((VX+s*2.7,VX+s*3.6)),1.02,cop,axis='x',seg=8,smooth=False); P.cyl(YL,z,*sorted((VX+s*3.55,VX+s*4.0)),.86,cop,axis='x',seg=30); P.done()
+    pipe([(-24,YL,z),(3.0,YL,z)],r,T_,wins=[(0,14.6,20.6)]); tube([(-22,YL,z),(4,YL,z)],cop,r) if 0 else None; tube([(2.8,YL,z),(4,YL,z)],cop,r); strainer((6.4,YL,z),(1,0,0),r*.98,(0,-1,0)); pt_plug((9.9,YL+r,z),(0,1,0),.32)
+    e0=VX+(7.2 if BIG else 5.0); pipe([(21.7 if not BIG else 23.2,YL,z),(HS,YL,z),(HS,DY0+(0.4 if CLOSED else -.4),z)],r,T_,wins=[(1,4.6,8.0)],bend=3.0); tube([(HS,DY0-.8,z),(HS,DY0+1.2,z)],cop,r*.86) if not CLOSED else None
+    label('hws',(HS,11.6,z),(0,1,0),r+T_,4.6,(math.sin(rad(YAW)),0,1)) if CLOSED else None; label('hws',(-5.8,YL,z),(1,0,0),r+T_,5.2,(0,.15,1))
+    for x in (-2.0,23.0 if not BIG else 24.0):                                  # strut brackets from the wall
+        y=YL-r-T_-.04; channel((x,y-.95,0),(x,y-.95,z+3.2),(1,0,0)); channel((x,y-14,1),(x,y+2.6,1),(0,0,1)); d=Vector((0,-9,-14)); channel((x+1.96,y-1.2,z-14),(x+1.96,y-13,1.4),(1,0,0)) if 0 else None; P=Part('clmp'); R=r+T_; turned(P,[(R+.05,x-.75),(R+.16,x-.75),(R+.16,x+.75),(R+.05,x+.75)],galvp,'x',YL,z,48); P.box(x-.75,YL+R,z-.55,x+.75,YL+R+1.3,z-.12,galvp,.04); P.box(x-.75,YL+R,z+.12,x+.75,YL+R+1.3,z+.55,galvp,.04); P.cyl(x,YL+R+.85,z-1.0,z+1.0,.17,inox,seg=10); P.cyl(x,YL+R+.85,z+.55,z+.9,.34,inox,seg=6,smooth=False); P.done()
+def ret():
+    z=ZP; r=R2; pipe([(HR,DY1-(.4 if CLOSED else -.6),z),(HR,YR_,z),(12.4,YR_,z)],r,T_,wins=[],bend=2.6) if 0 else None
+    tube([(HR,DY1-1,z),(HR,YR_,z),(HR-3.4,YR_,z)],cop,r*.95,2.3); P=Part('elbj'); P.done() if 0 else None
+    pipe([(20.1,YR_,z),(9.8,YR_,z)],r,T_,wins=[(0,2.6,9.2)]); tube([(20.5,YR_,z),(19.8,YR_,z)],cop,r); tube([(10,YR_,z),(8.8,YR_,z)],cop,r); balancer((6.0,YR_,z),(-1,0,0),r*.98,(0,0,1)); tube([(3.4,YR_,z),(-.6,YR_,z)],cop,r); pipe([(-.9,YR_,z),(-26,YR_,z)],r,T_,wins=[(0,1.6,7.6)]); label('hwr',(14.6,YR_,z),(1,0,0),r+T_,5.2,(0,.15,1)) if CLOSED else None
+    label('hwr',(-11.6,YR_,z),(1,0,0),r+T_,5.2,(0,.15,1))
+    for x in (18.9,-9.4): clevis((x,YR_,z),r+T_,WY1) if 0 else hanger(x,YR_,z,r+T_)
+def hanger(x,y,z,R):
+    P=Part('hg'); w=.6; turned(P,[(R+.05,x-w),(R+.17,x-w),(R+.17,x+w),(R+.05,x+w)],galvp,'x',y,z,48); P.box(x-w,y+R,z-.4,x+w,y+R+.9,z+.4,galvp,.06); P.cyl(x,z,y+R+.6,WY1,.19,galvp,axis='y',seg=10); P.cyl(x,z,y+R+.9,y+R+1.25,.36,inox,axis='y',seg=6,smooth=False); P.done()
+# ---------------------------------------------------------------- the control valve
+def half(P,pts,m,face,x,y,z,full):
+    """Turned around the stem; cut open, its section gets the color face. pts: outline (r,t) from the inside bottom around to the inside top"""
+    if full: turned(P,pts,m,'y',x,z,56); return
+    turned(P,pts,m,'y',x,z,40,180,360)
+    for s in (-1,1): flat(P,[(x+s*r,t,z+.004) for r,t in pts],face)
+def valve():
+    x,y,z=VX,YL,ZP; k=1 if BIG else KS; n='big' if BIG else 'small'; full=CLOSED
+    cast(n if full else n+'cut',(x,y,z),[ironc if BIG else bronze,cutr,ironi if BIG else bronzei],k); P=Part('trims')
+    if BIG:
+        half(P,[(1.02,y+.36),(1.42,y+.36),(1.42,y-.7),(1.02,y-.7)],brass,brassc,x,y,z,full)
+        half(P,[(.36,y+2.2),(1.04,y+2.2),(1.04,y+3.34),(2.2,y+3.36),(2.2,y+3.8),(.95,y+3.84),(.95,y+4.7),(.36,y+4.7)],ironc,cutr,x,y,z,full); half(P,[(.02,y-3.22),(2.25,y-3.22),(2.25,y-3.62),(.02,y-3.62)],ironc,cutr,x,y,z,full); half(P,[(.02,y-3.2),(1.38,y-3.2),(1.38,y-2.5),(.02,y-2.5)],ironc,cutr,x,y,z,full)
+        for i in range(6):
+            a=rad(60*i+(30 if full else 0)); q=(x+1.9*math.cos(a),z+1.9*math.sin(a))
+            if full or q[1]<z-.2: P.cyl(*q,y+2.7,y+4.25,.2,steelx,axis='y',seg=10); P.cyl(*q,y+3.82,y+4.1,.36,steelx,axis='y',seg=6,smooth=False); P.cyl(*q,y-4.0,y-2.6,.2,steelx,axis='y',seg=10); P.cyl(*q,y-3.9,y-3.62,.36,steelx,axis='y',seg=6,smooth=False)
+        by=y+4.0; top=y+4.7; rs=.24; hub=by
+        for i in range(4): half(P,[(.25,top-1.6+i*.34),(.38,top-1.6+i*.34),(.38,top-1.3+i*.34),(.25,top-1.3+i*.34)],packm,packm,x,y,z,full)
+        P.cyl(x,z,top,top+.45,.62,brass,axis='y',seg=6,smooth=False)
+    else:
+        q=KS; hf=lambda pts,a,b: half(P,[(r_*q,y+t_*q) for r_,t_ in pts],a,b,x,y,z,full)
+        hf([(.5,.08),(.68,.08),(.68,-.34),(.5,-.34)],brass,brassc); hf([(.21,1.02),(.6,1.02),(.6,1.98),(.98,2.0),(.98,2.52),(.64,2.56),(.64,3.3),(.21,3.3)],brass,brassc); hf([(.02,-1.3),(.84,-1.3),(.84,-1.88),(1.1,-1.9),(1.1,-2.3),(.02,-2.3)],brass,brassc)
+        if full: P.cyl(x,z,y+2.0*q,y+2.5*q,1.14*q,brass,axis='y',seg=6,smooth=False); P.cyl(x,z,y-2.36*q,y-1.92*q,1.24*q,brass,axis='y',seg=6,smooth=False)
+        for i in range(4): hf([(.17,2.1+i*.24),(.33,2.1+i*.24),(.33,2.31+i*.24),(.17,2.31+i*.24)],packm,packm)
+        hub=y+2.62*q; top=y+3.3*q; P.cyl(x,z,top,top+.34*q,.52*q,brass,axis='y',seg=6,smooth=False)
+    P.done(); h=5.0 if BIG else 4.0; ky=1.25 if BIG else 1; cast('yokeb' if BIG else 'yoke',(x,hub,z),[alum]); w=1.6 if BIG else 1.32; yb=hub+h+.28; ka=1.14 if BIG else 1
+    cast('base',(x,yb,z),[basem],ka); cast('lid',(x,yb,z),[lidm],ka); A=Part('actp')
+    A.box(x-3.72*ka,yb+1.42*ka,z-2.72*ka,x+3.72*ka,yb+1.68*ka,z+2.72*ka,gask,.5,4) if 0 else None
+    f=z+2.7*ka; A.box(x-2.0*ka,yb+.5*ka,z+2.36*ka,x-.3*ka,yb+1.1*ka,z+2.62*ka,black,.12,3); A.cyl(x+2.5*ka,yb+.8*ka,z+2.2*ka,z+2.66*ka,.42*ka,black,seg=26); A.box(x+2.44*ka,yb+.5*ka,z+2.6*ka,x+2.56*ka,yb+1.1*ka,z+2.72*ka,hoop,.02)                # hand crank clip and the hole for it
+    A.cyl(yb+.8*ka,z-.6,x+3.4*ka,x+4.1*ka,.46,black,axis='x',seg=20); A.cyl(yb+.8*ka,z-.6,x+3.9*ka,x+4.3*ka,.6,galvp,axis='x',seg=8,smooth=False); A.done(); decal('act',x-2.6*ka,yb+1.98*ka,f+.02,5.2*ka)
+    SPOT['whip']=(x+4.3*ka,yb+.8*ka,z-.6); sy=hub+(1.5 if BIG else 1.12); sh=2.6 if BIG else 2.0; q=Part('scp'); q.box(x+w-.28*ky,sy-.1,z+.5*ky,x+w+.3*ky,sy+sh+.1,z+.6*ky,alum,.03); q.done(); decal('scale',x+w-.24*ky,sy,z+.6*ky+.05,.44*sh/2.0)
+    T=Part('tag'); T.box(x-w-.95*ky,hub+1.0*ky,z+.62*ky,x-w+1.0*ky,hub+2.1*ky,z+.68*ky,hoop,.05); T.done(); SPOT['bplate' if BIG else 'plate']=(x-w-.9*ky,hub+1.05*ky,z+.7*ky,1.85*ky)
+    return dict(x=x,y=y,z=z,hub=hub,yb=yb,k=k,w=w)
+LIFT=.62
+def trim(o,x):
+    """What moves: plug, stem, clamp with its pointer. x: 0 closed, 1 open"""
+    X,Y,Z=o['x'],o['y'],o['z']; k=1.72 if BIG else KS; d=LIFT*k*x; P=Part('trim'); rs=.24 if BIG else .2
+    b=Y+(.36 if BIG else .08*KS)+d; r=(1.02 if BIG else .5*KS); skirt=[(r*(1-.62*(t/8)**1.7)*.97,b-(.95*k)*t/8) for t in range(9)]
+    turned(P,[(.02,b-1.02*k)]+skirt[::-1]+[(r*1.24,b+.0),(r*1.3,b+.05*k),(r*1.3,b+.24*k),(r*1.1,b+.32*k),(r*.62,b+.36*k),(r*.55,b+.62*k),(rs,b+.68*k)],steelx,'y',X,Z,64)
+    P.cyl(X,Z,b+.6*k,o['yb']+.6,rs,steelx,axis='y',seg=28); c=o['hub']+(2.1 if BIG else 1.55)+d; q=.8 if not BIG else 1.0
+    P.box(X-q*.62,c-.26*q,Z-.42*q,X+q*.62,c+.26*q,Z+.42*q,steelx,.08); P.box(X-q*.62,c-.05*q,Z+.38*q,X+q*.62,c+.05*q,Z+.44*q,dark,0); [P.cyl(X+s*.38*q,c,Z+.3*q,Z+.62*q,.14*q,black,seg=6,smooth=False) for s in (-1,1)]
+    P.box(X+.5*q,c-.05*q,Z+.44*q,X+o['w']+.05,c+.05*q,Z+.74*q,redm,.02); P.cyl(X,Z,c+.26*q,c+.5*q,rs*1.9,steelx,axis='y',seg=6,smooth=False); P.done()
+# ---------------------------------------------------------------- sensors, panel, conduit
+def sensors():
+    for n,x in (('near',X1_),('far',X2_)):
+        P=Part('sns'); y=DY0; P.cyl(x,PZ,y-.8,y+8.0,.13,steelx,axis='y',seg=14); P.cyl(x,PZ,y+6.4,y+8.1,.17,steelx,axis='y',seg=14); P.cyl(x,PZ,y+.98,y+1.2,.8,black,axis='y',seg=24); P.cyl(x,PZ,y-.5,y,.55,galvp,axis='y',seg=20)
+        P.box(x-2.0,y-3.0,PZ-1.6,x+2.0,y-.4,PZ+1.6,plasticw,.35,3); P.box(x-2.05,y-3.05,PZ+1.45,x+2.05,y-.35,PZ+1.95,plasticw,.25,3); [P.cyl(x+a*1.65,y-1.7+b*.95,PZ+1.9,PZ+2.02,.16,steelx,seg=10) for a,b in ((-1,-1),(1,1))]; P.done(); decal('t1' if n=='near' else 't2',x-1.5,y-2.55,PZ+2.04,3.0); SPOT[n]=(x,y+7.6,PZ); SPOT[n+'h']=(x,y-3.0,PZ)
+PNX,PNY,PNW,PNH,PND=31.0,-5.2,24,14.6,8
+def panel():
+    x0,y0,x1,y1=PNX,PNY,PNX+PNW,PNY+PNH; P=Part('enc'); P.box(x0,y0,.3,x1,y1,PND-.6,encm,.25,3); P.box(x0+.25,y0+.25,PND-.7,x1-.25,y1-.25,PND-.4,gask,.1); P.box(x0-.1,y0-.1,PND-.4,x1+.1,y1+.1,PND+.35,encd,.3,3); [P.box(x0-.35,y,PND-1.3,x0+.25,y+2.2,PND+.2,encm,.12) for y in (y0+1.8,y1-4.0)]
+    [P.cyl(x1-1.5,y,PND+.3,PND+.75,.62,steelx,seg=28) for y in (y0+3,y1-3)]; [P.box(x1-1.56,y-.4,PND+.7,x1-1.44,y+.4,PND+.8,dark,0) for y in (y0+3,y1-3)]; [P.box(a,b,0,a+1.5,b+1.2,.5,galvp,.1) for a in (x0+1.2,x1-2.7) for b in (y0-1,y1-.2)]
+    sx,sy,sw,sh=x0+1.6,y0+1.4,15.8,9.6; P.box(sx,sy,PND+.2,sx+sw,sy+sh,PND+.85,plastic_(),.35,3); P.box(sx+.75,sy+.75,PND+.8,sx+sw-.75,sy+sh-.75,PND+.9,screenm,.05); P.done(); SPOT['screen']=(sx+.75,sy+sh-.75,PND+.92,sw-1.5,sh-1.5)
+    decal('tcp',x0+1.8,y1-3.1,PND+.38,11.5); L=Part('lamps'); lx=x1-3.0 if 0 else x0+20.6
+    for y,n,dn in ((y1-4.4,'power','pwr'),(y1-7.9,'alarm','alm')): L.cyl(lx,y,PND+.3,PND+.75,.78,steelx,seg=36); L.cyl(lx,y,PND+.7,PND+1.15,.56,mat('l'+n,'#2f7a4c' if n=='power' else '#7d2a26',.25),seg=32,r2=.5); SPOT[n]=(lx,y,PND+1.2); decal(dn,lx-1.2,y+.95,PND+.38,2.4)
+    L.cyl(lx,y0+2.6,PND+.3,PND+.7,.86,steelx,seg=36); L.cyl(lx,y0+2.6,PND+.65,PND+.95,.66,black,seg=32); L.done(); SPOT['hoa']=(lx,y0+2.6,PND+1.0); decal('hoa',lx-2.2,y0+3.7,PND+.38,4.4); decal('volt',x0+14.6,y1-2.9,PND+.38,3.6)
+def plastic_(): return mat('plasticx','#23282d',.42)
+WAYS={}
+def runs():
+    m=M_('mc','#8f979d',.42,.75,bump=.8,bscale=210); r=.42; top=PNY+PNH
+    for n,x,dx in (('near',X1_,PNX+7),('far',X2_,PNX+17)):
+        q=[(x,DY0-3.0,PZ-.4),(x,DY0-4.0,PZ-.8),(x+(dx-x)*.4,top+1.9,PZ-6),(dx-(dx-x)*.1,top+2.4,6.4),(dx,top+1.6,4),(dx,top,4)]; tube_path(smooth_(q),.17,cwire); WAYS[n]=q
+        P=Part('sg'); P.cyl(x,PZ-.4,DY0-3.5,DY0-3.0,.42,black,axis='y',seg=16); P.cyl(dx,4,top,top+.9,.5,black,axis='y',seg=8,smooth=False); P.cyl(dx,4,top+.8,top+1.3,.36,black,axis='y',seg=16); P.done()
+    wx,wy,wz=SPOT['whip']; by=top-2.4; q=[(wx,wy,wz),(wx+1.6,wy-.2,wz-.4),(wx+4.6,wy-2.6,wz-6),(wx+8.4,by+.6,12),(PNX-2.6,by+.05,5.2),(PNX-1.2,by,4),(PNX,by,4)]; tube_path(smooth_(q),.3,m); WAYS['out']=q[::-1]; P=Part('wg'); P.cyl(by,4,PNX-1.0,PNX,.55,galvp,axis='x',seg=8,smooth=False); P.cyl(by,4,PNX-1.5,PNX-.9,.42,galvp,axis='x',seg=18); P.done()
+    emt([(PNX+12,top,3.2),(PNX+12,DY0+3,3.2)],.6,None,(),90)
+def smooth_(p,n=14):
+    q=[Vector(a) for a in p]; q=[q[0]*2-q[1]]+q+[q[-1]*2-q[-2]]; out=[]
+    for a,b,c,d in zip(q,q[1:],q[2:],q[3:]): out+=[.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for t in [i/n for i in range(n)]]
+    return out+[q[-2]]
+wallpart(); duct(); coil(); supply(); ret(); V_=valve(); sensors(); panel(); runs()
+if not CLOSED and 'seq' not in args or 'trim' in args: trim(V_,float(args.get('trim',.5))) if 'trim' in args else None
+if CLOSED and 'trim' not in args: pass
+dialt(1.3,YL,ZP+R2+T_+1.4,'ts'); dialt(1.4,YR_,ZP+R2+1.6,'tr')
 # ---------------------------------------------------------------- light and camera
-w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#e9ecee'); bg.inputs[1].default_value=float(args.get('sky',.95))
+w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#e9ecee'); bg.inputs[1].default_value=float(args.get('sky',.8))
 def area(p,t,size,power,color='#ffffff',sy=None):
     l=bpy.data.lights.new('a','AREA'); l.energy=power; l.color=lin(color)[:3]; l.size=size*S; l.shape='RECTANGLE'; l.size_y=(sy or size)*S; o=bpy.data.objects.new('a',l); sc.collection.objects.link(o); o.location=v(*p); o.rotation_euler=(v(*t)-v(*p)).to_track_quat('-Z','Y').to_euler(); return o
-area((-160,560,980),(280,40,60),420,float(args.get('key',46000)),'#fff6ea'); area((900,260,960),(320,20,40),520,float(args.get('fill',26000)),'#f1f6fb'); area((280,-60,1100),(280,-40,40),700,12000); area((330,-100,700),(330,-100,70),420,9000)
-YAW,PITCH,DIST=float(args.get('yaw',13)),float(args.get('pitch',8)),2300; TX,TY,TZ=380,190,60
-c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; a,b=math.radians(YAW),math.radians(PITCH)
+area((-14,66,104),(22,14,18),44,float(args.get('key',620)),'#fff6ea'); area((96,30,100),(34,12,14),50,float(args.get('fill',330)),'#f1f6fb'); area((26,-46,96),(26,4,16),60,float(args.get('low',130)))
+if not CLOSED:
+    for x,e in ((8,14),(36,16),(60,16)): q=area((x,DY1-1.3,18),(x,DY0+4,12),16,float(args.get('ins',1.6))*e,'#ffffff',10); q.visible_camera=False; q.visible_glossy=False
+    q=area((VX,YL+3,ZP+16),(VX,YL,ZP-1),7,float(args.get('vin',10))); q.visible_camera=False; q.visible_glossy=False
+TX,TY,TZ=float(args.get('cx',28.0)),float(args.get('cy',17.7)),ZP
+c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; a,b=rad(YAW),rad(PITCH)
 o.location=v(TX+DIST*math.sin(a)*math.cos(b),TY+DIST*math.sin(b),TZ+DIST*math.cos(a)*math.cos(b)); o.rotation_euler=(v(TX,TY,TZ)-o.location).to_track_quat('-Z','Y').to_euler()
-FW,FH=800,float(args.get('fh',440)); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*DIST/float(args.get('fw',826)); c.shift_x=float(args.get('sx',0)); c.shift_y=float(args.get('sy',0)); c.clip_end=2000; c.clip_start=1
+FW,FH=800,float(args.get('fh',460)); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*DIST/float(args.get('fw',57)); c.shift_x=float(args.get('sx',0)); c.shift_y=float(args.get('sy',0)); c.clip_end=2000; c.clip_start=.1
 r=sc.render; r.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SPP; sc.cycles.use_denoising=True; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.012; sc.cycles.max_bounces=6; sc.cycles.caustics_reflective=sc.cycles.caustics_refractive=False
 r.film_transparent=True; r.resolution_x=PX; r.resolution_y=round(PX*FH/FW); r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=float(args.get('ev',0)); r.threads_mode='FIXED'; r.threads=int(args.get('threads',4))
 bpy.context.view_layer.update()
 def proj(p): q=w2c(sc,o,v(*p[:3])); return [round(q.x*FW,2),round((1-q.y)*FH,2)]
 def border(q): r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x=q[0]/FW,q[2]/FW; r.border_min_y,r.border_max_y=1-q[3]/FH,1-q[1]/FH
 def around(pts,pad=2):
-    q=[proj(p) for p in pts]; k=PX/FW; x=[a for a,_ in q]; y=[b for _,b in q]; return [math.floor((min(x)-pad)*k)/k,math.floor((min(y)-pad)*k)/k,math.ceil((max(x)+pad)*k)/k,math.ceil((max(y)+pad)*k)/k]
+    q=[proj(p) for p in pts]; x=[a for a,_ in q]; y=[b for _,b in q]; k=2.5; return [max(0,math.floor((min(x)-pad)*k)/k),max(0,math.floor((min(y)-pad)*k)/k),min(FW,math.ceil((max(x)+pad)*k)/k),min(FH,math.ceil((max(y)+pad)*k)/k)]
 def corners(x0,y0,z0,x1,y1,z1): return [(x,y,z) for x in (x0,x1) for y in (y0,y1) for z in (z0,z1)]
-AREAS={'trim':around(corners(VX-13,YP-13,Z-12,VX+20,YP+BR+58.4,Z+12),1),'body':around(corners(VX-34*K,YP-25*K,Z,VX+34*K,YP+BR+58.4,Z),1)}
+AREAS={'trim':around(corners(VX-1.0,YL-1.4,ZP-.9,VX+1.7,YL+8.0,ZP+1)),'btrim':around(corners(VX-1.6,YL-1.7,ZP-1.4,VX+2.0,YL+9.9,ZP+1.4)),'big':around(corners(9.8,YL-4.2,ZP-3,24.0,YL+15.4,ZP+3.4)),'small':around(corners(VX-5,YL-3.2,ZP-3,VX+5,YL+12,ZP+3))}
 def matrix():
     mi=o.matrix_world.inverted(); k=FW*c.lens/36
     def cam(p): return mi@v(*p)
     z=cam((0,0,0)); d=[cam(e)-z for e in ((1,0,0),(0,1,0),(0,0,1))]; w=[-d[0].z,-d[1].z,-d[2].z,-z.z]; ox=FW/2-FW*c.shift_x; oy=FH/2+FW*c.shift_y
     mx=[k*q.x+ox*(-q.z) for q in (*d,z)]; my=[-k*q.y+oy*(-q.z) for q in (*d,z)]; s=w[3]; return [[round(q/s,9) for q in row] for row in (mx,my,w)]
-if __name__=='__main__':
-    json.dump({'M':matrix(),'spot3':SPOT,'areas':AREAS,'ways':WAYS,'frame':[FW,FH]},open(HERE+'out/scene.json','w')); import time
-    if 'area' in args: border(AREAS[args['area']])
-    if 'crop' in args: border([float(z) for z in args['crop'].split(',')])
-    if 'seq' in args:
-        n=int(args.get('n',16)); border(AREAS['trim']); only=args['seq']=='mask'   # mask: only the moving parts, for a clean outline
-        for ob in list(bpy.data.objects):
-            if only and ob.type in ('MESH','CURVE') and ob.name.split('.')[0]!='trim': ob.hide_render=True
-        for i in range(n):
-            t=time.time()
-            for ob in [q for q in bpy.data.objects if q.name.split('.')[0]=='trim']: bpy.data.objects.remove(ob)
-            plugset(i/(n-1)); r.filepath=HERE+'seq/%s%02d.png'%(args['seq'],i); bpy.ops.render.render(write_still=True); print('DONE',i,round(time.time()-t,1),flush=True)
-        raise SystemExit
-    r.filepath=HERE+OUT; t=time.time(); bpy.ops.render.render(write_still=True); print('DONE',PASS,round(time.time()-t,1),'s',len(bpy.data.objects),'objects')
+RUNS=[]
+if PASS=='base' and 'seq' not in args:
+    for p,q,r_ in fittings.WINS: u=(Vector(q)-Vector(p)).normalized(); RUNS.append([tuple(p),tuple(q),r_,visible(sc,o,Vector(p)+u*1.3,Vector(q)-u*1.3,r_*.7,r_+.15)])
+json.dump({'M':matrix(),'spot3':{k:[round(q,3) for q in p] for k,p in SPOT.items()},'areas':AREAS,'ways':{k:[[round(q,2) for q in p] for p in w] for k,w in WAYS.items()},'runs':RUNS,'frame':[FW,FH]},open(HERE+f'out/scene-{PASS}.json','w')); import time
+if 'norender' in args: raise SystemExit
+if 'crop' in args: border([float(z) for z in args['crop'].split(',')])
+if 'area' in args: border(AREAS[args['area']])
+if 'seq' in args:                                                                              # only the moving parts, everything else leaves a hole
+    border(AREAS[args['seq']]); n=int(args.get('n',16))
+    for ob in bpy.data.objects:
+        if ob.type in('MESH','CURVE'): ob.is_holdout=True
+    for k in range(n): [bpy.data.objects.remove(ob) for ob in list(bpy.data.objects) if ob.name.split('.')[0]=='trim']; trim(V_,k/(n-1)); r.filepath=HERE+f"seq/{args['seq']}{k:02d}.png"; bpy.ops.render.render(write_still=True)
+    raise SystemExit
+r.filepath=HERE+OUT; t=time.time(); bpy.ops.render.render(write_still=True); print('DONE',PASS,round(time.time()-t,1),'s',len(bpy.data.objects),'objects')

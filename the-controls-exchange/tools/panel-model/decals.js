@@ -4,10 +4,18 @@ const mark=(x,y,s,c,t='#e8362a')=>`<g transform="translate(${x} ${y}) scale(${s/
 const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',b='font-weight="700"',m='font-weight="600"';
 const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
 const nums=(x,y,n,p,s,c,from=1)=>Array.from({length:n},(_,i)=>T(x+i*p,y,s,c,from+i,mid)).join('');
+// small square code of a serial number sticker, and a printed sleeve for one wire
+const code=(x,y,s,seed)=>{let q='',k=seed;for(let i=0;i<9;i++)for(let j=0;j<9;j++){k=(k*1103515245+12345)%2147483648;const eye=(i<3&&j<3)||(i<3&&j>5)||(i>5&&j<3),on=eye?!((i%6===1||i===7)&&(j%6===1||j===7))||(i%6===1&&j%6===1):k>1.1e9;if(on)q+=R(x+j*s/9,y+i*s/9,s/9+.02,s/9+.02,'#16191b');}return q;};
+const sticker=(x,y,w,h,seed,a,c)=>R(x,y,w,h,'#f5f5f2','rx=".25"')+code(x+.5,y+.5,h-1,seed)+T(x+h+.2,y+h*.42,1.05,'#23282c',a)+T(x+h+.2,y+h*.8,1.05,'#23282c',c);
+const SLEEVE=["1", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "2", "20", "21", "24V", "3", "4", "5", "6", "7", "8", "9", "AO1", "AO2", "AO3", "BI1", "BI2", "BO1", "BO2", "BO3", "C", "C1", "C2", "C3", "CB1", "CB2", "COM", "GND", "L", "N", "NC", "NET+", "NET-", "NO", "SHD", "UI1", "UI2", "UI3", "UI4", "UI5", "UI6", "UI7"];
 const D={
+...Object.fromEntries(SLEEVE.map(w=>['slv_'+w,[5.2,3.4,R(0,0,5.2,3.4,'#f7f7f3')+T(2.6,2.42,w.length>3?1.8:2.1,'#16191b',w,b+' '+mid)]])),
+...Object.fromEntries([['A','CAUTION 120 VAC',42],['B','120 VAC',22],['C','24 VAC',19]].map(([k,w,l])=>['tapey'+k,[l,5,R(0,0,l,5,'#f4c81f','rx=".25"')+T(l/2,3.75,3.5,'#17191b',w,b+' '+mid)]])),
+name1:[98,17,R(0,0,98,17,'#202428','rx="1.2"')+R(1,1,96,15,'none','rx=".8" stroke="#747b82" stroke-width=".3"')+T(49,7.4,4.5,'#f1f3f4','TEMPERATURE CONTROL PANEL',m+' '+mid+' letter-spacing=".25"')+T(49,13.6,4.6,'#c9ced2','TCP-1',m+' '+mid+' letter-spacing=".4"')],
+data1:[46,30,R(0,0,46,30,'#eef0f0','rx=".8"')+R(.7,.7,44.6,28.6,'none','rx=".5" stroke="#3b434a" stroke-width=".3"')+T(23,5.4,3,'#1f2529','PANEL  TCP-1',b+' '+mid)+[['SUPPLY','120 VAC  60 Hz  1 PH'],['CONTROL','24 VAC  CLASS 2'],['LOAD','75 VA'],['DRAWING','M-601']].map(([a,c],i)=>`<path d="M2 ${7.6+i*5.2}H44" stroke="#8b949b" stroke-width=".2"/>`+T(3,11.2+i*5.2,2.3,'#2f383f',a,m)+T(18,11.2+i*5.2,2.3,'#14191d',c,m)).join('')],
 // middle of the CX-9000: 80 x 26
 jace:[80,26,R(0,0,80,26,'#33373b')+R(1.2,1.2,24,23.6,'#f4f5f6','rx=".6"')+mark(3.4,3.2,19.6,'#2b2f33')+T(30,12.2,5.4,'#e6e9ec','CX-9000',m+' letter-spacing=".1"')+T(30.1,16,1.75,'#a9b0b6','SUPERVISORY CONTROLLER','letter-spacing=".12"')+
- [['STAT',58.6],['BEAT',63.6],['PRI',68.6],['SEC',73.6]].map(([t,x])=>T(x,22.6,1.35,'#c2c8cd',t,mid)).join('')+T(58.6,8,1.35,'#c2c8cd','RS-485 A',mid)+T(71.1,8,1.35,'#c2c8cd','RS-485 B',mid)+[56.6,60.6,69.1,73.1].map((x,i)=>T(x,4.1,1.1,'#c2c8cd',i%2?'RX':'TX',mid)).join('')+`<path d="M53.5 10.4H77" stroke="#50565b" stroke-width=".2"/>`],
+ [['STAT',58.6],['BEAT',63.6],['PRI',68.6],['SEC',73.6]].map(([t,x])=>T(x,22.6,1.35,'#c2c8cd',t,mid)).join('')+T(58.6,8,1.35,'#c2c8cd','RS-485 A',mid)+T(71.1,8,1.35,'#c2c8cd','RS-485 B',mid)+[56.6,60.6,69.1,73.1].map((x,i)=>T(x,4.1,1.1,'#c2c8cd',i%2?'RX':'TX',mid)).join('')+`<path d="M53.5 10.4H77" stroke="#50565b" stroke-width=".2"/>`+sticker(30.1,18.2,17,5.4,7,'S/N 0042-9000','REV C')],
 jaceTop:[80,14,R(0,0,80,14,'#2c3033')+T(11,12.4,1.5,'#b5bbc1','24 VAC/DC',mid)+T(45.5,12.4,1.5,'#b5bbc1','RS-485 A',mid)+T(62.5,12.4,1.5,'#b5bbc1','RS-485 B',mid)+['+','−','⏚'].map((t,i)=>T(41.5+i*4,10,1.5,'#b5bbc1',t,mid)+T(58.5+i*4,10,1.5,'#b5bbc1',t,mid)).join('')],
 jaceBot:[80,14,R(0,0,80,14,'#2c3033')+T(34,3,1.5,'#b5bbc1','SEC',mid)+T(48,3,1.5,'#b5bbc1','PRI',mid)+T(62,3,1.5,'#b5bbc1','USB',mid)],
 // CX-U24: 62 x 24
@@ -27,7 +35,7 @@ cb2:[9,12,T(4.5,3.2,2.1,'#23282c','C4',b+' '+mid)+T(4.5,5.5,1.2,'#4d545a','24 VA
 tape4:[15,4,R(0,0,15,4,'#fdfdfb','rx=".3"')+T(7.5,3,2.9,'#16191b','MAC 4',b+' '+mid)],tape9:[15,4,R(0,0,15,4,'#fdfdfb','rx=".3"')+T(7.5,3,2.9,'#16191b','MAC 9',b+' '+mid)],tape12:[17,4,R(0,0,17,4,'#fdfdfb','rx=".3"')+T(8.5,3,2.9,'#16191b','MAC 12',b+' '+mid)],tape0:[15,4,R(0,0,15,4,'#fdfdfb','rx=".3"')+T(7.5,3,2.9,'#16191b','MAC 0',b+' '+mid)],
 tapebus:[30,4,R(0,0,30,4,'#fdfdfb','rx=".3"')+T(15,3,2.8,'#16191b','MS/TP TRUNK',b+' '+mid)],
 ...Object.fromEntries(['FAN','ZN-T','DPT','VLV','SAT'].map((w,i)=>['tag'+i,[9,5,R(0,0,9,5,'#fdfdfb')+T(4.5,3.5,i==2?2.7:3.1,'#16191b',w,b+' '+mid)]])),
-strip:[132,3.4,R(0,0,132,3.4,'#fbfbf9')+nums(3,2.5,22,6,2.1,'#23282c')],
+strip:[126,3.4,R(0,0,126,3.4,'#fbfbf9')+nums(3,2.55,21,6,2.2,'#23282c')],
 plate:[118,40,R(0,0,118,40,'#202428','rx="1.6"')+R(1.6,1.6,114.8,36.8,'none','rx="1" stroke="#747b82" stroke-width=".35"')+mark(41,1.6,37,'#f1f3f4')],
 warn:[26,14,R(0,0,26,14,'#f6c51c','rx=".9"')+`<path d="M7.2 2.4L12.4 11.6H2z" fill="#17191b"/><path d="M7.6 4.6L5.9 7.6h1.5l-.7 2.7 2.2-3.5H7.5l.9-2.2z" fill="#f6c51c"/>`+T(14.4,5.6,2.1,'#17191b','120 VAC',b)+T(14.4,8.6,1.9,'#17191b','INSIDE',b)],
 sheet:[80,58,R(0,0,80,58,'#fcfcfa')+R(1.6,1.6,76.8,54.8,'none','stroke="#2b3a55" stroke-width=".35"')+`<g fill="none" stroke="#2b3a55" stroke-width=".4"><path d="M10 6v44M62 6v44M10 11h14M30 11h32M10 20h9M22 20h40M10 29h20M36 29h26M10 38h9M22 38h9M34 38h28M10 47h30M46 47h16"/><circle cx="27" cy="11" r="3"/><circle cx="33" cy="29" r="3"/><circle cx="43" cy="47" r="3"/><path d="M19 17v6M22 17v6M19 35v6M22 35v6M31 35v6M34 35v6M30.6 41l3.8-6"/></g>`+R(64,40,14,16,'#fff','stroke="#2b3a55" stroke-width=".35"')+`<path d="M64 44.5h14M64 48.5h14M64 52.5h14" stroke="#2b3a55" stroke-width=".25"/>`+mark(66,39.6,5.4,'#2b2f33')+R(1.6,1.6,20,1.1,'#d8362b')]

@@ -1,27 +1,24 @@
-# The VAV box and its room (edition 6.14)
+# The VAV box (edition 6.14, rebuilt in 6.31)
 
-Our own 3D model of an office that is cut open: the space above the ceiling with a supply duct, a VAV box with reheat and a diffuser, and the room below. Built with Blender as a Python module. No real product is copied and no manufacturer is named. The site only uses the finished pictures in `icons/vav-box-*.webp`; these files are for changing the scene later.
+Our own 3D model of a VAV box with a hot water coil above a lay-in ceiling, and the upper part of the room below. 6.4 units are one inch. Dimensions follow common 8 inch boxes. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
 
 | File | What it does |
 | --- | --- |
-| `decals.js` | Draws the printed faces (name plate, controller, room sensor, screen, view out of the window, poster, pipe labels) as pictures in `tex/`. Needs Playwright. |
-| `vav.py` | The whole scene. Writes the camera and the positions to `out/scene.json`. |
-| `pics.py` | Fades the right and lower edge, puts the damper positions into a strip, cuts out the patches (tube off the flow sensor, copier, sunlight) and writes the WebP files and `out/site.json`. |
-| `../panel-model/kit.py` | Small helpers, shared with the control panel and the air handler. Copy it next to `vav.py`. |
+| `decals.js` | Draws the printed faces (name plate, controller, labels, screen, sensor) as pictures in `tex/`. Needs Playwright. |
+| `box.py` | The whole scene. `pass=base` is open, `pass=closed` has its covers on, `pass=loose` has the red tube off the flow sensor, `pass=lamp` a floor lamp, `pass=sun` sunlight. `seq=dmp n=19` renders the damper from closed to open. Writes `out/scene.json` with the camera, the positions and the areas. |
+| `pics.py` | Makes the WebP files and `out/site.json`. It also writes `out/left.png` with everything outside the covers that differs between open and closed. That picture has to be black. |
+| `kit.py`, `parts.py` | Materials, solids, wires, valves and gauges. |
 
-Outside the repository, in a copy of this folder with `kit.py` in it (about 20 minutes on four cores):
+Outside the repository, in a copy of this folder (about 12 minutes on four cores):
 
 ```bash
 uv venv env --python 3.13 && uv pip install --python env/bin/python bpy numpy pillow
 mkdir -p tex out fin seq && NODE_PATH=$(npm root -g) node decals.js
-env/bin/python vav.py px=2000 spp=220 out=fin/base.png && cp out/scene.json out/scene-base.json
-env/bin/python vav.py px=2000 spp=220 seq=1 n=19
-env/bin/python vav.py px=2000 spp=220 area=loose loose=1 out=fin/loose.png
-env/bin/python vav.py px=2000 spp=220 area=copier copier=1 out=fin/copier.png
-env/bin/python vav.py px=2000 spp=220 area=sun sun=9 out=fin/sun.png
-env/bin/python pics.py site
+for p in closed loose lamp sun base; do env/bin/python box.py pass=$p px=2000 spp=48 out=fin/$p.png; done
+env/bin/python box.py pass=base px=2000 spp=48 seq=dmp n=19
+env/bin/python pics.py fin site
 ```
 
-A quick draft: `env/bin/python vav.py px=1000 spp=20`. `crop=x0,y0,x1,y1` renders a part of the 800 x 456 picture, `dmp=` sets the damper from 0 to 1.
+A quick draft: `env/bin/python box.py pass=base px=1200 spp=20 out=out/draft.png`.
 
-After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `scene` of the VAV box block in the app script. `M` is the camera: it turns a point of the model into a point of the picture, so everything the page draws (air, screens, needle, snow, places to click) uses the measures of the model.
+After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `scene` of the vav block in the app script.
