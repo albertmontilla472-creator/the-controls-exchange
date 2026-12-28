@@ -14,5 +14,6 @@ elif [ "$STEP" = apply ]; then
   OLD=$(version index.html); NEW=$(version "$W/data.json"); OUT=$(mktemp -d); node $T/codex/generate-public.mjs --source-dir "$W" --output-dir "$OUT" > "$OUT.log" 2>&1 || { cat "$OUT.log"; echo "the pages could not be built, nothing was changed"; exit 1; }; tail -1 "$OUT.log"
   (cd "$OUT"; find . -type f) | while read -r f; do cmp -s "$OUT/$f" "$f" || { mkdir -p "$(dirname "$f")"; cp "$OUT/$f" "$f"; echo "changed $f"; }; done
   if [ "$OLD" != "$NEW" ]; then for f in *.html; do sed -i "s/?v=${OLD//./\\.}\"/?v=$NEW\"/g" "$f"; done; fi
+  NODE_PATH=${NODE_PATH:-$(npm root -g)} node $T/prerender.js
   python3 $T/check-site.py --fix-hashes | tail -3; echo "edition $OLD -> $NEW"; git status --short | head -40
 else sed -n 2,6p "$0"; exit 2; fi

@@ -611,6 +611,26 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **Drawn live:** water, ice and steam in the beaker, oil in the manometer, signals along the cables, laptop, tablet, display of the transmitter, lamps, the reset button that pops out, the meter with its leads.
 - **Test:** `node the-controls-exchange/tools/test-io-board.js` (about 60 seconds).
 
+## 7g. Design rules in numbers (edition 6.42)
+
+Albert asked on December 28, 2026 to learn proper web design and to use it here. These rules come from the public guides of web.dev, the Nielsen Norman Group, GOV.UK and the W3C. `tools/test-design.js` measures them on 16 pages, on a desktop and on a phone, and `run-all-checks.sh` runs it.
+
+| Rule | Number |
+| --- | --- |
+| Smallest text on the screen | 12 px. The desktop layout is enlarged by 1.125 from 1200 px, so 11 px in the CSS is enough there. Below 1200 px it is 12 px in the CSS. |
+| Length of a line | about 62 characters (`62ch`), never more than 88 |
+| Size of a target | 24 by 24 px or more, also for links that stand alone. Links inside a sentence are exempt. |
+| Titles | one `h1` for each page and no missing level |
+| First picture of the page | 1.8 seconds or less on a slow phone |
+| Movement while the page loads | layout shift below 0.05 |
+
+- **Words instead of signs:** no dots between facts (`A · B · C`), no arrows after links, no capital letters as decoration above titles. `inWords()` in `app.js` turns the dots of the data into commas. Facts we do not know are left out instead of "not stated".
+- **Home stands in the page itself.** `tools/prerender.js` opens the finished page once and writes the Nav tree, the tiles and the lists of Home into `index.html`, each with a fingerprint (`data-made`). `paint(id, html)` in `app.js` compares the fingerprint and leaves the part alone when nothing changed. `build-edition.sh apply` runs it, `prerender.js --check` says whether it is up to date. After every change of `app.js`, the template or the data it has to run again.
+- **A link to another place** (`#news`, `#library/...`) would show Home for a moment. The small script at the top sets `data-opening` on `<html>`, and the page says "Opening the page" until the program has set `data-ready`.
+- **The 3D trainers are prepared when they are needed.** `trainer(options, build)` stores the plan, `wakeTrainer(link)` builds it: at once in a folder that shows it, otherwise in a quiet moment after the start.
+- **Beginner path** (`#path`): `renderStudyPath()` shows the seven steps with a tick for each lesson. The tick is the same record as "Studied" in the properties of a lesson. The button names the next lesson.
+- The desktop layout with its 90 percent size between 651 and 1199 px is Albert's choice from November 4, 2026. Only tablets that are used with a finger get the full size.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
