@@ -24,10 +24,11 @@ const RUN={
   if(good)D.chart($('signal-d'),{x:{lo:0,hi:s.hi,name:s.unit},y:{lo:Math.min(lo,hi),hi:Math.max(lo,hi),name:unit},lines:[{pts:[[s.lo,lo],[s.hi,hi]]}],points:[{x,y,name:`${sig(y)} ${unit}`,rise:hi>lo}]});
  },
  address(from){
-  let n=val('address-n');if(!ok(n)||n<0||n>255||n%1){say('address-a','Type a whole number from 0 to 255.');return;}
+  let n=val('address-n');const wrong=!ok(n)||n<0||n>255||n%1;if(wrong)n=0;
   const box=$('address-dip'),high=chosen('address-order')==='high',worth=i=>high?128>>i:1<<i;
-  if(!box.children.length)for(let i=0;i<8;i++){const b=document.createElement('button');b.type='button';b.setAttribute('role','switch');b.innerHTML='<i></i>';const l=document.createElement('span'),t=document.createElement('small'),m=document.createElement('em');t.textContent=i+1;l.append(b,t,m);box.append(l);b.addEventListener('click',()=>{const on=b.getAttribute('aria-checked')!=='true',w=Number(b.dataset.worth);$('address-n').value=val('address-n')+(on?w:-w);RUN.address();});}
+  if(!box.children.length)for(let i=0;i<8;i++){const b=document.createElement('button');b.type='button';b.setAttribute('role','switch');b.innerHTML='<i></i>';const l=document.createElement('span'),t=document.createElement('small'),m=document.createElement('em');t.textContent=i+1;l.append(b,t,m);box.append(l);b.addEventListener('click',()=>{const on=b.getAttribute('aria-checked')!=='true',w=Number(b.dataset.worth);const now=val('address-n');$('address-n').value=(now>=0&&now<256&&now%1===0?now:0)+(on?w:-w);RUN.address();});}
   const on=[];[...box.children].forEach((l,i)=>{const b=l.firstChild,w=worth(i),set=!!(n&w);if(set)on.push(w);b.dataset.worth=w;b.setAttribute('aria-checked',set);b.setAttribute('aria-label',`Switch ${i+1}, counts ${w}`);l.lastChild.textContent=w;});
+  if(wrong){say('address-a','Type a whole number from 0 to 255.');say('address-n2','');return;}
   say('address-a',`Address ${n}`);say('address-n2',(on.length>1?on.sort((a,b)=>a-b).join(' + ')+` = ${n}. `:on.length?'One switch is on. ':'All switches are off. ')+(n<128?'An MS/TP controller that passes the token can use 0 to 127.':n<255?'128 to 254 are only for MS/TP devices that never pass the token.':'255 is the address for everybody. No device can have it.'));
  },
  power(){
@@ -102,6 +103,8 @@ function show(focus){
  for(const s of document.querySelectorAll('.calc'))s.hidden=s.id!=='calc-'+id;for(const a of document.querySelectorAll('[data-go]')){if(a.dataset.go===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  document.title=(id?document.querySelector('#title-'+id).textContent+' calculator':'Field calculators for building controls')+' | The Controls Exchange';if(id)RUN[id]();if(focus){if(phone.matches)scrollTo(0,0);if(id)$('calc-'+id).focus({preventScroll:true});}
 }
+// The first tap into a field selects its number, so that typing replaces it.
+let entered=null;addEventListener('focusin',ev=>{entered=ev.target;});addEventListener('click',ev=>{const f=ev.target;if(f===entered&&f.matches('input[type=number],input[type=text]'))f.select();entered=null;});
 addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>show());
 document.querySelector('[data-skip]').addEventListener('click',ev=>{ev.preventDefault();$(open?'calc-'+open:'list').focus();});
 for(const f of document.querySelectorAll('.sheet-form')){const id=f.closest('.calc').id.slice(5);f.addEventListener('input',ev=>{if(!ev.target.closest('.loads'))RUN[id](ev.target.id);});}

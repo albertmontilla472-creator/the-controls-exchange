@@ -739,7 +739,7 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 
 ## 7o. Troubleshooting guide (edition 6.51)
 
-`troubleshooting.html` helps when something does not work: pick one of 24 problems and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
+`troubleshooting.html` helps when something does not work: pick one of 25 problems (24 in 6.51) and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
 
 - **Source:** `tools/codex/guide/`. `problems.mjs` has the problems, `guide-page.mjs` builds the page and turns the short link keys into links, `ui.js` runs it, `guide.css` and `dark.css` are the looks, `places.json` holds the places and the names of the faults from the eight trainers (made by `tools/word-places.js`, run it after a trainer picture or its parts have changed).
 - **A question** is `[question, how to check it, what a no means, place, links]`. The good answer is always yes, without a "no" or "not" in the question. Every question works on its own: after "Not solved?" the reader goes on.
@@ -749,10 +749,25 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Without the script** and on paper the page shows every question with its answer, on paper with boxes to tick.
 - **Search:** the words people say on a call ("cold call", "fan not running", "controller offline") stand as `also` in `problems.mjs` and in `app.js`. The test compares both and types the first three of every problem.
 - **Faults have addresses** since this edition: `index.html#vav-box/fault-leak` opens the trainer and sets the fault. The names are the values of the list "Fault".
-- **Permanent:** the 24 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
+- **Permanent:** the 25 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
 - **Nothing is saved or sent.** It is a guide, not a quiz: there is no score.
 - **No pictures inside the style sheet.** `img-src 'self'` blocks `data:` addresses, also in CSS. The ticks are drawn with a small SVG in the page.
 - **Test:** `node the-controls-exchange/tools/test-guide.js`.
+
+## 7p. Ways through the site (edition 6.52)
+
+Three independent visitors used the site before this edition: a newcomer, a technician with a phone and a web designer. They wrote down about 75 places where they got stuck. Most of the first group was about the way back.
+
+- **History:** every place writes a note into the history of the browser (`takePlace` in `app.js`): folder, lesson, filters, the first visible row with its position, the open trainer with its fault, sliders and part. Back, Forward, the yellow arrows and a new load read this note (`goTo`). `history.scrollRestoration` is `manual`.
+- **Addresses of lessons:** `#library/<folder>/<lesson>`, for example `#library/track-niagara/N52`. They are permanent like all other addresses.
+- **The × of a trainer** goes back to the page from which the first trainer was opened, also after two or three trainers in a row (`depth` in the note). A trainer that was opened by its address closes to Home.
+- **Filters** show as buttons above the list (`#filter-chips`). A time filter leaves out videos without a known length; one line says how many and shows them.
+- **A star in every row** (`.row-save`) saves a lesson. The page and the menu are called Saved lessons everywhere.
+- **Search results** say where a folder belongs and who made a lesson. The last row, "Show all" or "Show the first 60", makes the list longer.
+- **Trainers on a phone held upright:** the red bar with the × and the picture stay in view, the text scrolls below them.
+- **The field tools share their header** (`tools/codex/tool-frame.mjs`): the short names in a row on a wide screen, the full names in a menu on a narrow one. A new tool page is added to the list there. The frame is 1,240 pixels wide on all of them, and the chosen button is red, as everywhere on the site.
+- **The troubleshooting guide** keeps its answers in the history note, so that Back from a wiring diagram finds the same question. Nothing is stored in the browser for this.
+- **Test:** `node the-controls-exchange/tools/test-ways.js`.
 
 ## 8. Static collection pages
 

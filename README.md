@@ -215,3 +215,5 @@ Edition 6.49 adds points lists for four systems: the usual points with names, ty
 Edition 6.50 adds checkout sheets for the same four systems: how to test every point and when it is good. The parts of the 3D trainers lead to their points and tests.
 
 Edition 6.51 adds a troubleshooting guide: pick one of 24 problems, answer one question after the other, and the picture shows where to look.
+
+Edition 6.52 makes the ways through the site easier: Back returns to the same row and filters, every lesson has its own address, and the field tools share one header.
