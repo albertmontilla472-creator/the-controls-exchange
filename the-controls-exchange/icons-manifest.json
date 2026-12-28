@@ -101,6 +101,106 @@
    "width": 97,
    "height": 144
   },
+  "icons/calendar-pad.webp": {
+   "sha256": "fc3ab340afe8fc766c07223e0d03c169ce5450fd397ce47ce84c23875417ab99",
+   "width": 624,
+   "height": 174
+  },
+  "icons/collection-alc-webctrl.webp": {
+   "sha256": "7d32729b69cc3bda032ec6e9c6aef0a21eadb6be2c402c6e44ed75322648c314",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-bas-fundamentals.webp": {
+   "sha256": "d9e3b089460ac555e8a9f3d093818d4496c0e86d73e887251435c21d9f302455",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-carrier-ivu.webp": {
+   "sha256": "ce50005ed57c22d145b6964e47b415ec6b3e014b8eebbb26af88b33fa6f87aa3",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-communication-protocols.webp": {
+   "sha256": "74cd130fc675e47d2910a2a062f9bc0f1be3b689b9dbccfc35128eba2ba87ad5",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-delta-controls.webp": {
+   "sha256": "ff80c2e99e0ce6626e873a75048cf3d96bb332de9163994512546058eab48082",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-distech-gfx.webp": {
+   "sha256": "0cf7ae42eea150250836ab82999078ba6236644c64452412aeb641cea50cfe9e",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-honeywell-ciper.webp": {
+   "sha256": "83eee0f906bb34eba13c02e6415673effb6bac2929aba385b7de70d6bae3eca4",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-honeywell-classic-spyder.webp": {
+   "sha256": "1532a8c52f89bb87693208e033a19daeac4873ebf85094527002c9e7a7caee76",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-honeywell-optimizer-irm.webp": {
+   "sha256": "a80da619fb2bb054059bd7ad699a6501933aabcad0371784a5609519b6c8d0ea",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-honeywell-spyder-model-5-7.webp": {
+   "sha256": "434817f8a4ee7e1388a7c870ed60314db41a14fb800b093886bbada3c2ab1c94",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-isma-controlli.webp": {
+   "sha256": "a8b3fcd197b46590bcf3fa9a784cce1dc8d8195f2a56076d26654a3bd15d2a5c",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-jci-fx-cct.webp": {
+   "sha256": "0e5ce60a05aa8b92d2bbcdea8084eb4497f737635a2cf13ee638f643d5e28223",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-kmc-controls.webp": {
+   "sha256": "b9b8bf800a382d3a8196cfd184d128657e1e5218dd6679725465abe41599a788",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-niagara-4.webp": {
+   "sha256": "a0f531ee697ac5e2af66f94357129bd8631ba32b193d1a16bf5f55badfb25142",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-niagara-5.webp": {
+   "sha256": "7565461228fcf903c5765a985dc74de103733e3b47f4409651be456510432560",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-niagara-ax.webp": {
+   "sha256": "9979b6b40eeca1a15abf3d5629479f65078b01d9b7dc94e58c2ade4d3e1f642d",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-schneider-ecostruxure.webp": {
+   "sha256": "e0f5066381c1437b291540ceaf5359599f000f56cbc83a080700bae83a7a11ef",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-siemens-desigo-apogee.webp": {
+   "sha256": "1def34a6f8d132eb7d386b376c63858341912055c49b5bf9d3e536c07d4d7cd9",
+   "width": 720,
+   "height": 450
+  },
+  "icons/collection-trane-tracer.webp": {
+   "sha256": "3ca0b9f925a0f142fba7c56b79a885a12e675c92d490920b9862701de78138d5",
+   "width": 720,
+   "height": 450
+  },
   "icons/control-loop-1000.webp": {
    "sha256": "421c977eaf11619505b0fb506d7b4de49f65baf774f513d7146becb31aa03d45",
    "width": 1000,

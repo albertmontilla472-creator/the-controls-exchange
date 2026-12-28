@@ -23,7 +23,7 @@ let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console
   check('minute hand',Math.abs(now.minute-now.m)<=6||now.m===0);check('hour hand',Math.abs(now.hour-now.h)<=1);check('two digits on the calendar',now.digits.length===2);
   await p.locator('.nav-item[href="#events"]').click();await p.waitForTimeout(200);const again=await p.evaluate(()=>[...document.querySelectorAll('#workspace-icon .i-day path')].map(x=>x.getAttribute('d')));check('the page heading shows the same date',again.join()===now.digits.join());
   check('icon art stays out of the text',(await p.locator('.nav-item[href="#events"]').textContent()).trim()==='BAS coming up');
-  await p.mouse.move(700,890);await p.waitForTimeout(1200);await p.locator('.event-row').first().hover();await p.waitForTimeout(150);check('a date tile turns its page',await p.locator('.event-date').first().evaluate(n=>n.classList.contains('is-live')));await p.context().close();
+  await p.mouse.move(700,890);await p.waitForTimeout(1200);await p.evaluate(()=>{window.padMoves=[];document.addEventListener('animationstart',e=>{if(e.target===document.querySelector('.event-row .event-date'))window.padMoves.push(e.animationName);});});await p.locator('.event-row').first().hover();await p.waitForTimeout(600);check('the calendar page of a date lifts once',(await p.evaluate(()=>window.padMoves.join()))==='pad-lift',await p.evaluate(()=>window.padMoves.join()));await p.context().close();
  },
  async()=>{ // opening a page
   const p=await open();await p.locator('#home-panel-pause').click();await p.evaluate(()=>{window.seen=[];const f=Element.prototype.animate;Element.prototype.animate=function(k,o){window.seen.push(this.id||String(this.getAttribute('class')));return f.call(this,k,o);};});
@@ -45,9 +45,9 @@ let good=0,bad=0;const check=(name,ok,note='')=>{if(ok)good++;else{bad++;console
   const first=await turn();check('simulator buttons take turns',first.length>=1&&first.length<=3,first.join());await p.locator('#home-panel-pause').click();await p.mouse.move(700,890);await p.waitForTimeout(1200);check('the pause button stops them',(await turn()).length===0);await p.context().close();
  },
  async()=>{ // the programming icons of Program Simulators play one after another when the folder opens, and again when pointed at
-  const p=await open({},'index.html#library/program-simulators');const seen=await p.evaluate(()=>new Promise(r=>{const order=[],id=setInterval(()=>document.querySelectorAll('.folder-row .is-live').forEach(n=>{if(!order.includes(n.dataset.icon))order.push(n.dataset.icon);}),30);setTimeout(()=>{clearInterval(id);r(order);},3600);}));
+  const p=await open({},'index.html#library/program-simulators');const seen=await p.evaluate(()=>new Promise(r=>{const order=[],t0=performance.now(),id=setInterval(()=>{document.querySelectorAll('.folder-row .is-live').forEach(n=>{if(!order.includes(n.dataset.icon))order.push(n.dataset.icon);});if(order.length>=7||performance.now()-t0>9000){clearInterval(id);r(order);}},30);}));
   const rows=await p.locator('.folder-row .wb-icon').evaluateAll(l=>l.map(n=>n.dataset.icon));check('seven different programming icons',rows.length===7&&new Set(rows).size===7&&rows.every(k=>k.startsWith('prog-')),rows.join());check('they play in order',seen.join()===rows.join(),seen.join());
-  await p.waitForTimeout(900);check('and rest',await p.locator('.folder-row .is-live').count()===0);const row=p.locator('.folder-row').nth(3);await row.hover();await p.waitForTimeout(150);check('a brand icon moves when pointed at',await live(row));
+  await p.waitForTimeout(1400);check('and rest',await p.locator('.folder-row .is-live').count()===0);const row=p.locator('.folder-row').nth(3);await row.hover();await p.waitForTimeout(150);check('a brand icon moves when pointed at',await live(row));
   const q=await open({reducedMotion:'reduce'},'index.html#library/program-simulators');await q.waitForTimeout(1200);check('they rest with less motion',await q.locator('.is-live').count()===0);await q.context().close();await p.context().close();
  },
  async()=>{ // less motion

@@ -28,5 +28,16 @@
 ["Lucid theme", ["lucid"]],
 ["Indigo theme", ["indigo theme", "indigo", "purple theme"]],
 ["Theme", ["themes", "looks"]],
-["Economizers", ["economizer"]]
+["Economizers", ["economizer"]],
+["CIPer Model 10", ["ciper 10", "ciper model 10", "edge-10 honeywell"]],
+["Setpoint|Tips", ["enteliweb optimum start"]],
+["Hardening", ["enteliweb hardening", "enteliweb network hardening"]],
+["RIT|design guidelines", ["webctrl design guidelines", "rit webctrl"]],
+["CtrlSpecBuilder", ["ctrlspecbuilder", "ctrl spec builder"]],
+["OFRTR", ["OFRTR-E2", "ofrtr"]],
+["Retirements", ["spyder replacement", "product retirements"]],
+["Spyder.*BACnet|BACnet.*Spyder|BASrouter", ["bacnet spyder", "PUB6438"]],
+["WEB-HMI", ["web-hmi", "web hmi"]],
+["Echoflex", ["echoflex"]],
+["Milesight", ["milesight"]]
 ]

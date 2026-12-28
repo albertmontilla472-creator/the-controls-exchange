@@ -11,7 +11,7 @@ if [ "$STEP" = start ]; then
   mkdir -p "$W"; node $T/codex/generate-public.mjs --extract-dir "$W"
 elif [ "$STEP" = apply ]; then
   version(){ python3 -c "import json,re,sys; t=open(sys.argv[1],encoding='utf-8').read(); t=t if sys.argv[1].endswith('.json') else re.search(r'<script id=\"library-data\"[^>]*>(.*?)</script>',t,re.S).group(1); print(json.loads(t)['release']['version'])" "$1"; }
-  OLD=$(version index.html); NEW=$(version "$W/data.json"); OUT=$(mktemp -d); node $T/codex/generate-public.mjs --source-dir "$W" --output-dir "$OUT" | tail -1
+  OLD=$(version index.html); NEW=$(version "$W/data.json"); OUT=$(mktemp -d); node $T/codex/generate-public.mjs --source-dir "$W" --output-dir "$OUT" > "$OUT.log" 2>&1 || { cat "$OUT.log"; echo "the pages could not be built, nothing was changed"; exit 1; }; tail -1 "$OUT.log"
   (cd "$OUT"; find . -type f) | while read -r f; do cmp -s "$OUT/$f" "$f" || { mkdir -p "$(dirname "$f")"; cp "$OUT/$f" "$f"; echo "changed $f"; }; done
   if [ "$OLD" != "$NEW" ]; then for f in *.html; do sed -i "s/?v=${OLD//./\\.}\"/?v=$NEW\"/g" "$f"; done; fi
   python3 $T/check-site.py --fix-hashes | tail -3; echo "edition $OLD -> $NEW"; git status --short | head -40

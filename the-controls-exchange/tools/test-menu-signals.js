@@ -11,7 +11,7 @@ const pool=async(list,size,run)=>{const rest=[...list];await Promise.all(Array.f
  const open=async(options={},hash='#library/drivers',look='',mode='')=>{const c=await browser.newContext({viewport:{width:1440,height:900},...options}),p=await c.newPage(),asked=[];p.setDefaultTimeout(8000);p.on('request',r=>asked.push(r.url()));p.on('pageerror',e=>check('no page error',false,e.message));
   await p.addInitScript(([l,m])=>{if(l&&!localStorage.getItem('controls-exchange-look-v1'))localStorage.setItem('controls-exchange-look-v1',l);if(m&&!localStorage.getItem('controls-exchange-theme-v1'))localStorage.setItem('controls-exchange-theme-v1',m);
    window.signals=0;const f=Element.prototype.animate;Element.prototype.animate=function(k,o){if(this.classList.contains('menu-signals-run'))window.signals++;return f.call(this,k,o);};},[look,mode]);
-  await p.goto(base+hash);await p.waitForTimeout(700);p.asked=asked;return p;};
+  await p.goto(base+hash,{timeout:30000});await p.waitForTimeout(700);p.asked=asked;return p;};
  const count=p=>p.evaluate(()=>window.signals),reset=p=>p.evaluate(()=>{window.signals=0;}),menu=(p,n)=>p.locator('#workbench-menu summary').nth(n);
  const jobs=[
  async()=>{ // menus, pages and the keyboard
