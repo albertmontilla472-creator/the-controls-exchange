@@ -2,6 +2,7 @@
 // [short form, full name, what it means, group, where to learn more]
 export const GROUPS={air:'Air side',water:'Water side',points:'Points and control',network:'Networks',niagara:'Niagara',power:'Panels and power',project:'Projects and codes'};
 export const LINKS={
+ 'p-list':['points-list.html','See the points lists of four systems'],
  'w-sensor':['wiring-diagrams.html#thermistor','See how to wire it'],'w-contact':['wiring-diagrams.html#contact','See how to wire it'],'w-current':['wiring-diagrams.html#current','See how to wire it'],'w-loop':['wiring-diagrams.html#loop','See how to wire it'],'w-relay':['wiring-diagrams.html#relay','See how to wire it'],'w-drive':['wiring-diagrams.html#drive','See how to wire it'],'w-safety':['wiring-diagrams.html#safety','See the safety circuit'],'w-bus':['wiring-diagrams.html#bus','See how to wire the bus'],
  ahu:['index.html#air-handler','Air handler in 3D'],vav:['index.html#vav-box','VAV box in 3D'],plant:['index.html#chilled-water-plant','Chilled water plant in 3D'],hot:['index.html#hot-water-plant','Hot water plant in 3D'],meter:['index.html#hot-water-plant/meter','Flow meter in 3D'],bus:['index.html#mstp-bus','MS/TP bus in 3D'],loop:['index.html#control-loop','Control loop in 3D'],io:['index.html#inputs-and-outputs','Inputs and outputs in 3D'],net:['index.html#building-network','Building network in 3D'],panel:['index.html#control-panel','Control panel in 3D'],
  seq:['index.html#library/general-bas-sequences','Lessons on control sequences'],wiring:['index.html#library/general-bas-wiring','Lessons on wiring'],networks:['index.html#library/general-bas-networks','Lessons on networks'],projects:['index.html#library/general-bas-projects','Lessons on projects'],niagara:['index.html#library/niagara','Niagara lessons'],protocols:['index.html#library/communication-protocols','Protocol lessons'],plc:['index.html#library/plc','PLC lessons'],
@@ -116,7 +117,7 @@ export const WORDS=[
  ['OCC','Occupied','The time when people are in the building. UNOCC is the time without them, with wider setpoints.','points','vav'],
  ['Override','','A person sets a value by hand, and the program has to wait. Forgotten overrides waste a lot of energy.','points','protocols'],
  ['PID','Proportional, integral, derivative','The three parts of a control loop. Most loops in buildings use only P and I.','points','loop'],
- ['Point','','One piece of information: an input, an output or a value.','points','io'],
+ ['Point','','One piece of information: an input, an output or a value.','points','p-list'],
  ['Proof','','The sign that a machine really runs, for example from a current switch or a flow switch.','points','w-current'],
  ['PV','Process variable','The value that a loop measures and tries to hold.','points','loop'],
  ['PWM','Pulse width modulation','A signal that is on for a part of the time. The length of the pulse is the message.','points','io'],
@@ -225,7 +226,7 @@ export const WORDS=[
  ['IOM','Installation, operation and maintenance manual','The book of the equipment. It holds the wiring and the limits.','project','projects'],
  ['O&M','Operation and maintenance','The papers that the owner gets at the end of a job.','project','projects'],
  ['P&ID','Piping and instrumentation diagram','A drawing with the pipes, the valves and every sensor.','project','projects'],
- ['Point list','','The table of all inputs, outputs and values of a job. It is the best place to look up names.','project','projects'],
+ ['Point list','','The table of all inputs, outputs and values of a job. It is the best place to look up names.','project','p-list'],
  ['Punch list','','What is still open at the end of a job.','project','projects'],
  ['RFI','Request for information','A question to the engineer in writing.','project','projects'],
  ['Riser','','A drawing that shows how the panels and cables go from floor to floor.','project','projects'],

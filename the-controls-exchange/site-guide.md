@@ -254,7 +254,7 @@ One shared pair of functions drives every search box (top "Find by name", folder
 - **Notice:** `notice.css` and `notice.js`. It opens on every visit, not on a reload or with the Back button, stores nothing, and closes with its button or Escape.
 - **Words visitors read** (descriptions, Help, About) never say that a simulator looks like, copies or follows the look of the maker's tool. Say what it does, which public guides the functions follow, and where it is simplified.
 - **Marks:** no company logos here. Each brand folder has an animated programming icon of our own that fits its tool: `prog-wires` (Honeywell), `prog-braces` (Schneider), `prog-blocks` (Niagara), `prog-gate` (Carrier/ALC), `prog-states` (Johnson Controls), `prog-loop` (Distech), `prog-terminal` (Siemens). They play one after another when the Program Simulators folder opens (`showOff`) and when pointed at. A new brand gets a new one, never a plain folder. Simulator icons are our own drawings too (`irm-sim` is the IRM chip without the H). The learning folders under Drivers keep the owner's mark.
-- **Test:** `node the-controls-exchange/tools/codex/simulators/test-notice.js` (about 15 seconds). The other simulator tests close the notice before they start.
+- **Test:** `node the-controls-exchange/tools/codex/simulators/test-notice.js`. The other simulator tests close the notice before they start.
 
 ### Honeywell IRM
 
@@ -711,6 +711,28 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Addresses** such as `wiring-diagrams.html#loop` are permanent: thermistor, contact, current, loop, volt, resistor, actuator, floating, relay, drive, safety, power, bus.
 - **Search:** "wire a relay" or "4-20 mA wiring" leads with the diagram. The list in `app.js` must be the same as `wiring-words.mjs`. The test compares both.
 - **Test:** `node the-controls-exchange/tools/test-wiring.js` (about 45 seconds). It calculates every circuit with every mistake, checks that every wire ends at a terminal, and looks at four widths, light and dark, for words that touch or leave the picture.
+
+## 7n. Points lists (edition 6.49)
+
+`points-list.html` answers a question of every job: which points does this system need? Four systems (air handler, VAV box, chilled water plant, hot water plant), the parts that belong to them, the usual points and the number of inputs and outputs.
+
+- **Source:** `tools/codex/points/`. `points.mjs` has the systems, places and points, `list.js` decides which rows belong to the chosen parts (the page and its builder use the same file), `table.js` draws the table, `ui.js` the page, `points.css` the looks, `points-page.mjs` builds it.
+- **A row** is `[point, end of the name, kind, signal, wiring diagram, what it is for, option, built in]`. An option `a|b` means one of both, `a&b` both, `!a` not a. Points that are built into the controller are shown and not counted.
+- **The pictures** are the ones of the 3D trainers with the covers off. `x` and `y` of a place are percent of the picture. A place without a picture (`null`) gets a number in the list only.
+- **Every name** must be understood by the reader of the BAS words. The test reads all of them.
+- **Every option must change the list.** The test checks that, so that no box is there for decoration.
+- **Checked by an independent reader** against public addenda of Guideline 36 and the standards of several universities. Lessons: a current switch shows that the motor runs, not that water moves; the fan speed goes up when the pressure is too low; a smoke detector, a freezestat, a high pressure switch and a vibration switch stop the fan with their own contact, and the point in the program only tells about it.
+- **Nothing is saved or sent.** The name in front of the points stays in the open page only.
+- **Addresses** such as `points-list.html#plant` and `points-list.html#hot/v2` are permanent: ahu, vav, plant, hot and the ids of the places.
+- **Paper:** the print view shows the picture, the counts and the table without buttons. Rules for small screens are marked `screen`, because a sheet of paper is as narrow as a tablet.
+- **Search:** "vav points" or "ahu points list" leads with the list of that system.
+- **Test:** `node the-controls-exchange/tools/test-points.js`.
+
+**The row "On a job?" on Home (6.49).** The five field pages stand in one row with their icons, under "Learn from the people who made it". A sixth page would still fit on a desktop, two in a row on a phone. The list of Files shows how many calculators, words, patterns, diagrams and systems there are (`countLabel` in `app.js`); the test compares these numbers with the pages.
+
+**Every word of the library must find something (6.49).** A search for each single word of all names showed four gaps: johnson, eia, ftt and optimum. The rules that simplify a word must also work when only a part of a name is typed. They stand in `app.js` and, letter by letter the same, in `tools/codex/search-matching.mjs`.
+
+**Typing mistakes in the top search (6.49).** When nothing is found, `respell` in `app.js` looks for the nearest word of the library for every unknown word: one letter wrong in short words, two from eight letters, three from eleven. The line above the results says what was looked for instead. A right word is never changed, and point names with digits go to the reader as before.
 
 ## 8. Static collection pages
 

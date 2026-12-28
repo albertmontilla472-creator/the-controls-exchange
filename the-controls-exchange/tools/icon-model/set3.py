@@ -262,4 +262,14 @@ def trend_patterns(t):
     a=1 if t==0 else abs(math.cos(math.pi*min(1,t/.92)))
     cord([(-36+i*2.25,(6+15*min(1,i/9))*a*math.sin(i*.62),4.2) for i in range(33)],m(RED,'g'),2.7)
 trend_patterns.view=(22,12); trend_patterns.fit=(0,)
+@icon
+def points_list(t):
+    # a clipboard with a list: a blue, an orange and a blue tag, and in the movement the tags come up one after another
+    g=G(); g.box(-31,-39,-5,31,35,0,m('#9a6234','g'),4); g.box(-26,-35,-.4,26,27,1.6,WHITE,1.2)
+    g.box(-13,26,0,13,38,5,m('#c9d2d9','s'),2.4); g.cyl(0,37,-1,6,6.5,m('#c9d2d9','s')); g.cyl(0,37,5.4,6.4,3,'#39434b')
+    for y in (13,-5,-23): g.box(-3,y-2.6,1.2,20,y+2.6,2.4,'#8d99a3',.4)
+    g.end()
+    for i,(y,c) in enumerate(((13,BLUE),(-5,'#ee8a1d'),(-23,BLUE))):
+        w=(t-.22*i)/.52; u=there(w,.45,.55) if 0<w<1 else 0; s=G((0,0,9*u)); s.box(-21,y-6,1.2,-8,y+6,4.6,m(c,'g'),1.4); s.end()
+points_list.view=(22,14); points_list.fit=(0,)
 if __name__=='__main__': main()

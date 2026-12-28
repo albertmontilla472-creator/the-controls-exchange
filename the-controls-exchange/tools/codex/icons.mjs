@@ -94,6 +94,7 @@ export const ICON_ART=Object.freeze({
   "bas-words": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-0.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "trend-patterns": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-17.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "wiring-diagrams": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-34.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
+  "points-list": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-51.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"187\"/></svg>",
   "sequence": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-51.5\" width=\"187\" height=\"187\"/></svg>",
   "seq-zone": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-102.5\" y=\"-102.5\" width=\"187\" height=\"187\"/></svg>",
@@ -1222,55 +1223,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/nav-icons-1.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "f48ef14ca6e8fe95c69a174b0144302ed646849bf7d7c16537ce34667ac39bc7",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-2.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "b48e3a0c92657af70d3ef199d1dd4aa15a053f873eef7a5359b1b95d878c53d9",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-3.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "a38662411f1ab8beeca319a3b1fb56999fd9f75c19f9a7106c832c1143597a6e",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-4.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "b649b94247496360e8815313db7e504bf720a088bb9261c6e2e112f815e5ca3d",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-5.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "1cb75059a73941b578415122cc9d43d5bc9a3a3296698901385f09e77e403601",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-6.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "b24e5ed6a3df1a91c58e34670c6c59e3aac9bded1bb9ee54ed0a77dfc3f85258",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons.webp": {
-    "width": 748,
-    "height": 748,
-    "sha256": "f055ca4a663fa94725886639d169162fe27aaccd7cdfa6e5efc89c177383ed84",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/wire-act.webp": {
     "width": 328,
     "height": 418,
@@ -1485,6 +1437,55 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 312,
     "height": 434,
     "sha256": "5dc4e047840918a3f3832ec78f7f35becc212e2bfe5d753224e4781e452f9bc5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-1.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "f48ef14ca6e8fe95c69a174b0144302ed646849bf7d7c16537ce34667ac39bc7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-2.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "b48e3a0c92657af70d3ef199d1dd4aa15a053f873eef7a5359b1b95d878c53d9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-3.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "a38662411f1ab8beeca319a3b1fb56999fd9f75c19f9a7106c832c1143597a6e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-4.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "b649b94247496360e8815313db7e504bf720a088bb9261c6e2e112f815e5ca3d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-5.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "1cb75059a73941b578415122cc9d43d5bc9a3a3296698901385f09e77e403601",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-6.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "50517b82bfe97bb97990f32aef4a1f40720cc044cae2a2eafeefe457c77538b7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons.webp": {
+    "width": 748,
+    "height": 748,
+    "sha256": "2546ff48ae2c5a9f7e3bdd8f5102dd0d35b3d5b96ec47492bced14a570d0fb1c",
     "type": "webp",
     "alpha": true
   },
