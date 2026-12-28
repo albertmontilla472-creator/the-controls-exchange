@@ -240,6 +240,7 @@ Albert wants each page to carry just the right amount of information. Since 5.50
 
 One shared pair of functions drives every search box (top "Find by name", folder filters, collection pages): `normalizeControlsSearch` and `controlsTermMatches` in `the-controls-exchange/tools/codex/search-matching.mjs`. The same source is copied into `index.html` and each collection page; edit the module and the copies together (`generate-public.mjs --check` reports drift).
 
+- The name of a brand alone ("Trane", "Metasys", "EC-Net") puts the folder of that brand first (edition 6.56, `brandNames` in `app.js`). Add a new brand there and in `test-search.js`.
 - Every typed word must match (any order). Spelling variants (MSTP, Cipher, Niagara 4 → n4 and so on) live in the normalizer.
 - The keys for matching are made lazily (edition 6.16): `QuickEntry` normalizes its words on first use, and `prepareSearch` does it in small pieces while the browser is idle. `resourceMatches` returns early when nothing is typed. Don't normalize all words while the page loads; that took half of the start time.
 - Small filler words are dropped on both sides: a, an, the, to, how, do, does, doesn't, don't, I, my, is, isn't, not, won't, can't, for, of, with, what, why, when, where, which. Don't add words that are real BAS terms (for example "IT", "on", "in").
