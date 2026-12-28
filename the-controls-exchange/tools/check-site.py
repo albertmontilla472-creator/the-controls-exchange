@@ -189,11 +189,12 @@ def check_pages(data):
             elif data and host not in data["security"]["approvedHosts"] and host != "albertmontilla472-creator.github.io" and not url.startswith("https://mail.google.com/"):
                 warn("%s: link host %s is not in security.approvedHosts" % (page, host))
     legal_css = os.path.join(ROOT, "the-controls-exchange", "tools", "codex", "legal.css")
-    legal_style = [open(legal_css, encoding="utf-8").read()] if os.path.exists(legal_css) else index_style
+    frame = open(os.path.join(os.path.dirname(legal_css), "tool-frame.mjs"), encoding="utf-8").read()   # since edition 6.53 both pages have the header of the field tools
+    legal_style = [open(legal_css, encoding="utf-8").read() + frame.split("TOOL_FRAME_CSS=`", 1)[1].split("`", 1)[0]] if os.path.exists(legal_css) else index_style
     for page in ("privacy.html", "terms.html"):
         found = [LOOK_TWIN.sub("", b.split(DARK_MARK)[0]).rstrip() for b in STYLE_RE.findall(read(page))] if os.path.exists(os.path.join(ROOT, page)) else None
         if found is not None and found != [b.rstrip() for b in legal_style]:
-            err("%s: its <style> must be an exact copy of the-controls-exchange/tools/codex/legal.css" % page)
+            err("%s: its <style> must be an exact copy of legal.css and TOOL_FRAME_CSS in the-controls-exchange/tools/codex" % page)
     if data:
         updated = data["release"]["updated"]
         for page in ("privacy.html", "terms.html"):

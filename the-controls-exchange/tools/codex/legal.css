@@ -94,3 +94,13 @@ body.learning-workbench :is(.tree-count, .nav-count, .row-duration, .home-histor
 .legal-main h2 { font-size: 18px; margin-top: 28px; }
 .legal-main .footer { font-size: 13px; justify-content: space-between; }
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+/* edition 6.53: the band with the way home and to the tools, as on the other separate pages */
+:root { --red: #d52e24; }
+.brand-bar { border-top: 5px solid var(--red); border-bottom: 1px solid #d7dce2; background: #f5f5f5; }
+.brand-inner { max-width: 1240px; margin: auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+:root:not([data-theme="dark"]) .theme-dark, :root[data-theme="dark"] .theme-light { display: none !important; }
+.legal-main { border: 0; margin: 0 auto; padding: 26px 24px 42px; }
+.legal-main h1 { font-size: 30px; font-weight: 700; }
+@media(max-width:650px) { .brand-inner { padding: 8px 16px; } .legal-main { padding: 20px 16px 30px; } }
