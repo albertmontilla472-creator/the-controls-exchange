@@ -207,3 +207,5 @@ Edition 6.45 shows the subfolders of every folder right away, says the level of 
 Edition 6.46 adds sixteen trend patterns: curves with and without a fault, the usual causes and what to check first. Every 3D trainer now has a walk through its parts, and every part has its own address and stands in the search.
 
 Edition 6.47 corrects about fifty details of the 3D trainers, the control panel and the building on Home after a check against public documents of manufacturers and engineering associations.
+
+Edition 6.48 adds thirteen wiring diagrams: typical devices at a controller with a live meter, and the usual wiring mistakes to choose from.
