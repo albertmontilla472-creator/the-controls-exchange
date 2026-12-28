@@ -784,6 +784,17 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Separate pages:** `tool-frame.mjs` is the header of the field tools, the 20 collection pages, privacy and terms. The Niagara collections show the round mark at 32 px, which is its full size in `icons/niagara-generations.webp`.
 - **Theme window:** the small previews turn dark with the page.
 
+## 7r. The brand translator (edition 6.54)
+
+`brand-translator.html` shows what the same thing is called in thirteen brands. Its parts stand in `tools/codex/brands/`: `brands.json` (the words), `brands-page.mjs` (the page), `ui.js` and `brands.css`. The test is `tools/test-brands.js`.
+
+- **Addresses** (permanent): `#niagara/ebo` opens two brands, `#override` one topic in every brand, `#find=EIKON` looks a word up. Brand ids: niagara, honeywell, fx, distech, metasys, desigo, apogee, ebo, webctrl, ivu, trane, delta, kmc. Topic ids: system, server, operator, setup, program, programname, graphics, network, plant, room, wall, roombus, trend, alarm, schedule, override, download, backup, login, protocol.
+- **A word** has a value `v` (at most 48 characters), an optional sentence `d`, the title of the source `t` and its address `s`. Without an address the page shows only the title. That is right for sources we may not link, such as a copy on a file server or the help site of Schneider Electric, whose terms of May 7, 2026 ask visitors not to link to it.
+- **Overrides:** the value always says how to give the point back ("Override, back with Auto"). A download names what it overwrites or restarts. These rows can lead to a wrong action, so check them twice.
+- **`traps`** are words with another meaning in another brand. `of` is the brand they belong to, `with` limits them to certain partners.
+- **How the words were found:** AI helpers read public documents of the makers in December 2026. A second AI reader compared about half of the cells with the documents and the rest with the research notes, and its corrections are in. No person has checked them on a real screen yet. EcoStruxure is the least proven brand, because its documents refuse automated readers. If Albert corrects a word, his word wins.
+- **A new brand** needs all twenty topics, an entry in `app.js` (the search list with `brand:`) and the test.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
