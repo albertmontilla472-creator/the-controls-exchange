@@ -21,7 +21,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('program', async () => {
-    const p = await open('#vav-box', still); ok(await p.locator('#vav-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + ZONES, 'and lands in its folder');
+    const p = await open('#vav-box', still); ok(await p.locator('#vav-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === ZONES, 'it keeps its address, with its folder behind it');
     for (let load = -6000; load <= 15000; load += 1500) {
       await set(p, { load }); const r = await read(p), room = n(r.room), flow = n(r.flow); ok(room > 70.7 && room < 73.3, 'the room stays between its setpoints at ' + load, r.room); ok(flow >= 190 && flow <= 810, 'airflow within its limits at ' + load, r.flow); ok(Math.abs(flow - n(r.want)) <= 15, 'airflow follows its setpoint at ' + load, [r.flow, r.want]);
       ok(!(n(r.valve) > 1 && flow > 410), 'never warms much air at ' + load, r); ok(load < 4000 || n(r.valve) === 0, 'no reheat while it cools at ' + load, r.valve); ok(load > 3000 || n(r.dat) > 56, 'reheat while the room loses heat at ' + load, r.dat); ok(!r.alarm, 'no alarm at ' + load); ok(r.room === r.desk, 'sensor and desk agree at ' + load, [r.room, r.desk]);

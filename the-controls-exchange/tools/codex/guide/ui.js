@@ -1,6 +1,9 @@
 // One question after the other. Yes goes on, the first no is the cause. Without this script the page shows every question with its answer.
 const $=id=>document.getElementById(id),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)'),problems=[...document.querySelectorAll('.problem')],start=$('start'),state=new Map(problems.map(p=>[p.dataset.id,{at:0,no:false}]));
 let now='';
+// The answers stay with the page in the history of the browser, so that Back from a trainer or a wiring diagram returns to the same question.
+const kept=history.state?.answers;if(kept)for(const [id,mine]of state){const old=kept[id];if(Array.isArray(old)){const last=document.getElementById(id).querySelectorAll('.step').length;mine.at=Math.min(last,Math.max(0,Math.trunc(old[0])||0));mine.no=mine.at<last&&old[1]===true;}}
+const keep=()=>{const answers={};for(const [id,mine]of state)if(mine.at||mine.no)answers[id]=[mine.at,mine.no];history.replaceState({...history.state,answers},'');};
 const steps=box=>[...box.querySelectorAll('.step')];
 // The picture moves to the place of the question. The ring marks it.
 function look(box,step){
@@ -20,7 +23,7 @@ function draw(id,move){
   const back=step.querySelector('.back');back.hidden=i>=at;
  });
  end.hidden=at<list.length;box.querySelector('[data-again]').hidden=!at&&!no;look(box,list[Math.min(at,list.length-1)]);
- if(move){const target=at<list.length?(no?list[at].querySelector('.cause h4'):list[at].querySelector('h3')):end.querySelector('h3');target.tabIndex=-1;target.focus({preventScroll:true});const r=target.closest('.step,.end').getBoundingClientRect(),floor=innerHeight-24,roof=innerWidth<860?box.querySelector('.view').getBoundingClientRect().bottom+8:8;
+ if(move){const target=at<list.length?(no?list[at].querySelector('.cause h4'):list[at].querySelector('h3')):end.querySelector('h3');target.tabIndex=-1;target.focus({preventScroll:true});const r=target.closest('.step,.end').getBoundingClientRect(),floor=innerHeight-24,roof=innerWidth<860&&innerHeight>560?box.querySelector('.view').getBoundingClientRect().bottom+8:8;
   if(r.bottom>floor||r.top<roof)scrollBy({top:r.top<roof?r.top-roof:Math.min(r.bottom-floor,r.top-roof),behavior:calm.matches?'auto':'smooth'});}
 }
 function show(){
@@ -36,9 +39,9 @@ document.addEventListener('click',event=>{
  else if(button.dataset.answer==='no'){mine.no=!mine.no;}
  else if(button.dataset.answer==='yes'){mine.at=i+1;mine.no=false;}
  else return;
- draw(now,true);
+ keep();draw(now,true);
 });
-addEventListener('hashchange',()=>{const before=now;show();const title=now?$(now).querySelector('h2'):$(before?'link-'+before:'start');scrollTo(0,0);if(title){if(now)title.tabIndex=-1;title.focus({preventScroll:!!now});}});
+addEventListener('hashchange',()=>{const before=now;keep();show();const title=now?$(now).querySelector('h2'):$(before?'link-'+before:'start');scrollTo(0,0);if(title){if(now)title.tabIndex=-1;title.focus({preventScroll:!!now});}});
 // paper is white, also when the page is dark, and it shows every question
 let dark=false;addEventListener('beforeprint',()=>{dark=root.dataset.theme==='dark';if(dark)root.removeAttribute('data-theme');});addEventListener('afterprint',()=>{if(dark)root.setAttribute('data-theme','dark');});
 root.classList.add('is-live');show();

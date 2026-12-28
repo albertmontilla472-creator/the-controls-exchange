@@ -9,11 +9,11 @@ const Reader=(()=>{
  add('k',[['SP SPT STPT SETPT SETPOINT SETP STP','setpoint'],['CMD COMMAND','command'],['O OUT OUTPUT','output'],['STS STATUS ST','status'],['SS','start and stop'],['EN ENA ENB ENABLE','enable'],['ALM ALARM AL','alarm'],['FAULT','fault'],['FB FBK FDBK FEEDBACK','feedback'],['PRF PROOF','proof'],['RUN','running'],['TRIP','trip'],['REQ','request'],['OVR OVRD OVERRIDE','override'],['RST RESET','reset'],['SCH SCHED SCHEDULE','schedule'],['MODE','mode'],['ADJ OFFSET','adjustment'],['AI','analog input'],['AO','analog output'],['BI DI','binary input'],['BO DO','binary output'],['AV','analog value'],['BV','binary value'],['MSV','multi-state value'],['LOOP PID','loop']]);
  add('x',[['OCC OCCUPIED','occupied'],['UNOCC UOCC UNOCCUPIED','unoccupied'],['EFF EFFECTIVE','effective'],['ACT ACTUAL','actual'],['MIN MINIMUM','minimum'],['MAX MAXIMUM','maximum'],['LO LOW','low'],['HI HIGH','high'],['LMT LIM LIMIT','limit'],['AVG AVERAGE','average'],['LEAD','lead'],['LAG','lag'],['STBY STANDBY','standby'],['AUTO','automatic'],['HAND','by hand'],['OF','of'],['TOTAL TOT','total']]);
  // letters that mean something only in their place
- for(const key of ['S','R','C','P','H','D','FLT','STAT','DPT','DPS','DB'])D[key]=D[key]||{name:'',role:'?',id:key};
+ for(const key of ['S','R','C','P','H','D','A','FLT','STAT','DPT','DPS','DB'])D[key]=D[key]||{name:'',role:'?',id:key};
  // cut a run of capitals into known pieces: as few as possible, single letters only when nothing else fits
  const cut=text=>{
   if(D[text])return [text];const best=[[0,[]]];
-  for(let i=1;i<=text.length;i++){let win=null;for(let j=Math.max(0,i-11);j<i;j++){const word=text.slice(j,i);if(!best[j]||!D[word]||word==='CO')continue;const cost=best[j][0]+1+(word.length===1?1.1:word.length===2?.15:0)+(D[word].role==='e'&&j?1.5:0);if(!win||cost<win[0]-1e-9||Math.abs(cost-win[0])<1e-9&&word.length>win[1].at(-1).length)win=[cost,[...best[j][1],word]];}best[i]=win;}
+  for(let i=1;i<=text.length;i++){let win=null;for(let j=Math.max(0,i-11);j<i;j++){const word=text.slice(j,i);if(!best[j]||!D[word]||word==='CO'||word==='A')continue;const cost=best[j][0]+1+(word.length===1?1.1:word.length===2?.15:0)+(D[word].role==='e'&&j?1.5:0);if(!win||cost<win[0]-1e-9||Math.abs(cost-win[0])<1e-9&&word.length>win[1].at(-1).length)win=[cost,[...best[j][1],word]];}best[i]=win;}
   const end=best[text.length];return end&&end[1].length<=5&&end[1].filter(w=>w.length===1).length<=(end[1].length>1&&end[1].at(-1).length===1?1:0)?end[1]:null;
  };
  const split=name=>{
@@ -32,6 +32,7 @@ const Reader=(()=>{
    const back=list.slice(0,i).reverse().find(x=>x.role!=='#'),next=list[i+1],after=list.slice(i+1).find(x=>x.role!=='#'),last=!after,first=words[0]===p,set=(name,role,id)=>Object.assign(p,{name,role,id});
    const medium=back&&back.role==='m',device=back&&back.role==='d',water=back&&(is(back,...WATER)||/water$/.test(back.name));
    switch(p.key){
+    case 'A':if(last&&back&&p.text==='A')Object.assign(p,{name:'alarm',role:'k',id:'ALM',also:'the letter of the unit'});else set('','','');break;
     case 'S':if(medium&&(water||is(back,'PRI','SEC'))&&!last)set('supply','m','supply');else if(medium&&water)set('supply','m','supply');else set('status','k','STS');break;
     case 'R':if(medium)set('return','m','return');else set('',"",'');break;
     case 'C':set('command','k','CMD');break;
@@ -39,7 +40,7 @@ const Reader=(()=>{
     case 'H':if(medium||is(back,'T'))set(is(back,'T')?'high':'humidity',is(back,'T')?'x':'q','HUM');else set('high','x','HI');break;
     case 'D':if(first&&!last)set('duct','m','DUCT');else set('damper','d','DMPR');break;
     case 'FLT':if(last&&back)set('fault','k','FAULT');else set('filter','d','FLTR');break;
-    case 'STAT':if(is(back,'DUCT','BLDG')||is(back,'SA'))set('static pressure','q','STATIC');else if(is(back,'ZN'))set('thermostat','d','TSTAT');else set('status','k','STS');break;
+    case 'STAT':if(is(back,'DUCT','BLDG')||is(back,'SA'))set('static pressure','q','STATIC');else if(is(back,'ZN'))set('thermostat','d','TSTAT');else if(is(back,'HI','LO'))set('limit','k','LIMIT');else set('status','k','STS');break;
     case 'DPT':if(is(back,'OA','RA','ZN'))set('dew point temperature','q','DEW');else set('differential pressure','q','DP');break;
     case 'DPS':set('differential pressure switch','q','DP');break;
     case 'DB':if(is(back,'OA','RA'))set('dry bulb','q','T');else set('deadband','q','DBAND');break;
@@ -67,6 +68,8 @@ const Reader=(()=>{
   const where=capital(head.join(', ')),what=rest.join(' ').replace(/air air/g,'air').replace(/\b(\w+) \1\b/g,'$1'),sentence=where&&what?where+': '+what:where||capital(what);
   const tail=[...known].reverse().find(p=>p.role==='k'||p.role==='q'),device=known.some(p=>p.role==='d');let kind='';
   if(has('ALM','FAULT','TRIP'))kind='An alarm. It turns on when something is wrong.';
+  else if(has('LIMIT'))kind='A limit switch. It opens or closes when the value goes too far.';
+  else if(has('MIN','MAX')&&has('F','POS','SPD')&&!has('STS','FB'))kind='A setpoint, usually. It is the smallest or the largest value that the program may ask for.';
   else if(has('SP'))kind='A setpoint. The program tries to hold this value.';
   else if(has('CMD','SS','EN','BO','OVR'))kind='A command. It is what the program wants, so compare it with the status.';
   else if(has('O','AO'))kind='An output. The controller sends this signal to the device.';

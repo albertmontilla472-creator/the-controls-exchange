@@ -3,9 +3,9 @@
 // see = with the fault, good = how it should look, why = usual causes, look = what to check, in this order.
 export const GROUPS=[['Control loops',['hunting','overshoot','cycling']],['Air handlers',['behind','leak','both','economizer','pressure']],['Rooms and plants',['stuck','night','delta']],['Sensors',['wire','offset']],['The trend itself',['slow','cov','gap']]];
 export const PATTERNS={
- hunting:{name:'Hunting',also:'oscillation oscillating swinging cycling valve unstable loop PID tuning waves up and down',
+ hunting:{name:'Hunting',also:'oscillation oscillating swinging cycling valve unstable loop PID tuning waves up and down room temperature swings temperature goes up and down',
   see:'The temperature and the valve go up and down in the same rhythm and never settle.',good:'After a change the temperature comes back to the setpoint and stays there. The valve rests.',
-  why:['The loop is tuned too fast for this coil.','The valve is too big, so a small step already does too much.','The valve or its actuator sticks and then jumps.'],
+  why:['The loop is tuned too fast for this coil.','The valve is too big, so a small step already does too much.','The valve or its actuator sticks and then jumps.','In a room: heating and cooling have almost the same setpoint, or the sensor sits in the supply air.'],
   look:['Put the valve in manual at its average position. If the temperature gets calm, the reason is the tuning or a sticking valve.','Cut the proportional gain in half and wait. If it still swings, make the integral slower. Change one thing at a time.','Does it still swing in manual? Then look at the water temperature, the pump and the fan.'],
   links:[['See the gain in the 3D control loop','index.html#control-loop/gain'],['Check the valve size','field-calculators.html#valve']],lessons:['B315','B14']},
  overshoot:{name:'Overshoot after the start',also:'windup integral wind-up start up morning too hot spike anti-windup',

@@ -25,7 +25,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await p.context().close();
   });
   await run('tuning', async () => {
-    const p = await open('#control-loop', still); ok(await p.locator('#loop-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash) === '#library/' + LOOPS, 'and lands in its folder');
+    const p = await open('#control-loop', still); ok(await p.locator('#loop-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === LOOPS, 'it keeps its address, with its folder behind it');
     let r = await read(p); ok(Math.abs(r.near - 85) < .4 && /difference is almost zero/.test(r.says) && !r.alarm, 'at rest on its setpoint', r);
     for (const point of [72, 80, 90, 98]) for (const enter of [32, 45, 58]) { await set(p, { point, enter }); r = await read(p); const reach = enter + 58; if (point < reach && point > enter + 10) ok(Math.abs(r.near - point) < 1.2 && !swings(r), 'the default tuning holds ' + point + ' with air of ' + enter, r); }
     await set(p, { point: 85, enter: 45 }); for (const gain of [1, 2, 4, 5.6]) { await set(p, { gain }); await set(p, { point: 88 }); await set(p, { point: 85 }); r = await read(p); ok(Math.abs(r.near - 85) < 1 && !swings(r), 'steady with a gain of ' + gain, r); }

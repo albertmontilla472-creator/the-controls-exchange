@@ -704,7 +704,7 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Source:** `tools/codex/wiring/`. `circuits.js` has the parts, the wires, the mistakes and the calculation of every circuit, `wiring-words.mjs` has the words and links, `ui.js` draws, `wiring.css` the looks, `wiring-page.mjs` builds the page, `devices.json` has the places of all terminals. The pictures come from `tools/wiring-model/`.
 - **Terminals** are named by the device and a number from the left, for example `s.0`. A wire is `[key, color, from, to, way, options]`. `cut` leaves the end at the controller loose, `off` the end at the device. For a current measurement the page takes the wire off its terminal and puts the meter in between.
 - **A loose wire must stay loose when the meter goes in.** The first draft showed 0 mA with the meter in series at the loose end, but such a meter closes the loop again. So the broken loop and the broken sensor wire are off at the device.
-- **Checked by an independent reader** against public manuals of drive and sensor makers. Lessons: safeties of a fan must stop the drive in HAND and in AUTO; the start input of a drive wants a dry contact, and many drives count 24 V as "on"; a pair that is crossed at one device in the middle of the bus is crossed there on both cables, otherwise the next device is wrong as well; 0 V across a contact does not mean that the wires are dead.
+- **Checked by a separate AI reader** (not a person) against public manuals of drive and sensor makers. Lessons: safeties of a fan must stop the drive in HAND and in AUTO; the start input of a drive wants a dry contact, and many drives count 24 V as "on"; a pair that is crossed at one device in the middle of the bus is crossed there on both cables, otherwise the next device is wrong as well; 0 V across a contact does not mean that the wires are dead.
 - **Safety notes** stand on every circuit with 120 V, and under every diagram the page says that the drawing of the device counts.
 - **On a phone** the meter hangs below the controller, and the leads run along the right edge, so that they never cover a terminal or a reading. `lane` in a circuit moves them.
 - **Numbers and units** are joined with a space that does not break.
@@ -721,7 +721,7 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **The pictures** are the ones of the 3D trainers with the covers off. `x` and `y` of a place are percent of the picture. A place without a picture (`null`) gets a number in the list only.
 - **Every name** must be understood by the reader of the BAS words. The test reads all of them.
 - **Every option must change the list.** The test checks that, so that no box is there for decoration.
-- **Checked by an independent reader** against public addenda of Guideline 36 and the standards of several universities. Lessons: a current switch shows that the motor runs, not that water moves; the fan speed goes up when the pressure is too low; a smoke detector, a freezestat, a high pressure switch and a vibration switch stop the fan with their own contact, and the point in the program only tells about it.
+- **Checked by a separate AI reader** (not a person) against public addenda of Guideline 36 and the standards of several universities. Lessons: a current switch shows that the motor runs, not that water moves; the fan speed goes up when the pressure is too low; a smoke detector, a freezestat, a high pressure switch and a vibration switch stop the fan with their own contact, and the point in the program only tells about it.
 - **The checkout sheet (6.50)** is the second view of the same page: how to test every point and when it is good. The texts stand in `checks.mjs`, one pair per point name, with a mark for tests that stop equipment. A point without a test, or a test without a point, fails the check. On paper the sheet has columns for the value, OK and notes, and lies on its side.
 - **From the 3D trainers (6.50):** `PART_POINTS` in `app.js` connects a part with its place in the list (`#ahu/oat`) and with its test (`#ahu/checkout/oat`). The test compares it with `points.mjs`. `JOB_LINKS` names the field pages for the other trainers.
 - **The advice in the trainers and trends was checked the same way (6.50):** 40 sentences changed. The rule for every "On the job" line: when it asks for an action, it also names the step that keeps the reader and the equipment safe (look for a lock or tag, lock off, hold the output by hand before an input is opened, wait for the drive to discharge, let water cool down, open a valve again).
@@ -739,20 +739,35 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 
 ## 7o. Troubleshooting guide (edition 6.51)
 
-`troubleshooting.html` helps when something does not work: pick one of 24 problems and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
+`troubleshooting.html` helps when something does not work: pick one of 25 problems (24 in 6.51) and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
 
 - **Source:** `tools/codex/guide/`. `problems.mjs` has the problems, `guide-page.mjs` builds the page and turns the short link keys into links, `ui.js` runs it, `guide.css` and `dark.css` are the looks, `places.json` holds the places and the names of the faults from the eight trainers (made by `tools/word-places.js`, run it after a trainer picture or its parts have changed).
 - **A question** is `[question, how to check it, what a no means, place, links]`. The good answer is always yes, without a "no" or "not" in the question. Every question works on its own: after "Not solved?" the reader goes on.
 - **Links:** `fault:vav/leak` opens the trainer with that fault, `trend:`, `wire:`, `calc:` and `test:` the other field pages, `go:` another problem. At most three per question. A link that leads nowhere stops the build.
 - **Order:** cheap and likely checks first, then the ones that need tools. Panels with a text come early.
-- **Safety first.** An independent reader compared the first draft with makers' manuals, OSHA and the CPSC and found 28 points. What must stay: gas or a carbon monoxide alarm means leave and call 911; look for a lock or a tag before you switch anything on; no cold water into a hot boiler; never bridge a freezestat and never lower its setting; fill the trap of a condensing boiler again; a fixed low speed before the tube of a pressure sensor comes off; a pump never runs long without flow. The same goes for the checkout sheet (7n): lock off the fan before you trip a vibration switch or reach for a freezestat, and never take the water away from a running chiller or boiler. **Every new text about work on machines needs such a check before it is published.**
+- **Safety first.** A separate AI reader (not a person) compared the first draft with makers' manuals, OSHA and the CPSC and found 28 points. What must stay: gas or a carbon monoxide alarm means leave and call 911; look for a lock or a tag before you switch anything on; no cold water into a hot boiler; never bridge a freezestat and never lower its setting; fill the trap of a condensing boiler again; a fixed low speed before the tube of a pressure sensor comes off; a pump never runs long without flow. The same goes for the checkout sheet (7n): lock off the fan before you trip a vibration switch or reach for a freezestat, and never take the water away from a running chiller or boiler. **Every new text about work on machines needs such a check before it is published.**
 - **Without the script** and on paper the page shows every question with its answer, on paper with boxes to tick.
 - **Search:** the words people say on a call ("cold call", "fan not running", "controller offline") stand as `also` in `problems.mjs` and in `app.js`. The test compares both and types the first three of every problem.
 - **Faults have addresses** since this edition: `index.html#vav-box/fault-leak` opens the trainer and sets the fault. The names are the values of the list "Fault".
-- **Permanent:** the 24 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
+- **Permanent:** the 25 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
 - **Nothing is saved or sent.** It is a guide, not a quiz: there is no score.
 - **No pictures inside the style sheet.** `img-src 'self'` blocks `data:` addresses, also in CSS. The ticks are drawn with a small SVG in the page.
 - **Test:** `node the-controls-exchange/tools/test-guide.js`.
+
+## 7p. Ways through the site (edition 6.52)
+
+Three separate AI testers used the site before this edition, in the roles of a newcomer, a technician with a phone and a web designer. No person was among them. They wrote down about 75 places where they got stuck. Most of the first group was about the way back.
+
+- **History:** every place writes a note into the history of the browser (`takePlace` in `app.js`): folder, lesson, filters, the first visible row with its position, the open trainer with its fault, sliders and part. Back, Forward, the yellow arrows and a new load read this note (`goTo`). `history.scrollRestoration` is `manual`.
+- **Addresses of lessons:** `#library/<folder>/<lesson>`, for example `#library/track-niagara/N52`. They are permanent like all other addresses.
+- **The × of a trainer** goes back to the page from which the first trainer was opened, also after two or three trainers in a row (`depth` in the note). A trainer that was opened by its address closes to Home.
+- **Filters** show as buttons above the list (`#filter-chips`). A time filter leaves out videos without a known length; one line says how many and shows them.
+- **A star in every row** (`.row-save`) saves a lesson. The page and the menu are called Saved lessons everywhere.
+- **Search results** say where a folder belongs and who made a lesson. The last row, "Show all" or "Show the first 60", makes the list longer.
+- **Trainers on a phone held upright:** the red bar with the × and the picture stay in view, the text scrolls below them.
+- **The field tools share their header** (`tools/codex/tool-frame.mjs`): the short names in a row on a wide screen, the full names in a menu on a narrow one. A new tool page is added to the list there. The frame is 1,240 pixels wide on all of them, and the chosen button is red, as everywhere on the site.
+- **The troubleshooting guide** keeps its answers in the history note, so that Back from a wiring diagram finds the same question. Nothing is stored in the browser for this.
+- **Test:** `node the-controls-exchange/tools/test-ways.js`.
 
 ## 8. Static collection pages
 

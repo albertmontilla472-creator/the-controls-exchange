@@ -60,7 +60,7 @@ function build(){
  geo.jack=Object.fromEntries(Object.entries(jack).map(([q,[x,y]])=>[q,[x,y+22*k]]));
  geo.lead={black:el('g',{class:'cable black'}),red:el('g',{class:'cable red'})};geo.hand={black:el('g',{},picture('probeb',0,0,.62)),red:el('g',{},picture('prober',0,0,.62))};
  geo.stub={black:el('g',{class:'cable black'}),red:el('g',{class:'cable red'})};geo.under=my+6*k;geo.lane=c.lane||405;geo.over=top+40;for(const o of [geo.lead,geo.stub])for(const q of ['black','red'])o[q].append(el('path',{class:'edge'}),el('path',{class:'core'}),el('path',{class:'shine'}));
- const all=[0,0,small?420:640,small?h+320*.64+28:h],svg=el('svg',{viewBox:all.join(' '),'aria-hidden':'true'},el('rect',{x:0,y:0,width:all[2],height:all[3],class:'ground'}),under,wires,front,labels,...(small?[geo.lead.black,geo.lead.red,tool,geo.stub.black,geo.stub.red]:[tool,geo.lead.black,geo.lead.red]),plugs,geo.hand.black,geo.hand.red);
+ const all=[0,0,small?420:640,small?h+320*.64+28:h],svg=el('svg',{viewBox:all.join(' '),'aria-hidden':'true'},el('rect',{x:-2000,y:0,width:all[2]+4000,height:all[3],class:'ground'}),under,wires,front,labels,...(small?[geo.lead.black,geo.lead.red,tool,geo.stub.black,geo.stub.red]:[tool,geo.lead.black,geo.lead.red]),plugs,geo.hand.black,geo.hand.red);
  $('wire-picture').replaceChildren(svg);reach();update();
 }
 // where the two probes stand: on a screw, on the leg of a resistor, or on the bare end of a wire that was taken off
@@ -95,7 +95,7 @@ function update(){
  if(geo.amps)write(geo.amps,set.on?'Motor, '+s.amps.toFixed(1)+' A':'Motor, 0 A');
  const [kind,value,unit]=s.read[probe];write(geo.digits,value);write(geo.unit,unit);write(geo.kindText,{vac:'AC',vdc:'DC',ohm:'',ma:'DC'}[kind]);
  if(kind!==geo.kind){geo.kind=kind;geo.knob.style.transform=`rotate(${{vac:-36,vdc:0,ohm:36,ma:72}[kind]}deg)`;}
- $('wire-says').textContent=s.say.replace(/(\d) (?=(V|Ω|mA|VA|A|%|°F|Hz|in\.)(\W|$))/g,'$1\u00a0');$('wire-says').classList.toggle('wrong',!!s.bad);$('wire-reads').textContent='The meter shows '+(value==='OL'?'OL, no connection':value.includes('−−')?'a jumping value':value+' '+unit+({vac:' AC',vdc:' DC'}[kind]||''))+'.'+(off?` The wire is off, so the controller shows ${off[1]}.`:'');
+ $('wire-says').textContent=s.say.replace(/(\d) (?=(V|Ω|mA|VA|A|%|°F|Hz|in\.)(\W|$))/g,'$1\u00a0');$('wire-says').classList.toggle('wrong',!!s.bad);$('wire-reads').textContent='The meter shows '+(value==='OL'?'OL, no connection':value.includes('−−')?'a jumping value':value+' '+unit+({vac:' AC',vdc:' DC'}[kind]||''))+'.'+(off?` The wire is off, so the controller shows ${off[1]}.`+(off[2]?' '+off[2]:''):'');
 }
 // the hub of an actuator turns from 0 to 90 degrees; a floating one moves as long as its output is on
 function hub(){for(const l of Object.values(geo.live))if(l.hub)l.hub.setAttribute('transform',`rotate(${(turned*.9-45).toFixed(1)} ${l.at[0].toFixed(1)} ${l.at[1].toFixed(1)})`);}

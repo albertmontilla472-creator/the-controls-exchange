@@ -33,10 +33,10 @@ const KitSide=(wb,x,side)=>{
   const points=wb.st.p.blocks.filter(b=>B[b.type].point||B[b.type].plan),near=points.filter(b=>within(b,wb.st.sheet)),all=near.length?near:points,ins=all.filter(b=>B[b.type].reads),outs=all.filter(b=>B[b.type].writable),plans=all.filter(b=>B[b.type].plan),free=outs.filter(b=>!linked(b)),fed=outs.filter(linked);
   if(!ins.length&&!outs.length&&!plans.length)return [h('h2',{},'I/O'),h('p',{},'The program has no points yet.'),h('ol',{},h('li',{},'Pick the control palette on the left and drag a NumericPoint onto the wire sheet. That is a sensor.'),h('li',{},'Add a block from the kitControl palette, such as Tstat.'),h('li',{},'Add a BooleanWritable for the output.'),h('li',{},'Drag from an output slot to an input slot to link them.')),h('div',{class:'buttons'},h('button',{type:'button',class:'main',onclick:()=>{wb.openPalette('control','Points','NumericPoint');if(Wb.small())wb.phone('palette');}},'Open the control palette'),h('button',{type:'button',onclick:()=>{wb.showJar('examples');wb.renderPalette();if(!wb.st.panes.palette)wb.togglePane('palette');if(Wb.small())wb.phone('palette');}},'Examples'))];
   const part=(name,list,fn)=>list.length?[h('h2',{},name),...list.map(fn)]:[],by=(a,b)=>Wb.natural(a,b);
-  return [...part('Inputs',ins.sort(by),input),...part('Setpoints and commands',free.sort(by),writable),...part('Schedules',plans.sort(by),schedule),...part('Outputs',fed.sort(by),writable)];
+  return [...part('Inputs',ins.sort(by),input),...part('Setpoints and commands',free.sort(by),writable),...part('Schedules',plans.sort(by),schedule),...part('Outputs',fed.sort(by),writable),...(wb.st.p.blocks.length<6?[h('div',{class:'buttons'},h('button',{type:'button',onclick:()=>wb.openHelp('#start')},'Show me the first steps'))]:[])];
  }
  // The tab is built again when a Fallback changes somewhere else, but not while its own slider moves.
  const shown=new Map();let turn=0;const own=b=>{const v=b.params['=fallback'];if(shown.get(b.id)!==v){shown.set(b.id,v);turn++;}return 0;};
- const key=()=>JSON.stringify([wb.st.sheet,wb.st.p.blocks.filter(b=>B[b.type].point||B[b.type].plan).map(b=>[b.id,b.name,b.type,{...b.params,'=fallback':own(b),plan:0}]),wb.st.p.links.map(l=>l.to.join('.')),x.stamp,turn]);
+ const key=()=>JSON.stringify([wb.st.sheet,wb.st.p.blocks.length<6,wb.st.p.blocks.filter(b=>B[b.type].point||B[b.type].plan).map(b=>[b.id,b.name,b.type,{...b.params,'=fallback':own(b),plan:0}]),wb.st.p.links.map(l=>l.to.join('.')),x.stamp,turn]);
  return {make,key};
 };

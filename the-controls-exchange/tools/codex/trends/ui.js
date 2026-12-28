@@ -18,7 +18,7 @@ function draw(){
   // the lines that matter lie on top
   [...lines].reverse().forEach(o=>{if(!'sg'.includes(o.l.color)){g.append(o.line);if(o.dots)g.append(o.dots);}});
   geo.panes.push({q,top,h,yy,lines,names});kids.push(g);y=top+h+(q.low?8:4);if(n<p.panes.length-1)y+=18;});
- const step=stepsOf(b-a),each=Math.max(1,Math.ceil(((b-a)/step+1)*62/(w-left-right)));let n=0;for(let h=Math.ceil(a/step)*step;h<=b+.001;h+=step,n++){if(n%each)continue;const tx=x(h);kids.push(el('text',{x:Math.min(w-right-18,Math.max(left+12,tx)),y:y+17,class:'tick','text-anchor':'middle'},p.days?clock(h%24):clock(h)));}
+ const step=stepsOf(b-a),each=Math.max(1,Math.ceil(((b-a)/step+1)*(w<520?84:62)/(w-left-right)));let n=0;for(let h=Math.ceil(a/step)*step;h<=b+.001;h+=step,n++){if(n%each)continue;const tx=x(h);kids.push(el('text',{x:Math.min(w-right-18,Math.max(left+12,tx)),y:y+17,class:'tick','text-anchor':'middle'},p.days?clock(h%24):clock(h)));}
  const cross=el('g',{class:'cross'}),mark=el('g',{class:'mark'});geo.cross=cross;geo.mark=mark;geo.bottom=y;kids.push(mark,cross);
  const svg=el('svg',{width:w,height:y+24,viewBox:`0 0 ${w} ${y+24}`,'aria-hidden':'true'},...kids);box.replaceChildren(svg,...p.panes.map((q,i)=>{const row=tag('p','names');row.style.top=geo.panes[i].names+'px';for(const l of q.lines){const s=tag('span','name '+l.color),v=tag('b');s.append(tag('i'),l.state?l.name:l.name+', '+q.unit,v);row.append(s);geo.panes[i].lines.find(o=>o.l===l).read=v;}return row;}));
  paint();
