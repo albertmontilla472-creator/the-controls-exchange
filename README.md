@@ -195,3 +195,5 @@ Edition 6.39 gives the menu bar two signal lines that cross like the X of the lo
 Edition 6.40 adds 65 free lessons (Delta Controls 24, Automated Logic 12, Spyder 10, CIPer 6, Niagara 13), a CIPer Model 10 folder, a tear-off calendar for BAS coming up, a picture from our own 3D trainers at the top of every learning collection, and a clear copyright notice.
 
 Edition 6.41 gives Home one building cut open: all eight 3D trainers stand in the rooms where they belong, by day and, in dark mode, in the evening. Home also shows the next three events with their dates, smaller folder tiles and the newest lessons of four different brands.
+
+Edition 6.42 makes Home open at once, also on a slow phone. The beginner path now has a tick for every lesson and shows what comes next. Lesson rows say in plain words who made a lesson and when. Text, lines and buttons follow measured design rules on every page.

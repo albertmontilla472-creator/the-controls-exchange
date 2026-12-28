@@ -64,9 +64,11 @@ if(options['extract-dir']){
 const compact=JSON.stringify(data).replaceAll('<','\\u003c');
 // Light rules from the source, then the generated dark theme (theme.mjs).
 const pageCss=withDark(css);
-const csp=contentSecurityPolicy({scripts:[THEME_BOOT,compact,js],styles:[pageCss]});
+// Edition 6.42: the page as delivered is Home. A link to another place shows "Opening" until the program has put that place there.
+const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f)})();";
+const csp=contentSecurityPolicy({scripts:[PAGE_BOOT,compact,js],styles:[pageCss]});
 const index=template.replace(/\?v=\d+\.\d+/g,'?v='+data.release.version)
- .replace('CX_PUBLIC_CSP',()=>csp).replace('CX_PUBLIC_STYLES',()=>pageCss).replace('CX_THEME_BOOT',()=>THEME_BOOT)
+ .replace('CX_PUBLIC_CSP',()=>csp).replace('CX_PUBLIC_STYLES',()=>pageCss).replace('CX_THEME_BOOT',()=>PAGE_BOOT)
  .replace('CX_PUBLIC_DATA',()=>compact).replace('CX_PUBLIC_APP',()=>js);
 const e=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const site=data.publicSite,release=data.release;
