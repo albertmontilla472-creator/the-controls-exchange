@@ -12,6 +12,6 @@ export function recentLearningEntries(items,maintenance,limit=6){
  return items.map((resource,index)=>({resource,index,edition:editions.get(String(resource.addedEdition))}))
   .filter(row=>row.edition)
   .sort((a,b)=>a.edition.rank-b.edition.rank||a.index-b.index)
-  .slice(0,Math.max(0,Math.min(24,Number.isInteger(limit)?limit:6)))
+  .slice(0,Math.max(0,Math.min(400,Number.isInteger(limit)?limit:6)))
   .map(({resource,edition})=>({id:resource.id,addedEdition:resource.addedEdition,addedDate:edition.date,addedIso:edition.iso}));
 }

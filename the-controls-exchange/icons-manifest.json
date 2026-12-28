@@ -66,6 +66,16 @@
    "width": 128,
    "height": 128
   },
+  "icons/building-day-1100.webp": {
+   "sha256": "c13db2069981e9df23947aa633e6836778ff26273cec8bb3c9fd576dfe76e831",
+   "width": 1100,
+   "height": 387
+  },
+  "icons/building-day-2200.webp": {
+   "sha256": "305d47d65e668ebb675d95dc4a24209d906f9c5b0d90fbb15c1b27cc08a45a94",
+   "width": 2200,
+   "height": 773
+  },
   "icons/building-network-1000.webp": {
    "sha256": "a0ef18537a5176b1756ea5e78551d466a97387b17e4efd86ff62614f138ed023",
    "width": 1000,
@@ -100,6 +110,16 @@
    "sha256": "77bfd84b477cdb6f018725df1c5cf36f4b8c2c26f6c0120aa1130439aceda56f",
    "width": 97,
    "height": 144
+  },
+  "icons/building-night-1100.webp": {
+   "sha256": "a621fcdeea728d173cd8e63fd545196cbc20a7dc50cc5132abf112270020dae7",
+   "width": 1100,
+   "height": 387
+  },
+  "icons/building-night-2200.webp": {
+   "sha256": "797141f4e4aa15ccc517cc700330c0d860f6b2521b304387bb2d251213e58dcd",
+   "width": 2200,
+   "height": 773
   },
   "icons/calendar-pad.webp": {
    "sha256": "fc3ab340afe8fc766c07223e0d03c169ce5450fd397ce47ce84c23875417ab99",

@@ -8,6 +8,7 @@
 ["simulator.*gfxProgram", ["distech simulator", "gfx simulator", "ec-gfxprogram simulator", "EC gfxProgram simulator", "gfx program simulator", "distech gfx simulator", "eclypse simulator", "ECY-303 simulator", "ECY-VAV simulator", "distech programming simulator", "reference hub", "conditional custom block", "distech programming", "ecb simulator"]],
 ["simulator.*PPCL", ["ppcl", "PPCL simulator", "siemens simulator", "siemens ppcl", "apogee simulator", "apogee programming", "ppcl editor", "talon ppcl", "powers process control language", "line programming", "ptec program", "siemens programming simulator", "point commander"]],
 ["simulator.*QronoX", ["qronox simulator", "qronox ecs", "qronox programming", "codesys", "codesys simulator", "iec 61131", "iec 61131-3", "structured text", "ladder simulator", "plc simulator", "plc programming simulator", "function block diagram", "pcd3 simulator", "saia simulator", "sequential function chart"]],
+["Explore in 3D: the building", ["building in 3d", "3d building", "cutaway building"]],
 ["Explore in 3D", ["3d", "explore in 3d", "3d scenes"]],
 ["Air handler.*3D", ["air handler 3d", "AHU"]],
 ["VAV box in 3D", ["vav box 3d", "vav 3d"]],

@@ -1239,6 +1239,34 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/building-day-1100.webp": {
+    "width": 1100,
+    "height": 387,
+    "sha256": "c13db2069981e9df23947aa633e6836778ff26273cec8bb3c9fd576dfe76e831",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-day-2200.webp": {
+    "width": 2200,
+    "height": 773,
+    "sha256": "305d47d65e668ebb675d95dc4a24209d906f9c5b0d90fbb15c1b27cc08a45a94",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-night-1100.webp": {
+    "width": 1100,
+    "height": 387,
+    "sha256": "a621fcdeea728d173cd8e63fd545196cbc20a7dc50cc5132abf112270020dae7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-night-2200.webp": {
+    "width": 2200,
+    "height": 773,
+    "sha256": "797141f4e4aa15ccc517cc700330c0d860f6b2521b304387bb2d251213e58dcd",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,
