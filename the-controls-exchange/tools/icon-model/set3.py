@@ -272,4 +272,15 @@ def points_list(t):
     for i,(y,c) in enumerate(((13,BLUE),(-5,'#ee8a1d'),(-23,BLUE))):
         w=(t-.22*i)/.52; u=there(w,.45,.55) if 0<w<1 else 0; s=G((0,0,9*u)); s.box(-21,y-6,1.2,-8,y+6,4.6,m(c,'g'),1.4); s.end()
 points_list.view=(22,14); points_list.fit=(0,)
+@icon
+def troubleshooting(t):
+    # a red flashlight: in the movement it blinks twice, goes out for a moment and shines again
+    on=not(.18<=t<.3 or .42<=t<.62); g=G((-6,4,0),rz=-38); steel=m('#c9d2d9','s'); dark=m('#2b3238','g'); red=m(RED,'g')
+    g.cyl(0,0,-34,4,11.5,red,axis='y'); g.cyl(0,0,-38,-33,12,dark,axis='y')
+    for y in (-24,-17): g.cyl(0,0,y-1.6,y+1.6,12.4,dark,axis='y')
+    g.cyl(0,0,3,13,11.6,dark,axis='y',r2=19.5); g.cyl(0,0,12.4,20,20.2,steel,axis='y'); g.cyl(0,0,19,21,16.6,m('#ffe27a','e') if on else m('#7d8a94','g'),axis='y')
+    g.box(-4,-9,10.4,4,1,14.6,dark,1.2); g.box(-2.6,-5.5 if on else -8,13.6,2.6,-.4 if on else -3,16.4,steel,.8)
+    if on: g.slab([(-16,22),(16,22),(27,41),(-27,41)],-1.6,1.6,m('#ffc91a','g'),.4)
+    g.end()
+troubleshooting.view=(20,16); troubleshooting.fit=(0,)
 if __name__=='__main__': main()

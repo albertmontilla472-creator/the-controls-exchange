@@ -650,7 +650,7 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 
 `bas-words.html` is a dictionary and a reader in one field. A word filters the list, a point name is taken apart.
 
-- **Source:** `tools/codex/words/`. `words.mjs` has the 217 entries as `[short form, full name, meaning, topic, link]`, `reader.js` reads names, `ui.js` the behavior, `words.css` the looks, `words-page.mjs` the page and `spots.json` the places in the pictures.
+- **Source:** `tools/codex/words/`. `words.mjs` has the 227 entries as `[short form, full name, meaning, topic, link]`, `reader.js` reads names, `ui.js` the behavior, `words.css` the looks, `words-page.mjs` the page and `spots.json` the places in the pictures.
 - **Words:** own wording, one to three short sentences, no dashes, dots or semicolons. The address is made from the short form (`bas-words.html#cov`, `&` becomes `and`) and is permanent once shipped, so never rename a short form.
 - **Reader:** `Reader.read('AHU1_SaTmpSp')` gives the pieces, one sentence, the kind of point and a place. It splits at signs, at capitals and by known short forms, longest first. It says "usually", because every company has its own habits. What it does not know it says so, and it never guesses. A name in a link works too: `bas-words.html#name=ZN-T`.
 - **Places:** the ring on the picture uses the places of the parts in four trainers (air handler, VAV box, both plants). After a trainer picture or its parts change, run `node the-controls-exchange/tools/word-places.js` and build again. The test fails when they differ.
@@ -731,11 +731,28 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Search:** "vav points" or "ahu points list" leads with the list of that system.
 - **Test:** `node the-controls-exchange/tools/test-points.js`.
 
-**The row "On a job?" on Home (6.49).** The five field pages stand in one row with their icons, under "Learn from the people who made it". A sixth page would still fit on a desktop, two in a row on a phone. The list of Files shows how many calculators, words, patterns, diagrams and systems there are (`countLabel` in `app.js`); the test compares these numbers with the pages.
+**The row "On a job?" on Home (6.49).** The six field pages (six since 6.51) stand in one row with their icons, under "Learn from the people who made it", on a phone two in a row. Two rows of three on a desktop, one row from about 1,900 pixels. The list of Files shows how many calculators, words, patterns, diagrams and systems there are (`countLabel` in `app.js`); the test compares these numbers with the pages.
 
 **Every word of the library must find something (6.49).** A search for each single word of all names showed four gaps: johnson, eia, ftt and optimum. The rules that simplify a word must also work when only a part of a name is typed. They stand in `app.js` and, letter by letter the same, in `tools/codex/search-matching.mjs`.
 
 **Typing mistakes in the top search (6.49).** When nothing is found, `respell` in `app.js` looks for the nearest word of the library for every unknown word: one letter wrong in short words, two from eight letters, three from eleven. The line above the results says what was looked for instead. A right word is never changed, and point names with digits go to the reader as before.
+
+## 7o. Troubleshooting guide (edition 6.51)
+
+`troubleshooting.html` helps when something does not work: pick one of 24 problems and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
+
+- **Source:** `tools/codex/guide/`. `problems.mjs` has the problems, `guide-page.mjs` builds the page and turns the short link keys into links, `ui.js` runs it, `guide.css` and `dark.css` are the looks, `places.json` holds the places and the names of the faults from the eight trainers (made by `tools/word-places.js`, run it after a trainer picture or its parts have changed).
+- **A question** is `[question, how to check it, what a no means, place, links]`. The good answer is always yes, without a "no" or "not" in the question. Every question works on its own: after "Not solved?" the reader goes on.
+- **Links:** `fault:vav/leak` opens the trainer with that fault, `trend:`, `wire:`, `calc:` and `test:` the other field pages, `go:` another problem. At most three per question. A link that leads nowhere stops the build.
+- **Order:** cheap and likely checks first, then the ones that need tools. Panels with a text come early.
+- **Safety first.** An independent reader compared the first draft with makers' manuals, OSHA and the CPSC and found 28 points. What must stay: gas or a carbon monoxide alarm means leave and call 911; look for a lock or a tag before you switch anything on; no cold water into a hot boiler; never bridge a freezestat and never lower its setting; fill the trap of a condensing boiler again; a fixed low speed before the tube of a pressure sensor comes off; a pump never runs long without flow. The same goes for the checkout sheet (7n): lock off the fan before you trip a vibration switch or reach for a freezestat, and never take the water away from a running chiller or boiler. **Every new text about work on machines needs such a check before it is published.**
+- **Without the script** and on paper the page shows every question with its answer, on paper with boxes to tick.
+- **Search:** the words people say on a call ("cold call", "fan not running", "controller offline") stand as `also` in `problems.mjs` and in `app.js`. The test compares both and types the first three of every problem.
+- **Faults have addresses** since this edition: `index.html#vav-box/fault-leak` opens the trainer and sets the fault. The names are the values of the list "Fault".
+- **Permanent:** the 24 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
+- **Nothing is saved or sent.** It is a guide, not a quiz: there is no score.
+- **No pictures inside the style sheet.** `img-src 'self'` blocks `data:` addresses, also in CSS. The ticks are drawn with a small SVG in the page.
+- **Test:** `node the-controls-exchange/tools/test-guide.js`.
 
 ## 8. Static collection pages
 
