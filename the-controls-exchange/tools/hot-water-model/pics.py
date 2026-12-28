@@ -37,5 +37,5 @@ a=np.clip((diff-5)/16,0,1)*ok; a=np.asarray(Image.fromarray((a*255).astype('uint
 # ---- what the page needs: camera, places, pieces of water
 KEYS=['tb one']*2+['tb two']*2+['ts two']*2+['ts all']*6+['ts sys','tr sys']+['tb all']*4+['tb two','ts by']; assert len(KEYS)==len(sc['runs'])
 runs=[[*k.split(),r,p[2],*[[a[:2],b_[:2]] for a,b_ in V]] for k,(p,q,r,V) in zip(KEYS,sc['runs'])]
-keep=('stat','dialv','lcd1','lcd2','gas1','gas2','dial1','dial2','relief1','relief2','drip1','drip2','trap1','trap2','flue1','flue2','cpl','dialb','gauge','bas','vfd','oat'); n=lambda q:round(q,2) if isinstance(q,float) else q
+keep=('stat','dialv','lcd1','lcd2','gas1','gas2','dial1','dial2','relief1','relief2','drip1','drip2','trap1','trap2','flue1','flue2','cpl','dialb','gauge','bas','vfd','oat','fm'); n=lambda q:round(q,2) if isinstance(q,float) else q
 json.dump({'M':[[round(q,9) for q in r] for r in M],'areas':{'snow':bb},'runs':runs,'spot3':{**{k:[n(q) for q in S3[k]] for k in keep},'win':[S3['win'][0],S3['win'][1],S3['win'][2],round(S3['winx'][-1][1][0]+3,1),S3['win'][4]],'fins':[[a[0],b_[0],a[1],a[2]] for a,b_ in S3['fins']],'element':[S3['element'][0],S3['element'][3]]}},open('out/site.json','w'),separators=(',',':'))

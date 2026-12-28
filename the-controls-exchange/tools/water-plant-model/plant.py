@@ -40,9 +40,9 @@ def building():
 # ---------------------------------------------------------------- pump: base mounted, end suction. s=1: suction to the right, motor to the left
 def pump(x,z,s,name):
     X=lambda a:x+s*a; bx=lambda P,a0,y0,z0,a1,y1,z1,m,bev=.3,seg=2: P.box(X(a0),y0,z+z0,X(a1),y1,z+z1,m,bev,seg); Y=31
-    P=Part('pd'); bx(P,-74,0,-19,22,4,19,pad,.7,3); P.done()
-    P=Part('ib'); bx(P,-69,6.5,-13,15,13,13,plate,.3); bx(P,-68,12.6,-12,14,13.4,12,conc,.1)
-    for a in (-58,4):
+    P=Part('pd'); bx(P,-74,0,-19,54,4,19,pad,.7,3); P.done()
+    P=Part('ib'); bx(P,-69,6.5,-13,49,13,13,plate,.3); bx(P,-68,12.6,-12,48,13.4,12,conc,.1)
+    for a in (-58,-9,40):
         for b in (-15.5,15.5): bx(P,a-3,4,b-2.6,a+3,4.8,b+2.6,plate,.1); P.cyl(X(a),z+b,4.8,9.6,1.7,yellow,axis='y',seg=20); bx(P,a-2.6,9.6,b-2.4,a+2.6,10.6,b+2.4,plate,.1); P.cyl(X(a),z+b,10.6,13,.5,inox,axis='y',seg=8)
     P.done()
     P=Part('vol'); lo=lambda a,b:sorted((X(a),X(b)))
@@ -61,9 +61,16 @@ def pump(x,z,s,name):
     fc=Part('fcov'); turned(fc,[(5.4,X(-66.72)),(5.2,X(-66.9)),(2,X(-66.9))],black,'x',Y,z); fc.done()
     SPOT[name]=(X(-28.5),Y,z); return Y
 def suction_diffuser(x,y,z,s):
-    """Angle body with strainer: water comes from above and leaves to the pump. x = middle of the vertical flange, s = side of the open end cover"""
+    """Angle body with strainer: water comes from above and leaves to the pump. It stands on the base of the pump and moves with it. x = middle of the vertical flange, s = side of the open end cover"""
     P=Part('sd'); lo=sorted((x-s*11,x+s*8)); turned(P,[(4.4,x-s*11),(6.6,x-s*7),(6.6,x+s*8),(7.8,x+s*8.2),(7.8,x+s*9.6),(6.6,x+s*9.8),(.1,x+s*10)],iron,'x',y,z); P.cyl(x,z,y+4,y+10,4.6,iron,axis='y',seg=36); bolts(P,7.1,8,*sorted((x+s*9.6,x+s*10.4)),.55,'x',y,z); P.cyl(x-s*1,z,y-10,y-5,1.3,iron,axis='y',seg=14); P.done()
-    flange((x,y+10.8,z),(0,1,0),4.31); strutleg(x-s*1,z,y-9.8)
+    flange((x,y+10.8,z),(0,1,0),4.31); strutleg(x-s*1,z,y-9.8,13.4)
+def suction_top(x,y,z):
+    """Above the suction diffuser: rubber joint, then the shutoff valve"""
+    flexj((x,y+16.9,z),(0,1,0),R8,9); butterfly((x,y+23.9,z),(0,1,0),R8,(0,0,1),True); flange((x,y+26.4,z),(0,1,0),R8)
+def feed(x,z,y,*way):
+    """Conduit to a motor: it comes up through the floor, the last piece is flexible so that the pump can move on its springs"""
+    emt([(x,.2,z),(x,y,z)],1.2); w=mat('lqt','#5f686e',.55); whip([(x,y,z),(x,y+4,z),*way],1.1,w); a,b=Vector(way[-2]),Vector(way[-1]); d=(b-a).normalized()
+    for p,q in (((x,y+.1,z),(0,1,0)),(b,-d)): P=Part('lqc'); P.cyl(0,0,0,2.2,1.5,galvp,axis='x',seg=18); hexa(P,.5,1.5,1.85,galvp); place(P,p,q)
 # ---------------------------------------------------------------- the chiller
 EX0,EX1=198,362; EY,EZ,ER=28,Z,15.6; KY,KZ,KR=57,ZC,12.75; VY,VZ=69,104
 def chiller():
@@ -77,7 +84,8 @@ def chiller():
     shell(P,ER,ER+1.1,EX0+.8,EX1-.8,foam,'x',EY,EZ,win,cut=foam,seg=96); shell(P,ER-.5,ER,EX0+.7,EX1-.7,steelp,'x',EY,EZ,win and (win[0]+.8,win[1]-.8,win[2]+3,win[3]-3),inside=inner,cut=cutsteel,seg=96); P.done()
     W=Part('wbox')
     for s,x in ((-1,EX0),(1,EX1)):
-        for (y,z,r,dp) in ((EY,EZ,ER,12),(KY,KZ,KR,10)):
+        q=ER+2.9; turned(W,[(q-.5,x+s*.7),(q,x+s*1.1),(q,x+s*3.6),(q-1.6,x+s*4.2),(q-1.6,x+s*10.8),(q,x+s*11.3),(q,x+s*14.6),(q-.7,x+s*15.2),(.1,x+s*15.2)],foam,'x',EY,EZ,80,smooth=False)
+        for (y,z,r,dp) in ((KY,KZ,KR,10),):
             turned(W,[(r+2,x+s*.7),(r+2,x+s*2.4),(r+.2,x+s*2.5),(r+.2,x+s*dp),(r+1.9,x+s*(dp+.1)),(r+1.9,x+s*(dp+1.9)),(r+1.5,x+s*(dp+2.1)),(.1,x+s*(dp+2.2))],shellc,'x',y,z,80,smooth=False)
             bolts(W,r+1.05,24,*sorted((x+s*(dp+1.9),x+s*(dp+2.9))),.62,'x',y,z); bolts(W,r+1.15,24,*sorted((x+s*2.4,x+s*3.2)),.55,'x',y,z)
     W.done()
@@ -116,7 +124,7 @@ def chiller():
     for x,y,z,t in ((236,EY+ER*math.cos(rad(62))+.9,EZ+ER*math.sin(rad(62))+.9,(0,.47,.88)),(352,EY+ER*math.cos(rad(62))+.9,EZ+ER*math.sin(rad(62))+.9,(0,.47,.88))): G=Part('sg'); G.cyl(0,0,0,1.3,2.1,brs,axis='x',seg=24); G.cyl(0,0,1.3,1.5,1.5,glass,axis='x',seg=24); place(G,(x,y,z),t)
     # relief valves with their pipe to the outside
     for x,y,z in ((336,KY+KR,KZ),(344,EY+ER+1,EZ-3)): P=Part('rv'); P.cyl(x,z,y,y+3,1.1,brs,axis='y',seg=16); P.cyl(x,z,y+3,y+7,1.5,brs,axis='y',seg=6,smooth=False); P.done()
-    tube([(336,KY+KR+7,KZ),(336,86,KZ),(336,86,40)],steelp,.95,3); tube([(344,EY+ER+8,EZ-3),(344,86,EZ-3),(344,86,40),(336,86,40),(336,YR+2,40)],steelp,.95,3)
+    tube([(336,KY+KR+7,KZ),(336,86,KZ),(336,86,40)],steelp,.95,3); tube([(344,EY+ER+8,EZ-3),(344,86,EZ-3),(344,86,40),(336,86,40),(336,YT+60,40),(345,YT+60,40),(345,YT+51,40)],steelp,.95,3.4); boot(336,40,.95); P=Part('rvo'); P.cyl(345,40,YT+50.9,YT+51,.75,dark,axis='y',seg=16); P.done()
     # its panel with a touch screen, on the evaporator
     p=Part('cpan'); px0,py0,pz=200,34,EZ+ER+3; p.box(px0,py0,pz,px0+27,py0+37,pz+9,lgray,.6,3); p.box(px0+.8,py0+.8,pz+8.8,px0+26.2,py0+36.2,pz+9.6,white,.4,2); p.box(px0+4,py0+17,pz+9.4,px0+23,py0+31,pz+10.6,black,.5,3); [p.box(px0+a-1.4,py0+b,EZ+ER-3,px0+a+1.4,py0+b+3,pz+.2,plate,.2) for a in (5,22) for b in (4,)]; p.cyl(px0+24.4,py0+9,pz+9.4,pz+10.4,1,black,axis='z',seg=20); p.cyl(px0+5,py0+6,pz+9.4,pz+11,1.7,red,axis='z',seg=28); p.box(px0+2.4,py0+3.6,pz+9.3,px0+7.6,py0+8.6,pz+9.8,yellow,.3); p.done(); SPOT['panel']=(px0+4.6,py0+17.6,pz+10.7); decal('chp',px0+9.4,py0+4.2,pz+9.75,12.4)
     decal('ch1',300,EY+ER+1.3 if 0 else 6.5,EZ+ER+20,24) if 0 else None
@@ -127,24 +135,27 @@ def chiller():
 def chilled():
     p=pump(584,Z,1,'cplch'); Y=31
     # return main, drop, strainer, pump, check valve, up and over to the evaporator
-    pipe([(X1,YM,Z),(620,YM,Z),(620,Y+27,Z)],R8,1.5,wins=((0,8,44),(0,X1-662,X1-638),(1,16,40)),seams=44) if 0 else (pipe([(X1,YM,Z),(SEP+11,YM,Z)],R8,1.5,wins=((0,8,X1-SEP-14),),seams=44),pipe([(SEP-11,YM,Z),(620,YM,Z),(620,Y+27,Z)],R8,1.5,wins=((0,SEP-11-662,SEP-11-636),(1,16,40)),seams=44)); separator(); suction_diffuser(620,Y,Z,1); butterfly((620,Y+16.5,Z),(0,1,0),R8,(math.sin(rad(YAW)),0,math.cos(rad(YAW))) if 0 else (0,0,1),True); flange((620,Y+14,Z),(0,1,0),R8); flange((620,Y+19,Z),(0,1,0),R8); reducer((620,Y+20,Z),(0,1,0),R8,R8,7,steelp)
+    pipe([(X1,YM,Z),(620,YM,Z),(620,Y+27,Z)],R8,1.5,wins=((0,8,44),(0,X1-662,X1-638),(1,16,40)),seams=44) if 0 else (pipe([(X1,YM,Z),(SEP+11,YM,Z)],R8,1.5,wins=((0,8,X1-SEP-14),),seams=44),pipe([(SEP-11,YM,Z),(620,YM,Z),(620,Y+33.4,Z)],R8,1.5,wins=((0,SEP-11-662,SEP-11-636),(1,16,40)),seams=44)); separator(); suction_diffuser(620,Y,Z,1); suction_top(620,Y,Z); reducer((620,Y+27.4,Z),(0,1,0),R8,R8,6.4,steelp)
     P=Part('sp'); P.cyl(Y,Z,593,609,4.31,steelp,axis='x',seg=40); P.done()
     y=Y+15; reducer((584,y,Z),(0,1,0),3.4,R8,6,steelp); flexj((584,y+11.4,Z),(0,1,0),R8,9); check((584,y+21.6,Z),(0,1,0),R8); butterfly((584,y+29,Z),(0,1,0),R8,(0,0,1),True); flange((584,y+31.6,Z),(0,1,0),R8)
-    pipe([(584,y+32.6,Z),(584,YM,Z),(408,YM,Z),(408,20,Z),(388,20,Z)],R8,1.5,wins=((1,16,64),(1,104,160),(2,14,46)),seams=44); butterfly((408,42,Z),(0,1,0),R8,(0,0,1),True) if 0 else None; groove((386,20,Z),(1,0,0),R8); P=Part('nz'); P.cyl(20,Z,374,388,R8,steelp,axis='x',seg=36); P.done()
+    pipe([(584,y+32.6,Z),(584,YM,Z),(408,YM,Z),(408,20,Z),(388,20,Z)],R8,1.5,wins=((1,16,64),(1,104,160),(2,14,46)),seams=44); butterfly((408,42,Z),(0,1,0),R8,(0,0,1),True) if 0 else None; groove((386,20,Z),(1,0,0),R8); P=Part('nz'); P.cyl(20,Z,374,388,R8,steelp,axis='x',seg=36); P.cyl(20,Z,376,384.2,R8+1.2,foam,axis='x',seg=36); P.done()
     # leaves at the other end: up, along the ceiling to the building
-    P=Part('nz2'); P.cyl(36,Z,176,186,R8,steelp,axis='x',seg=36); P.done(); groove((178,36,Z),(1,0,0),R8)
-    pipe([(176,36,Z),(160,36,Z),(160,YS,Z),(322,YS,Z)],R8,1.5,wins=((1,40,92),(2,18,140)),seams=44); meter(334,YS,Z); pipe([(346,YS,Z),(X1,YS,Z)],R8,1.5,wins=((0,16,150),(0,196,296),(0,336,420)),seams=44)
+    P=Part('nz2'); P.cyl(36,Z,176,186,R8,steelp,axis='x',seg=36); P.cyl(36,Z,179.8,184,R8+1.2,foam,axis='x',seg=36); P.done(); groove((178,36,Z),(1,0,0),R8)
+    pipe([(176,36,Z),(160,36,Z),(160,52.4,Z)],R8,1.5,seams=0); shutoff(160,56,Z,R8); pipe([(160,59.6,Z),(160,YS,Z),(322,YS,Z)],R8,1.5,wins=((0,16.4,68.4),(1,18,140)),seams=44); meter(334,YS,Z); pipe([(346,YS,Z),(X1,YS,Z)],R8,1.5,wins=((0,16,174),(0,220,296),(0,336,420)),seams=44)
     # bypass between the two mains
     x=668; by0,by1=YM+R8+1.5,YS-R8-1.5
-    pipe([(x,by0-1,Z),(x,by0+3.4,Z)],R6,1.5,seams=0); pipe([(x,by1+1,Z),(x,by1-3.4,Z)],R6,1.5,seams=0); m=(by0+by1)/2; flange((x,m-3.4,Z),(0,1,0),R6); flange((x,m+3.4,Z),(0,1,0),R6); butterfly((x,m,Z),(0,1,0),R6,(0,0,1)); actuator((x,m,Z+R6*2.6),'dialbyp')
+    pipe([(x,by0-1,Z),(x,by0+3.4,Z)],R6,1.5,seams=0); pipe([(x,by1+1,Z),(x,by1-3.4,Z)],R6,1.5,seams=0); m=(by0+by1)/2; flange((x,m-3.4,Z),(0,1,0),R6); flange((x,m+3.4,Z),(0,1,0),R6); butterfly((x,m,Z),(0,1,0),R6,(0,0,1)); actuator((x,m,Z+R6*2.6),'dialbyp'); P=Part('sp'); [P.cyl(x,Z,a,b,R6,steelp,axis='y',seg=36) for a,b in ((by0+1,m-3),(m+3,by1-1))]; P.done()
     for yy in (by0-.6,by1+.6): P=Part('tee'); P.cyl(x,Z,yy-1,yy+1,R6+2.4,pvc,axis='y',seg=40); P.done()
     # instruments: temperature sensor, thermometer, gauge
-    well((160+R8+1.4,104,Z),(1,0,.15),'sensor'); well((160,118,Z+R8+1.2),(0,.5,.87) if 0 else (.35,.25,.9),'sensor') if 0 else None; SPOT['supply']=(160+R8+6,104,Z+1); well((584+R8,y+5,Z),(1,0,.3),'gauge') if 0 else None
+    well((160+R8+1.4,104,Z),(1,0,.15),'sensor'); well((160,118,Z+R8+1.2),(0,.5,.87) if 0 else (.35,.25,.9),'sensor') if 0 else None; SPOT['supply']=(160+R8+6,104,Z+1); well((620+R8+1.4,84,Z),(1,0,.15),'sensor'); well((584+R8,y+5,Z),(1,0,.3),'gauge') if 0 else None
     thermo((160,72,Z+R8+1.4),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),9,'thermo',1,(0,.72,.7)); thermo((408,64,Z+R8+1.4),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),9,'thermo',1,(0,.72,.7))
     gauge((595,Y+4.4,Z+0),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),2.6,'pgauge',9); tube([(595,Y+9,Z),(588,Y+17,Z+5)],cop,.35,1)
     for x in (196,262,420,486,560,720): clevis((x,YS,Z),R8+1.5,YR,(1,0,0))
     for x in (436,510): clevis((x,YM,Z-0),R8+1.5,YR,(1,0,0)) if 0 else trapeze(x,YM-R8-1.5,Z,YR)
     trapeze(694,YM-R8-1.5,Z,YR); trapeze(758,YM-R8-1.5,Z,YR)
+def shutoff(x,y,z,r):
+    """Butterfly valve with a handwheel between two flanges, in an upright pipe"""
+    k=r*.42+.75; butterfly((x,y,z),(0,1,0),r,(0,0,1),True); [flange((x,y+s*k,z),(0,1,0),r) for s in (-1,1)]
 def separator():
     """Air separator: the return water turns in a short vessel, air rises to the vent on top"""
     x=SEP; P=Part('sep'); turned(P,[(.1,YM-19),(4.6,YM-18.4),(8.6,YM-15),(9.6,YM-11),(9.6,YM+11),(8.6,YM+15),(4.6,YM+18.4),(.1,YM+19)],lgrayp,'y',x,Z); P.cyl(YM,Z,x-12,x+12,R8,lgrayp,axis='x',seg=40); P.cyl(x,Z,YM+18,YM+21,.9,brs,axis='y',seg=16); P.cyl(x,Z,YM+21,YM+25.6,1.9,brs,axis='y',seg=24); P.cyl(x,Z,YM+25.6,YM+26.6,.8,brs,axis='y',seg=12); P.done(); [flange((x+s*12.4,YM,Z),(1,0,0),R8) for s in (-1,1)]
@@ -156,15 +167,15 @@ def meter(x,y,z):
 # ---------------------------------------------------------------- condenser water: green steel pipe
 def condenser():
     Y=pump(66,ZC,-1,'cplcw'); x=26
-    pipe([(44,212,ZC),(x,212,ZC),(x,Y+28,ZC)],R10,0,wins=((1,92,146),)); flashing(x,ZC,R10); suction_diffuser(x+4,Y,ZC,-1)
-    y=Y+15; P=Part('sp2'); P.cyl(Y,ZC,41,57,4.31,green,axis='x',seg=40); P.done(); reducer((x,Y+28,ZC),(0,-1,0),R10,R8,5,green); butterfly((x,Y+19,ZC),(0,1,0),R8,(0,0,1),True); flange((x,Y+21.6,ZC),(0,1,0),R8); flange((x,Y+16.4,ZC),(0,1,0),R8)
+    pipe([(44,212,ZC),(x,212,ZC),(x,Y+32.4,ZC)],R10,0,wins=((1,92,146),)); flashing(x,ZC,R10); suction_diffuser(x+4,Y,ZC,-1) if 0 else suction_diffuser(x,Y,ZC,-1); suction_top(x,Y,ZC)
+    y=Y+15; P=Part('sp2'); P.cyl(Y,ZC,36,57,4.31,green,axis='x',seg=40); P.done(); reducer((x,Y+32.4,ZC),(0,-1,0),R10,R8,5,green)
     reducer((66,y,ZC),(0,1,0),3.4,R8,6,green); flexj((66,y+11.4,ZC),(0,1,0),R8,9); check((66,y+21.6,ZC),(0,1,0),R8); butterfly((66,y+29,ZC),(0,1,0),R8,(0,0,1),True); flange((66,y+31.6,ZC),(0,1,0),R8); reducer((66,y+32.4,ZC),(0,1,0),R8,R10,5,green)
     pipe([(66,y+37,ZC),(66,108,ZC),(140,108,ZC),(140,KY-8.2,ZC),(170,KY-8.2,ZC)],R10,0,wins=((1,16,58),(2,16,42)),bend=11)
     strutframe(158,KY-8.2,ZC,R10); reducer((170,KY-8.2,ZC),(1,0,0),R10,R8,5,green); pipe([(175,KY-8.2,ZC),(189,KY-8.2,ZC)],R8,0); groove((181,KY-8.2,ZC),(1,0,0),R8)
     pipe([(189,KY+8.2,ZC),(175,KY+8.2,ZC)],R8,0); groove((183,KY+8.2,ZC),(1,0,0),R8) ; reducer((175,KY+8.2,ZC),(-1,0,0),R8,R10,3,green)
-    pipe([(172,KY+8.2,ZC),(162,KY+8.2,ZC),(162,128,ZC),(278,128,ZC),(278,336,ZC),(262,336,ZC)],R10,0,wins=((1,16,46),(2,16,60),(3,66,190)),bend=10.6); flashing(278,ZC,R10); flange((263.6,336,ZC),(1,0,0),R10)
+    pipe([(172,KY+8.2,ZC),(162,KY+8.2,ZC),(162,77.9,ZC)],R10,0,bend=10.6); shutoff(162,82,ZC,R10); pipe([(162,86.1,ZC),(162,128,ZC),(278,128,ZC),(278,336,ZC),(262,336,ZC)],R10,0,wins=((0,2.6,25.6),(1,16,60),(2,66,190)),bend=10.6); flashing(278,ZC,R10); flange((263.6,336,ZC),(1,0,0),R10)
     for xx in (106,216): clevis((xx,108 if xx==106 else 128,ZC),R10,YR,(1,0,0))
-    gauge((55,Y+4.4,ZC),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),2.6,'pgauge',9); tube([(55,Y+9,ZC),(62,Y+17,ZC+5)],cop,.35,1); thermo((140,80,ZC+R10-.4),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),9,'thermo',1,(0,.72,.7)); sensor_well((278+R10-.3,214,ZC),(1,0,.2),.62)
+    gauge((55,Y+4.4,ZC),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),2.6,'pgauge',9); tube([(55,Y+9,ZC),(62,Y+17,ZC+5)],cop,.35,1); thermo((140,80,ZC+R10-.4),(math.sin(rad(YAW)),0,math.cos(rad(YAW))),9,'thermo',1,(0,.72,.7)); sensor_well((278+R10-.3,214,ZC),(1,0,.2),.62); sensor_well((x-R10+.3,96,ZC),(-1,0,.2),.62)
 # ---------------------------------------------------------------- cooling tower: galvanized, counterflow, fan on top
 TX0,TX1,TZ0,TZ1,TB=46,262,20,162,202; TX,TZ=(TX0+TX1)/2,(TZ0+TZ1)/2; BAS,LOU,CAS=TB+22,TB+74,TB+148; FR=62
 def tower():
@@ -268,8 +279,10 @@ def ahu():
         for a,b in ((HX0+5,503),(577,HX1-6)):
             P.box(a,HY0+9,HZ1-.2,b,HY1-6,HZ1+1.4,cabinet,.5,3); P.box((a+b)/2-6,HY0+52,HZ1+1.2,(a+b)/2+6,HY0+68,HZ1+1.8,black,.5); P.box((a+b)/2-5,HY0+53,HZ1+1.6,(a+b)/2+5,HY0+67,HZ1+2,glass,.3); [P.box(b-5,HY0+q,HZ1+1.2,b-2.6,HY0+q+6,HZ1+3.4,black,.4) for q in (22,62)]; [P.box(a-.8,HY0+q,HZ1+1,a+.8,HY0+q+5,HZ1+2.2,black,.2) for q in (18,64)]
         P.box(509,HY0+6,HZ1-.1,571,HY1-3,HZ1+.6,cabinet,.2); P.done()
-    # rain hood with a screen at the outside air end
-    P=Part('hood'); y0,y1=HY0+22,HY1-10; [flat(P,q,cabinet) for q in (((HX0,y1,HZ0+6),(HX0-30,y0+14,HZ0+6),(HX0-30,y0+14,HZ1-6),(HX0,y1,HZ1-6)),((HX0-30,y0+14,HZ0+6),(HX0-30,y0+2,HZ0+6),(HX0-30,y0+2,HZ1-6),(HX0-30,y0+14,HZ1-6)))]; [flat(P,((HX0,y1,z),(HX0-30,y0+14,z),(HX0-30,y0+2,z),(HX0,y0+2,z)),cabinet) for z in (HZ0+6,HZ1-6)]; P.done()
+    # return duct at the inlet end: it comes over the roof from the building behind and stands on strut. No outside air is taken in here, the tower is too close
+    dx0,dx1,dy0,dy1,dz1=402,440,212,274,72; P=Part('rduct'); P.box(dx0,dy0,-8,dx1,dy1,dz1,cabinet,.6); [P.box(dx0-1,dy0-1,z-1,dx1+1,dy1+1,z+1,galv,.3) for z in (18,)]; P.box(dx1-1.2,dy0-1,16,dx1+.4,dy1+1,dz1+1,galv,.2); P.box(dx1+.4,dy0+.6,17,HX0-.6,dy1-.6,dz1-.6,rubb,.3); P.box(HX0-.8,dy0-1,15,HX0+.2,dy1+1,dz1+1,galv,.2); P.done()
+    P=Part('rwall'); [P.box(HX0,ya,HZ0,HX0+1,yb,HZ1,cabinet,0) for ya,yb in ((HY0+3,dy0),(dy1,HY1-1))]; [P.box(HX0,dy0,za,HX0+1,dy1,zb,cabinet,0) for za,zb in ((HZ0,17),(dz1-1,HZ1))]; P.box(HX0-.6,dy0,17,HX0-.3,dy1,dz1-1,dark,0); P.done()
+    for z in (8,58): channel((dx0-3,dy0-STRUT/2-.1,z),(dx1+1,dy0-STRUT/2-.1,z),(0,0,1)); [(channel((x,YT+.5,z),(x,dy0-STRUT-.1,z),(0,0,1)),roofpad(x,z)) for x in (dx0+1,dx1-3)]
     # supply duct to the building
     P=Part('hduct'); P.box(HX1-1,HY0+14,HZ0+12,X1+20,HY1-22,HZ1-14,cabinet,.6); [P.box(x-1,HY0+13,HZ0+11,x+1,HY1-21,HZ1-13,galv,.3) for x in (HX1+2,HX1+48,X1+4)]; [P.box(HX1+44,YT,z-1,HX1+46,HY0+14,z+1,galv,.1) for z in (HZ0+16,HZ1-18)]; P.done()
     P=Part('oad'); [rbox(P,HX0+4,HY0+14+i*9.4,47,1,9.6,68,galv,38 if i%2 else -38,'z',0) for i in range(8)]; [P.box(HX0+1,HY0+6,z,HX0+7,HY1-3,z+2,galv2,.1) for z in (HZ0+2,HZ1-5)]; [P.box(HX0+1,y,HZ0+2,HX0+7,y+2,HZ1-3,galv2,.1) for y in (HY0+6,HY1-5)]; P.done()
@@ -287,13 +300,16 @@ def ahu():
         plug(float(args.get('plug',0)))
         M=Part('hmot'); turned(M,[(1.3,602),(1.3,607),(6,607.4),(8.6,608.6),(8.6,632),(8.2,632.4),(8.2,636),(.1,637)],motorm,'x',HY0+45,47); M.box(612,HY0+20,38,630,HY0+37,56,mat('rail','#7b858b',.45,.5),.3); M.box(604,HY0+17,34,636,HY0+20,60,mat('rail','#7b858b',.45,.5),.3); M.box(604,HY0+5,34,608,HY0+17,60,galv2,.2); M.box(632,HY0+5,34,636,HY0+17,60,galv2,.2); M.box(614,HY0+50,53,626,HY0+58,58,motorm,.4); M.done()
     face_at('ahu1',(541,HY0+72,HZ1+1.2) if 0 else ((620,HY1-13,HZ1+1.9) if CLOSED else (614,HY0+4.9,HZ1+.6)),(0,0,1),26 if CLOSED else 14)
-    # the branch to its coil: supply with valve and strainer, return with the control valve
-    y=214; pipe([(520,YS+6,Z),(520,y,Z),(520,y,HZ1+(.4 if CLOSED else -1))],R4,1,wins=((0,38,50),),seams=30,bend=6.4); flashing(520,Z,R4+1); P=Part('t4'); P.cyl(520,Z,YS+5,YS+8,R4+2.4,pvc,axis='y',seg=36); P.done(); butterfly((520,YT+16,Z),(0,1,0),R4,(0,0,1))
-    zr=100; pipe([(545,272,HZ1+(.4 if CLOSED else -1)),(545,272,zr),(581,272,zr)],R4,1,seams=30,bend=6.4); flange((582.4,272,zr),(1,0,0),R4); flange((594,272,zr),(1,0,0),R4); P=Part('cv'); turned(P,[(R4*1.1,583.4),(R4*1.7,586),(R4*1.7,590.4),(R4*1.1,593)],iron,'x',272,zr); P.cyl(588.2,zr,272,281,1.3,iron,axis='y',seg=16); P.done(); actuator((588.2,272,zr+R4*1.6),'dialcoil',.8)
-    pipe([(595,272,zr),(644,272,zr),(644,YM,zr),(644,YM,Z-2)],R4,1,wins=((0,8,34),(1,14,70),),seams=30,bend=6.4); flashing(644,zr,R4+1); balancer((606,272,zr),(1,0,0),R4*.8,(0,1,0)) if 0 else None
-    for x in (556,622): P=Part('ps'); P.box(x-1,YT,zr-1,x+1,268.6,zr+1,galvp,.1); P.box(x-4,YT,zr-4,x+4,YT+.8,zr+4,galvp,.1); P.done()
-    # pressure sensor between supply and return
-    P=Part('dps'); P.box(553.6,232,zr+1,566,246,zr+6,lgray,.7,3); P.box(555,238.6,zr+5.8,564.6,243.6,zr+6.4,black,.2); [P.cyl(557+i*5.6,zr+3.4,229.6,232.2,.8,brs,axis='y',seg=12) for i in (0,1)]; P.done(); SPOT['dp']=(559.8,241,zr+6.5); tube([(557,230,zr+3.4),(557,220,zr+3.4),(530,220,Z),(523,220,Z)],cop,.35,2); tube([(562.6,230,zr+3.4),(562.6,224,zr+3.4),(570,224,zr+5),(570,268.6,zr+2)],cop,.35,2)
+    # the branch to its coil. The water runs against the air: supply low on the leaving side, return high on the entering side. All pipes stay in front of the fixed panel, the doors stay free
+    xs,xr,xd,y,zr,yv=545.5,522.5,574,214,100,240; end=HZ1+(.4 if CLOSED else -1); pipe([(xs,YS+6,Z),(xs,y,Z),(xs,y,end)],R4,1,wins=((0,38,50),),seams=30,bend=6.4); flashing(xs,Z,R4+1); P=Part('t4'); P.cyl(xs,Z,YS+5,YS+8,R4+2.4,pvc,axis='y',seg=36); P.done(); butterfly((xs,YT+16,Z),(0,1,0),R4,(0,0,1))
+    pipe([(xr,272,end),(xr,272,zr),(xd,272,zr),(xd,yv+7.4,zr)],R4,1,wins=((1,11,37),),seams=30,bend=6.4); [flange((xd,yv+q,zr),(0,1,0),R4) for q in (-5.8,5.8)]; P=Part('cv'); turned(P,[(R4*1.1,yv-4.8),(R4*1.7,yv-2.2),(R4*1.7,yv+2.2),(R4*1.1,yv+4.8)],iron,'y',xd,zr); P.cyl(xd,yv,zr,zr+R4*1.6+.4,1.5,iron,axis='z',seg=20); P.done(); actuator((xd,yv,zr+R4*1.6),'dialcoil',.8,wire=False)
+    pipe([(xd,yv-7.4,zr),(xd,130,zr),(644,130,zr),(644,YM,zr),(644,YM,Z-2)],R4,1,wins=((0,3.6,26.6),(1,16,54)),seams=30,bend=6.4); flashing(xd,zr,R4+1); butterfly((xd,YT+16,zr),(0,1,0),R4,(0,0,1)); clevis((585,130,zr),R4+1,YR,(1,0,0))
+    # a post of strut holds the return pipe, the pressure sensor and the junction box. The sensor measures before the coil and behind the valve
+    px,pz=558.7,94; channel((px,YT+.5,pz),(px,267.6,pz),(0,0,1)); roofpad(px,pz); channel((px,267.7,pz-2),(px,267.7,zr+4),(1,0,0)); P=Part('ubolt'); turned(P,[(R4+1.03,px-.4),(R4+1.4,px-.4),(R4+1.4,px+.4),(R4+1.03,px+.4)],galvp,'x',272,zr,32); P.done()
+    P=Part('dps'); zz=pz+STRUT/2; P.box(px-6.2,230,zz,px+6.2,244,zz+5,lgray,.7,3); P.box(px-4.8,236.6,zz+4.8,px+4.8,241.6,zz+5.4,black,.2); [P.cyl(px+a,zz+2.4,227.6,230.2,.8,brs,axis='y',seg=12) for a in (-2.8,2.8)]; P.done(); SPOT['dp']=(px,239,zz+5.5)
+    tube([(px-2.8,228,zz+2.4),(px-2.8,205.4,zz+2.4),(px-6,205.4,Z),(xs+R4+.6,205.4,Z)],cop,.35,2); tube([(px+2.8,228,zz+2.4),(px+2.8,222,zz+2.4),(px+7,222,zr),(xd-R4-.6,222,zr)],cop,.35,2)
+    cx,cz=px+4.9,pz-1.6; emt([(cx,YT+.4,cz),(cx,252,cz)],.6); boot(cx,cz,.6); P=Part('hbox'); P.box(cx-2.2,252,cz-1.6,cx+2.2,257.4,cz+2.4,galvp,.3); P.box(cx-2.3,251.9,cz+2.3,cx+2.3,257.5,cz+2.7,galvp,.15); [P.cyl(cx,yy,cz+2.6,cz+3,.35,inox,axis='z',seg=10) for yy in (252.8,256.6)]; P.box(px+.6,253,pz-.8,cx-2,256.4,pz-.5,galvp,.05); P.done()
+    whip([(cx-1,252,cz+.6),(cx-1,248,cz+1),(px+2.6,247,zz+2.4),(px+2.6,243.6,zz+2.4)],.42,cwire); whip([(cx+1.2,252,cz+.6),(cx+1.6,247,cz+4),(xd-5.4,240,zr+6),(xd-3.2,238.6,zr+6.6)],.42,cwire)
 def plug(turn_):
     """Plug fan: inlet cone, wheel with twelve blades"""
     y,z=HY0+45,47; P=Part('cone'); turned(P,[(24,576),(20,577),(16.5,582),(16,586)],galv,'x',y,z,72); P.done(); W=Part('wheel'); R=22; turned(W,[(17,585),(19,586),(R,588.4)],bladec,'x',y,z,72); turned(W,[(.1,602.4),(R,602.4),(R,601.8),(.1,601.8)],bladec,'x',y,z,72,smooth=False)
@@ -303,10 +319,14 @@ def plug(turn_):
         f=[W.bm.faces.new((p[0],p[1],q[1],q[0])) for p,q in zip(rows,rows[1:])]; W._finish(f,bladec,True)
     W.done()
 # ---------------------------------------------------------------- on the back wall: drives, plant controller, expansion tank
+def starter(x,y):
+    """Motor starter of the condenser pump, which runs at one speed"""
+    P=Part('mst'); P.box(x,y,.4,x+13,y+23,7.6,lgray,.6,3); P.box(x+.6,y+.6,7.4,x+12.4,y+22.4,8.4,mat('vfdc','#d9dddf',.42),.5,3); P.box(x+12.8,y+13,2.6,x+13.9,y+18.4,5.4,black,.2); P.box(x+13.6,y+15.6,3,x+14.6,y+20.6,5,red,.3); [P.cyl(x+a,y+17.6,8.3,9.1,1.15,m,axis='z',seg=24) for a,m in ((3.2,mat('pgr','#2f8f55',.35)),(9.8,mat('prd','#b3241c',.35)))]; P.cyl(x+6.5,y+13.2,8.3,9,1.5,black,axis='z',seg=28); P.box(x+6.1,y+12.2,8.9,x+6.9,y+14.8,9.9,black,.15); P.done(); decal('mst',x+1.5,y+4,8.6,10); emt([(x+6.5,y+23,4.4),(x+6.5,YR,4.4)],1,None,(),50); emt([(x+6.5,y,4.4),(x+6.5,.2,4.4)],1,None,(),50)
 def controls():
-    def vfd(x,y,name,face):
-        P=Part(name); P.box(x,y,.5,x+20,y+42,11,slate,.8,3); P.box(x+.6,y+.6,10.8,x+19.4,y+41.4,11.8,mat('vfdc','#d9dddf',.42),.7,3); P.box(x+3,y+20,11.6,x+17,y+37,12.6,black,.6,3); [P.box(x+2+i*1.9,y+2.6,11.7,x+3+i*1.9,y+9,12,slate,.2) for i in range(9)]; P.done(); SPOT[name]=(x,y,12.7); decal(face,x+3.5,y+11,12,13); emt([(x+10,y+42,6),(x+10,YR,6)],1.2,None,(),50); emt([(x+10,y,6),(x+10,9,6),(x+10,9,26)],1.2,7,(),50)
-    vfd(104,62,'vct','vfdt'); vfd(478,58,'vp','vfdp'); P=Part('bas'); x,y=424,56; P.box(x,y,.4,x+32,y+44,9,lgray,.7,3); P.box(x+.7,y+.7,8.8,x+31.3,y+43.3,9.8,mat('door2','#c9ced1',.45,.1),.6,3); P.cyl(x+28.6,y+22,9.6,10.8,1.1,black,axis='z',seg=20); [P.box(x-.5,y+q,7,x+.6,y+q+5,9.6,black,.2) for q in (6,32)]; [P.cyl(x+a,y+38,9.6,10.6,1.3,black,axis='z',seg=24) for a in (7,25)]; P.done(); SPOT['bas']=(x,y,10); decal('plc',x+5,y+7,10,22); emt([(x+9,y+44,5),(x+9,YR,5)],1,None,(),50); emt([(x+23,y+44,5),(x+23,YR,5)],1,None,(),50)
+    def vfd(x,y,name,face,roof=False):
+        """roof: the motor stands on the roof, so both conduits go up"""
+        P=Part(name); P.box(x,y,.5,x+20,y+42,11,slate,.8,3); P.box(x+.6,y+.6,10.8,x+19.4,y+41.4,11.8,mat('vfdc','#d9dddf',.42),.7,3); P.box(x+3,y+20,11.6,x+17,y+37,12.6,black,.6,3); [P.box(x+2+i*1.9,y+2.6,11.7,x+3+i*1.9,y+9,12,slate,.2) for i in range(9)]; P.done(); SPOT[name]=(x,y,12.7); decal(face,x+3.5,y+11,12,13); [emt([(x+a,y+42,6),(x+a,YR,6)],1.2,None,(),50) for a in ((5,15) if roof else (10,))]; None if roof else emt([(x+10,y,6),(x+10,.2,6)],1.2,None,(),50)
+    vfd(72,45,'vct','vfdt',True); starter(49,51); feed(134,96,14,(131,24,95),(125,29,85),(119.6,30,83)); feed(505,121,14,(509,24,123),(524,30,123),(530.4,30,123)); vfd(478,45,'vp','vfdp'); P=Part('bas'); x,y=424,43; P.box(x,y,.4,x+32,y+44,9,lgray,.7,3); P.box(x+.7,y+.7,8.8,x+31.3,y+43.3,9.8,mat('door2','#c9ced1',.45,.1),.6,3); P.cyl(x+28.6,y+22,9.6,10.8,1.1,black,axis='z',seg=20); [P.box(x-.5,y+q,7,x+.6,y+q+5,9.6,black,.2) for q in (6,32)]; [P.cyl(x+a,y+38,9.6,10.6,1.3,black,axis='z',seg=24) for a in (7,25)]; P.done(); SPOT['bas']=(x,y,10); decal('plc',x+5,y+7,10,22); emt([(x+9,y+44,5),(x+9,YR,5)],1,None,(),50); emt([(x+23,y+44,5),(x+23,YR,5)],1,None,(),50)
     # expansion tank with its pipe to the return main, make-up water with regulator
     P=Part('tank'); x,z=SEP-4,40; turned(P,[(9,0),(9,.6),(8.6,1),(8.6,7),(11.6,9)],black,'y',x,z); turned(P,[(.1,6.8),(6,7.6),(10,10.4),(12,14.6),(12,58),(10,62.4),(6,65),(.1,65.8)],tankc,'y',x,z); turned(P,[(12.06,36),(12.1,36.1),(12.1,36.9),(12.06,37)],tankc,'y',x,z); P.cyl(x,z,65,68,1,brs,axis='y',seg=14); P.done(); tube([(x,68,z),(x,82,z),(x,82,Z-20),(x,YM-6,Z-20),(x,YM-6,Z-6)] if 0 else [(x,68,z),(x,YM+4,z),(x+4,YM+4,Z-8)],steelp,.85,4); ball_valve((x,90,z),(0,1,0),.9,(0,0,1)); decal('tk1',x-6,30,z+12.2,12) if 0 else None
     # refrigerant sensor and fire extinguisher

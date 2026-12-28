@@ -15,6 +15,12 @@ strapm=mat('strapm','#8f979c',.45,.7); rubb=mat('rubb','#222427',.7); wool=mat('
 cwire=mat('cwire3','#26292c',.5)
 def flashing(x,z,r):
     P=Part('fls'); turned(P,[(r+9,YT+.1),(r+4,YT+1),(r+1.4,YT+9),(r+.6,YT+9.4)],mat('flash','#3b4247',.7),'y',x,z); turned(P,[(r+1.6,YT+7.4),(r+1.9,YT+7.5),(r+1.9,YT+8.5),(r+1.4,YT+8.6)],inox,'y',x,z); P.done()
+def boot(x,z,r):
+    """Rubber boot with a clamp, for a conduit or a small pipe that comes through the roof"""
+    P=Part('boot'); turned(P,[(r+3.4,YT+.1),(r+1.7,YT+.7),(r+.8,YT+3.6),(r+.3,YT+4)],mat('flash','#3b4247',.7),'y',x,z,32); turned(P,[(r+.8,YT+2.9),(r+1.05,YT+3),(r+1.05,YT+3.5),(r+.7,YT+3.6)],inox,'y',x,z,32); P.done()
+def roofpad(x,z):
+    """Foot of a post on the roof: rubber block, plate and two bolts"""
+    P=Part('rpad'); P.box(x-3.4,YT-.1,z-2.6,x+3.4,YT+.6,z+2.6,rubb,.2); P.box(x-2.6,YT+.6,z-2,x+2.6,YT+1,z+2,galvp,.1); [P.cyl(x+a*1.9,z,YT+1,YT+1.6,.42,inox,axis='y',seg=6,smooth=False) for a in (-1,1)]; P.done()
 # ---------------------------------------------------------------- pipes: straight pieces can have a window when the plant is opened
 def window(p0,p1,r,t,skin):
     """A piece of pipe from p0 to p1 with a window: jacket, insulation and pipe are cut, the inside is dark until the page draws the water"""
@@ -76,14 +82,14 @@ def strutframe(x,y,z,R):
         for y0,y1 in ((.4,4.4),(top-s-2.8,top-.2)): P.box(x+s/2,y0,q-.8,x+s/2+.28,y1,q+.8,galvp,.05); [P.cyl(yy,q,x+s/2+.28,x+s/2+.8,.52,inox,axis='x',seg=6,smooth=False) for yy in (y0+.9,y1-.9)]
         P.box(x-1,.45,q+s/2,x+1,3.6,q+s/2+.25,galvp,.05); P.cyl(x,2.4,q+s/2+.25,q+s/2+.75,.5,inox,axis='z',seg=6,smooth=False); P.done()
     P=Part('clm'); turned(P,[(R+.05,x-.75),(R+.42,x-.75),(R+.42,x+.75),(R+.05,x+.75)],galvp,'x',y,z,40); P.box(x-.75,y+R,z-.75,x+.75,y+R+1.9,z-.18,galvp,.05); P.box(x-.75,y+R,z+.18,x+.75,y+R+1.9,z+.75,galvp,.05); P.cyl(x,y+R+1.15,z-1.5,z+1.5,.28,inox,axis='z',seg=10); P.cyl(x,y+R+1.15,z+.75,z+1.3,.55,inox,axis='z',seg=6,smooth=False); P.done()
-def strutleg(x,z,y1):
-    """One short post of strut with a small saddle, for a fitting that stands low above the floor"""
-    channel((x,.5,z),(x,y1-.6,z),(0,0,1)); P=Part('leg'); P.box(x-3,0,z-3,x+3,.5,z+3,galvp,.1); [P.cyl(x+a*2.2,z+c*2.2,.5,1.3,.45,inox,axis='y',seg=6,smooth=False) for a in (-1,1) for c in (-1,1)]; P.box(x-2.6,y1-.6,z-2.6,x+2.6,y1,z+2.6,galvp,.1); P.box(x-1,.45,z+STRUT/2,x+1,3.6,z+STRUT/2+.25,galvp,.05); P.cyl(x,2.4,z+STRUT/2+.25,z+STRUT/2+.75,.5,inox,axis='z',seg=6,smooth=False); P.done()
+def strutleg(x,z,y1,y0=0):
+    """One short post of strut with a small saddle, for a fitting that stands low above the floor or above the base of its pump. y0 = what it stands on"""
+    channel((x,y0+.5,z),(x,y1-.6,z),(0,0,1)); P=Part('leg'); P.box(x-3,y0,z-3,x+3,y0+.5,z+3,galvp,.1); [P.cyl(x+a*2.2,z+c*2.2,y0+.5,y0+1.3,.45,inox,axis='y',seg=6,smooth=False) for a in (-1,1) for c in (-1,1)]; P.box(x-2.6,y1-.6,z-2.6,x+2.6,y1,z+2.6,galvp,.1); P.box(x-1,y0+.45,z+STRUT/2,x+1,y0+3.6,z+STRUT/2+.25,galvp,.05); P.cyl(x,y0+2.4,z+STRUT/2+.25,z+STRUT/2+.75,.5,inox,axis='z',seg=6,smooth=False); P.done()
 def trapeze(x,y,z,top):
     strut((x,y-1,z-12),(x,y-1,z+12),1.6); P=Part('tz'); [P.cyl(x,z+s*10.6,y-3,top,.32,galvp,axis='y',seg=8) for s in (-1,1)]; [P.cyl(x,z+s*10.6,y-3,y-2,.8,inox,axis='y',seg=6,smooth=False) for s in (-1,1)]; P.done()
-def actuator(p,name,s=1.0,face=True):
+def actuator(p,name,s=1.0,face=True,wire=True):
     """Quarter turn actuator in front of a valve, its scale looks to the viewer"""
-    x,y,z=p; w,h=4.3*s,7*s; P=Part('act'); P.cyl(x,y,z-2,z+1,1.2*s,inox,axis='z',seg=14); P.box(x-w,y-h*.55,z,x+w,y+h*.75,z+3.4*s,slate,.6,3); P.box(x-w*.97,y-h*.53,z+3.2*s,x+w*.97,y+h*.73,z+6.6*s,lgray,.7,3); P.cyl(x,y,z+6.4*s,z+7.2*s,3*s,black,axis='z',seg=32); P.cyl(x,y,z+7.1*s,z+7.6*s,2.5*s,white,axis='z',seg=32); P.done(); SPOT[name]=(x,y,z+7.7*s,2.4*s); whip([(x-w,y-h*.4,z+4*s),(x-w-5,y-h*.4-1,z+3*s),(x-w-7,y+8,z-2),(x-w-7,YR if y<YR else y+20,z-6)] if y<YR else [(x-w,y-h*.4,z+4*s),(x-w-4,y-h-4,z+2),(x-w-6,YT+10,z-6),(x-w-6,YT,z-8)],.45,cwire)
+    x,y,z=p; w,h=4.3*s,7*s; P=Part('act'); P.cyl(x,y,z-2,z+1,1.2*s,inox,axis='z',seg=14); P.box(x-w,y-h*.55,z,x+w,y+h*.75,z+3.4*s,slate,.6,3); P.box(x-w*.97,y-h*.53,z+3.2*s,x+w*.97,y+h*.73,z+6.6*s,lgray,.7,3); P.cyl(x,y,z+6.4*s,z+7.2*s,3*s,black,axis='z',seg=32); P.cyl(x,y,z+7.1*s,z+7.6*s,2.5*s,white,axis='z',seg=32); P.done(); SPOT[name]=(x,y,z+7.7*s,2.4*s); wire and whip([(x-w,y-h*.4,z+4*s),(x-w-5,y-h*.4-1,z+3*s),(x-w-7,y+8,z-2),(x-w-7,YR if y<YR else y+20,z-6)] if y<YR else [(x-w,y-h*.4,z+4*s),(x-w-4,y-h-4,z+2),(x-w-6,YT+10,z-6),(x-w-6,YT,z-8)],.45,cwire)
 def tube_path(pts,r,m=None):
     c=bpy.data.curves.new('tp','CURVE'); c.dimensions='3D'; c.bevel_depth=r*S; c.bevel_resolution=2; c.use_fill_caps=True; c.materials.append(m or galvp); s=c.splines.new('POLY'); s.points.add(len(pts)-1)
     for p,q in zip(s.points,pts): p.co=(*v(*q),1)

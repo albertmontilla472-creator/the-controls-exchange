@@ -80,6 +80,7 @@ def rj(x,y,z,m,down=True):
     """Plug of a network cable, seen from the side: it sits in a jack above or below"""
     s=-1 if down else 1; P=Part('rj'); P.box(x-.3,y,z-.3,x+.3,y-s*1.1,z+.3,clear,.05); P.box(x-.36,y-s*1,z-.34,x+.36,y-s*2.2,z+.34,m,.12); P.done()
 def enclosure(k,x,y,z,w=21,h=22,d=7,m=cblue,bus=False,extra=0):
+    """bus: the router. It has 24 volts, two bus ports and the network, but no inputs, outputs or relays"""
     P=Part('enc'); t=.35; P.box(x,y,z,x+w,y+h,z+t,encl,.05)
     for a in ((x,y,x+w,y+t),(x,y+h-t,x+w,y+h),(x,y,x+t,y+h),(x+w-t,y,x+w,y+h)): P.box(a[0],a[1],z,a[2],a[3],z+d,encl,.06)
     for a in ((x,y,x+w,y+.9),(x,y+h-.9,x+w,y+h),(x,y,x+.9,y+h),(x+w-.9,y,x+w,y+h)): P.box(a[0],a[1],z+d-.3,a[2],a[3],z+d,encl,.05)
@@ -87,13 +88,19 @@ def enclosure(k,x,y,z,w=21,h=22,d=7,m=cblue,bus=False,extra=0):
     # wire duct, rail with transformer, relays and terminals
     cx,cy=x+(w-15.6)/2+.3,y+h-14.6; P.box(x+1.4,cy-2.7,zb,x+w-1.4,cy-.9,zb+1.9,pvcg,.08); [P.box(x+1.6+i*.62,cy-1.25,zb+.3,x+1.86+i*.62,cy-.86,zb+1.93,hole,0) for i in range(int((w-3.4)/.62))]
     P.box(x+1.4,y+2.9,zb,x+w-1.4,y+3.9,zb+.3,steelx,.03); P.box(x+2,y+1.7,zb+.2,x+6,y+5.2,zb+2.6,offw,.2); P.box(x+6.5,y+1.9,zb+.2,x+7.6,y+5,zb+2.4,offw,.1); P.box(x+6.8,y+3.2,zb+2.3,x+7.3,y+4,zb+2.8,blackx,.08)
-    for i in range(2): P.box(x+8.2+i*1.7,y+1.9,zb+.2,x+9.6+i*1.7,y+5,zb+2.2,bluer,.1); P.box(x+8.35+i*1.7,y+2.5,zb+2.1,x+9.45+i*1.7,y+4.4,zb+3,clear,.08)
-    plugs(P,x+w-8.4,y+2.6,zb+1,11,grayp,.6,False,1.7,1.7)
+    for i in range(0 if bus else 2): P.box(x+8.2+i*1.7,y+1.9,zb+.2,x+9.6+i*1.7,y+5,zb+2.2,bluer,.1); P.box(x+8.35+i*1.7,y+2.5,zb+2.1,x+9.45+i*1.7,y+4.4,zb+3,clear,.08)
+    if not bus: plugs(P,x+w-8.4,y+2.6,zb+1,11,grayp,.6,False,1.7,1.7)
     # the controller itself
     P.box(cx,cy,zb,cx+15.6,cy+10.2,zb+1.1,offw,.12); P.box(cx+.15,cy+1.6,zb+1,cx+15.45,cy+8.6,zb+2.7,slatex,.3,3); P.box(cx+7.5,cy+2.3,zb+2.6,cx+15,cy+7.5,zb+2.86,blackx,.15,3); P.box(cx+7.8,cy+2.6,zb+2.84,cx+14.7,cy+7.2,zb+2.9,lcd,.02)
-    plugs(P,cx+.4,cy+8.8,zb+1,8,greenp,.62,True); plugs(P,cx+5.9,cy+8.8,zb+1,8,greenp,.62,True); plugs(P,cx+.4,cy+.15,zb+1,3,grayp if bus else blackx); plugs(P,cx+3,cy+.15,zb+1,8,greenp); plugs(P,cx+8.6,cy+.15,zb+1,10,greenp if bus else orangep); P.box(cx+12.4,cy+8.7,zb+.2,cx+14.6,cy+10.4,zb+2.2,steelx,.05)
+    
+    if bus: plugs(P,cx+.4,cy+.15,zb+1,3,grayp); plugs(P,cx+3,cy+.15,zb+1,3,grayp); plugs(P,cx+12.6,cy+.15,zb+1,3,blackx)
+    else: plugs(P,cx+.4,cy+8.8,zb+1,8,greenp,.62,True); plugs(P,cx+5.9,cy+8.8,zb+1,8,greenp,.62,True); plugs(P,cx+.4,cy+.15,zb+1,3,blackx); plugs(P,cx+3,cy+.15,zb+1,8,greenp); plugs(P,cx+8.6,cy+.15,zb+1,10,orangep)
+    P.box(cx+12.4,cy+8.7,zb+.2,cx+14.6,cy+10.4,zb+2.2,steelx,.05)
     P.done(); decal(k,cx+.6,cy+2.35,zb+2.76,6.7); SPOT[k+'_lcd']=[cx+7.8,cy+7.2,zb+2.95,cx+14.7,cy+2.6]; SPOT[k]=[x,y,x+w,y+h,z+d]; decal('xfmr',x+2.2,y+2.4,zb+2.62,3.6); kx,kz=cx+13.5,zb+1.2; ky=cy+10.4
-    fan(cx+3,cy,zb+1.1,8,(ww,wb,ww,wb,wr,wb,ww,wb),cy-1.5); fan(cx+8.6,cy,zb+1.1,10,(wr,wb,wo,wb,ww,wb,wr,ww,wb,ww),cy-1.5); fan(x+w-8.4,y+4.4,zb+1,11,(ww,wb,wr,wb,ww,wb,wo,wb),cy-2.2,.6); fan(cx+.4,cy+10.2,zb+1,8,(ww,wb,ww,wr),y+h-1.4,.62); fan(cx+5.9,cy+10.2,zb+1,8,(ww,wb,wr,wb),y+h-1.4,.62)
+    if bus: [random.uniform(0,1) for _ in range(45)]
+    else: fan(cx+3,cy,zb+1.1,8,(ww,wb,ww,wb,wr,wb,ww,wb),cy-1.5); fan(cx+8.6,cy,zb+1.1,10,(wr,wb,wo,wb,ww,wb,wr,ww,wb,ww),cy-1.5); fan(x+w-8.4,y+4.4,zb+1,11,(ww,wb,wr,wb,ww,wb,wo,wb),cy-2.2,.6); fan(cx+.4,cy+10.2,zb+1,8,(ww,wb,ww,wr),y+h-1.4,.62); fan(cx+5.9,cy+10.2,zb+1,8,(ww,wb,wr,wb),y+h-1.4,.62)
+    q=cx+(12.6 if bus else .4)
+    for i,m_ in ((0,wr),(1,wb)): a=q+(i+.5)*.62; wire([(a,cy+.2,zb+1.15),(a,cy-.3,zb+1.45),(a+.06,cy-.9,zb+1.5),(a+.1,cy-1.5,zb+.9)],m_,.13,key='pw')     # 24 volts for the controller
     wire([(x+3,y+5.2,zb+1.4),(x+2.6,cy-2.7,zb+1.5)],wr,.1,key='a'); wire([(x+4,y+5.2,zb+1.4),(x+3.6,cy-2.7,zb+1.5)],wb,.1,key='a')
     # the door stands open, with the drawing in its pocket
     a=rad(86); u=Vector((math.cos(a),0,math.sin(a))); n=u.cross(Vector((0,1,0))); Q=Part('door'); Q.box(.1,-.15,-.9,w,h+.15,-.75 if 0 else -.05,encl,.12); Q.box(w-2.2,h*.5-1.2,-.05,w-.9,h*.5+1.2,.5,blackx,.2); Q.box(3.4,2.6,-1.9,w-3.6,11.5,-.9,pvcg,.15); place(Q,(x-.2,y,z+d+.9),u); face_at('paper',Vector((x-.2,y+10.4,z+d+.9))+u*(w/2-.1)-n*1.98,-n,8.4) if 1 else 0
@@ -136,7 +143,7 @@ def inline(x,y,z):
 PUMP=(110,ST+16,34); VX,VY=119,ST+24
 def pump():
     x,y,z=PUMP; inline(x,y,z); R=1.19
-    for s,n in ((-1,'hwr'),(1,'hws')): lagged([(x+s*9.6,y,z),(x+s*13.4,y,z),(x+s*13.4,TOP,z)],R,1,bend=3.6,seams=0,ends=False); label(n,(x+s*13.4,y+(26 if s<0 else 33),z),(0,1,0),2.19,8,(.28,.06,1)); strutframe2(x+s*9.9,y,z,R+1.0,ST)
+    for s,n in ((-1,'hwsd'),(1,'hws')): lagged([(x+s*9.6,y,z),(x+s*13.4,y,z),(x+s*13.4,TOP,z)],R,1,bend=3.6,seams=0,ends=False); label(n,(x+s*13.4,y+(26 if s<0 else 33),z),(0,1,0),2.19,8,(.28,.06,1)); strutframe2(x+s*9.9,y,z,R+1.0,ST)
     x,y=VX,VY; P=Part('vfd'); [P.box(x+a,y-1,0,x+a+1.6,y+31,.8,galvp,.05) for a in (1.4,11)]; P.box(x,y,.8,x+14,y+30,8,char,.5,3); P.box(x+.3,y+5.4,7.8,x+13.7,y+29.7,9,slatex,.6,3); P.box(x+.9,y+13.4,8.9,x+13.1,y+28.6,9.4,offw,.3,3); P.box(x+1.7,y+21.4,9.3,x+12.3,y+27.6,9.55,lcd,.05)
     [P.box(x+1.2+i*1.3,y+29.2,1.6,x+1.8+i*1.3,y+30.06,7,hole,0) for i in range(9)]; [P.box(x+.8+i*1.4,y+1.2,7.95,x+1.4+i*1.4,y+4.4,8.03,hole,0) for i in range(9)]; P.done(); decal('keys',x+1.8,y+14.6,9.43,10.4 if 0 else 10.4); decal('drive',x+1.3,y+9.3,9.04,11); decal('warn',x+1.4,y+6,9.04,6)
     SPOT['drive_lcd']=[x+1.7,y+27.6,9.6,x+12.3,y+21.4]; SPOT['drive']=[x,y,x+14,y+30,9.4]; emt([(x+3.4,y,4),(x+3.4,y-9,4),(x-1.4,y-9,28),(x-4,y+4,z+5)],.55,3) if 0 else whip([(x+3.4,y,4.4),(x+3.4,y-6,5),(x+.4,y-11,12),(x-2,y-8,30),(x-4,y+9.6,z+5.4),(PUMP[0]+4,PUMP[1]+17.5,z+5.2)],.6)
@@ -171,6 +178,10 @@ def vav(i,x):
     P.done(); X0,Y0,X1,Y1=x+4.4,y0+1.6,x+18.6,y1-1.4; Q=Part('vc'); Q.box(X0,Y0,z1+.2,X1,Y1,z1+.5,encl,.03); [Q.box(a,b,z1+.2,c,e,z1+4,encl,.05) for a,b,c,e in ((X0,Y0,X1,Y0+.3),(X0,Y1-.3,X1,Y1),(X0,Y0,X0+.3,Y1),(X1-.3,Y0,X1,Y1))]
     zz=z1+.5; Q.box(X0+.9,Y0+1.3,zz,X1-.9,Y1-1.2,zz+1.9,offw,.25,3); hx,hy=X1-3.3,(Y0+Y1)/2+.2; Q.cyl(hx,hy,zz+1.8,zz+2.6,2.1,slatex,seg=36); Q.cyl(hx,hy,zz+2.5,zz+3.5,.9,steelx,seg=6,smooth=False); Q.box(hx-1.7,hy-.3,zz+2.55,hx+1.7,hy+.3,zz+2.95,steelx,.08); plugs(Q,X0+1.2,Y0+.35,zz+.7,3,grayp,.62); plugs(Q,X0+3.6,Y0+.35,zz+.7,9,greenp,.62)
     Q.box(X0+1.3,Y0+1.8,zz+1.85,X0+8,Y0+4.7,zz+2.05,blackx,.1); Q.done(); decal('vav%d'%i,X0+1.1,Y0+4.9,zz+1.95,6.9); SPOT['vav%d'%i]=[X0,Y0,X1,Y1,z1+4]; SPOT['vav%d_lcd'%i]=[X0+1.45,Y0+4.55,zz+2.1,X0+7.85,Y0+1.95]
+    # its own 24 volt transformer on the side of the enclosure, 120 volts come in conduit from above
+    P=Part('vtr'); P.cyl(Y0+2.2,z1+2.2,X1-.4,X1+.5,.55,galvp,axis='x',seg=20); P.box(X1+.35,Y0+.7,z1+.9,X1+1.0,Y0+3.7,z1+3.5,galv,.1); P.box(X1+.9,Y0+.5,z1+.75,X1+3.1,Y0+3.9,z1+3.65,slatex,.3,3); P.box(X1+3.0,Y0+.7,z1+.9,X1+3.6,Y0+3.7,z1+3.5,galv,.1); P.cyl(X1+2,z1+2.2,Y0+3.8,Y0+4.6,.5,galvp,axis='y',seg=16); P.done()
+    whip([(X1+2,Y0+4.4,z1+2.2),(X1+2,Y1+3,z1+1.6),(X1+2.4,SB+1,z1-2)],.42)
+    for j,m_ in ((0,wr),(1,wb)): b=X0+3.6+(7.5+j)*.62; wire([(b,Y0+.6,zz+1.15),(b+.05,Y0+.75,zz+1.9),(b+.7,Y0+1.35-.35*j,zz+2.35),(X1-1.6,Y0+2.0-.35*j,zz+2.3),(X1-.25,Y0+2.35-.3*j,zz+1.75)],m_,.15,key='vp')
     for m,a,dy in ((clear,-2.4,0),(wr,-3.6,1.2)): wire([(x+a,cy+5.8,cz),(x+a+.4,cy+8+dy*.4,cz+2),(x+1.5,cy+8.4+dy*.3,cz+7),(X0+1.8+dy,Y1+1,z1+2),(X0+1.8+dy,Y1-1.2,z1+2)],m,.2,key='ft')
     R_=Part('rd'); turned(R_,[(6.2,x+24.2),(6.2,x+25),(5,x+28),(5,x+29)],spiral,'x',cy,cz,44); R_.done(); e=x+36; spiralduct([(x+28,cy,cz),(e,cy,cz),(e,88.6,cz)],5,5.6,4); F=Part('dif'); turned(F,[(5.1,89.2),(5.3,88.8),(8.6,86.4),(8.6,85.8),(5,87.6),(.1,87.6)],offw,'y',e,cz,48); turned(F,[(1,87.6),(5.4,86),(5.4,85.6),(.1,86.6)],offw,'y',e,cz,40); F.done()
     return X0+2.1,Y0+.3,zz+.7
@@ -213,15 +224,15 @@ A={'a1':1,'a2':2,'a3':5,'a8':9,'a9':11}; B={'b1':0,'b2':1,'b3':2,'b5':4,'b0':6,'
 def sp(k):
     (x,y),z,i=(SW1,R1Z,A[k]) if k[0]=='a' else (SW2,R2Z,B[k]); return (portx(x,i),y+1.75,z+.08)
 def closet1():
-    x,z=R1X,R1Z; rack(x,BOT,78.6,z,6); P=gear(x,P1Y,z,rackm,3); jacks(P,x,P1Y+1.35,z); P.done(); decal('patch',x+1,P1Y+.05,z+.03,17); P=gear(x,70,z,rackm,1); P.done(); rings(x,70,z,3.5)
+    x,z=R1X,R1Z; rack(x,BOT,78.6,z,6); P=gear(x,P1Y,z,rackm,3); jacks(P,x,P1Y+1.35,z+.08); P.done(); decal('patch',x+1,P1Y+.05,z+.03,17); P=gear(x,70,z,rackm,1); P.done(); rings(x,70,z,3.5)
     P=gear(x,SW1[1],z,slatex,12); jacks(P,x,SW1[1]+1.75,z); P.done(); decal('sw1',x+1,SW1[1]+.05,z+.03,17); P=gear(x,64.75,z,rackm,1,1.75); P.done()
     P=gear(x,61.25,z,redr,13); RY=62.85; jacks(P,x,RY,z,()); 
     for a in (12.7,15.48): P.box(x+1+a-.52,RY-.46,z-.02,x+1+a+.52,RY+.46,z+.07,mat('jackf','#3a4147',.5),.03); P.box(x+1+a-.36,RY-.34,z+.05,x+1+a+.36,RY+.26,z+.09,hole,0)
-    P.done(); decal('ipr',x+1,61.3,z+.03,17); P=gear(x,59.5,z,rackm,1,1.75); [P.box(x+2+i*1.1,60,z-.01,x+2.6+i*1.1,60.8,z+.02,hole,0) for i in range(14)]; P.done()
+    P.done(); decal('ipr',x+1,61.3,z+.03,17); P=gear(x,59.5,z,rackm,1,1.75); [P.box(x+2+i*1.1,60,z-.01,x+2.6+i*1.1,60.8,z+.09,hole,0) for i in range(14)]; P.done()
     y=54.25; P=gear(x,y,z,char,24,5.25)
     for i in range(6): a=x+1.2+i*1.86; P.box(a,y+.35,z-.02,a+1.7,y+2.55,z+.3,blackx,.08); P.box(a+.15,y+.55,z+.28,a+1.2,y+2.35,z+.36,rackm,.05); SPOT['disk%d'%i]=[a+1.42,y+2.1,z+.36]; P.box(a+1.32,y+2,z+.28,a+1.52,y+2.2,z+.33,lens,0)
     P.box(x+12.9,y+.7,z-.01,x+18,y+2.5,z+.1,blackx,.05); P.box(x+13.1,y+.85,z+.08,x+17.8,y+2.35,z+.13,lcd,0); P.done(); decal('srv',x+1.2,y+2.75,z+.03,11.4); SPOT['srv_lcd']=[x+13.1,y+2.35,z+.16,x+17.8,y+.85]; P=gear(x,52.5,z,rackm,1,1.75); P.done()
-    y=47.25; P=gear(x,y,z,blackx,20,5.25); [P.box(x+10.4+i*.55,y+.8,z-.01,x+10.7+i*.55,y+4.5,z+.03,hole,0) for i in range(14)]; P.box(x+1.4,y+.7,z-.01,x+7.4,y+2.5,z+.12,lcd,.05); P.done(); decal('ups',x+1.3,y+2.8,z+.03,6.6); SPOT['ups_lcd']=[x+1.5,y+2.4,z+.16,x+7.3,y+.8]
+    y=47.25; P=gear(x,y,z,blackx,20,5.25); [P.box(x+10.4+i*.55,y+.8,z-.01,x+10.7+i*.55,y+4.5,z+.09,hole,0) for i in range(14)]; P.box(x+1.4,y+.7,z-.01,x+7.4,y+2.5,z+.12,lcd,.05); P.done(); decal('ups',x+1.3,y+2.8,z+.03,6.6); SPOT['ups_lcd']=[x+1.5,y+2.4,z+.16,x+7.3,y+.8]
     for q in (45.5,43.75,42,40.25,38.5,36.75,35): P=gear(x,q,z,rackm,.6,1.75); P.done()
     P=Part('vm'); P.box(x+20.4,40,z-4,x+20.8,78,z-.6,rackm,.05); [(P.box(x+20.4,q,z-.8,x+20.7,q+.3,z+3,rackm,.05),P.box(x+20.4,q,z+2.8,x+24.2,q+.3,z+3.1,rackm,.05),P.box(x+23.9,q,z-3,x+24.2,q+.3,z+3.1,rackm,.05)) for q in (45,53,61,69,77)]; P.done()
     # cables: tray, back of the patch panel, patch cord, switch
@@ -233,9 +244,9 @@ def closet1():
     P=Part('bus'); P.box(186,90,2.2,200,92,2.5,mat('cub','#c08a62',.28,1,bump=.03,bscale=40),.05); [P.cyl(187.4+i*2.2,91,2.4,3.1,.42,inox,seg=6,smooth=False) for i in range(6)]; [P.cyl(a,91,.7,2.3,.6,redr,seg=16) for a in (187,199)]; P.done(); cable(None,[(189.6,91,3),(188.6,87.6,4),(182.4,85.4,12),(179,79.4,26),(177.6,78,32)],cgrn,.22); cable(None,[(194,91,3),(194.4,95,3),(194,SB+2,2)],cgrn,.22)
     P=Part('slv'); [(turned(P,[(2.1,SB-3),(2.35,SB-3),(2.35,ST+5),(2.1,ST+5)],galvp,'y',q,6.6,32),turned(P,[(2.3,ST+5),(2.7,ST+5.2),(2.7,ST+5.7),(2.0,ST+5.7)],rub,'y',q,6.6,32),disc(P,2.1,ST+3.6,ST+4.2,mat('putty','#b3342a',.9),'y',q,6.6)) for q in (171.4,178)]; P.done(); decal('sleeve',181.4,ST+4.6,.8,6)
 def closet2():
-    x,z=R2X,R2Z; rack(x,138.4,159.4,z,.8,True); P=gear(x,P2Y,z,rackm,3); jacks(P,x,P2Y+1.35,z); P.done(); decal('patch',x+1,P2Y+.05,z+.03,17); P=gear(x,151,z,rackm,1); P.done(); rings(x,151,z,3.5)
+    x,z=R2X,R2Z; rack(x,138.4,159.4,z,.8,True); P=gear(x,P2Y,z,rackm,3); jacks(P,x,P2Y+1.35,z+.08); P.done(); decal('patch',x+1,P2Y+.05,z+.03,17); P=gear(x,151,z,rackm,1); P.done(); rings(x,151,z,3.5)
     P=gear(x,SW2[1],z,slatex,11); jacks(P,x,SW2[1]+1.75,z); P.done(); decal('sw2',x+1,SW2[1]+.05,z+.03,17); P=gear(x,145.75,z,rackm,1,1.75); P.done()
-    y=140.5; P=gear(x,y,z,blackx,14,5.25); [P.box(x+10.4+i*.55,y+.8,z-.01,x+10.7+i*.55,y+4.5,z+.03,hole,0) for i in range(14)]; P.box(x+1.4,y+.7,z-.01,x+7.4,y+2.5,z+.12,lcd,.05); P.done(); decal('ups',x+1.3,y+2.8,z+.03,6.6); SPOT['ups2_lcd']=[x+1.5,y+2.4,z+.16,x+7.3,y+.8]
+    y=140.5; P=gear(x,y,z,blackx,14,5.25); [P.box(x+10.4+i*.55,y+.8,z-.01,x+10.7+i*.55,y+4.5,z+.09,hole,0) for i in range(14)]; P.box(x+1.4,y+.7,z-.01,x+7.4,y+2.5,z+.12,lcd,.05); P.done(); decal('ups',x+1.3,y+2.8,z+.03,6.6); SPOT['ups2_lcd']=[x+1.5,y+2.4,z+.16,x+7.3,y+.8]
     for k,p,zt,ty in (('a1','b1',6.2,.5),('a2','b2',7.2,.5),('p','b3',7.4,1)):
         i=B[p]; a=portx(x,i); cable(k,[(150,TY2+ty,zt),(a-2,TY2+ty,zt),(a,TY2-2,zt+.4),(a,P2Y+4.4,8.6),(a,P2Y+1.35,16)],corg,.3,1.6); cord(k,(a,P2Y+1.35,z+.08),sp(p),corg,z,2.1+i*.3)
     q=sp('b7'); cordend(*q,corg); cable('up2',[(171.4,ST+2.6,6.6),(171.4,ST+10,6.6),(173.4,ST+17,7),(178.6,ST+22,10),(180,141,16),(179.6,146.2,21.4),(q[0]+2.2,q[1]-1.6,z+3.4),(q[0],q[1]-.5,z+2.6),(q[0],q[1],z+1.5)],corg,.3)

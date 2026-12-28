@@ -105,16 +105,20 @@ def boiler(i):
         C=Part('front'); C.box(x0+.2,y0+.4,BZ1-1,x1-.2,y1-16.4,BZ1+.5,cab,.5,3); C.box(x0+3,y0+24,BZ1+.4,x0+4.6,y0+36,BZ1+2,black,.4,3); C.box(x0+6,y0+4,BZ1+.4,x1-6,y0+11,BZ1+.6,cabd,.1); [C.box(x0+7,y0+4.8+q*1.6,BZ1+.5,x1-7,y0+5.6+q*1.6,BZ1+.8,cabi,.05) for q in range(4)]; C.done()
     else: inside(i,x0,x1,x0+14.4,94)
     # flue of stainless steel and white air intake, from the back through the roof
-    fx,ix,fz=x0+9,x0+25,56; P=Part('flue'); turned(P,[(3.1,30),(3.1,FL+38),(3.3,FL+38.2),(3.3,FL+39)],ss,'y',fx,fz,48); [turned(P,[(3.1,y-1),(3.42,y-.8),(3.42,y+.8),(3.1,y+1)],ss,'y',fx,fz,48) for y in (52,86,104,FL+20)]; disc(P,3,FL+38.6,FL+38.8,dark,'y',fx,fz); P.done(); flash2(fx,fz,3.1); tube([(ix,30,fz),(ix,FL+25,fz),(ix+9,FL+25,fz),(ix+9,FL+17,fz)],pvc,3.1,5.4,'intake',8); flash2(ix,fz,3.1); P=Part('iscr'); P.cyl(ix+9,fz,FL+16.4,FL+17,3,dark,axis='y',seg=28); P.done(); SPOT[f'flue{i+1}']=[fx,FL+39.4,fz]
+    fx,ix,fz=x0+9,x0+25,56; tx,tz=(345,70) if i==0 else (fx,fz)
+    if i==0:   # below the deck to the right: its end stays more than 10 ft from the higher wall
+        tube([(fx,30,fz),(fx,112.2,fz),(fx,112.4,tz),(tx,113.6,tz),(tx,FL+38,tz)],ss,3.1,4.7,'flue',8); rings=[band(p,d,3.32,2,ss) for p,d in (((fx,51,fz),(0,1,0)),((fx,85,fz),(0,1,0)),((fx,104,fz),(0,1,0)),((fx+6,112.6,tz),(1,0,0)),((fx+30,113.1,tz),(1,0,0)),((tx-7,113.5,tz),(1,0,0)),((tx,FL+19,tz),(0,1,0)))]; rings.append(clevis((318,113,tz),3.1,YR,(1,0,0))); [setattr(o,'name','flue') for o in rings]; P=Part('flue'); turned(P,[(3.1,FL+37),(3.1,FL+38),(3.3,FL+38.2),(3.3,FL+39)],ss,'y',tx,tz,48)
+    else: P=Part('flue'); turned(P,[(3.1,30),(3.1,FL+38),(3.3,FL+38.2),(3.3,FL+39)],ss,'y',fx,fz,48); [turned(P,[(3.1,y-1),(3.42,y-.8),(3.42,y+.8),(3.1,y+1)],ss,'y',fx,fz,48) for y in (52,86,104,FL+20)]
+    disc(P,3,FL+38.6,FL+38.8,dark,'y',tx,tz); P.done(); flash2(tx,tz,3.1); tube([(ix,30,fz),(ix,FL+25,fz),(ix+9,FL+25,fz),(ix+9,FL+17,fz)],pvc,3.1,5.4,'intake',8); flash2(ix,fz,3.1); P=Part('iscr'); P.cyl(ix+9,fz,FL+16.4,FL+17,3,dark,axis='y',seg=28); P.done(); SPOT[f'flue{i+1}']=[tx,FL+39.4,tz]
     # supply on top with its valve, thermometer; return comes from the right and enters behind
     sx=cx-4; pipe([(sx,y1+.4,FZ),(sx,YS,FZ)],R2,T2,seams=0); P=Part('col'); P.cyl(sx,FZ,y1-.2,y1+1,3.4,black,axis='y',seg=28); P.done(); butterfly((sx,y1+6.6,FZ),(0,1,0),R2*1.15,(0,0,1)); 
     rx=x1+19; pipe([(rx,YB,BZ),(rx,22,BZ),(cx+4,22,BZ),(cx+4,22,BZ0+.6)],R2,T2,wins=((0,YB-88 if 0 else 6,YB-66),(0,YB-50,YB-31)),seams=0); m=56; flange((rx,m-3,BZ),(0,1,0),R2*1.15); flange((rx,m+3,BZ),(0,1,0),R2*1.15); butterfly((rx,m,BZ),(0,1,0),R2*1.15,(0,0,1)); act((rx,m,BZ+3.4),f'dial{i+1}',.9)
-    # gas from the yellow main: drop with a valve, union and dirt leg
-    gx,gz=x1-7,101; tube([(gx,113,gz-8),(gx,113,gz),(gx,y1-.4,gz)] if 0 else [(gx,114,gz),(gx,y1-.4,gz)],gasy,1.05,2,'gasd'); ball_valve((gx,103,gz),(0,1,0),.95,(0,0,1)); union((gx,96,gz),(0,1,0),1.05,gasy); G=Part('gv'); G.box(gx-3,86.4,gz-3,gx+3,92.4,gz+3.4,mat('gvm','#b9bfc3',.4,.7),.5,3); G.box(gx-2.4,87,gz+3.2,gx+2.4,91.8,gz+4.4,black,.4,3); G.done(); SPOT[f'gas{i+1}']=[gx,89.4,gz+4.5]
+    # gas from the yellow main: drop with a valve, a tee with a capped leg that catches dirt, a union, then the gas valve
+    gx,gz=x1-7,101; dx,ty=gx+8.6,97.8; tube([(dx,114,gz),(dx,89.6,gz)],gasy,1.05,2,'gasd'); tube([(dx,ty,gz),(gx,ty,gz),(gx,y1-.4,gz)],gasy,1.05,2,'gasd'); ball_valve((dx,105.4,gz),(0,1,0),.95,(0,0,1)); union((gx+4.4,ty,gz),(1,0,0),1.0,gasy); G=Part('dirt'); G.cyl(dx,gz,ty-2.3,ty+2.3,1.5,gasy,axis='y',seg=20); G.cyl(ty,gz,dx-2.3,dx,1.5,gasy,axis='x',seg=20); G.cyl(dx,gz,88.6,90.6,1.55,gasy,axis='y',seg=8,smooth=False); G.done(); G=Part('gv'); G.box(gx-3,86.4,gz-3,gx+3,92.4,gz+3.4,mat('gvm','#b9bfc3',.4,.7),.5,3); G.box(gx-2.4,87,gz+3.2,gx+2.4,91.8,gz+4.4,black,.4,3); G.done(); SPOT[f'gas{i+1}']=[gx,89.4,gz+4.5]
     # relief valve and its copper pipe to the floor
     vx,vz=x1-5,74; P=Part('rv'); P.cyl(vx,vz,y1-.2,y1+2.6,.95,brs,axis='y',seg=16); P.cyl(vx,vz,y1+2.6,y1+6.4,1.5,brs,axis='y',seg=24); P.cyl(vx,vz,y1+6.4,y1+7.4,1.7,accent,axis='y',seg=24); P.box(vx-.2,y1+7.4,vz-.3,vx+2.8,y1+7.8,vz+.3,steel,.1); P.done(); tube([(vx+1,y1+4.4,vz),(x1+3.4,y1+4.4,vz),(x1+3.4,8,vz)],cop,.62,1.6); SPOT[f'relief{i+1}']=[x1+3.4,7.4,vz]
     # condensate: clear tube with a trap, neutralizer with stones, floor drain
-    nz=BZ1+7; tube([(cx+2,11,BZ1-1),(cx+2,11,BZ1+2.4),(cx+2,7,nz),(cx-1,6.6,nz)],clearp,.5,1.4,'ctube'); N=Part('neut'); nx0,nx1=x0+1,x0+17; N.cyl(6.6,nz,nx0,nx1,2,clearp,axis='x',seg=36); N.cyl(6.5,nz,nx0+.4,nx1-.4,1.65,stonew,axis='x',seg=28); [N.cyl(6.6,nz,a,b,2.2,mgray,axis='x',seg=36) for a,b in ((nx0-.6,nx0+1),(nx1-1,nx1+.6))]; [N.box(a,4,nz-2.4,a+1,5.2,nz+2.4,black,.1) for a in (nx0+2.4,nx1-3.4)]; N.done(); tube([(nx0-.4,7.6,nz),(nx0-3,7.6,nz),(nx0-3,7.6,nz+5) if 0 else (nx0-6.6,7.4,nz),(nx0-6.6,2,nz)],clearp,.5,1,'cdrain'); F=Part('fdr'); fdx=nx0-6.6; F.cyl(fdx,nz,-.05,.3,3.4,steel,axis='y',seg=30); [F.box(fdx-2.4,.25,nz-2+q*1.2,fdx+2.4,.4,nz-1.5+q*1.2,dark,0) for q in range(4)]; F.done(); SPOT[f'drip{i+1}']=[fdx,1.9,nz]; SPOT[f'trap{i+1}']=[nx0+1,6.6,nz+1.7,nx1-1]
+    nz=BZ1+7; tube([(cx+2,11,BZ1-1),(cx+2,11,BZ1+2.4),(cx+2,7,nz),(cx-1,6.6,nz)],clearp,.5,1.4,'ctube'); N=Part('neut'); nx0,nx1=x0+1,x0+17; N.cyl(6.6,nz,nx0,nx1,2,clearp,axis='x',seg=36); N.cyl(6.5,nz,nx0+.4,nx1-.4,1.65,stonew,axis='x',seg=28); [N.cyl(6.6,nz,a,b,2.2,mgray,axis='x',seg=36) for a,b in ((nx0-.6,nx0+1),(nx1-1,nx1+.6))]; [N.box(a,4,nz-2.4,a+1,5.2,nz+2.4,black,.1) for a in (nx0+2.4,nx1-3.4)]; N.done(); fdx=x0-13.2; tube([(nx0-.4,7.6,nz),(fdx,7.2,nz),(fdx,2.4,nz)],clearp,.5,1,'cdrain'); C=Part('cclip'); C.box(x0-5.8,3.9,nz-1.1,x0-4.8,6.8,nz+1.1,black,.15); C.box(x0-5.9,6.7,nz-1.2,x0-4.7,8,nz+1.2,black,.3); C.done(); F=Part('fdr'); F.cyl(fdx,nz,-.05,.3,3.4,steel,axis='y',seg=30); [F.box(fdx-2.4,.25,nz-2+q*1.2,fdx+2.4,.4,nz-1.5+q*1.2,dark,0) for q in range(4)]; F.done(); SPOT[f'drip{i+1}']=[fdx,2.3,nz]; SPOT[f'trap{i+1}']=[nx0+1,6.6,nz+1.7,nx1-1]
 def flash2(x,z,r): P=Part('fls'); turned(P,[(r+4.4,FL+.1),(r+2,FL+.8),(r+.9,FL+5),(r+.3,FL+5.3)],mat('flash','#3b4247',.7),'y',x,z); turned(P,[(r+1,FL+4),(r+1.2,FL+4.1),(r+1.2,FL+4.7),(r+.9,FL+4.8)],inox,'y',x,z); P.done()
 def inside(i,x0,x1,cx,cz):
     """The vessel cut open: burner and fire room, tubes for the hot gas, water around them, bottom that collects the condensate"""
@@ -158,7 +162,7 @@ def mains():
     # riser and the supply main to the building, out through the left wall
     pipe([(PX_-28.1,PY,FZ),(LX,PY,FZ),(LX,YS,FZ),(-12,YS,FZ)],R3,T3,wins=((1,10,36),(1,44,64),(2,12,32),(2,71,95)),seams=0)
     # return main behind it, from the left wall to the boilers
-    pipe([(-12,YB,BZ),(r2,YB,BZ),(r2,YB-5,BZ)],R3,T3,wins=((0,21,49),(0,82,118),(0,130,170),(0,182,226),(0,250,300),(0,r1+20,r1+66)),seams=0); P=Part('te2'); P.cyl(r1,BZ,YB-6,YB-3.4,R2+T2+.6,pvc,axis='y',seg=36); P.cyl(r2,BZ,YB-6.4,YB-4.6,R2+T2+.6,pvc,axis='y',seg=36); P.done()
+    mx=125; pipe([(-12,YB,BZ),(mx-5.8,YB,BZ)],R3,T3,wins=((0,21,49),(0,82,127)),seams=0); hmeter(mx,YB,BZ); m0=mx+5.8; pipe([(m0,YB,BZ),(r2,YB,BZ),(r2,YB-5,BZ)],R3,T3,wins=((0,134.4-m0,158-m0),(0,170-m0,214-m0),(0,238-m0,288-m0),(0,r1+8-m0,r1+54-m0)),seams=0); sensor_well((51,YB,BZ+R3+T3-.2),(0,-.3,1),.5); P=Part('te2'); P.cyl(r1,BZ,YB-6,YB-3.4,R2+T2+.6,pvc,axis='y',seg=36); P.cyl(r2,BZ,YB-6.4,YB-4.6,R2+T2+.6,pvc,axis='y',seg=36); P.done()
     # bypass between the two mains
     bx,by=58,78; pipe([(bx,YS-3,FZ),(bx,YS-8,FZ)],R2,T2,seams=0); pipe([(bx,YS-18,FZ),(bx,by-12,FZ),(bx,by-12,BZ),(bx,YB-3,BZ)],R2,T2,wins=((0,1.6,16),),seams=0); m=YS-13; flange((bx,m-3,FZ),(0,1,0),R2*1.15); flange((bx,m+3,FZ),(0,1,0),R2*1.15); butterfly((bx,m,FZ),(0,1,0),R2*1.15,(0,0,1)); act((bx,m,FZ+3.4),'dialb',.9)
     # supply of the baseboard: from the main back to the wall and up. A shutoff valve belongs to it
@@ -172,10 +176,13 @@ def mains():
     P=Part('safe'); P.box(162,58,.4,168,66,2.4,accent,.3,3); P.box(164.2,60,2.3,165.8,63.6,3.4,white,.2); P.done(); decal('estop',162.4,64.1,2.45,5.2); P=Part('co'); P.box(162,72,.4,168.4,77,2.2,white,.7,3); P.cyl(165.2,74.6,2.1,2.4,1.2,mgray,axis='z',seg=20); P.done(); decal('co',162.6,72.5,2.45,2.2)
     # instruments
     q=(math.sin(rad(YAW))*.6,0,1); gauge((RX-11,PY+R3+1,FZ),q,3.8,'pgauge',4); SPOT['gauge']=[RX-11,PY+R3+1+4+3.61,FZ+1.15]; sensor_well((RX+R3+T3-.2,70,FZ),(1,0,.15),.5); tv((RX,84,FZ+R3+T3-.2)); sensor_well((244,YB,BZ+R3+T3-.2),(0,-.3,1),.5); SPOT['supply']=[RX+6,70,FZ+1]; SPOT['back']=[244,YB-1.4,BZ+7]
-    for x in (45,128,262,350): clevis((x,YB,BZ),R3+T3,YR,(1,0,0))
+    for x in (45,110,163,262,350): clevis((x,YB,BZ),R3+T3,YR,(1,0,0))
     for x in (49.5,88,250,330,398): clevis((x,YS,FZ),R3+T3,YR,(1,0,0))
     # gas main
-    tube([(X1,114,101),(BX[0]+BW-7,114,101)],gasy,1.05,2,'gasm'); [clevis((x,114,101),1.2,YR,(1,0,0)) for x in (330,430)]; P=Part('gt'); [P.cyl(x+BW-7,101,111.6,113,1.5,gasy,axis='y',seg=20) for x in BX]; P.cyl(114,101,BX[0]+BW-8.4,BX[0]+BW-5.6,1.5,gasy,axis='x',seg=20); P.done()
+    tube([(X1,114,101),(BX[0]+BW+1.6,114,101)],gasy,1.05,2,'gasm'); [clevis((x,114,101),1.2,YR,(1,0,0)) for x in (330,430)]; P=Part('gt'); [P.cyl(x+BW+1.6,101,111.6,113,1.5,gasy,axis='y',seg=20) for x in BX]; P.cyl(114,101,BX[0]+BW+.2,BX[0]+BW+3,1.5,gasy,axis='x',seg=20); P.done()
+def hmeter(x,y,z):
+    """Magnetic flow meter: flanged body, below it a transmitter with a display to the viewer"""
+    b=mat('fmc','#2f5f86',.4); [flange((x+s*4.9,y,z),(1,0,0),R3) for s in (-1,1)]; P=Part('fm'); P.cyl(y,z,x-4.2,x+4.2,R3*1.1,shellc,axis='x',seg=40); turned(P,[(R3*1.1,x-2.7),(R3*1.75,x-2.3),(R3*1.75,x+2.3),(R3*1.1,x+2.7)],b,'x',y,z); P.cyl(x,z,y-7.4,y-2.6,.9,b,axis='y',seg=18); c=y-11.2; P.cyl(x,c,z-3,z+3.4,4.1,b,axis='z',seg=40); P.cyl(x,c,z+3.4,z+4.3,4.35,b,axis='z',seg=40); P.cyl(x,c,z+4.2,z+4.45,3.5,black,axis='z',seg=40); P.done(); SPOT['fm']=[x,c,z+4.55]; whip([(x+3.2,c-2.4,z-1),(x+5,c-6,z-6),(x+6.4,c-14,8),(x+9,c-19,5)],.35,cwire) if 0 else None
 def tv(p):
     """Thermometer on an upright pipe: the well goes in level, the glass stands"""
     x,y,z=p; P=Part('tv'); P.cyl(x,y,z,z+2.6,.75,brs,axis='z',seg=16); P.box(x-1.1,y-1.2,z+2.2,x+1.1,y+9.4,z+4,blk,.4,3); P.done(); face_at('thermo',(x,y+4.6,z+4.05),(0,0,1),1.75)
@@ -190,7 +197,7 @@ def controls():
     P=Part('bas'); x,y=126,42; P.box(x,y,.4,x+27,y+37,8,lgray,.6,3); P.box(x+.6,y+.6,7.8,x+26.4,y+36.4,8.7,mat('door2','#c9ced1',.45,.1),.5,3); P.cyl(x+24,y+18,8.5,9.5,.9,black,axis='z',seg=20); [P.box(x-.4,y+q,6,x+.5,y+q+4,8.6,black,.2) for q in (5,27)]; [P.cyl(x+a,y+32,8.5,9.3,1.1,black,axis='z',seg=24) for a in (6,21)]; P.done(); SPOT['bas']=[x,y,8.9]; decal('plc',x+4.5,y+6.4,8.85,18); emt([(x+13,y+37,4),(x+13,YR,4)],.8,None,(),50)
     x,y=82,44; P=Part('vfd'); P.box(x,y,.5,x+15,y+34,9,slate,.6,3); P.box(x+.5,y+.5,8.8,x+14.5,y+33.5,9.7,mat('vfdc','#d9dddf',.42),.5,3); P.box(x+2.4,y+17,9.5,x+12.6,y+30,10.3,black,.5,3); [P.box(x+1.6+i*1.5,y+2,9.6,x+2.4+i*1.5,y+7,9.9,slate,.15) for i in range(8)]; P.done(); SPOT['vfd']=[x,y,10.4]; decal('vfdh',x+2,y+9,9.8,11); emt([(x+7.5,y+34,5),(x+7.5,YR,5)],.9,None,(),50); emt([(x+12,y+34,5),(x+12,YR-6,5),(x+12,YR-6,30)],.8,5,(),50); emt([(PX_+10.6,YR,88),(PX_+10.6,75,88)],.8,None,(),50)
     # outside air sensor in its shield on the outside wall, one light strip in the boiler room
-    P=Part('oat'); ox,oy,oz=WX1+.3,FL+52,66; P.box(ox-.2,oy-1.6,oz-1.6,ox+3,oy+1.6,oz+1.6,white,.3); [P.cyl(ox+6,oz,oy-5+q*2,oy-4+q*2,3.4-.12*abs(q-2.5),white,axis='y',seg=36,r2=2.6) for q in range(6)]; P.cyl(ox+6,oz,oy-4,oy+7,1,white,axis='y',seg=16); P.done(); SPOT['oat']=[ox+6,oy,oz+3]
+    P=Part('oat'); ox,oy,oz=WX1+.3,FL+76,112; P.box(ox-.2,oy-1.6,oz-1.6,ox+3,oy+1.6,oz+1.6,white,.3); [P.cyl(ox+6,oz,oy-5+q*2,oy-4+q*2,3.4-.12*abs(q-2.5),white,axis='y',seg=36,r2=2.6) for q in range(6)]; P.cyl(ox+6,oz,oy-4,oy+7,1,white,axis='y',seg=16); P.done(); SPOT['oat']=[ox+6,oy,oz+3]
 def signs():
     F=(math.sin(rad(YAW))*.8,.1,1); W=(0,.1,1)
     label('hws',(322,YS,FZ),(-1,0,0) if 0 else (1,0,0),R3+T3,14,W) if 0 else None
@@ -205,7 +212,7 @@ def snow():
     for i in (0,1): x0=BX[i]; P.cyl(x0+25,56,FL+28,FL+29,2.4,snowm,axis='y',seg=20) if 0 else None
     P.done()
 for f in (building,room,baseboard,lambda:boiler(0),lambda:boiler(1),mains,controls): f()
-flow_label('hwsl',(38,YS,FZ),(1,0,0),14,(0,.1,1)); flow_label('hwsl',(356,YS,FZ),(1,0,0),14,(0,.1,1)); flow_label('hwr',(176,YB,BZ),(1,0,0),14,(0,.1,1)); label('gasl',(352,114,101),(1,0,0),1.05,9,(0,.1,1))
+flow_label('hwsl',(38,YS,FZ),(1,0,0),14,(0,.1,1)); flow_label('hwsl',(356,YS,FZ),(1,0,0),14,(0,.1,1)); flow_label('hwr',(176,YB,BZ),(1,0,0),14,(0,.1,1)); label('gasl',(354,114,101),(1,0,0),1.05,9,(0,-.3,1))
 if SNOW: snow()
 # ---------------------------------------------------------------- light and camera
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#e9ecee'); bg.inputs[1].default_value=float(args.get('sky',.95))

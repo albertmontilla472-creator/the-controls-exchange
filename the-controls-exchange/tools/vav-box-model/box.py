@@ -249,9 +249,13 @@ def outlet():
     P=Part('take'); turned(P,[(32,OX1),(31,OX1+2),(RC+.6,OX1+12),(RC,OX1+13),(RC,582)],galv,'x',CY,CZ); turned(P,[(RC,560),(RC+1,561),(RC,562)],galv2,'x',CY,CZ); turned(P,[(RC,576),(RC+1,577),(RC,578)],galv2,'x',CY,CZ)
     P.cyl(568,CY,CZ+RC-1,CZ+RC+7,1.3,steel,seg=14); P.box(561,CY-7.6,CZ+RC+1.6,575,CY+4,CZ+RC+2.6,galvp,.4); rbox(P,572,CY,CZ+RC+4.2,15,3,1.1,red,0,'z',.5); P.cyl(568,CY,CZ+RC+4.4,CZ+RC+6.6,2.6,steel,seg=6,smooth=False); P.done()   # volume damper with its locking handle
     # insulated flexible duct: soft jacket over a spiral, clamps at both ends, saddle
-    F=Part('flex'); pts=[]; n=26; x0,x1=579,664
-    for k in range(n*2+1): u=k/(n*2); e=min(1,min(u,1-u)*14); pts.append((RC+1+(8.6 if k%2 else 7.4)*e**.5,x0+(x1-x0)*u))
-    turned(F,pts,flexj,'x',CY,CZ,64); F.done()
+    F=Part('flex'); n,q,m=15,8,72; x0,x1=579,664; rnd=random.Random(5); rings=[]; dent=[[rnd.uniform(-1,1) for j in range(m)] for i in range(n+1)]
+    for k in range(n*q+1):
+        u=k/(n*q); t=u*n; i=min(n-1,int(t)); w=t-i; e=min(1,min(u,1-u)*13)**.5; low=1-math.exp(-6*min(w,1-w)); sag=2.6*math.sin(math.tau*u)**2; ring=[]
+        for j in range(m):
+            a=j*math.tau/m; g=sum(dent[i][(j+h)%m]*(3-abs(h)) for h in (-2,-1,0,1,2))/9; R=RC+1+e*(8.9-low*(2.0+.9*math.sin(math.pi*w)*g)); ring.append(F.bm.verts.new(v(x0+(x1-x0)*u,CY-sag+R*math.cos(a),CZ+R*math.sin(a))))
+        rings.append(ring)
+    F._finish([F.bm.faces.new((a[j],a[(j+1)%m],b[(j+1)%m],b[j])) for a,b in zip(rings,rings[1:]) for j in range(m)],flexj,True); bmesh.ops.recalc_face_normals(F.bm,faces=F.bm.faces[:]); F.done()
     for x in (580.6,662): F=Part('fc'); turned(F,[(RC+1.5,x-1.4),(RC+2.6,x-1.2),(RC+2.6,x+1.2),(RC+1.5,x+1.4)],black,'x',CY,CZ); F.done()
     R=RC+10; x=622; strap([(x,DECK,CZ+R)]+[(x,CY-R*math.sin(k*math.pi/16),CZ+R*math.cos(k*math.pi/16)) for k in range(0,17)]+[(x,DECK,CZ-R)],14)
     # rigid elbow, wrapped, down into the neck of the diffuser
@@ -290,7 +294,7 @@ def cables():
     jbox((337,143,139),(0,0,1),14,8); P=Part('sw'); P.box(334.6,139,147.6,339.4,147,148.6,white,.3); P.box(336.2,142,148.4,337.8,145.4,150.4,white,.3); P.done(); tube([(337,136.4,143),(337,133,143),(337,EY1,142)],M_('mc','#a7adb1',.4,.85,bump=.8,bscale=210),2,3)
 # ---------------------------------------------------------------- room, only the upper part shows
 def room():
-    P=Part('tv'); P.box(236,-204,2,476,-66,7,plastic,1,3); P.box(330,-150,0,380,-110,3,plastic,.3); P.done(); decal('screen',238,-201.6,7.15,236)
+    P=Part('tv'); P.box(230,-194.2,2,446,-70,7,plastic,1,3); P.box(313,-150,0,363,-110,3,plastic,.3); P.done(); decal('screen',231.8,-192.04,7.15,212.4)
     P=Part('stat'); P.box(508,-245,0,529,-215,5.6,white,1.4,3); P.done(); decal('stat',508.2,-244.8,5.75,20.6); SPOT['stat']=(518.5,-226,6)
     # bookcase, six feet high, a plant on top
     x0,x1,y1,z1=646,792,-154,72; P=Part('case')

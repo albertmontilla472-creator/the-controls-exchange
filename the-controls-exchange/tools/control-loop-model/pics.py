@@ -27,7 +27,10 @@ for q in (box(X-4.4,13.6,Z-3.2,X+4.5,19.3,Z+3.3),box(X+3,14.6,Z-1.5,X+5.3,16.9,Z
 grow=lambda im,n:im.filter(ImageFilter.MaxFilter(n)); hole=V.filter(ImageFilter.GaussianBlur(1.2)); wide=grow(V,9).filter(ImageFilter.GaussianBlur(1.6))
 # ---- covers: the closed duct with its door, the box over the headers, the jackets
 m=Image.new('L',(W,H)); d=ImageDraw.Draw(m); d.polygon(box(-24,13.1,27.2,84,29.5,29.6),fill=255); d.polygon(box(21.3,14.6,27.6,29.1,28.1,35.2),fill=255); d.polygon(box(24.7,9.2,31.6,29.3,15.2,34.8),fill=255); d.polygon(box(9.9,28.3,31.6,18.2,32.9,34.8),fill=255); d.polygon(box(-26,28.3,31.6,-.6,32.9,34.8),fill=255)
-d.rectangle((0,0,21*u,H),fill=255); d.rectangle((774*u,0,W,H),fill=255); m=m.filter(ImageFilter.GaussianBlur(1.6)); m=ImageChops.multiply(m,ImageChops.invert(hole))
+d.rectangle((0,0,W,at(30,27,28)[1]),fill=255); d.polygon([(0,0),(W,0),at(84,13.1,29.6),at(-24,13.1,29.6)],fill=255); d.rectangle((0,0,21*u,H),fill=255); d.rectangle((774*u,0,W,H),fill=255); m=m.filter(ImageFilter.GaussianBlur(1.6)); m=ImageChops.multiply(m,ImageChops.invert(hole))
+needles=Image.new('L',(W,H)); d=ImageDraw.Draw(needles)                                                     # the page draws the needles of both thermometers below the covers, so their faces stay free
+for k in ('ts','tr'): x,y,z,r=S3[k]; d.polygon([at(x+.98*math.cos(q*math.pi/30),y+.98*math.sin(q*math.pi/30),z) for q in range(60)],fill=255)
+m=ImageChops.subtract(m,needles.filter(ImageFilter.GaussianBlur(1.2)))
 # the return riser stands in front of the box: the same in both pictures, so nothing to do for it
 A=np.asarray(closed,float); B=np.asarray(base,float); k=np.asarray(m,float)/255; c=A.copy(); c[...,3]=A[...,3]*k; c=fade(Image.fromarray(c.round().astype('uint8'),'RGBA'),OUTER); save(c,'covers-2000',84); save(half(c),'covers-1000',86)
 left=np.abs(A[...,:3]-B[...,:3]).max(2)*(1-k)*(1-np.asarray(hole,float)/255)*FADE; Image.fromarray(np.clip(left*4,0,255).astype('uint8')).save('out/left.png'); print('outside the covers: largest difference',left.max().round(),'pixels over 24:',int((left>24).sum()))

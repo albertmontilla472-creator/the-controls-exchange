@@ -1,6 +1,6 @@
-# The hot water plant (edition 6.21, rebuilt in 6.29)
+# The hot water plant (edition 6.21, rebuilt in 6.29, corrected in 6.47)
 
-Our own 3D model of a boiler room and a heated room above it, cut open. Two condensing boilers with vertical fire tubes, an in-line pump between frames of strut, air separator, expansion tank, water fill with backflow preventer, bypass, gas line, flues and intakes. The room has finned-tube baseboard below the window. All measures are inches. The layout follows public drawings of real plants. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
+Our own 3D model of a boiler room and a heated room above it, cut open. Two condensing boilers with vertical fire tubes, an in-line pump between frames of strut, air separator, expansion tank, water fill with backflow preventer, bypass, flow meter, gas line with dirt legs, flues and intakes. Flue 1 stands more than 10 ft from the higher wall and from the outside air sensor. The room has finned-tube baseboard below the window. All measures are inches. The layout follows public drawings of real plants. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
 
 | File | What it does |
 | --- | --- |

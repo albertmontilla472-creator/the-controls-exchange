@@ -33,25 +33,41 @@ def ductflange(x,front=True,w=.42):
         else: [P.box(x0,*q,DZ1,x1,galv2,0) if 0 else P.box(x0,q[0],DZ1,x1,q[1],DZ1+a,galv2,.06) for q in ((DY0,DY0+1.1),(DY1-1.1,DY1))]
     for y,z in ((DY1+a*.55,DZ1+a*.55),(DY0-a*.55,DZ1+a*.55)): P.cyl(y,z,x-w-.35,x+w+.35,.32,inox,axis='x',seg=6,smooth=False)
     P.done()
+# The break between the two sensors: the picture leaves out a long piece of the duct there. Both edges run along the lines of sight, so the gap is clean at every depth.
+GAPX,GAPW,GAPA=46.4,1.3,.8
+def eye(): a,b=rad(YAW),rad(PITCH); return float(args.get('cx',28.0))+DIST*math.sin(a)*math.cos(b),float(args.get('cy',17.7))+DIST*math.sin(b),ZP+DIST*math.cos(a)*math.cos(b)
+def gapx(side,y,z):
+    ex,ey,ez=eye(); k=(ez-DZ1)/(ez-z); yf=ey+(y-ey)*k; return ex+(GAPX+side*GAPW/2+GAPA*math.sin(math.tau*(yf-DY0)/(DY1-DY0))-ex)/k
+def cbox(P,x0,y0,z0,x1,y1,z1,m,side):
+    """A box whose end at the gap follows the break. side -1: left of the gap, 1: right of it"""
+    Part.count+=1; o=.004+.03*(Part.count*.61803%1); y0,y1,z0,z1=y0-o,y1+o,z0-o,z1+o; ny=44 if y1-y0>2 else 1; nz=20 if z1-z0>2 else 1; Y=[y0+(y1-y0)*j/ny for j in range(ny+1)]; Z=[z0+(z1-z0)*k/nz for k in range(nz+1)]
+    e=[[[P.bm.verts.new(v(gapx(side,y,z) if (q==1)==(side<0) else (x0 if q==0 else x1),y,z)) for z in Z] for y in Y] for q in (0,1)]; f=[]
+    for q in (0,1): f+=[P.bm.faces.new((e[q][j][k],e[q][j+1][k],e[q][j+1][k+1],e[q][j][k+1])) for j in range(ny) for k in range(nz)]
+    for k in (0,nz): f+=[P.bm.faces.new((e[0][j][k],e[0][j+1][k],e[1][j+1][k],e[1][j][k])) for j in range(ny)]
+    for j in (0,ny): f+=[P.bm.faces.new((e[0][j][k],e[0][j][k+1],e[1][j][k+1],e[1][j][k])) for k in range(nz)]
+    P._finish(f,m); bmesh.ops.recalc_face_normals(P.bm,faces=f)
 def duct():
     t=.12; g=1.0
-    for x0,x1 in ((DX0,CX0-.2),(CX1+.2,DX1)):
-        P=Part('duct'); P.box(x0,DY0,DZ0,x1,DY0+t,DZ1,galv,0); P.box(x0,DY1-t,DZ0,x1,DY1,DZ1,galv,0); P.box(x0,DY0,DZ0,x1,DY1,DZ0+t,galv,0)
+    for x0,x1,side in ((DX0,CX0-.2,0),(CX1+.2,GAPX,-1),(GAPX,DX1,1)):
+        P=Part('duct'); n0=Part.count if side<1 else n0; Part.count=n0                       # both pieces count as one, so the tiny offsets of all later boxes stay the same
+        if side: P.box=lambda a,b,c,d,e_,f_,m,*_,P=P,side=side: cbox(P,a,b,c,d,e_,f_,m,side)
+        P.box(x0,DY0,DZ0,x1,DY0+t,DZ1,galv,0); P.box(x0,DY1-t,DZ0,x1,DY1,DZ1,galv,0); P.box(x0,DY0,DZ0,x1,DY1,DZ0+t,galv,0)
         P.box(x0,DY0+t,DZ0+t,x1,DY0+g,DZ1-.2,linerc,0); P.box(x0,DY1-g,DZ0+t,x1,DY1-t,DZ1-.2,linerc,0); P.box(x0,DY0+g,DZ0+t,x1,DY1-g,DZ0+g,linerc,0)       # insulation, its dark face looks to the air
         P.box(x0,DY0+g,DZ0+g,x1,DY0+g+.09,DZ1-.24,liner,0); P.box(x0,DY1-g-.09,DZ0+g,x1,DY1-g,DZ1-.24,liner,0); P.box(x0,DY0+g,DZ0+g,x1,DY1-g,DZ0+g+.09,liner,0)
         if CLOSED: P.box(x0,DY0,DZ1-t,x1,DY1,DZ1,galv,0)
         else: [P.box(x0,y-.09,DZ1-.3,x1,y+.09,DZ1+.03,steelx,0) for y in (DY0+.06,DY1-.06)]
         P.done()
     if CLOSED:                                                                                 # cross breaks keep the sheet from drumming
-        for a,b in ((DX0,CX0-.9),(CX1+.9,65.2)):
-            P=Part('xb'); q=[(a,DY0+.05),(b,DY0+.05),(b,DY1-.05),(a,DY1-.05)]; c=P.bm.verts.new(v((a+b)/2,(DY0+DY1)/2,DZ1+.42)); w=[P.bm.verts.new(v(x,y,DZ1+.03)) for x,y in q]; P._finish([P.bm.faces.new((w[i],w[(i+1)%4],c)) for i in range(4)],galv); P.done()
+        edge=lambda side,up: [(gapx(side,y,DZ1+.03),y) for y in [DY0+.05+(DY1-DY0-.1)*k/44 for k in (range(45) if up else range(44,-1,-1))]]
+        for a,b,q in ((DX0,CX0-.9,[(DX0,DY0+.05),(CX0-.9,DY0+.05),(CX0-.9,DY1-.05),(DX0,DY1-.05)]),(CX1+.9,GAPX-.7,[(CX1+.9,DY1-.05),(CX1+.9,DY0+.05)]+edge(-1,True)),(GAPX+.7,65.2,[(65.2,DY0+.05),(65.2,DY1-.05)]+edge(1,False))):
+            P=Part('xb'); c=P.bm.verts.new(v((a+b)/2,(DY0+DY1)/2,DZ1+.42)); w=[P.bm.verts.new(v(x,y,DZ1+.03)) for x,y in q]; P._finish([P.bm.faces.new((w[i],w[(i+1)%len(w)],c)) for i in range(len(w))],galv); P.done()
     ductflange(CX0-.2,CLOSED); ductflange(CX1+.2,CLOSED); ductflange(66,CLOSED)
     for x in (11.5,72):                                                                      # trapeze of strut under the duct
         channel((x,DY0-1.35-.95,DZ0-4),(x,DY0-1.35-.95,DZ1+3.4),(1,0,0)); P=Part('rod')
         for z in (DZ0-2.6,DZ1+2.3): P.cyl(x,z,DY0-3.8,WY1,.19,galvp,axis='y',seg=10); [P.cyl(x,z,DY0-1.35-1.9-.42*s0,DY0-1.35-1.9-.42*s0+.36,.42,inox,axis='y',seg=6,smooth=False) for s0 in (1,-5.6)]
         P.done()
     if CLOSED:
-        P=Part('door'); x0,y0,x1,y1=39.4,16.4,47.6,26.2; P.box(x0-.7,y0-.7,DZ1,x1+.7,y1+.7,DZ1+.5,galv2,.1); P.box(x0,y0,DZ1+.4,x1,y1,DZ1+1.0,galv,.16)
+        P=Part('door'); x0,y0,x1,y1=31.6,16.4,39.8,26.2; P.box(x0-.7,y0-.7,DZ1,x1+.7,y1+.7,DZ1+.5,galv2,.1); P.box(x0,y0,DZ1+.4,x1,y1,DZ1+1.0,galv,.16)
         for y in (y0+2,y1-2): P.box(x1-.6,y-.35,DZ1+1,x1+.9,y+.35,DZ1+1.35,steelx,.1); P.cyl(x1-.3,y,DZ1+1.3,DZ1+1.75,.32,steelx,seg=6,smooth=False); P.box(x0-.7,y-.7,DZ1+.4,x0+.5,y+.7,DZ1+1.15,galv2,.1)
         P.done(); decal('door',x0+1.05,y0+4.2,DZ1+1.03,6); decal('flow',2.2,21.2,DZ1+.44,6.4)
 # ---------------------------------------------------------------- the coil: fins, tubes, return bends and two headers in front

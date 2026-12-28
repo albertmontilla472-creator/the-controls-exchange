@@ -35,6 +35,6 @@ for key,name in (('fan','tower-fan'),('plug','supply-fan')):
     for i,im in enumerate(f): s.paste(Image.fromarray(im.round().astype('uint8'),'RGBA'),(0,i*h))
     save(s,name,84)
 # ---- what the page needs: camera, places, water, openings.  Order of the runs: see chilled(), condenser() and ahu() in plant.py
-KEYS=['chwr head']+['chwr all']*5+['chws all']*4+['chws head']+['cws cwp']*3+['cwr cwp']*3+['chws coil']+['chwr coil']*2; assert len(KEYS)==len(sc['runs']),len(sc['runs'])
+KEYS=['chwr head']+['chwr all']*5+['chws all']*4+['chws head']+['cws cwp']*3+['cwr cwp']*3+['chws coil']+['chwr coil']*3; assert len(KEYS)==len(sc['runs']),len(sc['runs'])
 runs=[[*k.split(),r,p[2],*[[a[:2],e[:2]] for a,e in V]] for k,(p,q,r,V) in zip(KEYS,sc['runs']) if V]; n=lambda v:[round(q,2) for q in v]
 json.dump({'M':M,'areas':sc['areas'],'spot3':{k:n(v) for k,v in S3.items() if k in ('panel','cplcw','cplch','dialbyp','dialcoil','fm','dp','bas','vct','vp','noz')},'runs':runs,'open':sc['open']},open('out/site.json','w'),separators=(',',':')); print('total',total,'site',os.path.getsize('out/site.json'))

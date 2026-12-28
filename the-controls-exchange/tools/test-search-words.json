@@ -66,6 +66,7 @@
 ["^Running all night", ["running all night"]],
 ["^Freezestat|^Belt", ["freezestat"]],
 ["Belt", ["belt"]],
+["^Flow meter", ["flow meter"]],
 ["^BAS words and point names", ["BAS words", "glossary", "dictionary", "abbreviations", "acronyms", "point names", "point naming convention"]],
 ["^COV: Change of value", ["COV", "change of value", "what is COV"]],
 ["^BBMD: BACnet broadcast|BBMD", ["BBMD"]],
