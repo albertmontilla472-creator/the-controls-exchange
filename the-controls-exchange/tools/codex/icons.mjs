@@ -95,6 +95,7 @@ export const ICON_ART=Object.freeze({
   "trend-patterns": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-17.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "wiring-diagrams": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-34.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "points-list": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-51.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
+  "brand-translator": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-85.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "troubleshooting": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-68.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"187\"/></svg>",
   "sequence": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-51.5\" width=\"187\" height=\"187\"/></svg>",
@@ -1441,13 +1442,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/nav-icons.webp": {
-    "width": 748,
-    "height": 748,
-    "sha256": "f6c1911d6b1a8e76b8a93b68a3dd82ec26c7d525c7bd5bd4ae4ca15e7791ad58",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/nav-icons-1.webp": {
     "width": 1360,
     "height": 816,
@@ -1486,7 +1480,14 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
   "icons/nav-icons-6.webp": {
     "width": 1360,
     "height": 816,
-    "sha256": "884362f33431f2324868f34ce6ea5378bf036890420721f71eac76fad3cd2ed5",
+    "sha256": "5cef9dc5ebc0801ff1b493fa473de62553dcfc44d179dc268d85da16113e0973",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons.webp": {
+    "width": 748,
+    "height": 748,
+    "sha256": "3e469046f6f1693f2b90bc0aafd14d0cb94de19c640ea3ecb6af65953950f14f",
     "type": "webp",
     "alpha": true
   },

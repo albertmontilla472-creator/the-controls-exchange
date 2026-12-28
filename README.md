@@ -219,3 +219,5 @@ Edition 6.51 adds a troubleshooting guide: pick one of 24 problems, answer one q
 Edition 6.52 makes the ways through the site easier: Back returns to the same row and filters, every lesson has its own address, and the field tools share one header.
 
 Edition 6.53 cleans up the look: one heading style, full names in the tree, calmer lesson rows and the same header on every separate page.
+
+Edition 6.54 adds the brand translator. It shows what the same thing is called in thirteen brands, with the source of every word.

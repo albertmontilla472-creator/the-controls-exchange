@@ -283,4 +283,15 @@ def troubleshooting(t):
     if on: g.slab([(-16,22),(16,22),(27,41),(-27,41)],-1.6,1.6,m('#ffc91a','g'),.4)
     g.end()
 troubleshooting.view=(20,16); troubleshooting.fit=(0,)
+@icon
+def brand_translator(t):
+    # two people say the same thing: a blue and a red speech bubble that answer each other
+    def bubble(at,w,h,tail,c,mark,up):
+        g=G(at,rz=2.5*math.sin(math.pi*up)*(1 if tail>0 else -1)); g.box(-w,-h,-5,w,h,5,c,7,4); g.slab([(tail*w*.30,-h+2),(tail*w*.78,-h+2),(tail*w*.86,-h-15)],-4.4,4.4,c,.8)
+        for y,x0,x1 in mark: g.box(x0,y-3.1,4.6,x1,y+3.1,7,WHITE,1)
+        g.end()
+    u=there(t*2,.35,.55) if 0<t<.5 else 0; v=there(t*2-1,.35,.55) if t>.5 else 0
+    bubble((11,15+4*u,-9+7*u),30,19,1,m('#2f6fc0','g'),((7,-20,20),(-6,-20,8)),u)
+    bubble((-12,-10+4*v,9+7*v),29,20,-1,m(RED,'g'),((7,-16,16),(-6,-16,16)),v)
+brand_translator.view=(16,12); brand_translator.fit=(0,)
 if __name__=='__main__': main()

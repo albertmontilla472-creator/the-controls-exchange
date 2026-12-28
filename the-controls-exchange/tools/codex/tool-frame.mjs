@@ -7,7 +7,8 @@ export const TOOLS=[
  ['wiring-diagrams.html','Wiring diagrams','Wiring'],
  ['points-list.html','Points list and checkout','Points list'],
  ['trend-patterns.html','Trend patterns','Trends'],
- ['troubleshooting.html','Troubleshooting guide','Troubleshooting']
+ ['troubleshooting.html','Troubleshooting guide','Troubleshooting'],
+ ['brand-translator.html','Brand translator','Brands']
 ];
 // wide screens show the short names in a row, narrow ones the full names in a menu
 export function toolHeader(current,version){
