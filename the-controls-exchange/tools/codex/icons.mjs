@@ -92,6 +92,7 @@ export const ICON_ART=Object.freeze({
   "container": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-153.5\" width=\"187\" height=\"187\"/></svg>",
   "field-calc": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-153.5\" width=\"187\" height=\"187\"/></svg>",
   "bas-words": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-0.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
+  "trend-patterns": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-17.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"187\"/></svg>",
   "sequence": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-51.5\" width=\"187\" height=\"187\"/></svg>",
   "seq-zone": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-102.5\" y=\"-102.5\" width=\"187\" height=\"187\"/></svg>",
@@ -1258,14 +1259,14 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
   "icons/nav-icons.webp": {
     "width": 748,
     "height": 748,
-    "sha256": "dea30bee91213627303e5208cf5b92dc073f5993cddfb13bb29ce5db87d0d51b",
+    "sha256": "ea70772578ba80781b82efb23725330cff5795f01c3147d6c15abbfd080ee78d",
     "type": "webp",
     "alpha": true
   },
   "icons/nav-icons-6.webp": {
     "width": 1360,
     "height": 816,
-    "sha256": "bcd104ae1bfb2722cd18350e373911f8472bd3fac87c0be62eb62cdbed1693ea",
+    "sha256": "14e3ad168ea9dd135247775d710ecdcbc45361adc5a19eaf6c8d7929f494c280",
     "type": "webp",
     "alpha": true
   },
