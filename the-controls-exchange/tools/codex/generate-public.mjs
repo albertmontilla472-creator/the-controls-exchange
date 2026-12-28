@@ -85,7 +85,7 @@ if(!options['output-dir']||options.check){
 if(options['output-dir']){
  const output=outsideCheckout(options['output-dir']);
  for(const [file,content]of pages)fs.writeFileSync(path.join(output,file),content);
- const assets=['favicon.svg','controls-exchange-icon.svg','controls-exchange-mark.svg','controls-exchange-mark-clear.svg','controls-exchange-mark-clear-dark.svg','controls-exchange-logo.svg','controls-exchange-logo-dark.svg','controls-exchange-share.jpg','SECURITY.md','README.md','.nojekyll',...Object.keys(ICON_ASSETS),...data.downloads.map(item=>'downloads/'+item.file)];
+ const assets=['favicon.svg','controls-exchange-icon.svg','controls-exchange-mark.svg','controls-exchange-mark-clear.svg','controls-exchange-mark-clear-dark.svg','controls-exchange-logo.svg','controls-exchange-logo-dark.svg','controls-exchange-share-2.jpg','SECURITY.md','README.md','.nojekyll',...Object.keys(ICON_ASSETS),...data.downloads.map(item=>'downloads/'+item.file)];
  for(const file of assets){
   const bytes=fs.readFileSync(path.join(root,file));
   validatePublicationFile(file,/\.(?:png|webp|jpg)$/.test(file)?bytes:bytes.toString('utf8'));
