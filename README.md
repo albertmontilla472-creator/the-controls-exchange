@@ -209,3 +209,5 @@ Edition 6.46 adds sixteen trend patterns: curves with and without a fault, the u
 Edition 6.47 corrects about fifty details of the 3D trainers, the control panel and the building on Home after a check against public documents of manufacturers and engineering associations.
 
 Edition 6.48 adds thirteen wiring diagrams: typical devices at a controller with a live meter, and the usual wiring mistakes to choose from.
+
+Edition 6.49 adds points lists for four systems: the usual points with names, types and signals, the place of every device in a 3D picture, and a copy for Excel. The search now forgives typing mistakes.

@@ -12,6 +12,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await Promise.all(pages.map(async (p, k) => { for (const [pattern, q] of all.filter((_, i) => i % 3 === k)) {
     await p.fill('#quick-search', q); await p.waitForTimeout(60); const names = await p.locator('#quick-results .quick-result strong').allTextContents(); ok(names.slice(0, 3).some(n => new RegExp(pattern, 'i').test(n)), q + ': ' + names.slice(0, 3).join(' | '));
   } }));
+  // a typing mistake is said openly, a right word is left alone, and nonsense finds nothing
+  for (const [q, want] of [['thermister', /Nothing is called “thermister”.*for “thermistor”/], ['thermistor', /^\d+ matches across the library/], ['qqqqzz', /^No names match/], ['zzzz valve', /^No names match/]]) { await p.fill('#quick-search', q); await p.waitForTimeout(80); const said = await p.textContent('#quick-status'); ok(want.test(said), q + ' says: ' + said); }
   // the ways into a program simulator: Enter in the search, a direct link, Ctrl and click, the Home tile and the Learning palette
   await p.fill('#quick-search', 'irm simulator'); await p.waitForTimeout(60); await p.keyboard.press('Enter'); await p.waitForURL('**/honeywell-irm-simulator.html'); ok(true, 'Enter'); await p.goBack(); await p.waitForTimeout(400); ok(p.url().startsWith(base), 'Back');
   const d = await open('#library/simulator-honeywell-irm'), row = d.locator('#folder-container [data-folder=simulator-honeywell-irm]'); ok(/simulator-honeywell$/.test(d.url()), 'a direct link shows the folder');
