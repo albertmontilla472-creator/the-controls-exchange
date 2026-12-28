@@ -92,6 +92,9 @@ export const APPROVED_HOSTS=Object.freeze([
  'smartbuildingexpo.it',
  // BAS coming up weekly update (edition 5.54): Nexus Labs, KNX Association and IBS event pages, reviewed December 5, 2026.
  'nexuslabs.online',
+ 'attend.siemens.com',
+ 'ibs-event-middle-east.com',
+ 'guangzhou-electrical-building-technology.hk.messefrankfurt.com',
  'knx.org',
  'www.salon-ibs.com',
  // OPC UA folder (edition 5.52): OPC Foundation site and newsletter, Prosys OPC homepage and manual, reviewed November 28, 2026.
