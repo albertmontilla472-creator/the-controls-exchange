@@ -722,8 +722,11 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Every name** must be understood by the reader of the BAS words. The test reads all of them.
 - **Every option must change the list.** The test checks that, so that no box is there for decoration.
 - **Checked by an independent reader** against public addenda of Guideline 36 and the standards of several universities. Lessons: a current switch shows that the motor runs, not that water moves; the fan speed goes up when the pressure is too low; a smoke detector, a freezestat, a high pressure switch and a vibration switch stop the fan with their own contact, and the point in the program only tells about it.
+- **The checkout sheet (6.50)** is the second view of the same page: how to test every point and when it is good. The texts stand in `checks.mjs`, one pair per point name, with a mark for tests that stop equipment. A point without a test, or a test without a point, fails the check. On paper the sheet has columns for the value, OK and notes, and lies on its side.
+- **From the 3D trainers (6.50):** `PART_POINTS` in `app.js` connects a part with its place in the list (`#ahu/oat`) and with its test (`#ahu/checkout/oat`). The test compares it with `points.mjs`. `JOB_LINKS` names the field pages for the other trainers.
+- **The advice in the trainers and trends was checked the same way (6.50):** 40 sentences changed. The rule for every "On the job" line: when it asks for an action, it also names the step that keeps the reader and the equipment safe (look for a lock or tag, lock off, hold the output by hand before an input is opened, wait for the drive to discharge, let water cool down, open a valve again).
 - **Nothing is saved or sent.** The name in front of the points stays in the open page only.
-- **Addresses** such as `points-list.html#plant` and `points-list.html#hot/v2` are permanent: ahu, vav, plant, hot and the ids of the places.
+- **Addresses** such as `points-list.html#plant` and `points-list.html#hot/v2` are permanent: ahu, vav, plant, hot, `checkout` and the ids of the places.
 - **Paper:** the print view shows the picture, the counts and the table without buttons. Rules for small screens are marked `screen`, because a sheet of paper is as narrow as a tablet.
 - **Search:** "vav points" or "ahu points list" leads with the list of that system.
 - **Test:** `node the-controls-exchange/tools/test-points.js`.

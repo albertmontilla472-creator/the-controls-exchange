@@ -211,3 +211,5 @@ Edition 6.47 corrects about fifty details of the 3D trainers, the control panel 
 Edition 6.48 adds thirteen wiring diagrams: typical devices at a controller with a live meter, and the usual wiring mistakes to choose from.
 
 Edition 6.49 adds points lists for four systems: the usual points with names, types and signals, the place of every device in a 3D picture, and a copy for Excel. The search now forgives typing mistakes.
+
+Edition 6.50 adds checkout sheets for the same four systems: how to test every point and when it is good. The parts of the 3D trainers lead to their points and tests.
