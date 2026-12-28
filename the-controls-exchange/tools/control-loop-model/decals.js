@@ -1,21 +1,21 @@
-// Printed faces of the control loop scene, drawn as SVG and saved as PNG. Units are the units of the scene.
+// Printed faces of the control loop, drawn as SVG and saved as PNG. Units are inches times ten.
 const {chromium}=require('playwright'),fs=require('fs');
 const mark=(x,y,s,c,t='#e8362a')=>`<g transform="translate(${x} ${y}) scale(${s/128})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M83 25H47L23 49V79L47 103H83" stroke="${c}" stroke-width="14"/><path d="M76 47L108 79M108 47L76 79" stroke="${t}" stroke-width="11"/></g>`;
-const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',b='font-weight="700"',m='font-weight="600"';
+const T=(x,y,s,c,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,mid='text-anchor="middle"',b='font-weight="700"';
 const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
-const band=(w,t,c)=>[w,9,R(0,0,w,9,c)+T(w/2,6.6,5.6,'#fff',t,b+' '+mid)];
-const box=(x,y,w,t,c)=>R(x,y,w,16,c,'rx="2"')+T(x+w/2,y+10.4,6.4,'#fff',t,b+' '+mid),arrow=(d,x,y,a)=>`<path d="${d}" fill="none" stroke="#3a454d" stroke-width="1.3"/><path d="M0 0L-4.4 -2.3L-4.4 2.3Z" fill="#3a454d" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const band=(t,c,left,ink='#fff')=>[70,27,R(0,0,70,27,c)+T(left?41:29,20,19,ink,t,b+' '+mid)+(left?`<path d="M3 13.5l8.5-6.5v4h6v5h-6v4z" fill="${ink}"/>`:`<path d="M67 13.5l-8.5-6.5v4h-6v5h6v4z" fill="${ink}"/>`)];
+const dial=()=>{let o=`<circle cx="15" cy="15" r="14.8" fill="#fbfbf9"/>`;for(let i=0;i<=40;i++){const a=(-135+i*6.75)*Math.PI/180,q=i%5?11.4:10.2;o+=`<path d="M${15+q*Math.sin(a)} ${15-q*Math.cos(a)}L${15+13*Math.sin(a)} ${15-13*Math.cos(a)}" stroke="#1c2125" stroke-width="${i%5?.35:.75}"/>`;if(i%10===0)o+=T(15+7.6*Math.sin(a),15-7.6*Math.cos(a)+1.2,3.3,'#1c2125',40+i*4,mid+' '+b);}return o+T(15,20.6,2.7,'#59636c','°F',mid);};
 const D={
- poster:[132,96,R(0,0,132,96,'#fbfbf9','rx="1"')+R(0,0,132,14,'#d8322a')+T(6,9.8,7.4,'#fff','THE LOOP',b+' letter-spacing=".5"')+mark(113,1.4,11,'#ffffff','#ffd9d5')
-  +box(38,22,56,'CONTROLLER','#3a454d')+box(94,48,32,'VALVE','#c4402f')+box(49,74,34,'COIL','#d9823b')+box(6,48,34,'SENSOR','#2167c4')
-  +arrow('M94 30H110V44',110,47.4,90)+arrow('M110 64V82H88',84,82,180)+arrow('M49 82H23V68',23,64.6,-90)+arrow('M23 48V30H34',37.4,30,0)+T(66,53,5.4,'#59646c','measure, compare,',mid)+T(66,60,5.4,'#59646c','correct, repeat',mid)],
- screen:[190,152,R(0,0,190,152,'#2a3036','rx="4"')+R(1.6,1.6,186.8,148.8,'none','rx="3" stroke="#59636b" stroke-width=".6"')+mark(8,5,15,'#f1f3f4')+T(27,13.4,6.6,'#f1f3f4','LOOP CONTROLLER',b)+T(27,18.8,3.8,'#aab4bb','DISCHARGE AIR TEMPERATURE')+R(8,24,174,104,'#0b1417','rx="2"')
-  +['AI 1','AI 2','AO 1','24 V'].map((t,i)=>T(96+i*22,137,4.4,'#dfe4e7',t,m+' '+mid)+[0,1].map(k=>`<circle cx="${92.4+i*22+k*7.2}" cy="143" r="2.4" fill="#c9d0d4" stroke="#14181b" stroke-width=".5"/><path d="M${90.8+i*22+k*7.2} 143h3.2" stroke="#14181b" stroke-width=".7"/>`).join('')).join('')+T(8,139,4.4,'#aab4bb','POWER')+T(8,146.4,4.4,'#aab4bb','ALARM')+`<circle cx="33" cy="137.4" r="2" fill="#39424a"/><circle cx="33" cy="144.8" r="2" fill="#39424a"/>`],
- act:[60,56,R(0,0,60,56,'#3f4b57','rx="3"')+R(3,3,54,50,'none','rx="2" stroke="#6b7783" stroke-width=".5"')+mark(6,5,15,'#f1f3f4')+T(24,14.6,7.4,'#f1f3f4','VALVE',b)+T(6,28,4.6,'#c9d2d9','ACTUATOR 90 s')+T(6,34.6,4.6,'#c9d2d9','0 to 10 V, 24 VAC')+R(6,40,30,10,'#d8322a','rx="1.6"')+T(21,47,5.4,'#fff','HAND CRANK',b+' '+mid+' textLength="26" lengthAdjust="spacingAndGlyphs"')+`<circle cx="48" cy="45" r="5" fill="#20262b" stroke="#8a969f" stroke-width=".7"/><path d="M48 41.6v6.8M44.6 45h6.8" stroke="#8a969f" stroke-width="1"/>`],
- scale:[9,30,R(0,0,9,30,'#f4f5f3','rx=".6"')+Array.from({length:11},(_,i)=>`<path d="M0 ${4+i*2}H${i%5?2.6:4.2}" stroke="#1c2024" stroke-width=".5"/>`).join('')+T(8.4,5.6,3.6,'#1c2024','1','text-anchor="end" '+b)+T(8.4,25.4,3.6,'#1c2024','0','text-anchor="end" '+b)],
- plate:[30,15,R(0,0,30,15,'#d9dde0','rx="1.4"')+R(.7,.7,28.6,13.6,'none','rx="1" stroke="#7d878e" stroke-width=".4"')],
- near:[17,13,R(0,0,17,13,'#eef0f0','rx="1"')+T(8.5,6.2,4.6,'#20262b','T1',b+' '+mid)+T(8.5,10.6,2.7,'#5a6269','NEAR',mid)],far:[17,13,R(0,0,17,13,'#eef0f0','rx="1"')+T(8.5,6.2,4.6,'#20262b','T2',b+' '+mid)+T(8.5,10.6,2.7,'#5a6269','FAR',mid)],
- hws:band(30,'HWS','#a9281d'),hwr:band(30,'HWR','#c46a1e'),
- therm:[8,26,R(0,0,8,26,'#c9a35c','rx="1.6"')+R(1.6,2,4.8,22,'#fbfbf7','rx="1"')+Array.from({length:9},(_,i)=>`<path d="M4.6 ${4+i*2}h1.4" stroke="#1c2024" stroke-width=".35"/>`).join('')],
+ hws:band('HWS','#b3261d',0),hwr:band('HWR','#d98a80',1,'#2b1512'),dial:[30,30,dial()],
+ act:[50,16,mark(-1,.5,15,'#eef1f3')+T(14.6,8,4,'#eef1f3','VALVE ACTUATOR',b)+T(14.6,13,3.3,'#aab3ba','0 to 10 V, 24 V AC, 90 s')],
+ scale:[4.4,20,R(0,0,4.4,20,'#f3f4f4')+Array.from({length:11},(_,i)=>R(i%5?2.6:1.6,1.8+i*1.62,i%5?1.8:2.8,.35,'#20262b')).join('')],
+ tcp:[74,15,R(0,0,74,15,'#20262b','rx="1.4"')+mark(1.6,1.2,12.6,'#f1f3f4')+T(17,7.2,5.6,'#f1f3f4','TCP-1',b)+T(17,12.4,3.7,'#b9c1c8','SUPPLY AIR TEMPERATURE')],
+ hoa:[44,9,T(1,7,4.6,'#20262b','HAND',b)+T(43,7,4.6,'#20262b','AUTO',b+' text-anchor="end"')],
+ pwr:[24,6,T(12,5,4.6,'#20262b','POWER',b+' '+mid)],alm:[24,6,T(12,5,4.6,'#20262b','ALARM',b+' '+mid)],
+ volt:[40,13,R(0,0,40,13,'#e3b21f','rx=".8"')+T(20,6,5,'#17191b','CAUTION',b+' '+mid)+T(20,11,3.8,'#17191b','24 VOLTS INSIDE',mid)],
+ t1:[34,20,mark(1,2.5,15,'#59636c')+T(17,14.4,12,'#20262b','T1',b)],t2:[34,20,mark(1,2.5,15,'#59636c')+T(17,14.4,12,'#20262b','T2',b)],
+ door:[60,18,R(0,0,60,18,'#20262b','rx="1.2"')+T(30,8,6,'#f1f3f4','ACCESS DOOR',b+' '+mid)+T(30,14.4,4.2,'#b9c1c8','COIL AND SENSOR',mid)],
+ coil:[46,13,R(0,0,46,13,'#20262b','rx="1.2"')+T(23,9.2,7,'#f1f3f4','HC-1',b+' '+mid)],
+ flow:[60,15,R(0,0,60,15,'#f3f4f4','rx="1"')+T(23,10.6,8.4,'#20262b','AIR FLOW',b+' '+mid)+'<path d="M57 7.5l-6.5-5v3h-5v4h5v3z" fill="#b3261d"/>'],
 };
-(async()=>{const br=await chromium.launch(),S=16;const meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w,h];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();})();
+(async()=>{const br=await chromium.launch(),S=9;const meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w/10,h/10];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();})();

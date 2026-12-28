@@ -1,228 +1,212 @@
-# Builds and renders the MS/TP training board. Own design; no real product is copied.
+# The MS/TP test panel at one scale, every measure in inches: a steel panel on strut posts with wire duct, six devices on one cable, and a bench with scope, probe, multimeter and tablet.
+# Own design; the sizes follow common unit controllers, small drives and DIN rail meters, no maker's product is copied.
+# bus.py pass=base|closed|broken|noend|third px=.. spp=.. out=..      camera, areas and the ways of the cable go to out/scene-<pass>.json
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import kit; from kit import *
+import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
+import kit; from kit import *; from parts import *; from solids import *; import fittings; from fittings import *; import time
 from bpy_extras.object_utils import world_to_camera_view as w2c
-args=dict(a.split('=') for a in sys.argv[1:]); PASS=args.get('pass','base'); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','out/'+PASS+'.png')
-random.seed(5); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
-SPOT={}
+args=dict(a.split('=') for a in sys.argv[1:]); PASS=args.get('pass','base'); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','out/'+PASS+'.png'); sc=bpy.context.scene; random.seed(4); CLOSED=PASS=='closed'; SPOT={}
+YAW,PITCH,DIST=float(args.get('yaw',7)),float(args.get('pitch',9)),float(args.get('dist',92))
 # ---------------------------------------------------------------- materials
-cut=mat('cut','#cf2f26',.5); steel=mat('steel','#b4babf',.28,1); zinc=mat('zinc','#c9ced2',.32,1); alu=mat('alu','#d3d8db',.3,.9); dark=mat('dark','#0b0c0d',.9); black=mat('black','#1a1c1e',.5); rubber=mat('rubber','#15181a',.72)
-duct=mat('duct','#9a9fa3',.5); ductc=mat('ductc','#a9aeb2',.42); ductin=mat('ductin','#4a4e52',.8); char=mat('char','#2c3033',.5,bump=.06,bscale=420); slate=mat('slate','#3a4550',.42,bump=.04,bscale=420); lgray=mat('lgray','#dfe2e4',.4,bump=.03,bscale=420); white=mat('white','#eceeed',.4); mgray=mat('mgray','#8d959b',.5)
-green=mat('green','#2f8f3a',.42); greend=mat('greend','#1f6a2a',.5); red=mat('red','#d2322a',.4); blackp=mat('blackp','#22262a',.45); brass=mat('brass','#c9a35c',.3,1); copper=mat('copper','#c9784a',.26,1); glass=mat('glass','#07090b',.09,coat=1); lens=mat('lens','#cfd5d8',.25,coat=.5)
-matm=mat('matm','#33566b',.62,bump=.12,bscale=300); bench=mat('bench','#d9d5cc',.5,bump=.04,bscale=90); edge=mat('edge','#2a2e31',.6); jacket=mat('jacket','#6f4aa6',.42,coat=.15); foil=mat('foil','#cfd4d8',.3,.9,bump=.35,bscale=120); holster=mat('holster','#c23a2c',.55); body=mat('body','#c9cfd3',.45); knob=mat('knob','#3a4249',.5)
-CU={'R':mat('wR','#c22a22',.42),'K':mat('wK','#1d1f21',.42),'W':mat('wW','#eceeec',.45),'B':mat('wB','#2368c4',.4),'G':mat('wG','#2f8a37',.42),'Y':mat('wY','#e4b622',.42),'O':mat('wO','#e07a1e',.42),'D':mat('wD','#b9c0c5',.35,.9)}
-def wood():
-    m=bpy.data.materials.new('wood'); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; b=next(x for x in N if x.type=='BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value=.52; b.inputs['Coat Weight'].default_value=.12
-    c=N.new('ShaderNodeTexCoord'); g=N.new('ShaderNodeMapping'); g.inputs['Scale'].default_value=(.035,1,.62); L.new(c.outputs['Object'],g.inputs['Vector'])
-    n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.5; n.inputs['Detail'].default_value=5; n.inputs['Distortion'].default_value=1.1; L.new(g.outputs['Vector'],n.inputs['Vector'])
-    f=N.new('ShaderNodeMapping'); f.inputs['Scale'].default_value=(.16,1,9); L.new(c.outputs['Object'],f.inputs['Vector']); q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=2.2; q.inputs['Detail'].default_value=3; L.new(f.outputs['Vector'],q.inputs['Vector'])
-    r=N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.32; r.color_ramp.elements[0].color=lin('#d0a976'); r.color_ramp.elements[1].position=.66; r.color_ramp.elements[1].color=lin('#e2c593'); L.new(n.outputs[0],r.inputs['Fac'])
-    x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=.13; k=N.new('ShaderNodeValToRGB'); k.color_ramp.elements[0].position=.35; k.color_ramp.elements[0].color=lin('#8a6a45'); k.color_ramp.elements[1].position=.6; k.color_ramp.elements[1].color=(1,1,1,1); L.new(q.outputs[0],k.inputs['Fac'])
-    L.new(r.outputs['Color'],x.inputs[6]); L.new(k.outputs['Color'],x.inputs[7]); L.new(x.outputs[2],b.inputs['Base Color']); return m
-ply=wood(); plye=mat('plye','#b98d5c',.7,bump=.3,bscale=30); plyd=mat('plyd','#8f6a42',.75)
-# ---------------------------------------------------------------- repeated parts
-def screw(x,y,z,r=1.6): P=Part('scr'); P.cyl(x,y,z,z+1,r,steel,seg=20,r2=r*.86); a=random.uniform(0,3); P.box(x-r*.8,y-.25,z+.85,x+r*.8,y+.25,z+1.05,dark,0); P.done()
-def led(n,x,y,z,r=1.1): P=Part('led'); P.cyl(x,y,z,z+.5,r+.45,black,seg=18); P.cyl(x,y,z+.1,z+1.1,r,lens,seg=18,r2=r*.75); P.done(); SPOT[n]=(x,y,z+1.1)
-def shellbox(x0,y0,x1,y1,z,m,r=2.4,feet=True):
-    P=Part('dev'); P.box(x0,y0,2.4,x1,y1,z,m,r,3)
-    for yy in (y0+.4,y1-2.2):
-        for i in range(int((x1-x0-12)/4)):
-            q=x0+6+i*4; P.box(q,yy-.5 if yy<y0+2 else yy+1.4,6,q+2.4,yy+.2 if yy<y0+2 else yy+2.4,z-6,dark,.05)
-    if feet:
-        for q in (x0-5,x1-3): P.box(q,y1-14,0,q+8,y1-6,3,m,.8); 
+enamel=mat('enamel','#dde1e3',.4,.05,bump=.04,bscale=200); wallm=mat('wallm','#cfd3d2',.8,bump=.1,bscale=60); pvcg=mat('pvcg','#8d969c',.5,bump=.03,bscale=200); pvci=mat('pvci','#6d767c',.6); steelx=mat('steelx','#c3c8cb',.24,1); shaftm=mat('shaftm','#a9afb3',.35,1,bump=.1,bscale=90)
+offw=mat('offw','#e4e6e5',.42,bump=.03,bscale=300); lgray=mat('lgrayx','#c5cbcf',.42,bump=.03,bscale=300); slate=mat('slate','#39434b',.42,bump=.04,bscale=300); char=mat('char','#23282c',.45,bump=.05,bscale=300); blackx=mat('blackx','#141618',.38); glassb=mat('glassb','#07090b',.08,coat=1); lcd=mat('lcd','#0c1418',.15); lcdg=mat('lcdg','#aebfa9',.25); lens=mat('lens','#aab2b6',.25,coat=.5)
+greenp=mat('greenp','#2f8a3c',.42); grayp=mat('grayp','#767f86',.45); blackt=mat('blackt','#1d2023',.45); hole=mat('hole','#0a0b0c',.9); redm=mat('redm','#c22a22',.4); redh=mat('redh','#a8261d',.6,bump=.06,bscale=160); jacketm=mat('jacketm','#6a3fae',.42,coat=.15); foilm=mat('foilm','#cfd4d8',.3,.9,bump=.3,bscale=120)
+ww=mat('ww','#eceded',.45); wb=mat('wb','#1b1d1f',.45); wr=mat('wr','#c42d23',.42); wblue=mat('wblue','#2063c4',.4); wg=mat('wg','#2b8f3c',.42); wo=mat('wo','#d9721e',.42); patchb=mat('patchb','#2b7cc0',.42); cord=mat('cord','#1a1c1e',.6); clear=mat('clear','#dfe4e3',.25,coat=.4)
+matm=mat('matm','#33566b',.62,bump=.12,bscale=200); benchm=mat('benchm','#b98f61',.45,bump=.1,bscale=26,coat=.12); benche=mat('benche','#2a2e31',.6); bodyg=mat('bodyg','#cdd3d7',.45,bump=.03,bscale=300); knob=mat('knob','#3a4249',.5); keyg=mat('keyg','#aab2b8',.5); keyy=mat('keyy','#e0ae2a',.45); keyb=mat('keyb','#3f93c4',.45); keygr=mat('keygr','#3fa85a',.45); resb=mat('resb','#d9c59a',.5); bandm=[mat('band%d'%i,c,.5) for i,c in enumerate(('#5b3014','#b3261d','#5b3014','#c79a3a'))]; card=mat('card','#cda670',.75,bump=.1,bscale=90); handle=mat('handle','#d8a51a',.42)
+# ---------------------------------------------------------------- measures
+W0,W1=0,47.0; BY0,BY1=.8,23.2; DUCT=5.8; UP=19.4; DH=2.0; DZ=2.2; BOT=10.0
+DEV=[(1.3,8.9,15.2,1.9),(11.2,17.95,16.3,2.2),(20.3,24.67,17.61,2.0),(27.0,31.37,17.61,2.0),(33.8,38.6,18.3,4.6),(41.2,45.4,13.7,2.6)]; XP=[6.4,13.3,21.5,28.2,36.0,43.4]
+PLUGZ=[.95,.8,.85,.85,2.6,1.5]                                                              # how far in front of the panel the terminals sit
+D=Part('mini')                                                                            # screws and small things that repeat
+def screw(x,y,z,r=.16,m=None):
+    P=Part('scr'); P.cyl(x,y,z,z+r*.5,r,m or steelx,seg=16); P.box(x-r*.75,y-r*.13,z+r*.42,x+r*.75,y+r*.13,z+r*.56,hole,0); P.done()
+def room():
+    P=Part('wall'); P.box(-60,-40,-5.2,110,70,-4.2,wallm,0); P.done()
+    P=Part('bench'); P.box(-40,-1.35,-4.2,90,-.02,15.6,benchm,.1); P.box(-40,-1.5,15.5,90,.04,16,benche,.12); P.box(-.6,-.02,1.6,47.6,.06,14.9,matm,.05); P.done()
+def post(x):
+    channel((x,0,-.95),(x,24.6,-.95),(0,0,1)); P=Part('foot'); P.box(x-1.5,0,-2.6,x+1.5,.22,1.2,galvp,.06); P.box(x-.8,.2,-1.9,x+.8,3,-1.72,galvp,.05); [P.cyl(x+s,z,.2,.42,.24,inox,axis='y',seg=6,smooth=False) for s in (-1.1,1.1) for z in (.6,-2)]; P.cyl(x,24.6,-1.8,-.1,.01,galvp); P.done()
+def panel():
+    P=Part('plate'); P.box(W0,BY0,-.12,W1,BY1,0,enamel,.05); P.done()
+    for y in (3.2,20.6): channel((-1.6,y,-1.0),(W1+1.6,y,-1.0),(0,0,-1),False)
+    for x in (.55,W1/2,W1-.55):
+        for y in (BY0+.55,BY1-.5): screw(x,y,0,.17)
+def duct(y,x0=1.1,x1=W1-1.1,cover=False):
+    P=Part('duct'); P.box(x0,y,0,x1,y+DH,.08,pvci,0); x=x0
+    while x<x1-.3:                                                                        # fingers with slots between them
+        for a,b in ((y,y+.08),(y+DH-.08,y+DH)): P.box(x,a,.05,x+.3,b,DZ,pvcg,0)
+        x+=.48
+    for a,b in ((y-.02,y+.1),(y+DH-.1,y+DH+.02)): P.box(x0,a,.05,x1,b,.45,pvcg,0)
+    if cover: P.box(x0-.02,y-.09,DZ-.02,x1+.02,y+DH+.09,DZ+.1,pvcg,.04); P.box(x0,y-.09,DZ-.3,x1,y-.03,DZ,pvcg,0); P.box(x0,y+DH+.03,DZ-.3,x1,y+DH+.09,DZ,pvcg,0)
     P.done()
-    if feet:
-        for q in (x0-2.6,x1+2.6): screw(q,y1-10,3,1.7)
-def plug(x,y,z,n,m=green,pitch=8,d=13,h=17,up=False):
-    """Screw terminal: n poles around x, wires enter at y (from below, or from above)"""
-    s=1 if up else -1; w=n*pitch/2+.8; P=Part('plug'); a,b=(y-h,y) if up else (y,y+h); P.box(x-w,a,z,x+w,b,z+d,m,.7)
+def plug(P,x,y,z,n,m,p=.2,up=False,h=.5,d=.42):
+    """n terminals with screws; x is the first pole, the wires go in at y"""
+    s=1 if up else -1; y0,y1=(y,y+s*h); P.box(x-p*.55,min(y0,y1),z-d/2,x+p*(n-1)+p*.55,max(y0,y1),z+d/2,m,.02)
     for i in range(n):
-        cx=x+(i-(n-1)/2)*pitch; cy=y-s*10.4; q=pitch*.33; P.cyl(cx,cy,z+d-.4,z+d+.25,q+.35,dark,seg=20); P.cyl(cx,cy,z+d,z+d+.7,q,steel,seg=20); P.box(cx-q*.85,cy-.34,z+d+.5,cx+q*.85,cy+.34,z+d+.78,dark,0)
-        c=y-s*3; P.box(cx-q,min(c-1.8,c+1.8),z+d-2,cx+q,max(c-1.8,c+1.8),z+d+.1,dark,0); P.box(cx-q,min(y,y+s*.1),z+2.4,cx+q,max(y,y+s*.1)+.05,z+d-3,dark,0)
-        if i: P.box(cx-pitch/2-.15,a+.4,z+d-.1,cx-pitch/2+.15,b-.4,z+d+.12,dark,0)
-    P.done(); return [(x+(i-(n-1)/2)*pitch,y,z+d*.5) for i in range(n)]
-def dip(x,y,z,value):
-    P=Part('dip'); P.box(x,y,z,x+35,y+10.6,z+2.6,red,.4)
-    for i in range(8):
-        q=x+1.1+i*4.2; on=value>>i&1; P.box(q,y+1.6,z+2.3,q+3.2,y+9,z+2.72,dark,0); P.box(q+.35,y+(5.3 if on else 1.9),z+2.4,q+2.85,y+(8.7 if on else 5.3),z+4,white,.25)
-    P.done()
-def resistor(x,y,z,poles):
-    """120 ohm across + and -: brown, red, brown, gold"""
-    be=mat('be','#d9bf92',.45,coat=.2); P=Part('res'); P.cyl(y,z,x-5.6,x+5.6,2.1,be,axis='x',seg=26); 
-    for q in (-4.6,4.6): P.cyl(y,z,x+q-1.4,x+q+1.4,2.55,be,axis='x',seg=26)
-    for q,c in ((-4.6,mat('bn','#6b3a1c',.45)),(-1.8,mat('rd','#c8281f',.45)),(.6,mat('bn','#6b3a1c',.45)),(4.4,mat('gd','#b8923a',.35,.7))): r=2.62 if abs(q)>4 else 2.18; P.cyl(y,z,x+q-.62,x+q+.62,r,c,axis='x',seg=26)
-    P.done()
-    for q,p in ((-7,poles[0]),(7,poles[1])): s=1 if q>0 else -1; wire([(x+q,y,z),(x+q+s*1.2,y+.4,z),(p[0]+s*1.5,p[1]-2.6,p[2]+3.4),(p[0]+s*1.2,p[1]+3,p[2]+2.4)],steel,.52)
-# ---------------------------------------------------------------- the bus cable
-X=[66,190,312,430,552,670]; TOP=[290,284,276,276,302,272]; YP=188; ZP=9; ZC=17
-def bez(p,t): a=(1-t)**3; b=3*t*(1-t)**2; c=3*t*t*(1-t); d=t**3; return tuple(a*p[0][k]+b*p[1][k]+c*p[2][k]+d*p[3][k] for k in range(3))
-def way(i): a,b=X[i]+10,X[i+1]-10; return [(a,169,ZC),(a+9,106,ZC+5),(b-9,106,ZC+5),(b,169,ZC)]
-def track(i,n=160):
-    p=[Vector(bez(way(i),k/n)) for k in range(n+1)]; L=[0]
-    for a,b in zip(p,p[1:]): L.append(L[-1]+(b-a).length)
-    def at(s):
-        s=max(0,min(L[-1],s)); k=1
-        while k<n and L[k]<s: k+=1
-        q=(s-L[k-1])/max(1e-6,L[k]-L[k-1]); c=p[k-1].lerp(p[k],q); t=(p[min(n,k+1)]-p[max(0,k-2)]).normalized(); return c,t,Vector((-t.y,t.x,0)).normalized()
-    return at,L[-1]
-def tube(at,s0,s1,r,m,inner=None,half=0,wall=.9,n=44,k=30):
-    """Jacket along the way; half>0 leaves the front open"""
-    P=Part('jk'); a0,a1=math.radians(half),math.radians(360-half); full=half==0; cols=k if full else k+1
-    def ring(s,q): c,t,u=at(s); return [P.bm.verts.new(v(*(c+q*(math.sin(a0+(a1-a0)*j/k)*u+math.cos(a0+(a1-a0)*j/k)*Vector((0,0,1)))))) for j in range(cols)]
-    def skin(q,mm):
-        R=[ring(s0+(s1-s0)*i/n,q) for i in range(n+1)]; f=[P.bm.faces.new((a[j],a[(j+1)%cols],b[(j+1)%cols],b[j])) for a,b in zip(R,R[1:]) for j in range(cols if full else cols-1)]; P._finish(f,mm,True); return R
-    A=skin(r,m); B=skin(r-wall,inner or m)
-    for a,b in ((A[0],B[0]),(A[-1],B[-1])): P._finish([P.bm.faces.new((a[j],a[(j+1)%cols],b[(j+1)%cols],b[j])) for j in range(cols if full else cols-1)],m)
-    bmesh.ops.recalc_face_normals(P.bm,faces=list(P.bm.faces)); P.done()
-    if not full:
-        for a in (a0,a1):
-            pts=[]
-            for i in range(n+1): c,t,u=at(s0+(s1-s0)*i/n); pts.append(tuple(c+(r-wall/2)*(math.sin(a)*u+math.cos(a)*Vector((0,0,1)))))
-            wire(pts,cut,.72,key='cut')
-WIN=(.24,.76); RJ=5.4
-def cable(i,poles,swap=False,broken=False):
-    at,L=track(i); a,b=L*WIN[0],L*WIN[1]; tube(at,0,a,RJ,jacket,foil); tube(at,b,L,RJ,jacket,foil); tube(at,a,b,RJ,jacket,foil,64)
-    pa,pb=poles[i],poles[i+1]; R=1.62; pitch=17; n=int(L/pitch*9)
-    for name,ph,col,k in (('+',0,CU['W'],0),('-',math.pi,CU['B'],1),('s',math.pi/2,CU['D'],2)):
-        rr=.8 if name=='s' else 1.72; h=[]
-        for j in range(n+1):
-            s=L*j/n; c,t,u=at(s); q=ph+s/pitch*math.tau; off=R if name!='s' else 3.1; w=c+off*(math.cos(q)*u+math.sin(q)*Vector((0,0,1))); h.append((s,tuple(w)))
-        def pole(p,k,side): return (p[k][0]+side*1.7,p[k][1]+2.5,p[k][2])
-        k0=(1-k if swap and i==3 and k<2 else k); k1=(1-k if swap and i==2 and k<2 else k)
-        A=pole(pa,k0,1.2 if k0<2 else 1); B=pole(pb,k1,-1.2 if k1<2 else -1)
-        mid=lambda p,q,z: (p[0]*.62+q[0]*.38,p[1]*.5+q[1]*.5-1,p[2]+z)
-        lead=[A,(A[0]+.2,A[1]-6,A[2]+1.2),mid(A,h[0][1],1.6+k*.8)]; tail=[mid(B,h[-1][1],1.6+k*.8),(B[0]-.2,B[1]-6,B[2]+1.2),B]
-        if broken and k==1:
-            l=[q for s,q in h if s<L*.43]; g=[q for s,q in h if s>L*.58]; e=l[-1]; f=g[0]
-            wire(lead+l+[(e[0]+5,e[1]-6.5,e[2]+6)],col,rr); wire([(e[0]+4.6,e[1]-6,e[2]+5.6),(e[0]+8,e[1]-11.4,e[2]+7.6)],copper,1.05,key='cu'); wire([(f[0]-5,f[1]-6,f[2]+5.6)]+g+tail,col,rr); wire([(f[0]-7.6,f[1]-11,f[2]+7.4),(f[0]-4.6,f[1]-5.5,f[2]+5.2)],copper,1.05,key='cu')
-        else: wire(lead+[q for _,q in h]+tail,col,rr)
-    for s in (a,b):                              # the edge of the opening
-        c,t,u=at(s); P=Part('rim'); n=26
-        rings=[[P.bm.verts.new(v(*(c+t*d+q*(math.sin(j*math.tau/n)*u+math.cos(j*math.tau/n)*Vector((0,0,1)))))) for j in range(n)] for d,q in ((-.5,RJ+.35),(.5,RJ+.35))]
-        f=[P.bm.faces.new((rings[0][j],rings[0][(j+1)%n],rings[1][(j+1)%n],rings[1][j])) for j in range(n)]; P._finish(f,cut,True); P.done()
-# ---------------------------------------------------------------- board and bench
-def boardwork():
-    P=Part('bench'); P.box(-44,-17,-36,784,-1,232,bench,1.6,3); P.box(-44.3,-17.2,-36.2,784.3,-14.6,232.3,edge,.4); P.box(-10,-1,16,750,.6,220,matm,.6); P.done()
-    P=Part('board'); P.box(-16,4,-13,756,346,0,ply,.8,2); P.done()
-    P=Part('layers')                             # the layers of the plywood at the edges
-    for z in (-10.6,-7.4,-4.2): P.box(-16.15,4.2,z,756.15,346.15,z+1.4,plyd,0)
-    P.done(); P=Part('feet')
-    for x in (4,722):
-        P.box(x,-1,-13,x+14,3,60,zinc,.6); P.box(x,-1,0,x+14,34,2.6,zinc,.5); q=x+6
-        P.box(q,3,2,q+2,14,34,zinc,.3)
-    P.done()
-    for x in (11,729): screw(x,14,2.6,2.2); screw(x,26,2.6,2.2)
-    x0,x1,y0,h=2,738,317,22; P=Part('hduct'); P.box(x0,y0,0,x1,y0+h,1.6,duct,.2); P.box(x0+1,y0+1.6,1.6,x1-1,y0+h-1.6,20,ductin,0); n=int((x1-x0)/5)
+        q=x+i*p; P.cyl(q,y+s*h*.36,z+d/2-.02,z+d/2+.012,p*.31,steelx,seg=12); P.box(q-p*.24,y+s*h*.36-.012,z+d/2,q+p*.24,y+s*h*.36+.012,z+d/2+.02,hole,0); P.box(q-p*.3,y+s*h*.68,z+d/2-.03,q+p*.3,y+s*h*.9,z+d/2+.006,hole,0)
+def w(pts,m,r=.045): return wire(pts,m,r)
+def fan(x,y,z,n,cols,to_y,p=.2,spread=1.0,up=False,jitter=.12,zz=1.0):
+    """wires of a row of terminals on their way into the duct"""
+    s=1 if up else -1; e=-1 if x>37 else 1
     for i in range(n):
-        a=x0+i*5+.9
-        for yy in (y0,y0+h-1.4): P.box(a,yy,1.6,a+3.2,yy+1.4,27,duct,.3,1)
-    for yy in (y0,y0+h-1.4): P.box(x0,yy,1.6,x1,yy+1.4,7,duct,0); P.box(x0,yy,24.8,x1,yy+1.4,27.4,duct,.2)
-    P.box(x0-.3,y0-.8,27,x1+.3,y0+h+.8,29.6,ductc,.9,3); P.done()
-def drop(p,cols,sp=2):
-    for (x,y,z),c in zip(p,cols):
-        g=317-y; e=x+random.uniform(-sp,sp); wire([(x,y-2,z),(x+random.uniform(-.4,.4),y+g*.3,z+2.6),(e,y+g*.7,z+4),(e,319,z+3),(e+random.uniform(-3,3),325,z-1)],CU[c],1.1)
-def devices():
-    poles=[]
-    def base(i,w,z,m,name,feet=True):
-        x0,x1=X[i]-w/2,X[i]+w/2; y1=TOP[i]; h=META[name][1]; y0=y1-h; shellbox(x0,y0,x1,y1,z,m,feet=feet); decal(name,x0,y0,z+.12); SPOT['top%d'%i]=(X[i],y1,z); SPOT['box%d'%i]=(x0,y0,x1,y1,z); return x0,y0,x1,y1,z+.12
-    def leds(i,x,y1,z,off): 
-        for k,n in enumerate(('p','t','r')): led(n+str(i),x,y1-off-k*7,z)
-    # supervisor
-    x0,y0,x1,y1,z=base(0,108,30,char,'sup'); leds(0,x0+77-1.2,y1,z-.1,26); SPOT['sup']=(x0+5,y1-20,z); P=Part('glassy'); P.box(x0+5,y1-60,z-.1,x0+69,y1-20,z+.25,glass,.6); P.done(); P=Part('sw'); P.box(x0+92,y1-55.6,z,x0+101,y1-48.4,z+1.4,black,.4); P.box(x0+96.6,y1-54.8,z+1,x0+100.4,y1-49.2,z+3.2,white,.4); P.done()
-    for q in (12,):
-        J=Part('rj'); J.box(x0+q,y0-1,8,x0+q+15,y0+11,z+1,steel,.5); J.box(x0+q+2,y0+.6,z,x0+q+13,y0+9,z+1.3,dark,.2); J.done()
-    U=Part('usb'); U.box(x0+84,y0-1,10,x0+97,y0+5.6,z+.8,steel,.4); U.box(x0+85.4,y0+.4,z,x0+95.6,y0+4.2,z+1.1,dark,.1); U.done()
-    # air handler controller
-    x0,y0,x1,y1,z=base(1,104,26,lgray,'ahu'); leds(1,x0+9-1.2,y1,z-.1,34); dip(x0+62,y1-47,z-.1,1); P=Part('btn'); P.cyl(x0+42,y1-43,z-.1,z+1.6,4.2,mgray,seg=26); P.done()
-    for a,cols in ((20,'YWOW'),(52,'YWYW'),(84,'WOKW')): drop(plug(x0+a,y1+7,7,4,blackp,6,12,14,True),cols)
-    # two VAV controllers
-    for i,n in ((2,'vav1'),(3,'vav2')):
-        x0,y0,x1,y1,z=base(i,86,24,lgray,n); leds(i,x0+9-1.2,y1,z-.1,52); same=PASS=='same' and i==3; dip(x0+46.5,y1-45,z-.1,2 if i==2 or same else 3); SPOT['dip%d'%i]=(x0+46.5,y1-45,z)
-        cx,cy=x0+23,y1-36; P=Part('hub'); P.cyl(cx,cy,z-.1,z+5,11.4,mgray,seg=40); P.cyl(cx,cy,z+5,z+8,8.6,blackp,seg=40); P.cyl(cx,cy,z+8,z+17,3.4,steel,seg=24)
-        P.box(cx-7.4,cy-2.2,z+8,cx+7.4,cy+2.2,z+12.4,steel,.5); P.cyl(cx-5.8,cy,z+12.4,z+15,1.7,steel,seg=6,smooth=False); P.done()
-        drop(plug(x0+18,y1+7,7,2,blackp,6,12,14,True),'YW'); drop(plug(x0+60,y1+7,7,4,blackp,6,12,14,True),'OWYW')
-    # variable speed drive
-    x0,y0,x1,y1,z=base(4,80,44,slate,'drive'); P=Part('fins')
-    for i in range(15): P.box(x0+6+i*4.6,y1-.4,8,x0+8.4+i*4.6,y1+2.4,38,blackp,.3)
-    P.box(x0+9,y1-82,z-.1,x0+71,y1-28,z+3,mgray,2.4,3); P.done(); decal('keypad',x0+10,y1-81,z+3.12); SPOT['drive']=(x0+15,y1-33.6,z+3.12); P=Part('glassy'); P.box(x0+15,y1-54.6,z+3,x0+65,y1-33.6,z+3.35,glass,.4); P.done(); led('p4',x0+17,y1-22.8,z-.1); led('t4',x0+24,y1-22.8,z-.1); led('r4',x0+31,y1-22.8,z-.1)
-    # power meter
-    x0,y0,x1,y1,z=base(5,84,28,lgray,'meter'); SPOT['meter']=(x0+8,y1-14.6,z); P=Part('glassy'); P.box(x0+8,y1-38.6,z-.1,x0+76,y1-14.6,z+.25,glass,.4); P.done(); P=Part('dials')
-    for q,a in ((9.6,0),(22.4,5)):
-        cx,cy=x0+q,y1-54; P.cyl(cx,cy,z+.1,z+1.8,3.1,blackp,seg=26); decal('dial',cx-6,cy-6,z+.1); w=a*36*math.pi/180; P.box(cx-.45,cy-2.7,z+1.7,cx+.45,cy+2.7,z+2.1,white,.1) if not a else rbox(P,cx,cy,z+1.9,.9,5.4,.4,white,a*36)
-    P.done(); [led(n+'5',x0+62+k*6,y1-60,z-.1) for k,n in enumerate('ptr')]
-    drop(plug(x0+42,y1+7,7,6,blackp,6,12,14,True),'KRWKRW')
-    for i in range(6):
-        zf=SPOT['box%d'%i][4]; poles.append(plug(X[i],YP,ZP if i!=4 else ZP+14,3)); pp=poles[-1]; SPOT['pole%d'%i]=(pp[0][0],pp[0][1]+10.4,pp[0][2]+7.4); SPOT['minus%d'%i]=(pp[1][0],pp[1][1]+10.4,pp[1][2]+7.4)
-    return poles
-def rbox(P,cx,cy,cz,sx,sy,sz,m,ang=0,axis='z',bev=.1):
-    old=set(P.bm.verts); P.box(cx-sx/2,cy-sy/2,cz-sz/2,cx+sx/2,cy+sy/2,cz+sz/2,m,bev,1); new=[q for q in P.bm.verts if q not in old]
-    if ang: a={'x':'X','y':'Z','z':'Y'}[axis]; bmesh.ops.rotate(P.bm,cent=v(cx,cy,cz),matrix=Matrix.Rotation(math.radians(ang),3,a),verts=new)
-# ---------------------------------------------------------------- instruments on the bench
-ZF=172
-def scope():
-    x,y,k=10,6,1.16; q=lambda a: x+a*k; h=lambda b: y+b*k; P=Part('scope'); P.box(x-3,y-3,ZF-58,q(176)+3,h(104)+3,ZF-3,body,5,4); P.box(x-1,y-1,ZF-6,q(176)+1,h(104)+1,ZF,mat('bezel','#dfe3e6',.45),4,4)
-    for a in (q(9),q(150)): P.box(a,.6,ZF-50,a+18,y,ZF-8,rubber,1)
-    P.done(); decal('scope',x,y,ZF+.1,176*k); P=Part('glassy'); P.box(q(10),h(16),ZF,q(118),h(92),ZF+.5,glass,.8); P.done(); SPOT['scope']=(q(10),h(92),ZF+.6); P=Part('knobs')
-    for cx,cy,r in ((q(138),h(64.6),7),(q(160),h(64.6),7),(q(138),h(37),7),(q(160),h(37),5.2)): P.cyl(cx,cy,ZF,ZF+3,r+.9,mgray,seg=32); P.cyl(cx,cy,ZF+3,ZF+11,r,knob,seg=32,r2=r*.88); a=random.uniform(-1.2,1.2); rbox(P,cx+math.sin(a)*r*.5,cy+math.cos(a)*r*.5,ZF+11.1,1,r*.8,.5,white,-math.degrees(a))
-    for cx in (q(136),q(162)): P.cyl(cx,h(15),ZF,ZF+3,6.6,steel,seg=30); P.cyl(cx,h(15),ZF+3,ZF+11,4.8,steel,seg=30); P.cyl(cx,h(15),ZF+10.9,ZF+11.2,3.4,dark,seg=24)
-    P.cyl(q(136),h(15),ZF+7,ZF+20,6,rubber,seg=30); P.cyl(q(136),h(15),ZF+20,ZF+27,4.2,rubber,seg=24,r2=2.4); P.done(); SPOT['bnc']=(q(136),h(15),ZF+27)
-def instruments():
-    scope()
-    x,y=242,4; P=Part('dmm'); P.box(x-5,y-3,ZF-30,x+65,y+121,ZF-4,holster,7,5); P.box(x-1,y,ZF-8,x+61,y+117,ZF,mat('dmb','#353c42',.5,bump=.05,bscale=400),4,4); P.done(); decal('dmm',x,y+.5,ZF+.1); SPOT['dmm']=(x+4,y+109.5,ZF+.6)
-    P=Part('glassy'); P.box(x+4,y+81.5,ZF,x+56,y+109.5,ZF+.5,mat('lcdg','#a9b8a4',.35,coat=.4),.6); P.done(); P=Part('dial'); P.cyl(x+30,y+50.5,ZF,ZF+5,11.6,knob,seg=40,r2=10.8); P.done(); SPOT['dial']=(x+30,y+50.5,ZF+5.1)
-    P=Part('jacks')
-    for q,m,n in ((12,blackp,''),(30,blackp,'com'),(48,red,'volt')):
-        P.cyl(x+q,y+13.5,ZF,ZF+1.6,4,m,seg=28); P.cyl(x+q,y+13.5,ZF+1.5,ZF+1.8,2.4,dark,seg=22)
-        if n: P.cyl(x+q,y+13.5,ZF+1.7,ZF+13,3.1,m,seg=26); P.cyl(x+q,y+13.5,ZF+13,ZF+19,2.2,m,seg=22,r2=1.5); SPOT[n]=(x+q,y+13.5,ZF+19)
-    P.done()
-    x,y=348,.6; z=ZF-8; P=Part('psu'); P.box(x,y,z-52,x+78,y+56,z,lgray,3,3); P.done(); decal('psu',x,y+1,z+.12); P=Part('psuw'); P.box(x+49.4,y+11.4,z,x+62.6,y+28.4,z+1.4,blackp,.6); P.done(); SPOT['switch']=(x+50.6,y+27.2,z+1.6); led('psu',x+16,y+16,z,2.6)
-    for i in range(9): P=Part('vent'); P.box(x+8+i*3.4,y+27,z-.05,x+9.8+i*3.4,y+36,z+.2,dark,.05); P.done()
-    wire([(x+76,y+10,z-30),(x+88,3,z-32),(520,3,z-60),(690,3,44),(746,3,22),(752,40,18),(747,180,14),(744,306,14),(736,328,13),(728,328,12)],rubber,2.6,key='cord')
-    for yy in (110,220): P=Part('clip'); P.box(742,yy,0,756,yy+7,20,zinc,1); P.done()
-    # a coil of cable, three resistors and a small screwdriver
-    cx,cz=604,112
-    for k in range(9): r=44-(k%3)*1.4+random.uniform(-1,1); yy=5.8+(k//3)*8.8+random.uniform(-.8,.8); q=k%3*9.6; wire([(cx+(r-q)*math.cos(a),yy+math.sin(a*2+k)*.9,cz+(r-q)*math.sin(a)) for a in (j*math.tau/24 for j in range(25))],jacket,4.6,key='coil')
-    wire([(cx+30,31,cz+26),(cx+54,24,cz+38),(cx+84,9,cz+52),(cx+110,6,cz+50)],jacket,4.6,key='coil'); wire([(cx+108,6,cz+50),(cx+118,6.6,cz+49),(cx+130,3,cz+44)],CU['W'],1.7,key='e'); wire([(cx+108,5,cz+51),(cx+119,4,cz+54),(cx+129,2.6,cz+60)],CU['B'],1.7,key='e')
-    for a in (.7,2.6,4.6): P=Part('tie'); P.box(cx+36*math.cos(a)-15*abs(math.cos(a))-2,1.4,cz+36*math.sin(a)-15*abs(math.sin(a))-2,cx+36*math.cos(a)+15*abs(math.cos(a))+2,33,cz+36*math.sin(a)+15*abs(math.sin(a))+2,black,1); 
-    gm=mat('greenie','#1f9a4a',.16,trans=.35,ior=1.4,coat=.6); P=Part('drv'); xx,yy,zz=462,4,176; P.cyl(yy,zz,xx,xx+34,3.6,gm,axis='x',seg=8,smooth=False); P.cyl(yy,zz,xx-2.4,xx,2.8,gm,axis='x',seg=20,r2=3.4); P.cyl(yy,zz,xx+34,xx+37,2.8,gm,axis='x',seg=20,r2=2); P.cyl(yy,zz,xx+37,xx+76,1.25,steel,axis='x',seg=16); P.box(xx+75,yy-1.3,zz-.45,xx+81,yy+1.3,zz+.45,steel,.1); P.done()
-    for x,z in ((462,150),(492,141)): resistor(x,3.2,z,[(x-22,6,z-6),(x+22,6,z-5)])
+        q=x+i*p; m=cols[i%len(cols)]; tx=q*spread+(1-spread)*(x+(n-1)*p/2)+random.uniform(-jitter,jitter); w([(q,y-s*.12,z),(q,y+s*.35,z+.05),(tx,(y+to_y)/2,z*.6+zz*.4+random.uniform(0,.12)),(tx+random.uniform(-.05,.05),to_y,zz),*(((tx+.05*e,to_y+s*.45,zz-.2),(tx+e*(.6+.05*i),to_y+s*(.95+.06*(i%5)),.42),(tx+e*2.6,to_y+s*(1.1+.09*(i%6)),.24),(tx+e*(4.6+.2*i),to_y+s*(1.05+.1*(i%6)),.2)) if to_y in (UP,DUCT+DH) else ())],m)
+def led(x,y,z,r=.06): D.cyl(x,y,z-.02,z+.035,r,lens,seg=12)
+def dip(P,x,y,z,on,n=8,k=.1):
+    P.box(x-.04,y-.02,z-.05,x+n*k+.04,y+.36,z+.05,redm,.02)
+    for i in range(n): P.box(x+i*k+.02,y+.05,z+.04,x+i*k+k-.02,y+.29,z+.056,hole,0); a=y+(.18 if on>>i&1 else .06); P.box(x+i*k+.025,a,z+.05,x+i*k+k-.025,a+.1,z+.085,ww,0)
+# ---------------------------------------------------------------- the devices
+def lights(i,x,y,z,step=.29,row=False):
+    for k,q in enumerate('ptr'): a=(x+k*.75,y,z) if row else (x,y-k*step,z); led(*a); SPOT[q+str(i)]=(a[0],a[1],z+.04)
+def supervisor():
+    x0,x1,y1,z=DEV[0]; P=Part('sup'); P.box(x0+.5,BOT+.4,0,x1-.5,y1-.4,z-1,steelx,.03); P.box(x0+.12,BOT+.1,z-1.1,x1-.12,y1-.1,z-.25,char,.12); P.box(x0,BOT,z-.35,x1,y1,z,blackx,.16,3); P.box(x0+.1,BOT+.1,z-.04,x1-.1,y1-.1,z+.03,glassb,.05)
+    P.box(x0+.62,BOT+.86,z+.02,x1-.62,y1-.55,z+.045,lcd,0); plug(P,XP[0]-.2,BOT+.12,PLUGZ[0],3,greenp); plug(P,x1-1.35,BOT+.12,PLUGZ[0],2,blackt); P.box(x0+.95,BOT-.05,.7,x0+1.6,BOT+.3,1.25,steelx,.03); P.box(x0+1.8,BOT-.05,.7,x0+2.45,BOT+.3,1.25,steelx,.03); P.done()
+    decal('ledr',x0+2.75,BOT+.42,z+.04,2.2); lights(0,x0+2.83,BOT+.52,z+.03,row=True); decal('super',x0+.62,y1-.46,z+.036,2.6)
+    SPOT['sup']=(x0+.62,y1-.55,z+.05,6.36,3.79)
+    P=Part('rj'); P.box(x0+1.02,BOT-.55,.76,x0+1.52,BOT+.05,1.2,clear,.04); P.done(); w([(x0+1.27,BOT-.4,.98),(x0+1.27,BOT-.95,1.0),(x0+1.2,DUCT+DH+.2,.95),(x0+1.15,DUCT+.9,.8),(x0+1.1,DUCT-.3,.8),(x0+1.3,3.2,.7),(x0+1.2,.6,.8)],patchb,.1)
+    fan(x1-1.35,BOT-.3,PLUGZ[0],2,(wr,wb),DUCT+DH)
+def ahu():
+    x0,x1,y1,z=DEV[1]; P=Part('ahu'); P.box(x0,BOT,.12,x1,y1,1.0,lgray,.08); P.box(x0+.12,BOT+1.0,.9,x1-.12,y1-1.0,z,slate,.18,3); P.box(x0+.3,BOT+1.35,z-.03,x1-.3,BOT+1.42,z+.012,lgray,0)
+    for a in (x0+.35,x0+2.55,x0+4.75): plug(P,a,y1-.45,.85,8,greenp,up=True)
+    plug(P,XP[1]-.2,BOT+.45,PLUGZ[1],3,grayp); plug(P,x0+.4,BOT+.45,.85,2,blackt); plug(P,x0+3.2,BOT+.45,.85,8,greenp); plug(P,x0+5.1,BOT+.45,.85,6,greenp)
+    dip(P,x1-1.45,BOT+1.75,z+.02,1); P.done(); decal('ahu',x0+.4,y1-2.75,z+.03,3.9); decal('ledw',x0+.55,BOT+1.72,z+.03,(.79)); lights(1,x0+.48,BOT+2.4,z+.02); decal('addrw',x1-1.5,BOT+2.16,z+.03,.95); decal('iow',x0+.45,y1-.98,1.03,5.7); decal('bus',XP[1]-.3,BOT+.5,1.02,.72); decal('v24',x0+.2,BOT+.52,1.02,.6)
+    for i in range(8): led(x0+2.0+i*.36,BOT+1.9,z+.02,.045)
+    SPOT['dip1']=(x1-1.45,BOT+1.75,z+.1)
+    for k,a in enumerate((x0+.35,x0+2.55,x0+4.75)): fan(a,y1+.1,.85,8,(ww,wb,ww,wr,ww,wb,ww,ww) if k<2 else (wr,ww,wr,wb,wr,ww,wb,wr),UP,up=True,spread=.96)
+    fan(x0+.4,BOT-.08,.85,2,(wr,wb),DUCT+DH); fan(x0+3.2,BOT-.08,.85,8,(ww,wb,ww,wb,wr,ww,wb,ww),DUCT+DH); fan(x0+5.1,BOT-.08,.85,6,(ww,wb,wo,wb,ww,wr),DUCT+DH)
+def vav(i):
+    x0,x1,y1,z=DEV[i]; hx,hy=x0+2.55,BOT+5.35; P=Part('vav%d'%i); P.box(x0,BOT+.15,.25,x1,y1,1.05,offw,.14,3); P.box(x0+.1,BOT+1.0,.95,x1-.1,BOT+3.6,1.55,offw,.16,3); P.box(x0+.35,BOT+3.3,.95,x1-.3,y1-.12,z,slate,.32,4); P.box(x0+.6,BOT+3.75,z-.05,x0+.95,BOT+4.6,z+.12,redm,.06)
+    P.cyl(hx,hy,z-.05,z+.1,.98,char,seg=40); P.cyl(hx,hy,.1,z+1.35,.25,shaftm,seg=24)                                                    # the damper shaft goes through the hub
+    a=.62; ca,sa=math.cos(a),math.sin(a); rot=lambda p,q:(hx+p*ca-q*sa,hy+p*sa+q*ca); P.box(hx-.62,hy-.36,z+.1,hx+.62,hy+.36,z+.5,steelx,.06); P.cyl(hx,hy,z+.1,z+.62,.42,steelx,seg=28)
+    for s in (-1,1): P.cyl(hx+s*.5,hy,z+.45,z+.95,.09,steelx,seg=12); P.cyl(hx+s*.5,hy,z+.5,z+.68,.17,inox,seg=6,smooth=False)
+    P.box(hx-.5,hy-.1,z+.68,hx+.5,hy+.1,z+.78,steelx,.04); P.cyl(hx,hy,z+1.34,z+1.36,.2,inox,seg=20)
+    for q in (.55,1.0): P.cyl(y1-1.1+q-.5,.95,x0+.02-.32,x0+.05,.075,offw,axis='x',seg=12); P.cyl(y1-1.1+q-.5,.95,x0-.36,x0-.3,.1,offw,axis='x',seg=12)
+    P.box(x1-1.0,y1-.05,.3,x1-.5,y1+.75,.42,steelx,.03); plug(P,XP[i]-.2,BOT+.42,PLUGZ[i],3,grayp); plug(P,x0+.3,BOT+.42,.85,2,blackt); plug(P,x0+2.15,BOT+.42,.85,10,greenp)
+    dip(P,x1-1.3,BOT+1.35,1.57,i); P.done(); screw(x1-.75,y1+.52,.42,.12)
+    decal('vav%d'%(i-1),x0+.25,BOT+2.5,1.58,3.0); decal('leds',x0+.42,BOT+1.35,1.58,.79); lights(i,x0+.35,BOT+2.03,1.56); decal('addr',x1-1.35,BOT+1.76,1.58,.95); decal('quarter',hx-1.2,hy-1.2,z+.02,2.4); decal('bus',XP[i]-.3,BOT+.55,1.07,.72); decal('v24',x0+.1,BOT+.57,1.07,.6); decal('io',x0+2.05,BOT+.57,1.07,2.1)
+    SPOT['dip%d'%i]=(x1-1.3,BOT+1.35,1.67); SPOT['hub%d'%i]=(hx,hy,z+1.38)
+    for k,q in enumerate((.55,1.0)): Y=y1-1.1+q-.5; tube([(x0-.3,Y,.95),(x0-.75-k*.3,Y,.95),(x0-.75-k*.3,UP+.4,.95)],(clear,wb)[k],.12,.45)
+    fan(x0+.3,BOT-.1,.85,2,(wr,wb),DUCT+DH); fan(x0+2.15,BOT-.1,.85,10,(ww,wb,ww,wb,wo,wb,wr,ww,wb,ww),DUCT+DH,spread=.92)
+def drive():
+    x0,x1,y1,z=DEV[4]; P=Part('drive'); P.box(x0-.05,BOT-.7,0,x1+.05,y1+.35,.14,steelx,.04); P.box(x0+.15,BOT+1.0,.1,x1-.15,y1-.05,2.2,steelx,.03)
+    for i in range(15): P.box(x0+.3+i*.29,BOT+1,.2,x0+.38+i*.29,y1+.06,2.1,pvci,0)
+    P.box(x0,BOT+1.35,2.1,x1,y1,z,char,.22,3); P.box(x0+.08,BOT-.45,.12,x1-.08,BOT+1.4,2.3,char,.08); P.box(x0+.3,BOT+5.05,z-.06,x1-.3,y1-.45,z+.06,offw,.12,3)
+    for i in range(9): P.box(x0+.55+i*.43,y1-.02,2.5,x0+.75+i*.43,y1+.015,z-.4,hole,0)
+    P.box(x0+.62,BOT+6.35,z+.05,x1-.62,y1-.72,z+.075,lcd,0); plug(P,XP[4]-.2,BOT+.3,PLUGZ[4],3,greenp); plug(P,x0+.35,BOT+.3,2.6,6,greenp); plug(P,x1-1.45,BOT+.3,2.6,5,greenp); P.box(x0+.2,BOT+.2,2.25,x1-.2,BOT+1.3,2.42,greenp,0)
+    P.done(); decal('keys',x0+.62,BOT+5.15,z+.075,3.4).name; decal('drive',x0+.4,BOT+3.75,z+.012,3.3); decal('warn',x0+.45,BOT+2.35,z+.012,1.7); decal('ledw',x1-1.0,BOT+2.4,z+.012,.79); lights(4,x1-1.08,BOT+3.08,z); decal('busw',XP[4]-.3,BOT+.86,2.44,.72)
+    SPOT['drive']=(x0+.62,y1-.72,z+.08,3.56,1.23)
+    for m,dx in ((cord,.62),(cord,1.25)): tube([(x1-dx,BOT-.3,1.3),(x1-dx,BOT-1.2,1.3),(x1-dx,DUCT+1,.8),(x1-dx,DUCT-.4,.8),(x1-dx+.1,.5,.8)],m,.17,.5)
+    fan(x0+.35,BOT-.15,2.6,4,(ww,wb,wr,wb),DUCT+DH,zz=1.4)
+def rail(y,x0,x1):
+    P=Part('din'); P.box(x0,y-.69,.12,x1,y+.69,.18,steelx,0); [P.box(x0,y+s*.6-.09,.18,x1,y+s*.6+.09,.42,steelx,0) for s in (-1,1)]; P.done()
+def meter():
+    x0,x1,y1,z=DEV[5]; rail(11.85,40.3,46.3); rail(16.6,40.3,46.3); P=Part('met'); P.box(x0,BOT,.4,x1,y1,1.75,lgray,.08); P.box(x0+.02,BOT+.72,1.6,x1-.02,y1-.72,z,lgray,.12,3); P.box(x0+.35,BOT+1.65,z-.03,x1-1.15,y1-.95,z+.03,blackx,.05); P.box(x0+.45,BOT+1.72,z+.02,x1-1.25,y1-1.02,z+.04,lcdg,0); plug(P,XP[5]-.2,BOT+.4,PLUGZ[5],3,greenp); plug(P,x0+.4,BOT+.4,1.5,2,blackt); plug(P,x0+.5,y1-.4,1.5,8,greenp,p=.36,up=True); P.done()
+    decal('meter',x0+.3,y1-.93+.02,z+.02,1.75).name; decal('mkeys',x0+.35,BOT+1.02,z+.02,2.5); decal('leds',x1-.82,BOT+1.9,z+.02,.76); lights(5,x1-.9,BOT+2.53,z+.01); decal('bus',XP[5]-.3,BOT+.46,1.77,.72); SPOT['meter']=(x0+.45,y1-1.02,z+.05,2.5,.96)
+    fan(x0+.4,BOT-.1,1.5,2,(wr,wb),DUCT+DH,zz=1.2); fan(x0+.5,y1+.1,1.5,4,(wb,wr,wblue,ww),14.9,p=.36,up=True,jitter=.02,zz=1.3); fan(x0+1.94,y1+.1,1.5,4,(wb,ww,wb,ww),14.9,p=.36,up=True,jitter=.02,zz=1.3)
+def supply():
+    y0,y1=14.85,18.35; x0=41.2; P=Part('tr'); P.box(x0,y0,.4,x0+3.25,y1,1.9,lgray,.08); P.box(x0+.02,y0+.6,1.8,x0+3.23,y1-.6,2.7,lgray,.12,3)
+    for i in range(9): P.box(x0+.35+i*.3,y1-.02,.7,x0+.5+i*.3,y1+.012,1.7,hole,0)
+    plug(P,x0+.6,y1-.15,1.6,3,blackt,p=.34,up=True,h=.3); plug(P,x0+1.9,y1-.15,1.6,3,blackt,p=.34,up=True,h=.3); P.done(); decal('xfmr',x0+.3,y0+.95,2.73,2.6); led(x0+1.15,y0+1.08,2.7,.08); SPOT['psu']=(x0+1.15,y0+1.08,2.75)
+    P=Part('brk'); a=x0+3.4; P.box(a,y0+.1,.4,a+.72,y1-.1,1.75,offw,.05); P.box(a,y0+.95,1.7,a+.72,y1-.95,2.65,offw,.06); P.box(a+.18,y0+1.3,2.6,a+.54,y0+2.2,2.68,hole,0); [P.cyl(a+.36,q,1.7,1.78,.14,steelx,seg=14) for q in (y0+.45,y1-.45)]; P.done(); SPOT['lever']=(a+.2,y0+2.2,2.72,.32,.9); decal('brk',a+.12,y0+.98,2.67,.48) if 0 else None
+    fan(x0+.6,y1+.05,1.6,3,(wb,ww,wg),UP,p=.34,up=True,jitter=.04,zz=1.3); fan(x0+1.9,y1+.05,1.6,3,(wr,wb,wr),UP,p=.34,up=True,jitter=.04,zz=1.3); w([(a+.36,y1-.2,1.6),(a+.36,y1+.4,1.5),(a+.2,UP+.3,1.2),(a-.6,UP+.7,.6)],wb,.06)
+# ---------------------------------------------------------------- the bus: one cable from device to device, both wires and the shield at every plug
+WAYS=[]; YD=[6.55,6.95,6.5,6.9,6.6]
+def busend(i,side,z):
+    """the open end of a cable below a plug: jacket, foil, two wires and the bare one"""
+    x=XP[i]; q=x+side*.2; y=BOT-.72; P=PLUGZ[i]
+    cable_y=BOT-1.02; w([(x-.2,BOT-.02,P),(x-.2+side*.03,BOT-.34,P+.03),(q-.05,y,z+.03),(q-.03,cable_y,z)],ww,.05); w([(x,BOT-.02,P+.02),(x+side*.05,BOT-.34,P+.06),(q+.04,y,z+.05),(q+.03,cable_y,z)],wblue,.05); w([(x+.2,BOT-.02,P),(x+.2+side*.03,BOT-.36,P-.02),(q+.08,y,z-.03),(q+.02,cable_y,z)],steelx,.028)
+    F=Part('foil'); F.cyl(q,z,cable_y-.02,cable_y+.1,.085,foilm,axis='y',seg=14); F.done(); return (q,cable_y,z)
+def bus():
+    for i in range(5):
+        za,zb=[max(1.15,PLUGZ[k]*.86) for k in (i,i+1)]; a=busend(i,1,za); b=busend(i+1,-1,zb); y=YD[i]; z=1.35-(i%2)*.32; mid=(a[0]+b[0])/2
+        pts=[a,(a[0]+.06,BOT-1.7,za),(a[0]+.75,y+.02,z),(mid,y-.12,z),(b[0]-.75,y+.02,z),(b[0]-.06,BOT-1.7,zb),b]
+        if PASS=='broken' and i==3: broken(pts,mid,y,z)
+        else: tube(pts,jacketm,.105,.75,'bus',4)
+        WAYS.append([[round(c,2) for c in p] for p in ([XP[i],BOT-.2,PLUGZ[i]],*fillet(pts,.75),[XP[i+1],BOT-.2,PLUGZ[i+1]])])
+def broken(pts,mid,y,z):
+    x0,x1=mid-.75,mid+.75; yl=lambda x:y-.12+.02*abs(x-mid); tube([*pts[:3],(x0,yl(x0),z)],jacketm,.105,.75,'bus',4); tube([(x1,yl(x1),z),*pts[4:]],jacketm,.105,.75,'bus',4)
+    for x,s in ((x0,1),(x1,-1)): F=Part('foil'); F.cyl(y-.12,z,min(x-s*.04,x+s*.16),max(x-s*.04,x+s*.16),.088,foilm,axis='x',seg=14); F.done()
+    w([(x0,y-.1,z),(mid-.3,y-.02,z+.06),(mid+.3,y-.24,z+.05),(x1,y-.1,z)],ww,.055); w([(x0,y-.14,z),(mid-.35,y-.28,z+.1),(mid-.14,y-.52,z+.3)],wblue,.055); w([(x1,y-.14,z),(mid+.4,y+.05,z+.1),(mid+.2,y+.3,z+.32)],wblue,.055); w([(x0,y-.12,z),(mid,y+.02,z-.08),(x1,y-.12,z)],steelx,.03)
+def resistor(i):
+    x,y,z=XP[i],BOT-.42,PLUGZ[i]+.2; P=Part('res'); P.cyl(y,z,x-.22,x+.02,.06,resb,axis='x',seg=14); [P.cyl(y,z,x-.2+k*.055,x-.175+k*.055,.064,m,axis='x',seg=14) for k,m in enumerate(bandm)]; P.done(); w([(x-.2,BOT-.1,z-.18),(x-.27,y+.05,z),(x-.22,y,z)],steelx,.016); w([(x,BOT-.1,z-.18),(x+.07,y+.05,z),(x+.02,y,z)],steelx,.016)
 def ground():
-    P=Part('lug'); P.cyl(-2,166,0,3,5,brass,seg=6,smooth=False); P.cyl(-2,166,3,5.4,2.6,steel,seg=24); P.done()
-# ---------------------------------------------------------------- build
-boardwork(); poles=devices(); instruments(); ground()
-for i in range(5): cable(i,poles,PASS=='swap',PASS=='broken' and i==3)
-wire([(poles[0][2][0]-.6,poles[0][2][1]+2,poles[0][2][2]),(poles[0][2][0]-3,179,22),(40,166,24),(10,159,14),(-2,166,6)],CU['G'],1.7)
-resistor(poles[0][0][0]+4,YP-5.5,ZP+16,poles[0])
-if PASS!='noend': resistor(poles[5][0][0]+4,YP-5.5,ZP+16,poles[5])
-if PASS=='third': resistor(poles[3][0][0]+4,YP-5.5,ZP+16,poles[3])
-for i in range(6): SPOT['res%d'%i]=(poles[i][0][0]+4,YP-5.5,poles[i][0][2]+9.5)
+    P=Part('gbar'); x0,y,z=1.7,8.6,.0; [P.cyl(x,y,z,z+.45,.13,offw,seg=12) for x in (x0+.15,x0+1.65)]; P.box(x0,y-.16,z+.42,x0+1.8,y+.16,z+.56,brs,.03); [P.cyl(x0+.3+k*.3,y,z+.55,z+.66,.1,steelx,seg=6,smooth=False) for k in range(5)]; P.done()
+    w([(XP[0]+.2,BOT-.05,PLUGZ[0]),(XP[0]+.05,BOT-.5,1.3),(4.6,BOT-1.3,1.25),(3.4,8.95,1.0),(2.9,8.62,.72)],wg,.055); w([(2.0,8.6,.7),(1.55,8.2,.9),(1.4,DUCT+DH+.1,1),(1.45,DUCT+.9,.8),(1.4,DUCT-.3,.8),(1.3,2.6,.5),(1.4,.4,.5)],wg,.075); SPOT['ground']=(2.6,8.6,.7)
+# ---------------------------------------------------------------- the bench
+def tilted(paint,x,y,z,a):
+    """things standing on the bench, leaning back by a degrees around their lower front edge"""
+    kit.ROOT=E=bpy.data.objects.new('lean',None); sc.collection.objects.link(E); paint(); kit.ROOT=None; E.location=v(x,y,z); E.rotation_euler=(-rad(a),0,0)
+    c,s=math.cos(rad(a)),math.sin(rad(a)); return lambda p,q,r=0:(x+p,y+q*c+r*s,z-q*s+r*c)
+rad=math.radians
+def quad(f,x,y,w_,h,r=0): return [c for p in ((x,y+h),(x+w_,y+h),(x,y),(x+w_,y)) for c in f(p[0],p[1],r)]
+def scope():
+    W,H=13.6,7.3
+    def paint():
+        P=Part('sc'); P.box(0,.25,-3.6,W,H,-.3,bodyg,.3,3); P.box(.05,.3,-.5,W-.05,H-.05,0,bodyg,.22,3); P.box(.3,.75,-.05,9.1,H-.35,.04,blackx,.12,3); P.box(.5,.95,.02,8.9,H-.55,.05,glassb,0); [P.box(x,0,-.9,x+1.2,.35,-.2,rub,.08) for x in (.8,W-2)]
+        for x,y,r in ((9.95,5.15,.36),(11.1,5.15,.36),(12.6,5.15,.42),(9.95,3.55,.28),(11.1,3.55,.28),(12.6,3.55,.34)): P.cyl(x,y,-.05,.1,r*1.2,keyg,seg=28); P.cyl(x,y,.05,.62,r,knob,seg=28,r2=r*.92); P.box(x-.03,y+r*.2,.6,x+.03,y+r*.85,.64,ww,0)
+        for i in range(4): P.box(9.6+i*.92,2.35,-.02,10.3+i*.92,2.62,.12,(keyy,keyb,keyg,keygr)[i],.05)
+        for x in (10.0,11.4,12.8): P.cyl(x,1.3,0,.12,.34,steelx,seg=24); P.cyl(x,1.3,.1,.5,.22,steelx,seg=20); P.cyl(x,1.3,.48,.52,.15,hole,seg=16)
+        P.done(); decal('scope',9.5,6.1,.012,3.7); decal('knobs',9.3,4.3,.012,4.1); decal('chan',9.2,1.7,.012,4.4)
+        P=Part('bnc'); P.cyl(10.0,1.3,.3,.95,.27,blackt,seg=20); P.cyl(10.0,1.3,.9,1.35,.17,blackt,seg=16); P.done()
+    f=tilted(paint,2.3,.1,9.0,9); SPOT['scope']=quad(f,.5,.95,8.4,5.8,.05); a=f(10,1.3,1.25); b=(23.8,.62,11.2)
+    tube([a,(a[0],a[1]-.1,a[2]+.6),(a[0]+1.2,.22,12.9),(17.2,.2,13.6),(21.4,.2,13.2),(22.8,.5,11.4),b],cord,.1,.9)
+def probe():
+    P=Part('pod'); P.box(23.8,.08,10.5,27.8,1.0,11.9,slate,.22,3); P.cyl(.6,11.2,23.55,23.85,.24,blackt,axis='x',seg=18); P.cyl(.72,10.9,27.75,28.0,.13,redm,axis='x',seg=14); P.cyl(.45,11.5,27.75,28.0,.13,blackt,axis='x',seg=14); P.done()
+    me=decal('probe',0,0,0,3.5); me.matrix_world=Matrix.Translation(v(24.05,1.012,11.65))@Matrix.Rotation(-math.pi/2,4,'X'); SPOT['pp']=(28.0,.72,10.9); SPOT['pm']=(28.0,.45,11.5)
+def dmm():
+    W,H=3.5,7.2
+    def paint():
+        P=Part('dm'); P.box(0,0,-1.75,W,H,-.12,redh,.42,4); P.box(.24,.24,-.4,W-.24,H-.24,.03,char,.24,3); P.box(.42,H-2.1,0,W-.42,H-.62,.07,blackx,.1,3); P.box(.55,H-1.98,.05,W-.55,H-.74,.08,lcdg,0); P.cyl(W/2,2.9,0,.1,1.0,blackx,seg=44); P.cyl(W/2,2.9,.08,.42,.56,knob,seg=36,r2=.5); P.box(W/2-.13,2.4,.38,W/2+.13,3.42,.5,knob,.05)
+        for i in range(4): P.box(.55+i*.62,4.55,0,1.03+i*.62,4.8,.09,(keyy,keyg,keyg,keyg)[i],.05)
+        for x in (.85,1.75,2.65): P.cyl(x,.95,0,.09,.24,(blackx,blackx,redm)[int(x>2)*2],seg=22); P.cyl(x,.95,.08,.1,.12,hole,seg=16)
+        for x,m in ((1.75,blackt),(2.65,redm)): P.cyl(x,.95,.05,.8,.17,m,seg=18)
+        P.done(); decal('dmm',.6,H-.58,.045,2.3); decal('dial',W/2-1.4,1.52,.045,2.8); decal('jacks',.35,1.24,.045,2.8)
+        P=Part('stand'); P.box(.6,.6,-1.9,W-.6,5,-1.8,redh,.05); P.done()
+    f=tilted(paint,18.2,.1,9.2,17); SPOT['dmm']=quad(f,.55,H_:=5.22,2.4,1.24,.09); SPOT['dial']=f(1.75,2.9,.52); SPOT['com']=f(1.75,.95,.8); SPOT['volt']=f(2.65,.95,.8)
+def tablet():
+    W,H=10.0,6.7
+    def paint():
+        P=Part('tab'); P.box(0,0,-.34,W,H,0,char,.16,4); P.box(.06,.06,-.05,W-.06,H-.06,.02,glassb,.12,3); P.done()
+    f=tilted(paint,31.4,.45,8.6,15); SPOT['tablet']=quad(f,.42,.42,W-.84,H-.84,.03); P=Part('ts'); P.box(34.0,.06,5.4,38.8,.2,9.6,steelx,.06); P.box(34.0,.1,9.5,38.8,.7,9.75,steelx,.05); P.box(35.4,.15,5.6,37.4,4.8,5.75,steelx,.05); P.done()
+def tools():
+    c=(44.6,9.6); pts=[]                                                                        # a coil of the purple cable
+    for k in range(5): 
+        r=2.15-.16*(k%2); pts+=[(c[0]+r*math.cos(t/16*math.tau),.17+.2*(k+t/16)*.8,c[1]+r*math.sin(t/16*math.tau)) for t in range(16)]
+    pts+=[(c[0]+2.15,1.0,c[1]),(c[0]+1.6,.7,c[1]+2.0),(c[0]+.2,.18,c[1]+3.4),(c[0]-1.6,.17,c[1]+3.8)]; tube(pts,jacketm,.105,.3,'coil',4)
+    e=pts[-1]; F=Part('foil'); F.cyl(e[1],e[2],e[0]-.16,e[0]+.02,.088,foilm,axis='x',seg=14); F.done(); w([e,(e[0]-.5,.16,e[2]-.06),(e[0]-1.0,.13,e[2]-.25)],ww,.05); w([e,(e[0]-.5,.16,e[2]+.05),(e[0]-1.05,.13,e[2]+.12)],wblue,.05); w([e,(e[0]-.4,.14,e[2]),(e[0]-.9,.09,e[2]+.4)],steelx,.028)
+    P=Part('sd'); P.cyl(.36,13.2,24.6,27.4,.3,handle,axis='x',seg=10); P.cyl(.36,13.2,27.4,27.7,.18,handle,axis='x',seg=12); P.cyl(.36,13.2,27.6,31.0,.08,steelx,axis='x',seg=12); P.done()
+    for x,z in ((36.2,12.7),(37.9,13.3)): P=Part('res'); P.cyl(.13,z,x-.14,x+.14,.07,resb,axis='x',seg=14); [P.cyl(.13,z,x-.12+k*.065,x-.09+k*.065,.075,m,axis='x',seg=14) for k,m in enumerate(bandm)]; P.done(); w([(x-.7,.08,z+.1),(x-.3,.12,z),(x+.3,.12,z),(x+.8,.08,z-.1)],steelx,.016)
+room(); post(-.95); post(W1+.95); panel(); duct(DUCT,cover=CLOSED); duct(UP,cover=CLOSED); supervisor(); ahu(); vav(2); vav(3); drive(); meter(); supply(); bus(); resistor(0); ground()
+if PASS!='noend': resistor(5)
+if PASS=='third': resistor(3)
+for i,(a,b,_,_) in enumerate(DEV): decal('plate%d'%i,(a+b)/2-2.1,21.85,.02,4.2)
+for k,(q,m) in enumerate(((11.75,ww),(13.95,wb),(14.35,ww),(16.0,wr),(16.4,ww),(16.8,wb))): y=UP+.42+k*.2; w([(q,UP+.1,.95),(q+.05,UP+.45,.8),(q+.7,y,.45),(28,y-.04+.03*(k%3),.35+.1*(k%2)),(40+k*.4,y+.02,.45),(41.2+k*.5,UP+.5,.9),(41.3+k*.5,UP+.05,1.1)],m)       # what lies in the ducts besides the bus
+for k,(q,e,m) in enumerate(((11.65,43.9,wr),(11.85,44.1,wb),(16.9,33.0,ww),(23.9,37.4,ww),(24.2,37.7,wb))): y=DUCT+.32+k*.13; w([(q,DUCT+DH-.05,.8),(q+.05,DUCT+DH-.5,.7),(q+.7,y,.35),((q+e)/2,y+.03,.32),(e-.7,y,.35),(e-.05,DUCT+DH-.5,.7),(e,DUCT+DH-.05,.85)],m)
+if CLOSED: decal('busmark',23.6,DUCT+.62,DZ+.115,4.0)
+scope(); probe(); dmm(); tablet(); tools(); D.done()
 # ---------------------------------------------------------------- light and camera
-w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#e9ecee'); bg.inputs[1].default_value=float(args.get('sky',.8))
+wo_=bpy.data.worlds.new('w'); sc.world=wo_; wo_.use_nodes=True; bg=next(n for n in wo_.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#e9ecee'); bg.inputs[1].default_value=float(args.get('sky',.75))
 def area(p,t,size,power,color='#ffffff',sy=None):
     l=bpy.data.lights.new('a','AREA'); l.energy=power; l.color=lin(color)[:3]; l.size=size*S; l.shape='RECTANGLE'; l.size_y=(sy or size)*S; o=bpy.data.objects.new('a',l); sc.collection.objects.link(o); o.location=v(*p); o.rotation_euler=(v(*t)-v(*p)).to_track_quat('-Z','Y').to_euler(); return o
-area((-200,760,900),(330,150,40),360,float(args.get('key',52000)),'#fff4e6'); area((980,420,900),(400,140,30),520,float(args.get('fill',22000)),'#eff5fb'); area((340,120,1300),(360,140,30),700,9000)
-YAW,PITCH,DIST=float(args.get('yaw',13)),float(args.get('pitch',15)),2300; TX,TY,TZ=[float(q) for q in args.get('t','359,142,60').split(',')]
-c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; a,b=math.radians(YAW),math.radians(PITCH)
+area((-16,62,84),(20,10,2),40,float(args.get('key',560)),'#fff6ea'); area((84,34,84),(32,10,2),46,float(args.get('fill',240)),'#f1f6fb')
+TX,TY,TZ=float(args.get('cx',23.7)),float(args.get('cy',9.9)),0
+c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; a,b=rad(YAW),rad(PITCH)
 o.location=v(TX+DIST*math.sin(a)*math.cos(b),TY+DIST*math.sin(b),TZ+DIST*math.cos(a)*math.cos(b)); o.rotation_euler=(v(TX,TY,TZ)-o.location).to_track_quat('-Z','Y').to_euler()
-FW,FH=800,float(args.get('fh',444)); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*DIST/float(args.get('fw',908)); c.shift_x=float(args.get('sx',0)); c.shift_y=float(args.get('sy',0)); c.clip_end=2000; c.clip_start=1
+FW,FH=800,float(args.get('fh',460)); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*DIST/float(args.get('fw',50.6)); c.shift_x=float(args.get('sx',0)); c.shift_y=float(args.get('sy',0)); c.clip_end=2000; c.clip_start=.1
 r=sc.render; r.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SPP; sc.cycles.use_denoising=True; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.012; sc.cycles.max_bounces=6; sc.cycles.caustics_reflective=sc.cycles.caustics_refractive=False
 r.film_transparent=True; r.resolution_x=PX; r.resolution_y=round(PX*FH/FW); r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=float(args.get('ev',0)); r.threads_mode='FIXED'; r.threads=int(args.get('threads',4))
 bpy.context.view_layer.update()
 def proj(p): q=w2c(sc,o,v(*p[:3])); return [round(q.x*FW,2),round((1-q.y)*FH,2)]
 def border(q): r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x=q[0]/FW,q[2]/FW; r.border_min_y,r.border_max_y=1-q[3]/FH,1-q[1]/FH
 def around(pts,pad=2):
-    q=[proj(p) for p in pts]; k=PX/FW; x=[a for a,_ in q]; y=[b for _,b in q]; return [math.floor((min(x)-pad)*k)/k,math.floor((min(y)-pad)*k)/k,math.ceil((max(x)+pad)*k)/k,math.ceil((max(y)+pad)*k)/k]
+    q=[proj(p) for p in pts]; x=[a for a,_ in q]; y=[b for _,b in q]; k=2.5; return [max(0,math.floor((min(x)-pad)*k)/k),max(0,math.floor((min(y)-pad)*k)/k),min(FW,math.ceil((max(x)+pad)*k)/k),min(FH,math.ceil((max(y)+pad)*k)/k)]
 def corners(x0,y0,z0,x1,y1,z1): return [(x,y,z) for x in (x0,x1) for y in (y0,y1) for z in (z0,z1)]
-AREAS={'noend':around(corners(X[5]-16,171,8,X[5]+18,202,32)),'third':around(corners(X[3]-18,171,8,X[3]+18,202,32)),'swap':around(corners(X[3]-18,162,8,X[3]+18,196,32)),'same':around(corners(X[3]+2,229,22,X[3]+40,244,30)),'broken':around(corners(X[3]+30,94,8,X[4]-30,136,36))}
+AREAS={'lower':around(corners(1,DUCT-.2,0,W1-1,DUCT+DH+.2,DZ+.2)),'upper':around(corners(1,UP-.2,0,W1-1,UP+DH+.2,DZ+.2)),'broken':around(corners(31,DUCT+.1,.6,33.6,DUCT+DH-.2,1.8)),'noend':around(corners(XP[5]-.5,BOT-.8,PLUGZ[5]-.2,XP[5]+.4,BOT+.1,PLUGZ[5]+.4)),'third':around(corners(XP[3]-.5,BOT-.8,PLUGZ[3]-.2,XP[3]+.4,BOT+.1,PLUGZ[3]+.4))}
 def matrix():
     mi=o.matrix_world.inverted(); k=FW*c.lens/36
     def cam(p): return mi@v(*p)
-    z=cam((0,0,0)); d=[cam(e)-z for e in ((1,0,0),(0,1,0),(0,0,1))]; w=[-d[0].z,-d[1].z,-d[2].z,-z.z]; ox=FW/2-FW*c.shift_x; oy=FH/2+FW*c.shift_y
-    mx=[k*q.x+ox*(-q.z) for q in (*d,z)]; my=[-k*q.y+oy*(-q.z) for q in (*d,z)]; s=w[3]; return [[round(q/s,9) for q in row] for row in (mx,my,w)]
-if __name__=='__main__':
-    json.dump({'M':matrix(),'spot3':SPOT,'areas':AREAS,'ways':[way(i) for i in range(5)],'frame':[FW,FH]},open(HERE+'out/scene.json','w')); import time
-    if 'area' in args: border(AREAS[args['area']])
-    if 'crop' in args: border([float(z) for z in args['crop'].split(',')])
-    if 'where' in args:
-        xs=[proj(p) for p in corners(-44,-17,-36,784,330,214)]; print('FRAME',min(q[0] for q in xs),max(q[0] for q in xs),min(proj(p)[1] for p in corners(-16,4,-13,756,330,0)),max(q[1] for q in xs))
-    r.filepath=HERE+OUT; t=time.time(); bpy.ops.render.render(write_still=True); print('DONE',PASS,round(time.time()-t,1),'s',len(bpy.data.objects),'objects')
+    z=cam((0,0,0)); d=[cam(e)-z for e in ((1,0,0),(0,1,0),(0,0,1))]; w_=[-d[0].z,-d[1].z,-d[2].z,-z.z]; ox=FW/2-FW*c.shift_x; oy=FH/2+FW*c.shift_y
+    mx=[k*q.x+ox*(-q.z) for q in (*d,z)]; my=[-k*q.y+oy*(-q.z) for q in (*d,z)]; s=w_[3]; return [[round(q/s,9) for q in row] for row in (mx,my,w_)]
+json.dump({'M':matrix(),'spot3':{k:[round(q,3) for q in p] for k,p in SPOT.items()},'areas':AREAS,'ways':WAYS,'xp':XP,'plugz':PLUGZ,'dev':DEV,'frame':[FW,FH]},open(HERE+f'out/scene-{PASS}.json','w'))
+if 'norender' in args: raise SystemExit
+if 'crop' in args: border([float(z) for z in args['crop'].split(',')])
+if 'area' in args: border(AREAS[args['area']])
+r.filepath=HERE+OUT; t=time.time(); bpy.ops.render.render(write_still=True); print('DONE',PASS,round(time.time()-t,1),'s',len(bpy.data.objects),'objects')

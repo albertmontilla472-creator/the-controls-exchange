@@ -1,25 +1,24 @@
-# The chilled water plant (edition 6.15)
+# The chilled water plant (edition 6.15, rebuilt in 6.30)
 
-Our own 3D model of a small plant that is cut open: a mechanical room with a chiller, two pumps and a bypass, a cooling tower on the roof and one air handler as the building. Built with Blender as a Python module. No real product is copied and no manufacturer is named. The site only uses the finished pictures in `icons/water-plant-*.webp`; these files are for changing the scene later.
+Our own 3D model of a mechanical room with a 500 ton chiller, and the roof above it with a cooling tower and an air handler. All measures are inches. Sizes and the order of the parts follow public drawings of real plants. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
 
 | File | What it does |
 | --- | --- |
-| `decals.js` | Draws the printed faces (name plates, chiller panel, plant controller, speed drives, gauges, pipe labels) as pictures in `tex/`. Needs Playwright. |
-| `plant.py` | The whole scene. Writes the camera and the positions to `out/scene.json`. |
-| `pics.py` | Fades the right and lower edge, puts the positions of both fans into strips, adds a blurred one and writes the WebP files and `out/site.json`. |
-| `../panel-model/kit.py` | Small helpers, shared with the other scenes. Copy it next to `plant.py`. |
+| `decals.js` | Draws the printed faces (labels, panels, gauges, name plates) as pictures in `tex/`. Needs Playwright. |
+| `plant.py` | The whole scene. `pass=base` is open, `pass=closed` has its covers on. `part=fan seq=fan` and `part=plug seq=plug` render eight positions of a fan. Writes `out/scene-base.json` with the camera, the positions, the visible pieces of every pipe window and the openings of the shells and the tower. |
+| `pics.py` | Makes the opened plant, the covers and the fan strips as WebP files, and `out/site.json`. |
+| `kit.py`, `solids.py`, `parts.py`, `fittings.py` | Materials, solids, valves, flanges, strut supports and pipes with windows. Shared with the hot water plant. |
 
-Outside the repository, in a copy of this folder with `kit.py` in it (about 10 minutes on four cores):
+Outside the repository, in a copy of this folder (about 15 minutes on four cores):
 
 ```bash
 uv venv env --python 3.13 && uv pip install --python env/bin/python bpy numpy pillow
 mkdir -p tex out fin seq && NODE_PATH=$(npm root -g) node decals.js
-env/bin/python plant.py px=2000 spp=200 seq=fan n=8
-env/bin/python plant.py px=2000 spp=200 seq=plug n=8
-env/bin/python plant.py px=2000 spp=200 out=fin/base.png && cp out/scene.json out/scene-base.json
-env/bin/python pics.py site
+for p in base closed; do env/bin/python plant.py pass=$p px=2000 spp=48 out=fin/$p.png; done
+for s in fan plug; do env/bin/python plant.py pass=base px=2000 spp=48 part=$s seq=$s; done
+env/bin/python pics.py fin site
 ```
 
-A quick draft: `env/bin/python plant.py px=1000 spp=14`. `crop=x0,y0,x1,y1` renders a part of the 800 x 456 picture.
+A quick draft: `env/bin/python plant.py pass=base px=1000 spp=10 out=out/draft.png`.
 
-After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `scene` of the plant block in the app script. `M` is the camera: it turns a point of the model into a point of the picture, so everything the page draws (water, refrigerant, rain, displays, places to click) uses the measures of the model.
+After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put the content of `out/site.json` into `scene` of the plant block in the app script.

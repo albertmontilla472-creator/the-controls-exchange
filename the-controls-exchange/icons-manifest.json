@@ -67,92 +67,117 @@
    "height": 128
   },
   "icons/building-network-1000.webp": {
-   "sha256": "79c2f93b1954d6be707eff0a61e24dbb93a3b7a38ba2991e4ba750fe9b90dc3e",
+   "sha256": "a0ef18537a5176b1756ea5e78551d466a97387b17e4efd86ff62614f138ed023",
    "width": 1000,
-   "height": 538
+   "height": 600
   },
   "icons/building-network-2000.webp": {
-   "sha256": "339347da7b94ccaf0d66c71fcb57a4d325412b5df8e04493a769a4e157a2a7f1",
+   "sha256": "63a596f9e5294b8be763f49c3d6a703447fff02390b8156ee5a176f19ec68707",
    "width": 2000,
-   "height": 1075
+   "height": 1200
   },
   "icons/building-network-laptop-floor-1.webp": {
-   "sha256": "b5fa416d04ee6e58c28777bfec1956f4a904ec235974bbf84c6a806889f714c6",
-   "width": 520,
-   "height": 430
+   "sha256": "86dd38ea77e172907ab415696cea8c9c1eea1204b41973c11a13a7774717af79",
+   "width": 436,
+   "height": 271
   },
   "icons/building-network-laptop-floor-2.webp": {
-   "sha256": "3bd92e356161c2de330647f949aad226faa7bbec925c00f0faebc930d7ac5bd6",
-   "width": 570,
-   "height": 380
+   "sha256": "923867b4b30b31efbd697b0c5d31dd9015d75bd3c3c37d20c83c413eeed13f0d",
+   "width": 444,
+   "height": 426
   },
   "icons/building-network-loose-cable.webp": {
-   "sha256": "f7a6d0fc1ece5119aa698510f5f2b8e3673a08713bdcbdfb0a01f55d4ec120c6",
-   "width": 166,
-   "height": 346
+   "sha256": "4cb16aa0d7699799733958f781af13dba42a9e95e7b538f4ce08fb42783d4052",
+   "width": 230,
+   "height": 244
   },
   "icons/building-network-patch-cable-laptop.webp": {
-   "sha256": "87c08ef9b4ffe0b2b0d75f78f4300df9f5752e79e0f32e71c8929f4aa123bea1",
-   "width": 163,
-   "height": 168
+   "sha256": "b5836d43eabc30f54fbaac0353b609fc9e7cb0d04f00a66744d33a7cb7e9f2c3",
+   "width": 97,
+   "height": 144
   },
   "icons/building-network-patch-cable.webp": {
-   "sha256": "7f62b94b4143628b8f376d52a688656630a5f279b6c4513625b2da97f7ee78b8",
-   "width": 163,
-   "height": 168
+   "sha256": "77bfd84b477cdb6f018725df1c5cf36f4b8c2c26f6c0120aa1130439aceda56f",
+   "width": 97,
+   "height": 144
   },
   "icons/control-loop-1000.webp": {
-   "sha256": "7e4c1334caee06e0cd6297dc4cb9420de00d0b472877c695f79f60f69d53b15f",
+   "sha256": "421c977eaf11619505b0fb506d7b4de49f65baf774f513d7146becb31aa03d45",
    "width": 1000,
-   "height": 550
+   "height": 575
   },
   "icons/control-loop-2000.webp": {
-   "sha256": "b8b4f3baa2c9424bcd4b875760c58ad1b4336af0ddf20a849b59b9892f94c23e",
+   "sha256": "9f49631252eac0cb002c62568af8ce5cb01f493b633c9873dab145a9e02dd877",
    "width": 2000,
-   "height": 1100
+   "height": 1150
   },
-  "icons/control-loop-valve-body.webp": {
-   "sha256": "a65a3798d14af7178b652b40914ff2b1c53b249ad8633f856c2b95b88f2da5ca",
-   "width": 227,
-   "height": 336
+  "icons/control-loop-covers-1000.webp": {
+   "sha256": "9a84e761403713294981728ee8a649ec15debc891392baf2758a82fb84c36ef2",
+   "width": 1000,
+   "height": 575
   },
-  "icons/control-loop-valve-plug.webp": {
-   "sha256": "359a87d518b9ba0fe008d2f036fad66644ba93fda76152b7e4ec8c23d2a14f40",
-   "width": 99,
-   "height": 4624
+  "icons/control-loop-covers-2000.webp": {
+   "sha256": "b7e787b450b7fe48b8c282e85f653703de80dab2c7cd1d3664abf990027a3064",
+   "width": 2000,
+   "height": 1150
+  },
+  "icons/control-loop-plug-large.webp": {
+   "sha256": "da6d58940e33ff1a9909da3415c615dd02875040344fede3d5222bedc004285e",
+   "width": 198,
+   "height": 8048
+  },
+  "icons/control-loop-plug.webp": {
+   "sha256": "f534a4ecf0cabadf4141cdae5f7a71f058819e90a5d5cb2188d56362e5acf302",
+   "width": 149,
+   "height": 6528
+  },
+  "icons/control-loop-valve-large-cut.webp": {
+   "sha256": "f21260df70eefd60857a1f03e727a325c282780141c99030a285eaaef1ba920a",
+   "width": 500,
+   "height": 665
+  },
+  "icons/control-loop-valve-large.webp": {
+   "sha256": "511064763c360a2787bc716e82f8aadd8bf8baaba6357e47668c025e83434af9",
+   "width": 500,
+   "height": 665
+  },
+  "icons/control-loop-valve.webp": {
+   "sha256": "462c8b387472259a32e798c3a17496da983bbc782aceac4fbe323e50df38b0b7",
+   "width": 500,
+   "height": 665
   },
   "icons/control-panel-1440.webp": {
-   "sha256": "65022e5d25403eddde47e870e8e068eb52e0a4dbbb39cad10240f255b355661d",
+   "sha256": "bb0fad189ed71b61ff2d7d59101c24038fbb8d535a6dd92dede8174a2a0f7785",
    "width": 1440,
    "height": 1488
   },
   "icons/control-panel-720.webp": {
-   "sha256": "69c31de3b2b7e613fe8ad82574e2d1afb5b3ac26f857263af2dd8afefded1b41",
+   "sha256": "49459e982911af7c7257b5e4e618f09b6e1bc3f59481484805bb821d5c7e757f",
    "width": 720,
    "height": 744
   },
   "icons/control-panel-door-1440.webp": {
-   "sha256": "a920fc23185f7ab110fec430400805c1c27cbbac3d882ee62a3d580104c02da5",
+   "sha256": "bf405484814454e0c9e7e93a3f9e088195479cf19f8ccc3c924e3545e29ba2b3",
    "width": 1440,
    "height": 1488
   },
   "icons/control-panel-door-720.webp": {
-   "sha256": "4ff4aab430ef01e815537c626a08d95daa46926f4c8f28e07c4b210ad0c5c06d",
+   "sha256": "717342baecf06b37a652a9bd3d2cb59c6da8ae822f36b8c05b8534107d60d66f",
    "width": 720,
    "height": 744
   },
   "icons/control-panel-front.webp": {
-   "sha256": "a83f2c75339a6cae4e5e7df01ad6ff875bfbe8733ae26cb111748caa76bcfd68",
+   "sha256": "73b0665b5f715817ec73f75dfe7c64cfb5ac710b9ea187d9af3028a6efe9b3a6",
    "width": 992,
    "height": 1171
   },
   "icons/control-panel-inside.webp": {
-   "sha256": "f15a71ce8cd7344bab6392cc7c666c5ca75019ffe6cd1f1ad9b5bde1abf24345",
+   "sha256": "bcbd1839e8a8a605cd736754e04f6cbc265b4f100cc55272ebc5ab0f392ce17f",
    "width": 992,
    "height": 1172
   },
   "icons/control-panel-parts.webp": {
-   "sha256": "a3a994efd6722c1dbfb31364033f0bc1faef26600c93715aefc2317831716944",
+   "sha256": "5af6a0ba49c5d8bad23d7a3b67e33758ca7bd46cf0b92feeae1853475faec103",
    "width": 1440,
    "height": 1488
   },
@@ -472,79 +497,84 @@
    "height": 286
   },
   "icons/io-board-1000.webp": {
-   "sha256": "bdc11f95c033a4e428372b40cfcb2595bf528b1404ec801052e53d2c36ced08d",
+   "sha256": "6abdc60bbd50d3ab7d7266d0b992e65f0ac1f566849a89022330e09bf888e49f",
    "width": 1000,
-   "height": 555
+   "height": 575
   },
   "icons/io-board-2000.webp": {
-   "sha256": "8cc627f265616a8d00823a356f027d79d45360e8e8bd21640c90fb98ce475f7e",
+   "sha256": "d916dff87efe77547668cfa07d9e9471fec0b7fae9914218fc14f16298c40276",
    "width": 2000,
-   "height": 1110
+   "height": 1150
   },
   "icons/io-board-broken-wire.webp": {
-   "sha256": "35380164fd82d9030c2b274c07f1dec1800783d1cce7ccd02fa9f717a3a296df",
-   "width": 160,
-   "height": 77
+   "sha256": "cea826d1f1dbfbfef320bf11d964fb113883aae30b1d0a7a12e9d5c7b4ac05f3",
+   "width": 132,
+   "height": 59
+  },
+  "icons/io-board-close.webp": {
+   "sha256": "1d32a3454b87dac9e21eb37d76faa168a8bb2421e29b8fc36964e1a1130939ff",
+   "width": 512,
+   "height": 6232
   },
   "icons/io-board-damper.webp": {
-   "sha256": "b57f64660483a7c8d61b73810b13c3effaaaae16e1dbdf9e37f2fb6d1b1f3c67",
-   "width": 158,
-   "height": 5152
+   "sha256": "767ce8e0c0e25f7cad8ec9ae27249831743b8ad40eaa1b5f547b37c155cbf599",
+   "width": 280,
+   "height": 3648
   },
   "icons/io-board-fan.webp": {
-   "sha256": "d00a57ca1b480cac5f14d09a12a6a5aaa2d4d1a270d07692026d8f74fae3fdec",
-   "width": 205,
-   "height": 1908
+   "sha256": "0aa75f702c1a3f41ee97321f62e996b8bcb3c8e1e0b74ced58eeaaaa2db0c53d",
+   "width": 200,
+   "height": 1818
   },
   "icons/io-board-jumper.webp": {
-   "sha256": "1ea3b8fdd458e0ce1850d0ff892e20716a07bc36e64f4341904c85d3be2a31ae",
-   "width": 94,
-   "height": 54
+   "sha256": "775bacbb963fe73db48f6625b0fe6a44b0ad6289ec72931dd214ff5281344f38",
+   "width": 50,
+   "height": 29
   },
   "icons/io-board-loose-strand.webp": {
-   "sha256": "e8cc69859d36ebeebacb9559c6ef52ce87f0c230fa4fc0bee96317a41e903153",
-   "width": 114,
-   "height": 90
+   "sha256": "f0f21f77327771e296c41b3205a980a3f1180c1151cc8317b1801c1c414e5e07",
+   "width": 45,
+   "height": 45
   },
   "icons/io-board-off-24-vac.webp": {
-   "sha256": "255aa7997fa1f87f3a0582f4e69161610a3193899ee9cd083f22975176db658d",
-   "width": 112,
-   "height": 125
+   "sha256": "fca155d773152f13cfc446b407b7fa60ec13374a30ae2b1a5cdf78646c05a2f8",
+   "width": 31,
+   "height": 57
   },
   "icons/io-board-off-in-1.webp": {
-   "sha256": "7326852221022144406bf72fdfd3e481d863ab12fed807144877fbb3e20afdd0",
-   "width": 113,
-   "height": 125
+   "sha256": "190634cf56f1faca5246add418ec4131f0d7c67f156a19f233f298bcff1bd17d",
+   "width": 49,
+   "height": 73
   },
   "icons/io-board-off-in-2.webp": {
-   "sha256": "6fc15fcb38affe4598e96ad1e19a7d7576b980a54208c0747e502349135db5b0",
-   "width": 112,
-   "height": 123
+   "sha256": "13cf9316fd9294a22697d5447d2ae2fb34331e023ed596db2840ccde33c7130c",
+   "width": 37,
+   "height": 56
   },
   "icons/io-board-off-in-3.webp": {
-   "sha256": "9e40514139aee87f4c9b38d078e62c3282fa3729248d11d398087bb9dc86f7a3",
-   "width": 111,
-   "height": 126
+   "sha256": "527e30fd59dbc0ddd492842d643e85baa3463e416d1bafa577861be51a4ad71b",
+   "width": 47,
+   "height": 73
   },
   "icons/io-board-off-out-1.webp": {
-   "sha256": "f3426e899d373eb0c4cff252ed7621a14c660899ebfb8f6d9ca0a23f4bbe499e",
-   "width": 112,
-   "height": 127
+   "sha256": "7011b9c1a4d1b2724f62d2ed638d45a2ae0ded5d6a55eaf46ffc39d874068f13",
+   "width": 79,
+   "height": 83
   },
   "icons/io-board-off-out-2.webp": {
-   "sha256": "1954dbc26b7ab58d14fc901df7c1ff9b5887094daced0f918b016f471dcec226",
-   "width": 111,
-   "height": 127
+   "sha256": "eec1d2ee3ff7630c89b4872091b991f81484cbc66804df47df478ad3bd51e1f8",
+   "width": 68,
+   "height": 60
   },
   "icons/io-board-swapped-wires.webp": {
-   "sha256": "df48e250536bab18498a0e10a9ada23938956941e40e6370d6afc7f220173dc2",
-   "width": 109,
-   "height": 88
+   "sha256": "f1c0137607a10e522fc907821926e78158bc6a2b2406a6050d543efd92aea2e1",
+   "width": 66,
+   "height": 87
   },
   "icons/io-board-touching-wires.webp": {
-   "sha256": "b5d892e94cdcdf9201fe863c0a01a64fd714ef165096d4a51e241bc73e0a4f76",
-   "width": 160,
-   "height": 77
+   "sha256": "daa46c8516993d2116bffb3b8f2dac97cc63e9c4abc08c506b120e6e9d975bb3",
+   "width": 132,
+   "height": 58
   },
   "icons/menu-board-evergreen-dark-lit.webp": {
    "sha256": "24b50b10259c77dc18c1aa86e62845e07c9a40d6d8071942e761cf6e36527cd8",
@@ -637,39 +667,44 @@
    "height": 124
   },
   "icons/mstp-bus-1000.webp": {
-   "sha256": "810b12a08f9f00e7db8c08a8628ecacb1468ef6f03ab7f19536c945328825616",
+   "sha256": "6d848332b0e9391b2b7fe07b1e41b4e9e27cf7896cc1a0fb07b8a093b3c22f18",
    "width": 1000,
-   "height": 555
+   "height": 575
   },
   "icons/mstp-bus-2000.webp": {
-   "sha256": "56bc1d48b8bf06fcb8aa7b95e5d16220898a0c2e193a7f5d761685d1728dd12d",
+   "sha256": "b8ae29c4255c6bc670158f5f54aef6dbd0d6962ab58fcb860efa880554a40fa5",
    "width": 2000,
-   "height": 1110
+   "height": 1150
   },
-  "icons/mstp-bus-broken-wire.webp": {
-   "sha256": "e8652d9ff14c29c29bd31db815829183329d346953e16855cd5fe9dae9caaf03",
-   "width": 157,
-   "height": 123
+  "icons/mstp-bus-broken.webp": {
+   "sha256": "a6bad88709563d94727ffc1f7c3d7da3d6bc5b32c973cb2b4c0f3500b92f0a73",
+   "width": 119,
+   "height": 90
   },
-  "icons/mstp-bus-no-terminator.webp": {
-   "sha256": "9376733d849cb5d1f2f8f87353c33490551e309900e2f335e841c123b68698dd",
-   "width": 96,
-   "height": 96
+  "icons/mstp-bus-close.webp": {
+   "sha256": "b29d2190b5377f10958265552eb36210c08c506bad5776b9f525544d3f9f8582",
+   "width": 512,
+   "height": 3280
   },
-  "icons/mstp-bus-same-address.webp": {
-   "sha256": "d8459f80abb7f5a270db1d95ef10d0a21daeaaea0914fb65560a4d3aab470516",
-   "width": 97,
+  "icons/mstp-bus-lower.webp": {
+   "sha256": "7ed9fd8e564c19dc77b042b7f72fb6a6d6326a7ecd85e33ba42f35d8db8ded64",
+   "width": 1860,
+   "height": 253
+  },
+  "icons/mstp-bus-noend.webp": {
+   "sha256": "a77ff0ebc199ed4fa4aefd68e1b199a12163311e7cdbde2ecd5cbb31300c8a08",
+   "width": 52,
+   "height": 52
+  },
+  "icons/mstp-bus-third.webp": {
+   "sha256": "6003da9b71dff3d75d26a927f5a856e621e411a93ce9bcbe2fadaa2b24ae3aa0",
+   "width": 49,
    "height": 51
   },
-  "icons/mstp-bus-swapped-wires.webp": {
-   "sha256": "7d4a800614457430ab9973ab52b55ff837609dfeeb2024394def2f2deb82dd90",
-   "width": 99,
-   "height": 100
-  },
-  "icons/mstp-bus-third-terminator.webp": {
-   "sha256": "9f200fc7ad182506d59689d28ff99beb7576ab97101a8750ae988bddaa651de6",
-   "width": 99,
-   "height": 94
+  "icons/mstp-bus-upper.webp": {
+   "sha256": "d76bbcbd4fc3abbe2ebd2b661b6f47a33f9656a6ee53c7d1e8db6c4e2f7eb87f",
+   "width": 1925,
+   "height": 211
   },
   "icons/nav-icons-1.webp": {
    "sha256": "f48ef14ca6e8fe95c69a174b0144302ed646849bf7d7c16537ce34667ac39bc7",
@@ -757,42 +792,42 @@
    "height": 400
   },
   "icons/scene-building-network-a.webp": {
-   "sha256": "97d2472cf478f5c7f7ca6854cef04b01063b70add074c1636cf1ca3acee57907",
+   "sha256": "c0daf090d90bae6b95cf927fc5abb796b69e9bf477f32062e4f4b8eb97b778a3",
    "width": 640,
    "height": 400
   },
   "icons/scene-building-network-b.webp": {
-   "sha256": "3179e658690d92a19929540eeb1a8379d0fcb1c825ed47fbf2979dcdcbaace10",
+   "sha256": "b3740f6278e8b2102f978aa74d956ccc50ded94695f51ba682f9d25c4e22f83b",
    "width": 640,
    "height": 400
   },
   "icons/scene-chilled-water-plant-a.webp": {
-   "sha256": "16dc206482243946bda470fbc28348264aa9ffecf37997ae607a938ff7b76ce6",
+   "sha256": "530dbf2cc54e9a1af62dac616a32da080e7ca526f07f9ea5a5e907beadcbe8bd",
    "width": 640,
    "height": 400
   },
   "icons/scene-chilled-water-plant-b.webp": {
-   "sha256": "0d27863c4874ab41c37fb490039809c3972faa164b34d8b114b2fabe698a29d9",
+   "sha256": "1196108c6aa410d7b0aec77469cc389eec4fe86ebe85a9a9f1f0a98498f16a7e",
    "width": 640,
    "height": 400
   },
   "icons/scene-control-loop-a.webp": {
-   "sha256": "46d5369759c6ff3c80e6b43d4ba3414c2fd24991b1659827b49c41c927095046",
+   "sha256": "6d3ba6596d717b75589ef66d010514eadae1bdcceb9cb3f0214dd37bc92df7f2",
    "width": 640,
    "height": 400
   },
   "icons/scene-control-loop-b.webp": {
-   "sha256": "b08ac4be4777911b7df487a8fc10fd037160f9d4fc4208935fa246708de64077",
+   "sha256": "4dd39571dce34239ef89bb84fdceab5c11162b88d3e75c6828fae10455ed6614",
    "width": 640,
    "height": 400
   },
   "icons/scene-control-panel-a.webp": {
-   "sha256": "6024e011237b2d23bd031203ac75d34a633890da80b96df32b56d131b6818062",
+   "sha256": "1059db4b1c64f5f103b565660e07f4657a13fa2e18ccbee22d8cdebc6ee303ea",
    "width": 640,
    "height": 400
   },
   "icons/scene-control-panel-b.webp": {
-   "sha256": "b4ae4a75a7ba90d87fd4020b834582d0ac1f6caf78829804a2d2c0616c19a4ec",
+   "sha256": "6f3512dfe92b44a0a93941f3f0cd707762f0815714a75123e00d9355c0fb549f",
    "width": 640,
    "height": 400
   },
@@ -807,84 +842,104 @@
    "height": 400
   },
   "icons/scene-inputs-and-outputs-a.webp": {
-   "sha256": "ba9a7c2a20bdc1cfab4f288f58131c2edc4bfd4f4221696479138041ee6c4c03",
+   "sha256": "79faa83769dde52efd26b247ef3672f8f87d871de09a0156d28a82ed46541d6f",
    "width": 640,
    "height": 400
   },
   "icons/scene-inputs-and-outputs-b.webp": {
-   "sha256": "879f14f7df99a257e641599ea56dc8c6906000201fa878be35963a532bedc902",
+   "sha256": "12aa8c14f88cbeb1b5fb17f78fa58e3a9a47dc8e0e21214afdaa32caf6c33e72",
    "width": 640,
    "height": 400
   },
   "icons/scene-mstp-bus-a.webp": {
-   "sha256": "a08519e585f1dd4dad0ad927f83e0f5feeff85fad39a1062c8ddda6dc500441e",
+   "sha256": "c44108a1184b0cca854e2424a4df7ee60db2dca6482a632c4a0d60bad2f877c8",
    "width": 640,
    "height": 400
   },
   "icons/scene-mstp-bus-b.webp": {
-   "sha256": "303eae1dff3ed09154311dc88bd44f55b84963337abbb7ce3a7ad2eef0f8caee",
+   "sha256": "89849fbfbb35f2dcd9d225d676b144d7a39e175a5fa69d513f1f2bda5debc561",
    "width": 640,
    "height": 400
   },
   "icons/scene-vav-box-a.webp": {
-   "sha256": "7cd99e3640cdf1fab83513f997c167130df8c656936440b2884dcea0bf3713da",
+   "sha256": "a15be58e91e4ff4e2c3ca00e5abfcf2c049599cada3d4d0b58ff7daa2a0ea34f",
    "width": 640,
    "height": 400
   },
   "icons/scene-vav-box-b.webp": {
-   "sha256": "c59fb2f917a22a56083b5d15e2bdc23cf3eedcf2996d35524674fd7f02528581",
+   "sha256": "9693be80227762c5a74ba2c759654f0579b981a91bbb0f563cd01ac11440cdae",
    "width": 640,
    "height": 400
   },
   "icons/vav-box-1000.webp": {
-   "sha256": "1deea27c08ac7f9ad86e1e59ccbb20a2f966e9f99acaef1c04486b750a48329f",
+   "sha256": "e4246b472bcfd6a8af3207054b63ddc3a7a250cf2631b2699221a1911e3e2e6e",
    "width": 1000,
    "height": 570
   },
   "icons/vav-box-2000.webp": {
-   "sha256": "ba8ff81e27fa36b7849371e8e23096e73b711388f202366832884325120fe59c",
+   "sha256": "d81d5c875295cd0c4149e39c778c346b718c10f5a7c4f1e712998ba73e2b42ca",
    "width": 2000,
    "height": 1140
   },
-  "icons/vav-box-copier.webp": {
-   "sha256": "e1da06149313cfa0e595435d2aff764e98fbd36c3245f4e9264a93a23e3e22db",
-   "width": 255,
-   "height": 245
+  "icons/vav-box-covers-1000.webp": {
+   "sha256": "5dea8807b874402b1a5e93929683fbb943a586f10948944433699ea969b10678",
+   "width": 1000,
+   "height": 570
+  },
+  "icons/vav-box-covers-2000.webp": {
+   "sha256": "418e3705b10230223eb8920bcbd7be6d60998d1cabf1790c40162bcec810f9b2",
+   "width": 2000,
+   "height": 1140
   },
   "icons/vav-box-damper.webp": {
-   "sha256": "935bce1be5f7cfbc9c3ab9246e27cd6ef3f53122b1b21596c7c4d7386713bfa2",
-   "width": 175,
-   "height": 4503
+   "sha256": "ee430e524676d899400d841f42e7d13ebeb80690b344229167c48c9d90abaaf3",
+   "width": 170,
+   "height": 3154
+  },
+  "icons/vav-box-lamp.webp": {
+   "sha256": "31b8ccadefe6e47a450b61ed51ed50a7a87d0d13a76a23884487fd827d4a022b",
+   "width": 552,
+   "height": 345
   },
   "icons/vav-box-sun.webp": {
-   "sha256": "9fa1807ec802d2faeeea1191e9802dd05b68ab12e0e245855fff41d3ccbf2042",
-   "width": 1077,
-   "height": 515
+   "sha256": "08b85fd3442c7f905dbea847bb22aaf6dd116cd0fa02baac914422537395a2ab",
+   "width": 710,
+   "height": 646
   },
   "icons/vav-box-tube.webp": {
-   "sha256": "1395379ee50e04473b3117694e344859decd1fa83ca06f719be6f4a8b570c291",
-   "width": 434,
-   "height": 265
+   "sha256": "b35aa9dd6b23667ef23c12e8416633cf6ed42b446cecd98e9a9b099b8d75bfa1",
+   "width": 437,
+   "height": 171
   },
   "icons/water-plant-1000.webp": {
-   "sha256": "3b1b3793631f22b037da51ac09123368e5b8d523826f141fccb536aa23c26d65",
+   "sha256": "dc48e33b6203e5a4b70a91c40f453137fa16ca4c44b7748fa5eca3c0af6dce97",
    "width": 1000,
    "height": 570
   },
   "icons/water-plant-2000.webp": {
-   "sha256": "b23514997d5790578e9cd5609ce53eecc835efe5c4bc1c9f7757221e2c54184f",
+   "sha256": "d95b4e7c59889cc2801f1dfe5840739487fe52dbea7649e039db9caa0d1c0e25",
+   "width": 2000,
+   "height": 1140
+  },
+  "icons/water-plant-covers-1000.webp": {
+   "sha256": "7866435e8a4b4afd7cd97b58de5320a439b97a177bf47b7691ef0b829eba141f",
+   "width": 1000,
+   "height": 570
+  },
+  "icons/water-plant-covers-2000.webp": {
+   "sha256": "91e54a7811c510085f100a283b0d4fa3a8f7872f444f7b5cc836b077f27184a1",
    "width": 2000,
    "height": 1140
   },
   "icons/water-plant-supply-fan.webp": {
-   "sha256": "6fd621f64d14368bef802954a8f9e6e82e0e9523f5e6bb8569698305483cce9a",
-   "width": 121,
-   "height": 1755
+   "sha256": "17074f50ee5fb0b06354ab5e1a23342695fab8c5d3efd34432dff89d8b7fd208",
+   "width": 123,
+   "height": 1467
   },
   "icons/water-plant-tower-fan.webp": {
-   "sha256": "f4bceda5a84f1c8b1cbe99b7cb3cb93a9e9f0221ae8aa17b8b157517d2a141d7",
-   "width": 312,
-   "height": 747
+   "sha256": "e9fb0753b0347b38cf70a5dc6a5849c1bff70f88dd99fdf5a520e81e7ec92e44",
+   "width": 413,
+   "height": 765
   }
  }
 }

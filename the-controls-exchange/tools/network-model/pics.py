@@ -1,18 +1,42 @@
-# Turns the renders into the site's pictures: the whole building in two sizes and small patches for the laptop, the loose cable and the loop.  pics.py <out-dir>
-import sys, json, os
-import numpy as np
-from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__))+'/'; out=sys.argv[1]; os.makedirs(out,exist_ok=True); L=lambda n:Image.open(HERE+n).convert('RGBA'); total=0
-def save(im,name,q=86,aq=92):
-    global total; p=f'{out}/building-network-{name}.webp'; im.save(p,quality=q,alpha_quality=aq,method=6); s=os.path.getsize(p); total+=s; print(name,im.size,s)
-base=L('fin/base.png'); W,H=base.size; save(base,'2000',84); save(base.resize((1000,round(1000*H/W)),Image.LANCZOS),'1000',86)
-sc=json.load(open(HERE+'out/scene-ways.json')); k=W/800
-def soft(im,key,rim=14):                          # the edge of a patch fades into the picture below it, so that no seam shows
-    x0,y0,x1,y1=[round(q*k) for q in sc['areas'][key]]; a=np.array(im).astype(float); under=np.array(base.crop((x0,y0,x0+im.width,y0+im.height))).astype(float); assert abs((x1-x0)-im.width)<2 and abs((y1-y0)-im.height)<2,(key,im.size,x1-x0,y1-y0)
-    h,w=a.shape[:2]; d=np.minimum.outer(np.minimum(np.arange(h),np.arange(h)[::-1]),np.full(w,1e9)); d=np.minimum(d,np.minimum(np.arange(w),np.arange(w)[::-1])[None,:]); m=np.clip(d/rim,0,1)[...,None]
-    return Image.fromarray((under*(1-m)+a*m).round().clip(0,255).astype('uint8'))
-for key,name in {'l1':'laptop-floor-1','l2':'laptop-floor-2','cable':'loose-cable','loop':'patch-cable'}.items(): im=soft(L(f'fin/{key}.png'),key); save(im if np.array(im)[...,3].min()<255 else im.convert('RGB'),name,88)
-# the loop with the laptop on the same floor lies on the picture of that laptop
-b2=base.copy(); x,y=[round(q*k) for q in sc['areas']['l2'][:2]]; b2.paste(L('fin/l2.png'),(x,y)); base=b2; im=soft(L('fin/loop2.png'),'loop2'); save(im.convert('RGB'),'patch-cable-laptop',88)
-print('total',total); r=lambda v:[r(q) if isinstance(q,list) else round(q,2) for q in v]
-json.dump({'M':sc['M'],'areas':sc['areas'],'spot3':{a:r(v) for a,v in sc['spot3'].items()},'ways':{a:[r(p) for p in v] for a,v in sc['ways'].items()},'gaps':sc['gaps']},open(HERE+'out/site.json','w'),separators=(',',':'))
+# Turns the renders into the site's pictures: the building, and small pieces for the laptops, the loose cable and the looped patch cord.  pics.py <folder of the renders> <out folder>
+import sys,json,os; import numpy as np; from PIL import Image
+src,out=sys.argv[1].rstrip('/')+'/',sys.argv[2].rstrip('/')+'/'; os.makedirs(out,exist_ok=True); sc=json.load(open('out/scene-base.json')); total=0
+im=lambda n:Image.open(src+n+'.png').convert('RGBA')
+base=im('base'); W,H=base.size; u=W/800
+def save(im,name,q=86):
+    global total; p=f'{out}building-network-{name}.webp'; im.save(p,quality=q,alpha_quality=92,method=6); s=os.path.getsize(p); total+=s; print(name,im.size,s)
+smooth=lambda t:t*t*(3-2*t); ramp=lambda n,a,b:smooth(np.clip((np.arange(n)-a)/(b-a),0,1))
+FADE=(1-ramp(H,458*u,479*u))[:,None]*ramp(H,0,13*u)[:,None]*(1-ramp(W,781*u,799*u))[None,:]
+def fade(im,box=None,rim=0):
+    k=np.asarray(im,float).copy(); f=FADE if box is None else FADE[box[1]:box[3],box[0]:box[2]]
+    if rim: h,w=k.shape[:2]; f=f*(ramp(h,0,rim)*ramp(h,h-1,h-1-rim))[:,None]*(ramp(w,0,rim)*ramp(w,w-1,w-1-rim))[None,:]
+    k[...,3]*=f; return Image.fromarray(k.round().astype('uint8'),'RGBA')
+b=fade(base); save(b,'2000',85); save(b.resize((1000,round(1000*H/W)),Image.LANCZOS),'1000',87); AREAS={}; A=np.asarray(base,float)[...,:3]
+for n,name in (('l1','laptop-floor-1'),('l2','laptop-floor-2'),('cable','loose-cable'),('loop','patch-cable'),('loop2','patch-cable-laptop')):
+    box=[round(v*u) for v in sc['areas'][n]]; q=im(n); assert abs(q.width-(box[2]-box[0]))<3 and abs(q.height-(box[3]-box[1]))<3,(n,q.size,box)
+    x,y=min(((dx,dy) for dx in (-1,0,1) for dy in (-1,0,1)),key=lambda d:np.abs(np.asarray(q,float)[4:14,4:-4,:3]-A[box[1]+d[1]+4:box[1]+d[1]+14,box[0]+d[0]+4:box[0]+d[0]+q.width-4]).mean()); box=[box[0]+x,box[1]+y,box[0]+x+q.width,box[1]+y+q.height]
+    e=np.abs(np.asarray(q,float)[...,:3]-A[box[1]:box[3],box[0]:box[2]]).max(2); rim=np.concatenate([e[:6].ravel(),e[-6:].ravel(),e[:,:6].ravel(),e[:,-6:].ravel()]); print(n,'shift',x,y,'rim',round(rim.mean(),1),int(rim.max()))
+    AREAS[n]=[v/u for v in box]; save(fade(q,box,6),name,87)
+def thin(way):
+    """Only the points that the line needs: bends, and where it goes behind something"""
+    pts=[way[0]]; 
+    for p in way[1:]:
+        if abs(p[0]-pts[-1][0])+abs(p[1]-pts[-1][1])>.12 or p[2]!=pts[-1][2]: pts.append(p)
+    keep=[0]; i=0
+    while i<len(pts)-1:
+        j=i+1
+        while j+1<len(pts) and pts[j+1][2]==pts[i+1][2] and np.hypot(pts[j+1][0]-pts[i][0],pts[j+1][1]-pts[i][1])<14:
+            a,c=np.array(pts[i][:2]),np.array(pts[j+1][:2]); d=c-a; L=np.hypot(*d) or 1
+            if any(abs(d[0]*(q[1]-a[1])-d[1]*(q[0]-a[0]))/L>.22 for q in pts[i+1:j+1]): break
+            j+=1
+        keep.append(j); i=j
+    out=[[round(q,1) for q in pts[k][:2]]+[pts[k][2]] for k in keep]
+    return out
+WAYS={}
+for n in ('base','l1','l2','loop'):
+    for k,w in json.load(open(f'out/scene-{n}.json'))['ways'].items():
+        if n=='base' or k not in WAYS: WAYS[k]=thin(w)
+def flat(q): return [flat(p) for p in q] if isinstance(q,list) else round(q,2)
+SPOT={k:flat(v) for k,v in sc['spot3'].items()}
+for n in ('l1','l2'): SPOT.update({k:flat(v) for k,v in json.load(open(f'out/scene-{n}.json'))['spot3'].items() if k.startswith('lap')})
+json.dump({'M':sc['M'],'areas':AREAS,'spot3':SPOT,'ways':WAYS},open('out/site.json','w'),separators=(',',':')); print('total',total,'site',os.path.getsize('out/site.json'),{k:(len(w),round(sum(p[2] for p in w)/len(w),2)) for k,w in WAYS.items()})
