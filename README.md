@@ -187,3 +187,5 @@ Edition 6.27 brings the circuit board of the menu bar to the other themes, each 
 Edition 6.28 rebuilds the air handler in 3D after real units. It opens with its doors and panels on, a button takes them off to look for the fault inside, and two new parts explain the panels and the disconnect switch.
 
 Edition 6.29 rebuilds the hot water plant in 3D after real plants. The heated room has a finned-tube baseboard below the window. The plant opens with its covers on, and a button takes them off to show the fire tubes, the water in the pipes and the fins.
+
+Edition 6.39 gives the menu bar two signal lines that cross like the X of the logo. A click sends a light along them. The drawing is the same in every theme and uses its colors. The switch for dark mode is a small sky where the sun turns into the moon.
