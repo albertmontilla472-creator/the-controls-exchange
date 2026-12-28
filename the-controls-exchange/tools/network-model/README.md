@@ -1,6 +1,8 @@
-# The building network (edition 6.20, rebuilt in 6.35)
+# The building network (edition 6.20, rebuilt in 6.35, corrected in 6.47)
 
 Our own 3D model of a building with two floors, cut open: air handlers, a pump and a boiler with their controllers in enclosures, VAV boxes on an MS/TP cable, a big screen, and on each floor a network closet with a rack and a laptop on a cart. All measures are inches. Built with Blender as a Python module. No real product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
+
+Both pipes at the pump are hot water supply, down on the left and up on the right. The BACnet router has 24 volts, two bus ports and the network jack, but no inputs, outputs or relays. Each VAV box has its own transformer on the side of its control box.
 
 | File | What it does |
 | --- | --- |

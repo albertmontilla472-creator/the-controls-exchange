@@ -92,8 +92,8 @@ def closed():
         for y in (y0+14,y1-14): P.box(h-1.4,y-5,z+1,h+1.4,y+5,z+2.6,black,.5); P.cyl(h,z+2.5,y-5,y+5,.9,black,axis='y',seg=12)
         for y in (y0+(y1-y0)*.26,y0+(y1-y0)*.8): P.cyl(k,y,z+1.6,z+4.4,1.5,black,seg=16); P.box(k-1.3,y-1.6,z+3.6,k+1.3,y+9.4,z+5.4,black,.9,3)
         P.done(); return (x0+x1)/2
-    door(25,87,16,154,False); door(115,157,16,154,True); door(292,331,16,154,True); door(354,426,16,154,False)
-    for x,y,r in ((174,146,4.4),(206,24,4.4),(246,144,6),(292,30,6)): P=Part('esc'); P.cyl(x,y,D+1.6,D+2.4,r+3,black,seg=36); P.done()
+    door(25,87,16,154,False); door(115,157,16,154,True); door(298,331,16,154,True); door(354,426,16,154,False)
+    for x,y,r in ((174,146,4.4),(185,26,4.4),(246,144,6),(263,32,6)): P=Part('esc'); P.cyl(x,y,D+1.6,D+2.4,r+3,black,seg=36); P.done()
     face_at('plate',(486,132,D+1.8),(0,0,1),40); face_at('warn',(390,60,D+3.5),(0,0,1),19); face_at('flow',(180,86,D+1.8),(0,0,1),24)
     P=Part('switch'); P.box(438,84,D+1.6,446,97,D+4.6,galvp,.5); P.box(438.6,84.6,D+4.6,445.4,96.4,D+4.9,inox,.1); P.box(441.2,88.4,D+4.8,442.8,92.4,D+6.4,white,.3); P.done(); emt([(442,97,D+3),(442,H+7,D+3),(442,H+7,146)],1)
 # ---------------------------------------------------------------- dampers
@@ -116,12 +116,12 @@ def damper(kind,x,y,span,z0,z1,n,pos,name):
         r=3.6; al=math.radians(a+45); ex,ey=cx+r*math.sin(al),cy+r*math.cos(al); rbox(P,(cx+ex)/2,(cy+ey)/2,zl+2.2,1.5,r+2,.7,galv2,-math.degrees(al),'z',.2); P.cyl(ex,ey,zl+1.4,zl+3.4,.55,steel,seg=10); link_.append((ex,ey))
     for (ax,ay),(bx,by) in zip(link_,link_[1:]): d=math.hypot(bx-ax,by-ay); rbox(P,(ax+bx)/2,(ay+by)/2,zl+2.9,.9,d+1.4,.35,steel,-math.degrees(math.atan2(bx-ax,by-ay)),'z',0)
     P.done(); k=n//2; o=(k-(n-1)/2)*p; return ((x,y+o) if kind=='v' else (x+o,y)),zl
-def dactuator(cx,cy,z,pos,flip=1):
+def dactuator(cx,cy,z,pos,flip,cable):
     """Direct coupled damper actuator: long body on the shaft, V clamp that turns with it, bracket against turning, cable"""
     zz=z+4; P=Part('dact'); lo,hi=(cy-19,cy+5) if flip>0 else (cy-5,cy+19); P.box(cx-5.6,lo,zz,cx+5.6,hi,zz+8,slate,1,3); P.box(cx-5.6,lo+(1.5 if flip>0 else 11),zz+7.8,cx+5.6,lo+(13 if flip>0 else 22.5),zz+8.5,lgray,.5,2); e=lo if flip>0 else hi
     P.box(cx-1.2,e-1.5,zz-4,cx+1.2,e+1.5,zz+2,galvp,.2); P.cyl(cx,cy,zz-4,zz+12,1.05,steel,seg=16); P.cyl(cx,cy,zz+8,zz+8.7,4.4,black,seg=30)
     for i in range(7): a=math.radians(-90*i/6); rbox(P,cx+3.7*math.sin(a),cy+3.7*math.cos(a),zz+8.8,.25,.9,.1,white,-math.degrees(a),'z',0)
-    P.done(); whip([(cx+(5.4),e+(2.6 if flip>0 else -2.6),zz+4),(cx+9,e+(2 if flip>0 else -2),zz+4),(cx+11,e-(7 if flip>0 else -7),zz+1),(cx+11,e-(16 if flip>0 else -16),zz-3)],.6,blk)
+    P.done(); whip([(cx+5.4,cable[0],zz+4),(cx+7.4,cable[0],zz+4.2),*cable[1:]],.62,blk)
     Q=Part('dcl'); rbox(Q,cx,cy+1.9,zz+9.6,1.5,6.6,1,yellow,-90*pos,'z',.25,about=(cx,cy,zz+9.6)); rbox(Q,cx,cy,zz+9.6,4.6,2.4,1.5,galvp,-90*pos,'z',.3,about=(cx,cy,zz+9.6)); Q.done()
 # ---------------------------------------------------------------- filters, coils
 FX0,FX1=117,122
@@ -183,9 +183,10 @@ def package(coil_out,riser,r,t,name,sup,lab,kv):
     """The complete set of valves of one coil connection. sup: supply that comes in below; else return with the control valve"""
     (hx,hy,hz),(x,z)=coil_out,riser; up=(0,1,0); f=(0,0,1); R=r+t; top=340; m=cop
     if sup:
-        tube([(hx,hy,hz),(hx,hy,z),(x,hy,z),(x,96,z)],m,r,3.1*r); union(((hx+x)/2+1,hy,z),(1,0,0),r); y=hy+20*r/2
-        strainer((x,hy+9*r,z),(0,-1,0),r,(1,0,0)); ball_valve((x,hy+18*r,z),up,r,f); pt_plug((x+r*.9,hy+13.4*r,z),(1,0,0),.8); a=hy+22.5*r
-        P=Part('dr'); P.cyl(x,z,hy-3*r-4,hy-r,.9,brs,axis='y',seg=14); P.done(); ball_valve((x,hy-3*r-2.4,z),up,.95,f,hblu); P=Part('cap'); P.cyl(x,z,hy-3*r-8,hy-3*r-4.6,1.3,brs,axis='y',seg=10); P.done()
+        tube([(hx,hy,hz),(hx,hy,z),(x,hy,z)],m,r,3.1*r); tube([(x,hy-1.9*r,z),(x,96,z)],m,r); union(((hx+x)/2+.6*r,hy,z),(1,0,0),r); y=hy+20*r/2
+        P=Part('tee'); P.cyl(x,z,hy-1.95*r,hy+1.95*r,r*1.14,m,axis='y',seg=30); P.cyl(hy,z,x-1.95*r,x,r*1.14,m,axis='x',seg=30); [P.cyl(x,z,*sorted((hy+q*1.95*r,hy+q*2.05*r)),r*1.1,sold,axis='y',seg=30) for q in (-1,1)]; P.cyl(x,z,hy-2.05*r,hy-1.7*r,r*1.0,m,axis='y',seg=30); P.cyl(x,z,hy-2.75*r,hy-1.95*r,r*.86,brs,axis='y',seg=6,smooth=False); P.done()
+        strainer((x,hy+9*r,z),(0,-1,0),r,(1,0,0) if r<2.5 else (-1,0,0)); ball_valve((x,hy+18*r,z),up,r,f); pt_plug((x+r*.9,hy+13.4*r,z),(1,0,0),.8); a=hy+22.5*r
+        P=Part('dr'); dy=hy-2.75*r-2.4; P.cyl(x,z,dy,dy+2.6,.9,brs,axis='y',seg=14); P.done(); ball_valve((x,dy,z),up,.95,f,hblu,0); P=Part('cap'); P.cyl(x,z,dy-4.4,dy-2.2,1.3,brs,axis='y',seg=10); P.done()
     else:
         tube([(hx,hy,hz),(hx,hy,z),(x,hy,z),(x,236,z)] if hx!=x else [(hx,hy,hz),(hx,hy,z),(x,250,z)],m,r,3.1*r); c=hy+(15 if r<3 else 20); union((x,c,z),up,r); pt_plug((x+r*.9,c+3.2*r,z),(1,0,0),.8); c+=(15.5 if r<3 else 21)
         ball_body((x,c,z),r,kv); SPOT['valve'+name]=(x,c,z); cactuator((x,c,z),kv,name,(x-11*kv,H+9,146)); c+=(17 if r<3 else 23); balancer((x,c,z),up,r*.92,f); c+=(12 if r<3 else 17); ball_valve((x,c,z),up,r,f); a=c+5*r
@@ -373,7 +374,7 @@ def sensors():
     for x in (741.6,746.4): P.cyl(x,118.6,150,153.6,.7,brs,axis='y',seg=12)
     P.done(); tube([(741.6,152,118.6),(741.6,168,118.6),(741.6,168,96),(741.6,163,96)],mat('tube','#c9dbe4',.2,trans=.55),.8,4); P=Part('tip'); P.cyl(741.6,96,161,164,1.8,brs,axis='y',seg=16); P.done(); SPOT['dsp']=(744,136,122)
     # outdoor sensor with its shield on the shaded side of the wall
-    P=Part('oat'); P.box(-92,170,130,-80,186,142,lgray,1.2,3); P.box(-93.4,167,128.8,-80,188,143.2,alu,.6) if 0 else None; P.cyl(-86,136,160,170,1.5,shaftm,axis='y',seg=16); P.box(-94,186,128,-80,187,144,white,.3); P.done(); SPOT['oat']=(-86,164,136)
+    P=Part('oat'); P.box(-91,66,143.2,-80,80,150.4,white,1,3); P.cyl(-85.5,146.8,58,66,1.3,shaftm,axis='y',seg=16); P.box(-95,80,142.6,-80,81,151.6,alu,.3); P.done(); SPOT['oat']=(-86,62,147)
     # filter gauge on the post, its two tubes to both sides of the filters
     G=Part('gau'); G.cyl(108,96,D-1,D+4,8.6,black,seg=48); G.cyl(108,96,D+3.6,D+4.3,8,inox,seg=48); G.cyl(108,96,D-.4,D+1,9.6,galvp,seg=48); G.done(); face_at('gauge',(108,96,D+4.4),(0,0,1),14.6); SPOT['gauge']=(108,96,D+4.8,5.6)
     clr=mat('tube','#c9dbe4',.2,trans=.55)
@@ -393,6 +394,9 @@ def wiring():
     yb=H+8; zc=143
     emt([(630,94,z+6),(630,H+16,z+6),(552,H+16,z+6),(552,yb,z+6),(552,yb,zc),(238,yb,zc)],1.1,8); emt([(230,yb,zc),(168,yb,zc)],1.1,8)
     for x in (234,164): jbox((x,yb-1.4,zc-4),(0,0,1),9,5)
+    for a,b in ((159.6,117.4),(108.6,30.4)): emt([(a,H+4.2,zc),(b,H+4.2,zc)],1.1,8)
+    for x in (113,26): jbox((x,H+5.4,zc-4),(0,0,1),9,5)
+    for x in (138,70): P=Part('strap'); P.box(x-1,H,zc-2.4,x+1,H+5.8,zc+2.4,galvp,.2); P.done()
     emt([(156,yb,zc),(134,yb,zc),(134,yb,124),(146.5,yb-4,124)] if 0 else [(159.6,yb-1.4,zc-1.6),(150,yb-1.4,zc-1.6)],1.1,5) if 0 else None
     whip([(160,yb-1,zc-2),(154,yb-1,zc-3),(150,H+4,132),(147,H+3.6,128)],.8); whip([(229.6,yb-1,zc-2),(222,yb+4,zc-4),(208,H+12,122),(198,H+12,117)],.8)
     for x in (270,330,400,470,530): P=Part('strap'); P.box(x-1,H,zc-2.4,x+1,yb+1.6,zc+2.4,galvp,.2); P.done()
@@ -402,9 +406,9 @@ def wiring():
 frame(); ducts(); filters()
 if CLOSED: closed()
 def dampers():
-    c,z=damper('v',-9,86,116,16,134,6,OA,'oa'); dactuator(c[0],c[1],z,OA); SPOT['oad']=(-9,86,134)
-    c,z=damper('h',73,186,52,32,106,3,RA,'ra'); dactuator(c[0]+17.4,c[1],z,RA); SPOT['rad']=(73,186,106)
-    c,z=damper('v',-32,229,50,32,106,3,EA,'ea'); dactuator(c[0],c[1],z,EA); SPOT['ead']=(-32,229,106)
+    c,z=damper('v',-9,86,116,16,134,6,OA,'oa'); dactuator(c[0],c[1],z,OA,1,(79.3,(-1.7,86,146.4),(-1.7,164,146.4),(-1.2,176.5,146),(8,177.5,143),(21.6,175.4,141))); SPOT['oad']=(-9,86,134)
+    c,z=damper('h',73,186,52,32,106,3,RA,'ra'); dactuator(c[0]+17.4,c[1],z,RA,1,(176,(103,172.6,119),(110,172.6,128),(113,175,139.2))); SPOT['rad']=(73,186,106)
+    c,z=damper('v',-32,229,50,32,106,3,EA,'ea'); dactuator(c[0],c[1],z,EA,1,(212.6,(-21.6,204,116.6),(-14,190,124),(2,179.5,135),(12,175.6,139.6),(21.6,175.4,140.4))); SPOT['ead']=(-32,229,106)
 dampers(); marks()
 ph,z1=coil(172,188,18,154,2,finh,'h'); pc,z1=coil(240,266,24,154,6,finc,'c')
 header(175,22,150,140,2.7,ph,0,z1); header(185,22,150,140,2.7,ph,1,z1); header(243,28,150,140.6,3.7,pc,0,z1,2); header(263,28,150,140.6,3.7,pc,5,z1,2)

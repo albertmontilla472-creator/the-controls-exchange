@@ -205,3 +205,5 @@ Edition 6.44 adds a dictionary of 217 BAS words in plain language, and a reader 
 Edition 6.45 shows the subfolders of every folder right away, says the level of a lesson in plain words and brings Controls news up to date with nine official notices.
 
 Edition 6.46 adds sixteen trend patterns: curves with and without a fault, the usual causes and what to check first. Every 3D trainer now has a walk through its parts, and every part has its own address and stands in the search.
+
+Edition 6.47 corrects about fifty details of the 3D trainers, the control panel and the building on Home after a check against public documents of manufacturers and engineering associations.

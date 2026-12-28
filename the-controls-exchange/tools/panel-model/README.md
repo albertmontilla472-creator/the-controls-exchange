@@ -1,6 +1,8 @@
-# The control panel on Home (edition 6.0, rebuilt in 6.36)
+# The control panel on Home (edition 6.0, rebuilt in 6.36, shields corrected in 6.47)
 
 Our own 3D model of the panel, built with Blender as a Python module. Nothing here is copied from a manufacturer. The site only uses the finished pictures in `icons/control-panel-*.webp`; these files are for changing the panel later.
+
+Terminals 11, 19 and 21 are ground terminals that are joined to the rail. The bare shields of the cables DPT and SAT end on 11 and 19, and no wire goes on from there to the controllers.
 
 | File | What it does |
 | --- | --- |

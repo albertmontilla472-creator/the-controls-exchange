@@ -1,6 +1,6 @@
-# The chilled water plant (edition 6.15, rebuilt in 6.30)
+# The chilled water plant (edition 6.15, rebuilt in 6.30, corrected in 6.47)
 
-Our own 3D model of a mechanical room with a 500 ton chiller, and the roof above it with a cooling tower and an air handler. All measures are inches. Sizes and the order of the parts follow public drawings of real plants. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
+Our own 3D model of a mechanical room with a 500 ton chiller, and the roof above it with a cooling tower and an air handler. All measures are inches. Sizes and the order of the parts follow public drawings of real plants. The coil runs against the air, the pressure sensor measures behind the coil valve, and the strainers stand on the spring bases of their pumps. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
 
 | File | What it does |
 | --- | --- |

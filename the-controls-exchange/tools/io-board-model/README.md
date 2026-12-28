@@ -1,4 +1,4 @@
-# The input and output board (edition 6.18, rebuilt in 6.34)
+# The input and output board (edition 6.18, rebuilt in 6.34, meter label corrected in 6.47)
 
 Our own 3D model of a training board: plywood on strut posts with a transformer, a pressure transmitter and a manometer, a controller, a relay, a fan with a current switch and a damper with its actuator. On the bench stand a beaker with the sensor, a multimeter, a laptop and a tablet. All measures are inches. Sizes, wiring and wire colors follow common practice. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
 

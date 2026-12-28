@@ -1,6 +1,8 @@
-# The MS/TP bus (edition 6.16, rebuilt in 6.33)
+# The MS/TP bus (edition 6.16, rebuilt in 6.33, wiring corrected in 6.47)
 
 Our own 3D model of a test panel: six devices on one purple cable, wire duct, a 24 volt transformer, and a bench with an oscilloscope, a differential probe, a multimeter and a tablet. All measures are inches. Sizes and wiring follow common practice. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
+
+Keep these rules for the wires: no wire in the ducts carries more than 24 volts. The 480 volts of the drive go through two short conduit bodies at its bottom to the back of the panel. The 120 volts for the transformer come through a conduit from above at the right edge, and the voltage and current wires of the power meter go into a conduit from below. The 24 volts run from the transformer to the terminal blocks, and from there from device to device. Every wire ends at a terminal or goes through a bushing in the back of a duct. The scope draws 2 volts per square, and its time per square is a setting that real ones have (`MICROS` in the app script).
 
 | File | What it does |
 | --- | --- |

@@ -18,7 +18,7 @@ const D={
  keys:[104,34,['HAND','OFF','AUTO'].map((t,i)=>R(i*35.4,0,32.6,15,['#59636c','#b3261d','#2e8b45'][i],'rx="3"')+T(i*35.4+16.3,10.8,8.4,'#fff',t,b+' '+mid)).join('')+[0,1,2,3].map(i=>R(i*26.6,19,23.4,14,'#c9ced1','rx="3"')+`<path d="${['M14 22v8l-7-4z','M35 30h8l-4-8z','M61 22h8l-4 8z','M88 22v8l7-4z'][i]}" fill="${INK}"/>`).join('')],
  warn:[60,26,R(0,0,60,26,'#e3b21f','rx="2"')+'<path d="M13 4L22 21H4z" fill="none" stroke="#17191b" stroke-width="2"/>'+T(13,19,11,'#17191b','!',b+' '+mid)+T(27,12,8,'#17191b','DANGER',b)+T(27,21,8,'#17191b','480 V',b)],
  vav1:[96,40,mark(0,3,34,DIM)+T(34,20,17,INK,'VAV-1',b)+T(34,33,9.4,DIM,'MS/TP 1')],vav2:[96,40,mark(0,3,34,DIM)+T(34,20,17,INK,'VAV-2',b)+T(34,33,9.4,DIM,'MS/TP 2')],
- chws:band('CHWS','#1d5fae',-1),chwr:band('CHWR','#5a93cf',1),hws:band('HWS','#b3261d',1),hwr:band('HWR','#d9776f',-1),
+ chws:band('CHWS','#1d5fae',-1),chwr:band('CHWR','#5a93cf',1),hws:band('HWS','#b3261d',1),hwr:band('HWR','#d9776f',-1),hwsd:band('HWS','#b3261d',-1),
  air:[240,50,T(4,37,31,'#1d5fae','SUPPLY AIR',b)+'<path d="M210 11l24 14-24 14z" fill="#1d5fae"/>'],
  patch:[170,34,R(0,0,170,34,'#1b1f22','rx="1.5"')+Array.from({length:12},(_,i)=>R(3.6+i*13.8,2.6,11.4,6.4,'#f4f4f1')+T(9.3+i*13.8,8,6,INK,i+1,b+' '+mid)).join('')],
  sw1:[170,34,T(2.5,30.5,9,PALE,'SWITCH 1',b)+Array.from({length:12},(_,i)=>T(9.3+i*13.8,6.4,5.4,'#b9c1c8',i+1,mid)).join('')],sw2:[170,34,T(2.5,30.5,9,PALE,'SWITCH 2',b)+Array.from({length:12},(_,i)=>T(9.3+i*13.8,6.4,5.4,'#b9c1c8',i+1,mid)).join('')],

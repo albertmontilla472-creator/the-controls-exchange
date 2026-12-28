@@ -12,7 +12,7 @@ const scale=()=>{let o=R(0,0,30,66,'#f7f8f7','rx="1.4"')+T(15,4.2,2.2,INK,'IN. O
 const D={
  dmm:[28,4,mark(0,-.3,4.6,PALE)+T(5.4,3,3,PALE,'MULTIMETER',b)],
  dial:[28,28,[['OFF',-70],['V~',-38],['V⎓',0],['Ω',38],['mA',70]].map(([t,a])=>{const q=a*Math.PI/180;return T(14+11.7*Math.sin(q),14.6-11.7*Math.cos(q),2.9,t==='V⎓'?'#ffd24a':PALE,t==='V⎓'?'V':t,b+' '+mid)+(t==='V⎓'?`<path d="M12 .2h4" stroke="#ffd24a" stroke-width=".4"/><path d="M12 1h.9M13.5 1h.9M15.1 1h.9" stroke="#ffd24a" stroke-width=".4"/>`:'');}).join('')],
- jacks:[28,3,T(5,2.4,2.2,PALE,'10 A',b+' '+mid)+T(14,2.4,2.2,PALE,'COM',b+' '+mid)+T(23,2.4,2.2,'#ff8d80','V Ω',b+' '+mid)],
+ jacks:[28,3,T(5,2.4,2.2,PALE,'mA',b+' '+mid)+T(14,2.4,2.2,PALE,'COM',b+' '+mid)+T(23,2.4,2.2,'#ff8d80','V Ω',b+' '+mid)],
 
  wood:[420,160,`<defs>${wood}</defs>`+R(0,0,420,160,'#dcc49a')+R(0,0,420,160,'#000','filter="url(#h)"')+R(0,0,420,160,'#000','filter="url(#g)"')],
  p0:plate('WATER TEMP.','IN 1'),p1:plate('PRESSURE','IN 2'),p2:plate('TRANSFORMER','24 VAC'),p3:plate('CURRENT SWITCH','IN 3'),p4:plate('RELAY','OUT 1'),p5:plate('DAMPER','OUT 2'),p6:plate('FAN','120 V'),

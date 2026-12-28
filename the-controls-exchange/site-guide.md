@@ -579,7 +579,7 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **What it shows:** a real layout in inches. Condensing boilers with vertical fire tubes, a primary loop with a bypass, a vertical in-line pump that hangs in the pipe between frames of strut, air separator, expansion tank, water fill with backflow preventer, gas line, flues and intakes through the roof. The room has finned-tube baseboard below the window (never a steam radiator, see the maintainer profile).
 - **Pictures:** `icons/hot-plant-2000.webp` and `-1000.webp` are the opened plant without water, fire and snow. `hot-plant-covers-*.webp` are only the boiler doors, the pipe jackets and the cover of the baseboard, see Panels on and off above. `hot-plant-snow.webp` is the snow on the two roofs. Everything that moves is drawn in the script. The model is in `tools/hot-water-model/`.
 - **Water in the pipes:** `scene.runs` lists every window in a pipe: which water, which flow, radius, depth, and the pieces that nothing hides. The model works these pieces out itself, so nothing has to be cut out by hand.
-- **Test:** `test-hot-water-plant.js` checks the balance of heat, flow and gas over the whole weather range, all faults, the start order, the covers and the 24 parts.
+- **Test:** `test-hot-water-plant.js` checks the balance of heat, flow and gas over the whole weather range, all faults, the start order, the covers and the 25 parts.
 
 ### Building network (edition 6.20)
 
@@ -679,6 +679,23 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 - **Addresses** such as `trend-patterns.html#hunting` are permanent.
 - **Search:** the list in `app.js` must be the same as `patterns.mjs`. The test compares both.
 - **Test:** `node the-controls-exchange/tools/test-trends.js` (about 40 seconds). It also checks that the curves say what the words say, for example nine starts in one hour or 4 °F between supply and return.
+
+## 7l. Realness of the 3D scenes (edition 6.47)
+
+Albert's rule: if a trainer is not realistic in its design and setup, it defeats the purpose. On December 28, 2026 all eight trainers, the control panel and the building on Home were checked against public documents of makers and associations, and about fifty details were corrected. Check a new or changed scene against this list before it goes live:
+
+- **Wires and pipes end somewhere.** Every wire goes to a device, a terminal, a conduit or a bushing. Every pipe that ends in the open has a reason (drain, relief, vent) and points down.
+- **Voltages stay apart.** 120 V and 480 V have their own conduit or a divided duct. They never lie beside the bus or the sensor wires. A breaker is fed at the top and leaves at the bottom.
+- **Every controller has power.** Two wires at its power plug, from a transformer that can be seen.
+- **Every reading has a sensor in the picture,** at the place where the number is measured. A pressure sensor for a loop has one tap on the supply and one on the return.
+- **Water flows against the air** in a coil: supply on the side where the air leaves, low. Return on the side where the air enters, high. There are shutoff valves on both sides of a machine.
+- **Distances outside:** flues and tower exhaust away from air intakes, the outside air sensor away from exhaust and flues, relief pipes above the roof.
+- **Doors can open.** No pipe, stand or cable in front of a door.
+- **Labels show the real direction and the real name** (supply or return, mA or 10 A).
+- **Say it when the picture is simpler.** Examples: a shortened duct, one diffuser instead of four, valves without insulation. One short sentence at the part is enough.
+- **A thin face needs air in front of a printed face** in Blender: `decal` lies .09 in front of its place in the network model. A part behind it disappears.
+
+After a change of a model the pictures on the collection pages (`tools/collection-pictures.py`), the two pictures in Explore in 3D and the building on Home (`tools/building-model/build.sh`) show it only when they are made again.
 
 ## 8. Static collection pages
 

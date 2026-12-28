@@ -21,11 +21,12 @@ const D={
  warn:[17,8,R(0,0,17,8,'#e3b21f','rx=".6"')+'<path d="M4 1.4L6.8 6.6H1.2z" fill="none" stroke="#17191b" stroke-width=".6"/>'+T(4,6,3.2,'#17191b','!',b+' '+mid)+T(8,3.8,2.2,'#17191b','WAIT',b)+T(8,6.4,2.2,'#17191b','5 MIN',b)],
  meter:[34,5,mark(-.3,-.4,6,DIM)+T(6,3.7,3.2,INK,'POWER METER',b)],mkeys:[28,4,[0,1,2,3].map(i=>R(i*7.2,0,6.2,3.6,'#59636c','rx=".8"')+T(i*7.2+3.1,2.5,1.9,'#fff',['MENU','−','+','OK'][i],b+' '+mid)).join('')],
  xfmr:[28,14,mark(-.4,0,9,DIM)+T(9,4,3.6,INK,'24 V AC',b)+T(9,7.4,2.4,DIM,'100 VA, CLASS 2')+T(0,13,2.1,INK,'POWER',b)],
+ power:[13.5,8.4,T(6.75,3.4,3.2,'#ffd24a','480 V',b+' '+mid)+T(6.75,6.2,1.7,PALE,'L1 L2 L3   U V W',b+' '+mid)],v24s:[7,2.4,T(3.5,1.9,2,INK,'24 V',b+' '+mid)],v120:[7.6,2.4,T(3.8,1.9,2,INK,'120 V',b+' '+mid)],
  brk:[6,14,T(3,3.4,2.4,INK,'C6',b+' '+mid)+T(3,12.6,1.8,DIM,'ON',b+' '+mid)],
  scope:[44,9,mark(-.4,0,9,DIM)+T(9.4,4.6,4.6,INK,'SCOPE',b)+T(9.4,8.1,2.6,DIM,'100 MHz, 2 channels')],
  knobs:[44,3,T(7,2.4,2.3,DIM,'VERTICAL',b+' '+mid)+T(33,2.4,2.3,DIM,'HORIZONTAL',b+' '+mid)],chan:[44,3,T(8,2.4,2.3,'#a87600','CH 1',b+' '+mid)+T(22,2.4,2.3,'#1d78a8','CH 2',b+' '+mid)+T(36,2.4,2.3,DIM,'TRIG',b+' '+mid)],
  dmm:[28,4,mark(0,-.3,4.6,PALE)+T(5.4,3,3,PALE,'MULTIMETER',b)],dial:[28,28,[['OFF',-70],['V~',-38],['V⎓',0],['Ω',38],['mA',70]].map(([t,a])=>{const q=a*Math.PI/180;return T(14+11.7*Math.sin(q),14.6-11.7*Math.cos(q),2.9,t==='V⎓'?'#ffd24a':PALE,t==='V⎓'?'V':t,b+' '+mid)+(t==='V⎓'?`<path d="M12 .2h4" stroke="#ffd24a" stroke-width=".4"/><path d="M12 1h.9M13.5 1h.9M15.1 1h.9" stroke="#ffd24a" stroke-width=".4"/>`:'');}).join('')],
- jacks:[28,3,T(5,2.4,2.2,PALE,'10 A',b+' '+mid)+T(14,2.4,2.2,PALE,'COM',b+' '+mid)+T(23,2.4,2.2,'#ff8d80','V Ω',b+' '+mid)],
+ jacks:[28,3,T(5,2.4,2.2,PALE,'mA',b+' '+mid)+T(14,2.4,2.2,PALE,'COM',b+' '+mid)+T(23,2.4,2.2,'#ff8d80','V Ω',b+' '+mid)],
  probe:[46,9,mark(-.2,.4,8,PALE)+T(8.6,4.4,3.3,PALE,'DIFFERENTIAL PROBE',b)+T(8.6,7.6,2.4,'#c9ced2','10 : 1, 100 MHz')],
  box:[60,30,R(0,0,60,30,'#f4f1ea')+mark(2,2,15,DIM)+T(18,9,6.4,INK,'BUS CABLE',b)+T(18,14.6,3.6,DIM,'22 AWG, twisted pair, shielded')+T(18,19.4,3.6,DIM,'120 ohm, purple, 1,000 ft')+R(2,23,56,4,'#6f4aa6')],
 };

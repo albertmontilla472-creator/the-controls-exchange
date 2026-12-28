@@ -50,6 +50,7 @@ def into(p,yd,cols,s=1,tags='',r=.55,bow=None,x0=0):
     tags=tags.split()+['']*30; n=-1
     for (x,y,z),c in zip(p,cols):
         if c in ' .': continue
+        if c=='_': n+=1; [random.uniform(0,1) for _ in range(7)]; continue      # no wire here, the others keep their shape
         n+=1; gap=abs(yd-y); sx=slot(x+random.uniform(-1.6,1.6),x0); b=bow if bow is not None else random.uniform(.6,2.6); zz=z+b*random.uniform(1.2,2.2)
         wire([(x,y-s*1.2,z),(x+random.uniform(-.15,.15),y+s*gap*.22,z+b*.35),(x*.45+sx*.55+random.uniform(-.5,.5),y+s*gap*.62,zz),(sx,yd+s*.6,z+b*.6+random.uniform(-1,1.4)),(sx+random.uniform(-3,3),yd+s*7,z-2)],CU[c],r)
         if tags[n] and gap>7:                      # a printed sleeve, its text runs along the wire
@@ -199,11 +200,11 @@ def terminals(y):                               # field terminal strip, rail cen
     F=[]; 
     for i in range(2): (g if i else k).done(x,y); F.append(x+3); x+=6.1
     end.done(x+.3,y); x+=6.2; X=[]
-    kinds='ggbrgbgbrgbgrbgggbgbe'
+    kinds='ggbrgbgbrgegrbgggbebe'                       # 11, 19 and 21 are ground terminals: they are joined to the rail, and the shields of the cables end on them
     for c in kinds: {'g':g,'b':b,'r':hot,'e':e}[c].done(x,y); X.append(x+3); x+=6
-    for i in (0,1): yb=Part('stripe'); yb.box(X[-1]-2.9,y-13.6 if i else y+9.4,24.6,X[-1]+2.9,(y-13.6 if i else y+9.4)+4.2,27.6,yellow,.2); yb.done()
+    for i in range(6): xg=X[(10,18,20)[i//2]]; i%=2; yb=Part('stripe'); yb.box(xg-2.9,y-13.6 if i else y+9.4,24.6,xg+2.9,(y-13.6 if i else y+9.4)+4.2,27.6,yellow,.2); yb.done()
     end.done(x+.3,y); decal('strip',X[0]-3,y-1.65,34.15,126)
-    top=[(q,y+13.4,22.8) for q in X]; into(top,Y1,'WWKRWKWKRWKWRKWWWKWKG',1,' '.join(str(k+1) for k in range(21))); into([(q,y+13.4,22.8) for q in F],Y1,'KW',1,'L N')
+    top=[(q,y+13.4,22.8) for q in X]; into(top,Y1,'WWKRWKWKRW_WRKWWWK_KG',1,' '.join(str(k+1) for k in range(21))); into([(q,y+13.4,22.8) for q in F],Y1,'KW',1,'L N')
     return F,X
 def field(F,X,y):                               # cables from below: jacket, then the separate wires
     groups=[(0,3,'WRK',0,jacketb),(4,4,'WKRG',0,jacketo),(8,4,'RWS.',0,jacketb),(12,4,'RKWG',0,jacketb),(16,4,'WKS.',0,jacketb)]
