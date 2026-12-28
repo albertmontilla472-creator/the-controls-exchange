@@ -19,7 +19,7 @@ Instructions for AI coding agents. Albert Montilla (Smarty.ctrl) maintains this 
 4. **Resource ids are permanent** (`N`, `H`, `S`, `C`, `J`, `D`, `B` + number). Never renumber or reuse, including `retiredResourceIds`. Never rename the browser storage keys. Visitors' saved notes depend on both.
 5. **Free, public, original-source learning only.** Credit the creator, link to the original, never rehost. No paid/gated material, affiliate links, ads, trackers or embeds. Link hosts must be in `security.approvedHosts`.
 6. **Visible site changes ship as a new edition** (5.38 → 5.39): bump `release`, add a `maintenance` entry, update `publicSite.updated`, the `?v=` cache-busters on every page, privacy/terms dates and the README. See `release-checklist.md`. Changes limited to `the-controls-exchange/`, `AGENTS.md` and `CLAUDE.md` don't need an edition.
-7. **The repository is public.** Never commit private details, credentials, customer or building information. Albert keeps a separate private backup.
+7. **The repository is public.** Never commit private details, credentials, customer or building information. Albert keeps a separate private backup. Public does not mean open source: `LICENSE.md` says all rights reserved. Never add an open source license or change the visibility unless Albert asks.
 8. The daily automated review is **paused**. Don't restart it unless Albert asks.
 
 ## Verify before every push

@@ -35,9 +35,9 @@ export function stripDark(css) {
 
 // Rules whose colors must stay as they are in the dark theme: white backings behind creator logos.
 // The theme picker's swatches show the same colors in every theme and mode.
-const DARK_KEEP = /logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
+const DARK_KEEP = /event-date|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
 // Drawn icons keep their colors in every look (Albert, Dec 13 2026: "keep icons the same for all themes").
-const LOOK_KEEP = /folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
+const LOOK_KEEP = /event-date|folder-icon|status-dot|brand-mark|document-symbol|palette-icon|logo-image|vendor-crop|-crop\b|home-panel-(?:part|edge|shade)|theme-swatch/;
 
 export function withDark(css, extra = '') {
   const light = stripDark(css);

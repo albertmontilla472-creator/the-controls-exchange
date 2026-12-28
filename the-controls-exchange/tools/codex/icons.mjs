@@ -57,6 +57,7 @@ export const ICON_ART=Object.freeze({
   "bas": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-136.5\" y=\"-0.5\" width=\"187\" height=\"170\"/></svg>",
   "lineup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-136.5\" y=\"-34.5\" width=\"187\" height=\"170\"/></svg>",
   "optimizer": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"2.8\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-blue)\" stroke=\"#123c72\" stroke-width=\".4\"/><rect x=\"2.8\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-orange)\" stroke=\"#8a470a\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"2\" r=\".35\" fill=\"#0d2a50\"/><circle cx=\"3.8\" cy=\"14.2\" r=\".35\" fill=\"#4a2604\"/><rect x=\"5.6\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-blue)\" stroke=\"#123c72\" stroke-width=\".4\"/><rect x=\"5.6\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-orange)\" stroke=\"#8a470a\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"2\" r=\".35\" fill=\"#0d2a50\"/><circle cx=\"6.6\" cy=\"14.2\" r=\".35\" fill=\"#4a2604\"/><rect x=\"8.4\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-blue)\" stroke=\"#123c72\" stroke-width=\".4\"/><circle cx=\"9.4\" cy=\"14.2\" r=\".35\" fill=\"#0d2a50\"/><rect x=\"11.2\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-blue)\" stroke=\"#123c72\" stroke-width=\".4\"/><circle cx=\"12.2\" cy=\"14.2\" r=\".35\" fill=\"#0d2a50\"/><rect x=\".9\" y=\"3.1\" width=\"14.2\" height=\"10.2\" rx=\".8\" fill=\"url(#cxl-case)\" stroke=\"#434b52\" stroke-width=\".8\"/><path d=\"M2.2 4h7.2\" stroke=\"#fff\" stroke-width=\".5\" stroke-linecap=\"round\"/><rect x=\"1.7\" y=\"4.7\" width=\"1.5\" height=\"7\" rx=\".3\" fill=\"url(#cxl-red)\" stroke=\"#86190e\" stroke-width=\".4\"/><rect x=\"4.3\" y=\"5.4\" width=\"5\" height=\"3.3\" rx=\".3\" fill=\"url(#cxl-lcd)\" stroke=\"#3b434a\" stroke-width=\".5\"/><path d=\"M5.1 6.5h2M5.1 7.6h3.3\" stroke=\"#8fd0ff\" stroke-width=\".6\" stroke-linecap=\"round\"/><circle cx=\"5\" cy=\"10.9\" r=\".6\" fill=\"url(#cxl-bgreen)\" stroke=\"#1c5f1b\" stroke-width=\".3\" class=\"i-led1\"/><circle cx=\"6.9\" cy=\"10.9\" r=\".6\" fill=\"url(#cxl-borange)\" stroke=\"#8a470a\" stroke-width=\".3\" class=\"i-led2\"/><path d=\"M8.7 10.9h4.6\" stroke=\"#8d959d\" stroke-width=\".6\" stroke-linecap=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#e20100\"/></svg>",
+  "ciper-10": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"2.8\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"2.8\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"8.4\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"9.4\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"11.2\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"12.2\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\".9\" y=\"3.1\" width=\"14.2\" height=\"10.2\" rx=\".8\" fill=\"url(#cxl-case)\" stroke=\"#434b52\" stroke-width=\".8\"/><path d=\"M2.2 4h7.2\" stroke=\"#fff\" stroke-width=\".5\" stroke-linecap=\"round\"/><rect x=\"1.7\" y=\"4.7\" width=\"1.2\" height=\"7\" rx=\".3\" fill=\"url(#cxl-red)\" stroke=\"#86190e\" stroke-width=\".4\"/><path transform=\"translate(4.4 7.6) scale(0.82)\" d=\"M.6 1.1 1.9 0V5.4\" stroke=\"#2f4657\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path transform=\"translate(7.9 7.6) scale(0.82)\" d=\"M1.7 0C.5 0 0 1.2 0 2.7S.5 5.4 1.7 5.4 3.4 4.2 3.4 2.7 2.9 0 1.7 0z\" stroke=\"#2f4657\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13.5\" cy=\"8.6\" r=\".6\" fill=\"#4fdc48\" stroke=\"#17651a\" stroke-width=\".25\" class=\"i-led1\"/><circle cx=\"13.5\" cy=\"11.2\" r=\".6\" fill=\"#ffc533\" stroke=\"#8a6005\" stroke-width=\".25\" class=\"i-led2\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#e20100\"/></svg>",
   "ciper-30": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"2.8\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"2.8\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"8.4\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"9.4\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"11.2\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"12.2\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\".9\" y=\"3.1\" width=\"14.2\" height=\"10.2\" rx=\".8\" fill=\"url(#cxl-case)\" stroke=\"#434b52\" stroke-width=\".8\"/><path d=\"M2.2 4h7.2\" stroke=\"#fff\" stroke-width=\".5\" stroke-linecap=\"round\"/><rect x=\"1.7\" y=\"4.7\" width=\"1.2\" height=\"7\" rx=\".3\" fill=\"url(#cxl-red)\" stroke=\"#86190e\" stroke-width=\".4\"/><path transform=\"translate(4.3 7.6) scale(0.82)\" d=\"M.2.9C.5.3 1 0 1.7 0 2.6 0 3.2.5 3.2 1.3S2.6 2.5 1.6 2.5C2.7 2.5 3.4 3 3.4 3.9S2.7 5.4 1.7 5.4C.9 5.4.3 5 0 4.4\" stroke=\"#2f4657\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path transform=\"translate(8.4 7.6) scale(0.82)\" d=\"M1.7 0C.5 0 0 1.2 0 2.7S.5 5.4 1.7 5.4 3.4 4.2 3.4 2.7 2.9 0 1.7 0z\" stroke=\"#2f4657\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13.5\" cy=\"8.6\" r=\".6\" fill=\"#4fdc48\" stroke=\"#17651a\" stroke-width=\".25\" class=\"i-led1\"/><circle cx=\"13.5\" cy=\"11.2\" r=\".6\" fill=\"#ffc533\" stroke=\"#8a6005\" stroke-width=\".25\" class=\"i-led2\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#e20100\"/></svg>",
   "ciper-50": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"2.8\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\".9\" width=\"2\" height=\"2.5\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"2\" r=\".35\" fill=\"#22272b\"/><rect x=\"2.8\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"3.8\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"5.6\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"6.6\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"8.4\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"9.4\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\"11.2\" y=\"13\" width=\"2\" height=\"2.3\" rx=\".2\" fill=\"url(#cxl-metal)\" stroke=\"#565e66\" stroke-width=\".4\"/><circle cx=\"12.2\" cy=\"14.2\" r=\".35\" fill=\"#22272b\"/><rect x=\".9\" y=\"3.1\" width=\"14.2\" height=\"10.2\" rx=\".8\" fill=\"url(#cxl-steel)\" stroke=\"#343b41\" stroke-width=\".8\"/><path d=\"M2.2 4h7.2\" stroke=\"#fff\" stroke-width=\".5\" stroke-linecap=\"round\"/><rect x=\"1.7\" y=\"4.7\" width=\"1.2\" height=\"7\" rx=\".3\" fill=\"url(#cxl-red)\" stroke=\"#86190e\" stroke-width=\".4\"/><path transform=\"translate(4.3 7.6) scale(0.82)\" d=\"M3.1 0H.6L.3 2.5C.7 2.2 1.2 2 1.7 2 2.7 2 3.4 2.7 3.4 3.7S2.7 5.4 1.7 5.4C.9 5.4.3 5 0 4.4\" stroke=\"#182b39\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path transform=\"translate(8.4 7.6) scale(0.82)\" d=\"M1.7 0C.5 0 0 1.2 0 2.7S.5 5.4 1.7 5.4 3.4 4.2 3.4 2.7 2.9 0 1.7 0z\" stroke=\"#182b39\" stroke-width=\"1.52\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13.5\" cy=\"8.6\" r=\".6\" fill=\"#4fdc48\" stroke=\"#17651a\" stroke-width=\".25\" class=\"i-led1\"/><circle cx=\"13.5\" cy=\"11.2\" r=\".6\" fill=\"#ffc533\" stroke=\"#8a6005\" stroke-width=\".25\" class=\"i-led2\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".9\" stroke-linejoin=\"round\"/><path d=\"M10 .7h2v2.1h1.2V.7h2v6.3h-2V4.8H12v2.2h-2z\" fill=\"#e20100\"/></svg>",
   "cct": "<img class=\"logo-image\" src=\"icons/creator-johnson-controls.png\" alt=\"\" width=\"128\" height=\"128\" decoding=\"async\">",
@@ -1095,6 +1096,146 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 640,
     "height": 400,
     "sha256": "b3740f6278e8b2102f978aa74d956ccc50ded94695f51ba682f9d25c4e22f83b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/calendar-pad.webp": {
+    "width": 624,
+    "height": 174,
+    "sha256": "fc3ab340afe8fc766c07223e0d03c169ce5450fd397ce47ce84c23875417ab99",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-alc-webctrl.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "7d32729b69cc3bda032ec6e9c6aef0a21eadb6be2c402c6e44ed75322648c314",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-bas-fundamentals.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "d9e3b089460ac555e8a9f3d093818d4496c0e86d73e887251435c21d9f302455",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-carrier-ivu.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "ce50005ed57c22d145b6964e47b415ec6b3e014b8eebbb26af88b33fa6f87aa3",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-communication-protocols.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "74cd130fc675e47d2910a2a062f9bc0f1be3b689b9dbccfc35128eba2ba87ad5",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-delta-controls.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "ff80c2e99e0ce6626e873a75048cf3d96bb332de9163994512546058eab48082",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-distech-gfx.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "0cf7ae42eea150250836ab82999078ba6236644c64452412aeb641cea50cfe9e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-honeywell-ciper.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "83eee0f906bb34eba13c02e6415673effb6bac2929aba385b7de70d6bae3eca4",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-honeywell-classic-spyder.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "1532a8c52f89bb87693208e033a19daeac4873ebf85094527002c9e7a7caee76",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-honeywell-optimizer-irm.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "a80da619fb2bb054059bd7ad699a6501933aabcad0371784a5609519b6c8d0ea",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-honeywell-spyder-model-5-7.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "434817f8a4ee7e1388a7c870ed60314db41a14fb800b093886bbada3c2ab1c94",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-isma-controlli.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "a8b3fcd197b46590bcf3fa9a784cce1dc8d8195f2a56076d26654a3bd15d2a5c",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-jci-fx-cct.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "0e5ce60a05aa8b92d2bbcdea8084eb4497f737635a2cf13ee638f643d5e28223",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-kmc-controls.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "b9b8bf800a382d3a8196cfd184d128657e1e5218dd6679725465abe41599a788",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-niagara-4.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "a0f531ee697ac5e2af66f94357129bd8631ba32b193d1a16bf5f55badfb25142",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-niagara-5.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "7565461228fcf903c5765a985dc74de103733e3b47f4409651be456510432560",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-niagara-ax.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "9979b6b40eeca1a15abf3d5629479f65078b01d9b7dc94e58c2ade4d3e1f642d",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/collection-schneider-ecostruxure.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "e0f5066381c1437b291540ceaf5359599f000f56cbc83a080700bae83a7a11ef",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-siemens-desigo-apogee.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "1def34a6f8d132eb7d386b376c63858341912055c49b5bf9d3e536c07d4d7cd9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/collection-trane-tracer.webp": {
+    "width": 720,
+    "height": 450,
+    "sha256": "3ca0b9f925a0f142fba7c56b79a885a12e675c92d490920b9862701de78138d5",
     "type": "webp",
     "alpha": true
   },

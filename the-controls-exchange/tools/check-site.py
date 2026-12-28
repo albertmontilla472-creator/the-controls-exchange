@@ -262,7 +262,7 @@ def check_data(data):
         if r.get("track") == "niagara" and not r.get("niagaraVersions"):
             err("%s: Niagara resources need niagaraVersions (ax / n4 / n5)" % rid)
         if r.get("track") == "ciper" and not r.get("ciperModels"):
-            err("%s: CIPer resources need ciperModels (30 / 50)" % rid)
+            err("%s: CIPer resources need ciperModels (10 / 30 / 50)" % rid)
     def walk(value, path):
         # Every link anywhere in the data (groups, creators, news, software) goes through safeUrl.
         if isinstance(value, dict):
