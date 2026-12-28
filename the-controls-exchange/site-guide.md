@@ -769,6 +769,21 @@ Three separate AI testers used the site before this edition, in the roles of a n
 - **The troubleshooting guide** keeps its answers in the history note, so that Back from a wiring diagram finds the same question. Nothing is stored in the browser for this.
 - **Test:** `node the-controls-exchange/tools/test-ways.js`.
 
+## 7q. How the pages look (edition 6.53)
+
+The AI tester in the role of a web designer (see 7p) wrote down what looked unfinished. These are the rules that came out of it.
+
+- **One heading style on Home:** 17 px, weight 600, `--reference-text`. Links at the right of a heading are bold, red and underlined. A new section uses `.home-row-heading`.
+- **No boxes around plain text.** "Why I built The Controls Exchange" stands on the page with a line above it. A box with a colored stripe is for warnings only.
+- **The tree** moves in 4 + 4 px for each level, so that "Station (The Controls Exchange)" and "Communication protocols" fit at the width of 260 px that Albert chose.
+- **Lesson rows:** title 600, then one line with maker, generation and version. Column names have no lines between them.
+- **The page of a lesson** is at most 640 px wide. "Cost" is a row of its table.
+- **Folder pages** end at 1,320 px, texts at about 70 characters.
+- **The search in a folder** has the name of the folder in it (`Search in Honeywell`). Nothing found says what and where. Saved lessons and Notes hide search and filters while they are empty.
+- **A phone** shows the last two levels of the address and only the edition number at the bottom.
+- **Separate pages:** `tool-frame.mjs` is the header of the field tools, the 20 collection pages, privacy and terms. The Niagara collections show the round mark at 32 px, which is its full size in `icons/niagara-generations.webp`.
+- **Theme window:** the small previews turn dark with the page.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
