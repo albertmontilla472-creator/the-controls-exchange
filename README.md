@@ -193,3 +193,5 @@ Edition 6.29 rebuilds the hot water plant in 3D after real plants. The heated ro
 Edition 6.39 gives the menu bar two signal lines that cross like the X of the logo. A click sends a light along them. The drawing is the same in every theme and uses its colors. The switch for dark mode is a small sky where the sun turns into the moon.
 
 Edition 6.40 adds 65 free lessons (Delta Controls 24, Automated Logic 12, Spyder 10, CIPer 6, Niagara 13), a CIPer Model 10 folder, a tear-off calendar for BAS coming up, a picture from our own 3D trainers at the top of every learning collection, and a clear copyright notice.
+
+Edition 6.41 gives Home one building cut open: all eight 3D trainers stand in the rooms where they belong, by day and, in dark mode, in the evening. Home also shows the next three events with their dates, smaller folder tiles and the newest lessons of four different brands.
