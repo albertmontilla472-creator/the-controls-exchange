@@ -201,3 +201,5 @@ Edition 6.42 makes Home open at once, also on a slow phone. The beginner path no
 Edition 6.43 adds fifteen field calculators with live drawings on one page: sensor ohms, signal scaling, address switches, 24 V power and wire, water and air heat, valves, duct and VAV airflow, mixed air, humidity, reset schedules, fan laws, subnets and units. The formulas are checked against published tables. The page works on a phone, and nothing is saved or sent.
 
 Edition 6.44 adds a dictionary of 217 BAS words in plain language, and a reader for point names. Type a name such as AHU1_SaTmpSp and the page takes it apart, says what every piece usually means and marks the place on our own 3D pictures. The top search explains short forms too.
+
+Edition 6.45 shows the subfolders of every folder right away, says the level of a lesson in plain words and brings Controls news up to date with nine official notices.

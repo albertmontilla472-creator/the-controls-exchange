@@ -70,7 +70,7 @@ Top-level keys:
 | `sessions` (7) | Beginner study sequence blocks (Home "New to BAS?" route). |
 | `programming` (6) | Programming paths: `kitcontrol`, `niagara-program-objects`, `irm`, `classic-spyder`, `cct`, `gfx`. Each lists resource ids in order. |
 | `recommended` | `publishers` (all credited creators; `check-site.py` prints the number): name, channel, website, focus, description, access, scope. |
-| `news` | Dated BAS news & references (6 items) plus review date. |
+| `news` | Dated BAS news & references (18 items on December 28, 2026) plus review date. |
 | `niagara5` | Release watch cards. |
 | `software` (8), `downloads` (4) | Free tools and the original worksheets. |
 | `sources` (10), `learningCards` (3) | Sources & updates page and Home cards. |
@@ -724,3 +724,13 @@ Always pull latest `main` and read `AGENTS.md` and this folder first. Preserve c
 The local workflow used `test-library.mjs` for navigation, counts and notes; `test-security.mjs` for URLs, CSP, assets and publication safety; `test-learning-updates.mjs` for actual addition dates; and `test-collections.mjs` for static scope. Shared public checks remain `tools/check-site.py` and `tools/smoke-test.js`; both passed for 5.39. The smoke test accepts `CONTROLS_EXCHANGE_CHROMIUM_PATH` for an existing trusted Chrome/Chromium executable, avoiding an unnecessary browser download.
 
 Publication used a changed-file tree based on the current remote tree, one parent commit and an expected-head update with force disabled. The final head, file fingerprints and modes were read back, followed by the Pages deployment and actual public edition. Preserve existing executable modes on shared tools. The current preview-first and explicit `publish` approval rules apply; the helpers do not grant publication permission.
+
+## 7j. Folder pages (edition 6.45)
+
+- **Subfolders are open right away** on a folder with lessons: `renderFolderBrowser` puts them side by side (`.is-compact`), as many columns as fit, two on a phone. The icon, the name and the number are enough. The description is the tooltip. A folder that holds only folders keeps the large list. The visitor can fold them away for this visit to the folder.
+- **Level in plain words.** The data keeps `Foundation`, `Next`, `Advanced` and `Reference`. `LEVELS` in `app.js` and in `collection-pages.mjs` shows them as "First steps", "Next step" and "Advanced", and shows nothing for a reference. Change both together.
+- **The "Study" title** of the lesson list is there only when a lesson in the list has a mark.
+- **Long lists:** the rows use `content-visibility:auto`, so the browser draws the rows near the screen first. The find function of the browser still finds all of them.
+- **On a phone** the title and Properties share a line, and so do Filters and the order.
+- `tools/test-folders.js` checks all of this on four widths, light and dark.
+- **Controls news** is refreshed by hand from dated official papers. An item goes out when a newer notice replaces it. The release watch says "target" as long as the maker has not named a release.
