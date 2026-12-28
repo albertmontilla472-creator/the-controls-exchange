@@ -220,4 +220,12 @@ def calendar(t):
     # the page draws today's date on the sheet
     g=G(); g.box(-34,-37,-6,34,31,4,'#cfd8de',3); g.box(-32,-34,3.6,32,14,6,WHITE,1); g.box(-34.6,13,-6.4,34.6,33,7,m(RED,'g'),3); [g.ring(x,34,1,5.4,2,m('#6f7b84','s'),axis='x',n=24) for x in (-18,18)]; g.end()
 calendar.view=(0,14)
+@icon
+def field_calc(t):
+    n=0 if t==0 else min(4,1+int(t*6)); g=G((0,0,-3),rz=-7); g.box(-31,-41,-8,31,41,5,m('#2f6fc0','g'),7,4); g.box(-25,-35,4,25,35,8,'#2c343b',3); g.box(-20,13,7.6,20,30,9.4,'#d3e8cf',1); g.text('72.4' if not n else ('7','72','72.','72.4')[n-1],0 if not n else -14+4.6*n,21.6,9.4,15,'#1c2a20',.4)
+    for r in range(4):
+        for c in range(3):
+            d=2*pulse(t,.04+.16*[(2,0),(1,1),(3,1),(1,0)].index((r,c)),.14+.16*[(2,0),(1,1),(3,1),(1,0)].index((r,c))) if (r,c) in ((2,0),(1,1),(3,1),(1,0)) else 0; g.box(-20+c*10.6,3-r*10.2,7.6,-11.4+c*10.6,9.6-r*10.2,11-d,WHITE,.9)
+    [g.box(12,3-r*10.2,7.6,20.4,9.6-r*10.2,11,ORANGE,.9) for r in range(2)]; g.box(12,-27.6,7.6,20.4,-10.8,11-2*pulse(t,.72,.86),RED,.9); g.end()
+field_calc.view=(18,14); field_calc.fit=(0,)
 if __name__=='__main__': main()

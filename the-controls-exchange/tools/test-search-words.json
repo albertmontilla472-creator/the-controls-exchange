@@ -40,5 +40,21 @@
 ["Spyder.*BACnet|BACnet.*Spyder|BASrouter", ["bacnet spyder", "PUB6438"]],
 ["WEB-HMI", ["web-hmi", "web hmi"]],
 ["Echoflex", ["echoflex"]],
-["Milesight", ["milesight"]]
+["Milesight", ["milesight"]],
+["Field calculators",["calculator","calculators","field calculators","field calculator","calc"]],
+["Sensor resistance",["thermistor calculator","10K type 2 table","10K type 3 chart","PT1000 table","ohms to temperature","sensor resistance","20K thermistor"]],
+["Signal scaling",["4-20 mA calculator","4-20 scaling","0-10 V scaling","scale and offset","signal scaling"]],
+["Address switches",["dip switch","DIP switches","dipswitch","dip switch calculator","binary address"]],
+["24 V power",["transformer sizing","VA calculator","voltage drop","wire gauge","AWG"]],
+["Water heat",["delta T calculator","GPM calculator","tons calculator"]],
+["Valve flow",["Cv calculator","valve sizing calculator"]],
+["Air heat",["CFM calculator","1.08"]],
+["Duct airflow",["velocity pressure","duct calculator","fpm"]],
+["VAV airflow",["K factor calculator","k-factor calculator"]],
+["Mixed air calc",["mixed air calculator","outside air percent"]],
+["Humidity",["enthalpy calculator","dew point","psychrometric","wet bulb calculator"]],
+["Reset schedule",["reset calculator","outside air reset calculator"]],
+["Fan and pump",["affinity laws","fan laws"]],
+["IP addresses",["subnet calculator","subnet mask calculator","CIDR"]],
+["Units",["unit converter","convert units","units","Celsius Fahrenheit"]]
 ]

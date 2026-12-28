@@ -197,3 +197,5 @@ Edition 6.40 adds 65 free lessons (Delta Controls 24, Automated Logic 12, Spyder
 Edition 6.41 gives Home one building cut open: all eight 3D trainers stand in the rooms where they belong, by day and, in dark mode, in the evening. Home also shows the next three events with their dates, smaller folder tiles and the newest lessons of four different brands.
 
 Edition 6.42 makes Home open at once, also on a slow phone. The beginner path now has a tick for every lesson and shows what comes next. Lesson rows say in plain words who made a lesson and when. Text, lines and buttons follow measured design rules on every page.
+
+Edition 6.43 adds fifteen field calculators with live drawings on one page: sensor ohms, signal scaling, address switches, 24 V power and wire, water and air heat, valves, duct and VAV airflow, mixed air, humidity, reset schedules, fan laws, subnets and units. The formulas are checked against published tables. The page works on a phone, and nothing is saved or sent.

@@ -7,6 +7,8 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Tables behind the field calculators (edition 6.43), reviewed December 28, 2026
+ 'cdn.automationdirect.com','www.epluse.com','hyperphysics.gsu.edu',
  // Projects and service, Hands-on labs (edition 6.12): universities, public offices and a free textbook, reviewed December 27, 2026.
  'facilities.uw.edu',
  'facilities.wsu.edu',
