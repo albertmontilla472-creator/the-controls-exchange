@@ -228,4 +228,17 @@ def field_calc(t):
             d=2*pulse(t,.04+.16*[(2,0),(1,1),(3,1),(1,0)].index((r,c)),.14+.16*[(2,0),(1,1),(3,1),(1,0)].index((r,c))) if (r,c) in ((2,0),(1,1),(3,1),(1,0)) else 0; g.box(-20+c*10.6,3-r*10.2,7.6,-11.4+c*10.6,9.6-r*10.2,11-d,WHITE,.9)
     [g.box(12,3-r*10.2,7.6,20.4,9.6-r*10.2,11,ORANGE,.9) for r in range(2)]; g.box(12,-27.6,7.6,20.4,-10.8,11-2*pulse(t,.72,.86),RED,.9); g.end()
 field_calc.view=(18,14); field_calc.fit=(0,)
+@icon
+def bas_words(t):
+    # an open book of words: a page turns over and brings the same letter again
+    INK='#46525d'; g=G((0,0,-2),rx=-4); g.box(-43,-32,-7,43,32,-3.4,m('#2f6fc0','g'),2.4); g.box(-39.5,-28.5,-3.6,-.6,28.5,2.4,WHITE,1.6); g.box(.6,-28.5,-3.6,39.5,28.5,2.4,WHITE,1.6)
+    def lines(k): [k.box(7,17-i*10,2.2,(33,28,34,25,31)[i],20.6-i*10,3.2,m(RED if i==0 else INK),.2) for i in range(5)]
+    g.text('A',-20,1,2.6,40,m(RED),1.4); lines(g); [g.box(43*s-1.2,-6-(s>0)*8,-5,43*s+4.6*(s>0)+1.2,4-(s>0)*8,-2,m(ORANGE,'g'),.6) for s in (1,)]
+    if t:
+        u=ease(max(0,min(1,(t-.08)/.8))); q=G((0,0,2.5+7*math.sin(math.pi*u)),ry=-180*u,parent=g); q.box(.6,-28,0,39,28,.7,WHITE,.3)
+        if u<.5: b=G((0,0,-1.4),parent=q); lines(b); b.end()
+        else: b=G((0,0,.2),ry=180,parent=q); b.text('A',-20,1,.2,40,m(RED),1.2); b.end()
+        q.end()
+    g.end()
+bas_words.view=(26,10); bas_words.fit=(0,.5)
 if __name__=='__main__': main()

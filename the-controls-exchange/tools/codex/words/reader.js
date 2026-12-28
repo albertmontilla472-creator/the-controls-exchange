@@ -1,0 +1,109 @@
+// Reads the name of a point: it cuts the name into its pieces, says what each piece usually means, and finds the place in a 3D picture.
+const Reader=(()=>{
+ // role: e equipment, m place or medium, d device, q quantity, k kind of point, x a word that only helps
+ const D={},add=(role,list)=>{for(const [keys,name,id]of list)for(const key of keys.split(' '))D[key]={name,role,id:id||keys.split(' ')[0]};};
+ add('e',[['AHU','air handler'],['RTU','rooftop unit','AHU'],['MAU','makeup air unit','AHU'],['DOAS','outdoor air unit','AHU'],['ERU ERV HRV','energy recovery unit'],['VAV TU VVT','VAV box'],['FPB FPTU PIU','fan powered box','VAV'],['CAV','constant volume box','VAV'],['FCU','fan coil unit'],['UH','unit heater'],['CUH','cabinet unit heater'],['UV','unit ventilator'],['WSHP ASHP HP HEATPUMP','heat pump','HP'],['CRAC CRAH','computer room unit'],['CH CHLR CHILLER','chiller'],['CT CTWR TOWER','cooling tower'],['BLR BOILER B','boiler'],['HX HEX','heat exchanger'],['JACE','JACE'],['FH','fume hood'],['ACU AC','air conditioner']]);
+ add('m',[['OA OSA','outside air'],['MA','mixed air'],['RA','return air'],['SA','supply air'],['DA','discharge air','SA'],['EA','exhaust air'],['RLF RELIEF','relief'],['PA','primary air'],['ZN ZONE','zone'],['SPC SPACE','space','ZN'],['RM ROOM','room','ZN'],['DUCT','duct'],['BLDG BLD BUILDING','building'],['FLR FL FLOOR','floor'],['CHW','chilled water'],['HW HHW','hot water','HW'],['DHW','domestic hot water'],['CW CDW CNDW','condenser water','CW'],['STM STEAM','steam'],['GAS','gas'],['PRI','primary'],['SEC','secondary'],['LVG LEAVING','leaving'],['ENT ENTERING','entering'],['EVAP','evaporator'],['COND CDSR','condenser'],['CHWS','chilled water supply'],['CHWR','chilled water return'],['HWS HHWS','hot water supply','HWS'],['HWR HHWR','hot water return','HWR'],['CWS CDWS','condenser water supply','CWS'],['CWR CDWR','condenser water return','CWR'],['SUPPLY SUP SPLY','supply'],['RETURN RTN RET','return'],['OUTSIDE OUTDOOR OUTSIDEAIR OUTDOORAIR','outside','OA'],['MIXED','mixed','MA'],['EXHAUST EXH','exhaust','EA'],['DISCHARGE DISCH DIS','discharge','SA'],['AIR','air'],['WATER WTR','water'],['CHILLED','chilled','CHW'],['HOT','hot','HW'],['MER','mechanical room']]);
+ add('d',[['SF SAF','supply fan','SF'],['RF RAF','return fan','RF'],['EF','exhaust fan'],['FAN FN','fan'],['DMPR DPR DMP DAMPER DAMP','damper'],['OAD','outside air damper'],['RAD','return air damper'],['MAD','mixed air damper'],['EAD','exhaust air damper'],['VLV VALVE V','valve'],['CHWV','chilled water valve'],['HWV','hot water valve'],['RHV','reheat valve'],['PUMP PMP','pump'],['CHWP','chilled water pump'],['HWP HHWP','hot water pump','HWP'],['CWP CDWP','condenser water pump','CWP'],['COIL','coil'],['CC','cooling coil'],['HC','heating coil'],['PHC','preheat coil'],['RHC','reheat coil'],['FLTR FILTER FILT','filter'],['VFD VSD DRV DRIVE','drive'],['CLG COOL COOLING CL','cooling'],['HTG HEAT HEATING HT','heating'],['RHT REHEAT','reheat'],['PHT PREHT PREHEAT','preheat'],['ECON ECONOMIZER','economizer'],['BYP BYPASS','bypass'],['ISO','isolation'],['COMP CMPR','compressor'],['HUMIDIFIER HMDFR','humidifier'],['FRZ FZ FREEZE FREEZESTAT LLT LTC','freezestat'],['SMK SMOKE SD','smoke detector'],['WHL WHEEL','wheel'],['LITE LTG LGT LIGHT LIGHTS','lights'],['BOX','box'],['STG STAGE','stage'],['TSTAT TSTT THERMOSTAT','thermostat'],['MTR METER','meter']]);
+ add('q',[['T TMP TEMP TEMPERATURE','temperature'],['OAT','outside air temperature'],['MAT','mixed air temperature'],['RAT','return air temperature'],['SAT','supply air temperature'],['DAT','discharge air temperature','SAT'],['ZNT RMT','zone temperature','ZNT'],['LWT','leaving water temperature'],['EWT','entering water temperature'],['CHWST','chilled water supply temperature'],['CHWRT','chilled water return temperature'],['HWST','hot water supply temperature'],['HWRT','hot water return temperature'],['CWST','condenser water supply temperature'],['CWRT','condenser water return temperature'],['HUM HUMIDITY','humidity'],['OAH','outside air humidity'],['RAH','return air humidity'],['ZNH','zone humidity'],['RH','relative humidity'],['PR PRS PRES PRESS PRESSURE','pressure','P'],['DP','differential pressure'],['DSP DUCTSTATIC','duct static pressure','DSP'],['BSP','building static pressure'],['STATIC STC','static pressure'],['F FLW FLOW','flow'],['CFM AIRFLOW','airflow','F'],['GPM','water flow'],['CO2','carbon dioxide'],['VEL VELOCITY','velocity'],['KW','power'],['KWH','energy'],['HZ','frequency'],['SPD SPEED','speed'],['POS POSN POSITION','position'],['LVL LEVEL','level'],['AMP AMPS CUR','current'],['ENTH ENTHALPY','enthalpy'],['DEW DEWPT','dew point'],['WB','wet bulb'],['TON TONS','tons of cooling'],['PCT','percent'],['DT','temperature difference'],['HRS HOURS RUNTIME','hours run']]);
+ add('k',[['SP SPT STPT SETPT SETPOINT SETP STP','setpoint'],['CMD COMMAND','command'],['O OUT OUTPUT','output'],['STS STATUS ST','status'],['SS','start and stop'],['EN ENA ENB ENABLE','enable'],['ALM ALARM AL','alarm'],['FAULT','fault'],['FB FBK FDBK FEEDBACK','feedback'],['PRF PROOF','proof'],['RUN','running'],['TRIP','trip'],['REQ','request'],['OVR OVRD OVERRIDE','override'],['RST RESET','reset'],['SCH SCHED SCHEDULE','schedule'],['MODE','mode'],['ADJ OFFSET','adjustment'],['AI','analog input'],['AO','analog output'],['BI DI','binary input'],['BO DO','binary output'],['AV','analog value'],['BV','binary value'],['MSV','multi-state value'],['LOOP PID','loop']]);
+ add('x',[['OCC OCCUPIED','occupied'],['UNOCC UOCC UNOCCUPIED','unoccupied'],['EFF EFFECTIVE','effective'],['ACT ACTUAL','actual'],['MIN MINIMUM','minimum'],['MAX MAXIMUM','maximum'],['LO LOW','low'],['HI HIGH','high'],['LMT LIM LIMIT','limit'],['AVG AVERAGE','average'],['LEAD','lead'],['LAG','lag'],['STBY STANDBY','standby'],['AUTO','automatic'],['HAND','by hand'],['OF','of'],['TOTAL TOT','total']]);
+ // letters that mean something only in their place
+ for(const key of ['S','R','C','P','H','D','FLT','STAT','DPT','DPS','DB'])D[key]=D[key]||{name:'',role:'?',id:key};
+ // cut a run of capitals into known pieces: as few as possible, single letters only when nothing else fits
+ const cut=text=>{
+  if(D[text])return [text];const best=[[0,[]]];
+  for(let i=1;i<=text.length;i++){let win=null;for(let j=Math.max(0,i-11);j<i;j++){const word=text.slice(j,i);if(!best[j]||!D[word])continue;const cost=best[j][0]+1+(word.length===1?1.1:word.length===2?.15:0)+(D[word].role==='e'&&j?1.5:0);if(!win||cost<win[0]-1e-9||Math.abs(cost-win[0])<1e-9&&word.length>win[1].at(-1).length)win=[cost,[...best[j][1],word]];}best[i]=win;}
+  const end=best[text.length];return end&&end[1].length<=5&&end[1].filter(w=>w.length===1).length<=(end[1].length>1&&end[1].at(-1).length===1?1:0)?end[1]:null;
+ };
+ const split=name=>{
+  const out=[];for(const part of name.replace(/%[0-9a-f]{2}|\$[0-9a-f]{2}/gi,' ').split(/[^A-Za-z0-9]+/).filter(Boolean)){
+   for(const piece of part.match(/CO2|co2|Co2|k[Ww][Hh]?(?![a-z])|[0-9]+|[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+/g)||[]){
+    if(/^[0-9]/.test(piece)){out.push({text:piece,key:'#'});continue;}
+    const up=piece.toUpperCase(),keys=cut(up);if(!keys){out.push({text:piece,key:''});continue;}let at=0;for(const key of keys){out.push({text:piece.slice(at,at+key.length),key});at+=key.length;}
+   }}
+  return out;
+ };
+ const WATER=['CHW','HW','CW','DHW','STM','water'],is=(p,...ids)=>!!p&&ids.includes(p.id);
+ function read(name){
+  const raw=split(String(name).slice(0,80)),list=raw.map(p=>{const d=D[p.key];return p.key==='#'?{...p,role:'#',name:'number '+p.text.replace(/^0+(?=.)/,''),id:'#'}:d?{...p,...d}:{...p,role:'',name:'',id:''};});
+  const words=list.filter(p=>p.role!=='#');
+  list.forEach((p,i)=>{
+   const back=list.slice(0,i).reverse().find(x=>x.role!=='#'),next=list[i+1],after=list.slice(i+1).find(x=>x.role!=='#'),last=!after,first=words[0]===p,set=(name,role,id)=>Object.assign(p,{name,role,id});
+   const medium=back&&back.role==='m',device=back&&back.role==='d',water=back&&(is(back,...WATER)||/water$/.test(back.name));
+   switch(p.key){
+    case 'S':if(medium&&(water||is(back,'PRI','SEC'))&&!last)set('supply','m','supply');else if(medium&&water)set('supply','m','supply');else set('status','k','STS');break;
+    case 'R':if(medium)set('return','m','return');else set('',"",'');break;
+    case 'C':set('command','k','CMD');break;
+    case 'P':if(first||next?.role==='#'&&water||after&&after.role==='k'&&water&&!is(after,'SP'))set('pump','d','PUMP');else set('pressure','q','P');break;
+    case 'H':if(medium||is(back,'T'))set(is(back,'T')?'high':'humidity',is(back,'T')?'x':'q','HUM');else set('high','x','HI');break;
+    case 'D':if(first&&!last)set('duct','m','DUCT');else set('damper','d','DMPR');break;
+    case 'FLT':if(last&&back)set('fault','k','FAULT');else set('filter','d','FLTR');break;
+    case 'STAT':if(is(back,'DUCT','BLDG')||is(back,'SA'))set('static pressure','q','STATIC');else if(is(back,'ZN'))set('thermostat','d','TSTAT');else set('status','k','STS');break;
+    case 'DPT':if(is(back,'OA','RA','ZN'))set('dew point temperature','q','DEW');else set('differential pressure','q','DP');break;
+    case 'DPS':set('differential pressure switch','q','DP');break;
+    case 'DB':if(is(back,'OA','RA'))set('dry bulb','q','T');else set('deadband','q','DBAND');break;
+    case 'SP':if(after&&(is(after,'SP')||p!==words.at(-1)&&is(after,'CTRL')))set('static pressure','q','STATIC');else if(last&&(is(back,'DUCT','BLDG','SA')))Object.assign(p,{name:'static pressure',role:'q',id:'STATIC',also:'setpoint'});break;
+    case 'RH':if(after&&is(after,'VLV','CMD','O','COIL','POS','EN')||is(back,'VAV'))set('reheat','d','RHT');break;
+    case 'HP':if(!first)set('heat pump','e','HP');break;
+    case 'CT':if(!first&&last)set('current transformer','d','AMP');break;
+    case 'B':if(!(next?.role==='#'))set('','','');break;
+    case 'T':break;
+    case 'V':if(!back)set('','','');break;
+    case 'AC':case 'AL':case 'ST':case 'CL':case 'HT':break;
+    case 'COND':if(is(after,'P','LVL')&&!words.some(w=>is(w,'CH')))set('condensate','m','COND');break;
+    case 'FL':break;
+   }
+   if(p.role==='?')set('','','');
+  });
+  return finish(list);
+ }
+ const capital=text=>text?text[0].toUpperCase()+text.slice(1):'';
+ function finish(list){
+  const known=list.filter(p=>p.name),unknown=list.filter(p=>!p.name&&p.role!=='#'),has=(...ids)=>list.some(p=>ids.includes(p.id));
+  // the machine and its number come first, then the rest in the order of the name
+  const head=[],rest=[];for(let i=0;i<list.length;i++){const p=list[i],n=list[i+1];if(p.role==='e'||is(p,'FLR','ZN','BLDG')&&n?.role==='#'&&!rest.length){let text=p.name;let gap=' ';while(list[i+1]?.role==='#'){text+=gap+list[++i].text.replace(/^0+(?=.)/,'');gap='-';}head.push(text);}else if(!p.name&&p.role!=='#'&&p.text.length>2&&!rest.length&&list.some(x=>x.name&&x.role!=='#'))head.push(p.text);else if(p.role==='#'){if(rest.length)rest.push(p.text.replace(/^0+(?=.)/,''));}else if(p.name)rest.push(p.name);}
+  const where=capital(head.join(', ')),what=rest.join(' ').replace(/air air/g,'air').replace(/\b(\w+) \1\b/g,'$1'),sentence=where&&what?where+': '+what:where||capital(what);
+  const tail=[...known].reverse().find(p=>p.role==='k'||p.role==='q'),device=known.some(p=>p.role==='d');let kind='';
+  if(has('ALM','FAULT','TRIP'))kind='An alarm. It turns on when something is wrong.';
+  else if(has('SP'))kind='A setpoint. The program tries to hold this value.';
+  else if(has('CMD','SS','EN','BO','OVR'))kind='A command. It is what the program wants, so compare it with the status.';
+  else if(has('O','AO'))kind='An output. The controller sends this signal to the device.';
+  else if(has('STS','PRF','RUN','BI'))kind='A status. It is what really happens, so compare it with the command.';
+  else if(has('FB'))kind='A feedback. It tells where the device really stands.';
+  else if(tail?.role==='q')kind=has('POS','SPD')?'A command or a feedback. The point list of the job tells you which one.':has('KW','KWH','HRS')?'A counted or measured value.':'A measured value, normally an analog input.';
+  else if(has('SCH','OCC','MODE'))kind='A value that tells how the building runs right now.';
+  else if(device)kind='The name says which device it is, but not what the point does with it.';
+  return {pieces:list.map(p=>({text:p.text,role:p.role,id:p.id,name:p.name||(p.role==='#'?'number':''),also:p.also||'',known:!!p.name})),sentence,kind,unknown:unknown.length,spot:known.length?spot(has):null,known:known.length};
+ }
+ // the scene and the part that belong to the point
+ function spot(has){
+  const box=has('VAV'),valve=has('VLV','CMD','O','POS');
+  if(has('TOWER','CT'))return has('T','LWT','CWS')?['plant','basin']:has('FAN','SPD','DRV','VFD','STS','CMD','EF')?['plant','fan']:['plant','tower'];
+  if(has('SUPPLY','RETURN','OA','MA','SA','EA')&&has('AIR','FAN')){const plain=has;has=(...ids)=>plain(...ids)||ids.includes('SA')&&plain('SUPPLY')||ids.includes('RA')&&plain('RETURN')&&!plain('FAN')||ids.includes('SF')&&plain('SUPPLY')&&plain('FAN');}
+  if(has('PUMP'))return has('CHW')?['plant','pump']:has('CW')?['plant','cpump']:['hot','pump'];
+  if(has('CWP'))return ['plant','cpump'];if(has('CHWP'))return ['plant','pump'];if(has('HWP'))return ['hot','pump'];
+  if(has('CH'))return has('CWS','CWR','CW','COND','CWST','CWRT')?['plant','condenser']:has('AMP','KW','COMP')?['plant','compressor']:has('ALM','EN','STS','CMD')?['plant','panel']:['plant','evaporator'];
+  if(has('BLR'))return has('HWST','HWS')?['hot','supply']:has('HWRT','HWR')?['hot','back']:has('GAS')?['hot','gas']:has('EN','ALM','STS','CMD','FAULT','SP')?['hot','panel']:['hot','burner'];
+  if(box){if(has('FAN','SF'))return ['vav','box'];if(has('SAT','SA'))return has('F')?['vav','flow']:['vav','dat'];if(has('DMPR','OAD'))return ['vav','damper'];if(has('F'))return ['vav','flow'];if(has('RHT','RHV','HTG','HWV','HW','HC','RHC','VLV'))return ['vav',has('VLV','RHV','HWV','O','CMD','POS')?'valve':'coil'];if(has('ZN','ZNT','ZNH','T','TSTAT','CO2','SP','HUM'))return ['vav','stat'];if(has('OCC'))return ['vav','occ'];return ['vav','box'];}
+  if(has('ZN','ZNT','ZNH','TSTAT'))return ['vav','stat'];
+  if(has('CHWST','CHWS','CHWRT','CHWR','CHWV','CHW')&&!has('AHU','VAV'))return has('CHWV','VLV')?['plant','valve']:has('DP','P')?['plant','pressure']:has('F','GPM')?['plant','meter']:has('BYP')?['plant','bypass']:has('CHWST','CHWS')?['plant','supply']:['plant','evaporator'];
+  if(has('CWST','CWS','CWRT','CWR','CW'))return ['plant','condenser'];
+  if(has('HWST','HWS'))return ['hot','supply'];if(has('HWRT','HWR'))return ['hot','back'];if(has('HW')&&!has('AHU','VLV'))return has('DP','P')?['hot','pressure']:has('BYP')?['hot','bypass']:['hot','supply'];
+  if(has('FRZ'))return ['ahu','low'];if(has('FLTR'))return ['ahu','filter'];
+  if(has('DSP')||has('SA','DUCT')&&has('STATIC','P'))return ['ahu','pressure'];
+  if(has('SF')||has('FAN')&&has('SA','SUPPLY','AHU'))return has('SPD','VFD','DRV','HZ')?['ahu','drive']:['ahu','fan'];
+  if(has('OAT','OAH'))return ['ahu','oat'];if(has('OAD','MAD'))return ['ahu','outside'];
+  if(has('OA'))return has('DMPR','F','POS','CMD','O')?['ahu','outside']:['ahu','oat'];
+  if(has('MAT','MA'))return has('DMPR')?['ahu','outside']:['ahu','mixed'];
+  if(has('RAT','RAH'))return ['ahu','rat'];if(has('RAD'))return ['ahu','back'];if(has('RA'))return has('DMPR')?['ahu','back']:['ahu','rat'];
+  if(has('EAD','EA','RLF'))return ['ahu','relief'];if(has('ECON'))return ['ahu','outside'];
+  if(has('SAT','SA'))return ['ahu','supply'];
+  if(has('SMK'))return ['ahu','smoke'];if(has('CHWV','HWV')||has('CLG','HTG','CHW','HW','PHT')&&has('VLV'))return ['ahu','valves'];
+  if(has('CLG','CC','CHWV','CHW'))return ['ahu','cool'];if(has('HTG','HC','HWV','HW','PHT','PHC'))return ['ahu','heat'];
+  if(has('RHT','RHV','RHC'))return ['vav','coil'];if(has('DMPR'))return ['vav','damper'];if(has('F'))return ['vav','flow'];if(has('OCC'))return ['vav','occ'];
+  if(has('VFD','DRV'))return ['ahu','drive'];if(has('AHU')&&!has('VLV','GAS','STM','RF','EF'))return ['ahu','program'];
+  return null;
+ }
+ return {read,split,D};
+})();

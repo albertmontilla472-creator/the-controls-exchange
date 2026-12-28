@@ -644,6 +644,18 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 - **Dark mode:** `withDark` turns the page. The drawings use `fill` and `stroke`, so their dark colors are written by hand in `calc.css`.
 - **Test:** `node the-controls-exchange/tools/test-calculators.js` (about 30 seconds): published values, every calculator on both screens in light and dark, accessibility and the ways in.
 
+## 7i. BAS words and point names (edition 6.44)
+
+`bas-words.html` is a dictionary and a reader in one field. A word filters the list, a point name is taken apart.
+
+- **Source:** `tools/codex/words/`. `words.mjs` has the 217 entries as `[short form, full name, meaning, topic, link]`, `reader.js` reads names, `ui.js` the behavior, `words.css` the looks, `words-page.mjs` the page and `spots.json` the places in the pictures.
+- **Words:** own wording, one to three short sentences, no dashes, dots or semicolons. The address is made from the short form (`bas-words.html#cov`, `&` becomes `and`) and is permanent once shipped, so never rename a short form.
+- **Reader:** `Reader.read('AHU1_SaTmpSp')` gives the pieces, one sentence, the kind of point and a place. It splits at signs, at capitals and by known short forms, longest first. It says "usually", because every company has its own habits. What it does not know it says so, and it never guesses. A name in a link works too: `bas-words.html#name=ZN-T`.
+- **Places:** the ring on the picture uses the places of the parts in four trainers (air handler, VAV box, both plants). After a trainer picture or its parts change, run `node the-controls-exchange/tools/word-places.js` and build again. The test fails when they differ.
+- **Search:** the top search knows every short form ("COV: Change of value"). Lessons and folders come first when they have the word in their name. A name that no lesson has is offered to the reader. The list in `app.js` must be the same as `words.mjs`, and the test compares both.
+- **Ways in:** Files in the Nav tree, Learning palette, Tools menu, "On a job?" on Home and the search. Nothing typed is saved or sent.
+- **Test:** `node the-controls-exchange/tools/test-bas-words.js` (about 20 seconds).
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".

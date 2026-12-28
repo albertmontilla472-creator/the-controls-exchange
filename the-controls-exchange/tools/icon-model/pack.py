@@ -9,7 +9,7 @@ news release calendar software bookmark notes info controller points wall-module
 protocol-communications wiring sequence network project lab scene3d prog-wires prog-braces prog-blocks prog-gate prog-states prog-loop prog-terminal irm-sim qx-sim ebo kitcontrol snap cct-sim
 gfx-sim ppcl-sim palette theme wire-drawing wire-power wire-relay wire-sensor wire-actuator wire-ground wire-bus wire-meter seq-zone seq-ahu seq-econ seq-reset seq-chiller seq-boiler seq-schedule seq-library
 seq-trend net-ip net-hub net-wall net-cert net-login net-remote net-server net-tester prj-plans prj-tag prj-calc prj-gantt prj-check prj-tools prj-beacon prj-meter prj-cap lab-board lab-switch
-lab-crimp lab-gate cloud-suite cloud-portal cloud-data cloud-recover cloud-remote badge container field-calc'''.split()
+lab-crimp lab-gate cloud-suite cloud-portal cloud-data cloud-recover cloud-remote badge container field-calc bas-words'''.split()
 assert len(set(ORDER))==len(ORDER); json.dump(ORDER,open(out+'/order.json','w')); have=lambda n: os.path.exists(f'{src}/{n}-{N-1:02d}.png'); miss=[n for n in ORDER if not have(n)]; print(len(ORDER),'icons, missing',miss)
 rest=Image.new('RGBA',(COL*D,-(-len(ORDER)//COL)*D)); size=0
 for s in range(-(-len(ORDER)//PER)):

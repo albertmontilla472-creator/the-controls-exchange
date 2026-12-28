@@ -56,5 +56,10 @@
 ["Reset schedule",["reset calculator","outside air reset calculator"]],
 ["Fan and pump",["affinity laws","fan laws"]],
 ["IP addresses",["subnet calculator","subnet mask calculator","CIDR"]],
-["Units",["unit converter","convert units","units","Celsius Fahrenheit"]]
+["Units",["unit converter","convert units","units","Celsius Fahrenheit"]],
+["^BAS words and point names", ["BAS words", "glossary", "dictionary", "abbreviations", "acronyms", "point names", "point naming convention"]],
+["^COV: Change of value", ["COV", "change of value", "what is COV"]],
+["^BBMD: BACnet broadcast|BBMD", ["BBMD"]],
+["^AI: Analog input", ["AI", "analog input"]],
+["as a point name$", ["AHU1_SaTmpSp", "CHWS-T", "VAV204_DmprPos"]]
 ]

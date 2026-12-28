@@ -199,3 +199,5 @@ Edition 6.41 gives Home one building cut open: all eight 3D trainers stand in th
 Edition 6.42 makes Home open at once, also on a slow phone. The beginner path now has a tick for every lesson and shows what comes next. Lesson rows say in plain words who made a lesson and when. Text, lines and buttons follow measured design rules on every page.
 
 Edition 6.43 adds fifteen field calculators with live drawings on one page: sensor ohms, signal scaling, address switches, 24 V power and wire, water and air heat, valves, duct and VAV airflow, mixed air, humidity, reset schedules, fan laws, subnets and units. The formulas are checked against published tables. The page works on a phone, and nothing is saved or sent.
+
+Edition 6.44 adds a dictionary of 217 BAS words in plain language, and a reader for point names. Type a name such as AHU1_SaTmpSp and the page takes it apart, says what every piece usually means and marks the place on our own 3D pictures. The top search explains short forms too.
