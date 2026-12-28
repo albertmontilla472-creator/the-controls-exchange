@@ -4,7 +4,7 @@ Everything needed to continue The Controls Exchange is in this repository. This 
 
 ## Where it stands (December 28, 2026)
 
-- Live: **edition 6.36**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
+- Live: **edition 6.37**, 1,612 resources, nine program simulators, eight 3D scenes. `python3 the-controls-exchange/tools/check-site.py` always prints the current edition, the counts and the next free ids.
 - Live website = `main`. `python3 the-controls-exchange/tools/check-live.py` proves it file by file.
 - All eight 3D scenes and the control panel on Home are rebuilt after real installations (6.28 to 6.36, December 27 and 28, 2026). Albert saw a picture of each one before it went live. A new or changed scene follows the same way: research, model, picture to Albert, his yes, publish.
 - In progress since December 27, 2026: More of the page gets the 3D look and motion: the main folder pages (6.24) and the empty places (6.25) are done. The icons of the Nav tree, the folders and the menus followed in 6.26: small 3D objects that all move, except the manufacturers' marks. In 6.27 the circuit board bar came to the other four themes, each in its own colors. More of this may be published as it is finished.
