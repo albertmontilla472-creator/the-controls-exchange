@@ -1,0 +1,78 @@
+// How every point of the points lists is tested on the job (edition 6.50): [what to do, good when, 1 = it stops something].
+// A key is the end of the point name, "OAD_CMD/BO" is the binary one of two points with the same name.
+// An independent reader compared the first draft with makers' manuals. Do not make a test shorter by leaving out "switch it off" or "lock it off".
+const temp=['Hold a calibrated thermometer in the same air and wait until both are steady.','Both agree within about 1 °F.'],
+ pipe=['Put a calibrated thermometer into the test well close by, or strap it to the pipe under the insulation.','Both agree within about 1 °F.'],
+ damp=['Hold a calibrated humidity meter next to the sensor and wait until both are steady.','Both agree within about 5 percent.'],
+ co2=['Compare it with a calibrated CO2 meter. Do not breathe on the sensor.','Both agree within about 75 ppm. Fresh outside air reads near 430 ppm.'],
+ valve=['Command 0, 50 and 100 percent and watch the stem of the valve.','It moves the full way and in the right direction. At 0 percent the pipe behind the valve goes back to the temperature around it.'],
+ blades=(more='')=>['Stop the fan and lock it off. Command 0, 50 and 100 percent and watch the blades, not only the actuator. Keep your hands away from them.','Closed, about half open and fully open.'+more,1],
+ press=['Set the pump to a fixed low speed by hand first. Open the middle valve of the transmitter, then close the two outer valves and read zero.','Zero in this state. Open the outer valves slowly and close the middle one last. Then it agrees with a gauge.'],
+ hertz='The display shows about 30 Hz and 60 Hz. If the scale of the drive starts at its lowest speed, 50 percent shows more than 30 Hz.',
+ waterSpeed=['The pipes must be full and the valves open. Command 50 and 100 percent, read the display of the drive and watch the pressure.',hertz],
+ starts=(what,mark,first='',by='the drive in Auto')=>[`${first}Command the ${what} on and off with ${by}.`,`It starts and stops, and it turns the way the arrow on the ${mark} shows.`,1],
+ follows=(what,first='')=>[`${first}Press Off at the keypad of the drive while the command stays on. Some drives need Hand first and then Off.`,`The status goes off, although the command is still on, and the program reports the failure. Press Auto at the end. The ${what} starts at once.`,1],
+ bridge=where=>[`A qualified person opens the ${where} and measures first. Only the small voltage of the controller may be there. Bridge the alarm contact for a moment. If it is normally closed, take one wire off instead.`,`The right alarm arrives, with the right name. The settings of the ${where} say that this contact means a fault.`,1],
+ cold='Switch the chiller off first and let the pumps run on for some minutes. ',hot='Switch the boilers off first and let the pump run on for about 10 minutes. ',
+ meter=off=>[`${off}Read the display of the meter without the pump and with the pump running.`,'Zero without the pump, the same value as the display with it.',1];
+export const CHECKS={
+ ahu:{
+  OAT:['Measure next to the sensor, in the shade.','Both agree within about 2 °F. Sun or warm exhaust air makes the sensor read too high.'],OAH:damp,
+  BSP:['If a damper or a fan follows this value, hold it by hand first. Take the tubes off and read zero. Then compare it with a manometer.','Zero without the tubes, the same value as the manometer with them.'],
+  OAD_CMD:blades(' Without power the spring closes it.'),
+  'OAD_CMD/BO':['Stop the fan and lock it off. Command it on and off and watch the blades, not only the actuator. Keep your hands away from them.','Fully open and tightly closed. Without power the spring closes it.',1],
+  EAD_CMD:blades(),RAD_CMD:blades(' In the program it closes while the outside air damper opens.'),
+  RAT:temp,RAH:damp,RA_CO2:co2,
+  FLTR_STS:['Turn the setting of the switch down while the fan runs. Set it back afterwards.','The point changes to dirty and back again.'],
+  MAT:['Let the fan run. Close the outside air damper, then open it, while the return air damper moves the other way. Do this above about 45 °F, and when the outside air is at least 10 °F warmer or colder than the return air.','The value first comes close to the return air, then within about 5 °F of the outside air.'],
+  HWV_CMD:valve,CHWV_CMD:valve,
+  FRZ_ALM:['Stop the fan and lock it off. Bring a loop of about 18 inches of the thin tube out through an opening, without a sharp bend. Close the door, start the fan and put the loop into ice water. Do it in Auto and in Hand.','The drive stops the motor both times. The wheel may still turn for a minute. Let the tube get warm before you reset it.',1],
+  SF_CMD:starts('fan','fan housing'),
+  SF_SPD:['Open the VAV boxes first. Command 50 percent, then go up slowly and watch the duct pressure. Stop when it comes near its limit.',hertz],
+  SF_STS:follows('fan'),SF_ALM:bridge('drive'),SAT:temp,
+  DSP_HI_ALM:['Take the tube of the switch off the duct. Connect the switch, a manometer and a hand pump with a T. Pump very slowly until it trips. Do it in Auto and in Hand.','It trips at the pressure in the drawings, and the drive stops the motor both times. Put the tube back on.',1],
+  SMK_ALM:['Let the fire alarm contractor test it in the way the maker describes. The company that watches the fire alarm has to know about it.','The fan stops without the program, and the point shows the alarm.',1],
+  DSP:['Set the fan to a fixed low speed by hand first. Take the tubes off and read zero. Then connect them again and compare it with a manometer.','Zero without the tubes, the same value as the manometer with them. Give the speed back to the program at the end.']},
+ vav:{
+  SAF:['Command the box to its highest airflow and measure the air at the diffusers with a flow hood.','Both agree within about 10 percent. If not, the balancer corrects the K factor in the controller.'],
+  DMPR_CMD:['Command it closed and open and watch the airflow.','The airflow falls close to zero and rises again. If it is the other way round, the direction is wrong.'],
+  RHV_CMD:['Command the valve open for a few minutes, then closed.','The discharge air gets clearly warmer and cools down again.'],
+  DAT:['Command the reheat valve closed and wait a few minutes.','It reads within a few degrees of the supply air of the air handler.'],
+  OCC_STS:['Walk into the room, then leave it empty.','The point changes at once, and changes back after the delay that is set in the sensor.'],
+  ZNT:['Compare it with a thermometer. Then hold your hand on the sensor.','Both agree within about 1 °F, and with your hand the value of the right box goes up.'],
+  ZNT_SP:['Turn the knob to both ends.','The value moves over the whole range that the program allows.'],
+  OVRD:['Press the button while the schedule is off.','The box goes to occupied, and back again after the time that is set.'],ZN_CO2:co2},
+ plant:{
+  CT1_VIB_ALM:['Stop the fan and lock it off. Trip the switch by hand. Leave the tower, take the lock off and command the fan on.','The fan does not start, also in Hand. Lock it off again before you reset the switch.',1],
+  CT1_LVL_ALM:['If the float is inside the tower, lock off the fan and the pump first. Push the float down for a moment.','The point shows the alarm.',1],
+  CWRT:pipe,CWST:pipe,
+  CWP1_CMD:starts('pump','pump',cold,'the starter in Auto'),
+  CWP1_STS:[cold+'Turn the switch on the starter from Auto to Off while the command stays on.','The status goes off, although the command is still on, and the program reports the failure.',1],
+  CT1_FAN_CMD:starts('fan','fan or its gear'),CT1_FAN_SPD:['Command 50 and 100 percent and read the display of the drive.',hertz],CT1_FAN_STS:follows('fan'),CT1_FAN_ALM:bridge('drive'),
+  CH1_EN:['Enable the chiller together with its technician. Both pumps have to run. Test the status with the same start, so that the chiller does not start again and again.','It starts after its own delay. Only the technician tests that it does not start without flow.',1],
+  CH1_STS:['Use the start of the enable test. Watch the panel of the chiller while the compressor starts and stops.','The point changes at the same moment.',1],CH1_ALM:bridge('chiller panel'),
+  CHWST_SP:['Send two different setpoints, for example 44 and 48 °F.','The panel of the chiller shows the same two values.'],
+  CHWST:pipe,CHWRT:['Switch the chiller off, close the valves of the coils and open the bypass. Let the pump run until both water temperatures stay the same. Then compare supply and return.','Both agree within a few tenths of a degree. An error between these two makes the tons wrong.',1],
+  CHWF:meter(cold),
+  REF_ALM:['Press the test button of the refrigerant monitor. Then use test gas in the way the maker describes.','With the button the exhaust fan and the horn start, and the point shows the alarm. The gas shows that the sensor itself works.',1],
+  CHWP1_CMD:starts('pump','pump',cold),CHWP1_SPD:waterSpeed,CHWP1_STS:follows('pump',cold),CHWP1_ALM:bridge('drive'),
+  CHW_BYPV_CMD:['Command 0, 50 and 100 percent and watch the stem of the valve.','It moves the full way and in the right direction. The flow through the chiller rises as it opens.'],
+  CHW_DP:press,OAT:null,OAH:damp},
+ hot:{
+  B1_EN:['Enable the boiler together with its technician. The pump has to run. Test the status with the same start.','It starts its own sequence and fires. Only the technician tests that it does not fire without flow.',1],
+  B1_STS:['Use the start of the enable test. Watch the panel of the boiler while the burner starts and stops.','The point changes at the same moment.',1],B1_ALM:bridge('boiler panel'),
+  B1_SP:['Send two different setpoints, for example 120 and 160 °F.','The panel of the boiler shows the same two values.'],
+  B1_ISOV_CMD:[hot+'Then switch the pump off too. Command the valve open and closed and watch its position indicator.','It turns the full way in both directions.',1],
+  B1_ISOV_STS:['Do it together with the test of the valve. Watch the point while the valve turns.','It changes only at the end, when the valve is fully open.',1],
+  HWST:pipe,HWRT:['Switch the boilers off, close the valves of the rooms and open the bypass. Let the pump run until both water temperatures stay the same. Then compare supply and return.','Both agree within a few tenths of a degree.',1],
+  HWP1_CMD:starts('pump','pump',hot),HWP1_SPD:waterSpeed,HWP1_STS:follows('pump',hot),HWP1_ALM:bridge('drive'),HW_DP:press,
+  HW_BYPV_CMD:['Command 0, 50 and 100 percent and watch the stem of the valve.','It moves the full way and in the right direction. The flow through the boilers rises as it opens.'],
+  HWF:meter(hot),
+  CO_ALM:['Press the test button of the alarm. Then use test gas in the way the maker describes.','With the button the burners go off without the program, and the point shows the alarm. The gas shows that the sensor itself works.',1],
+  ESTOP_STS:['Press the switch while a boiler fires.','All burners go off at once, and the point shows it. They stay off until the switch is reset.',1],
+  OAT:null,RM101_T:['Compare it with a thermometer. Then hold your hand on the sensor.','Both agree within about 1 °F, and with your hand the value of the right room goes up.'],
+  RM101_HWV_CMD:['Command the valve open and closed while the pipes are hot.','The baseboard gets warm, and cools down again.']}
+};
+CHECKS.plant.OAT=CHECKS.hot.OAT=CHECKS.ahu.OAT;for(const end of ['EN','STS','ALM','SP','ISOV_CMD','ISOV_STS'])CHECKS.hot['B2_'+end]=CHECKS.hot['B1_'+end];
+export const BEFORE=['Tell the people in the building, and the company that watches the fire alarm.','The system must be ready. The pipes are full, the valves and dampers are open, and the first start is done.','A fan or a pump can start at any moment. Switch it off and lock it off before you reach in. Work in an open drive or panel is for qualified people.','A red mark shows the tests that stop a machine. Others can stop it too.','Never leave a safety bridged. Write down what you change, and set it back.'];
+export const CHECK_LESSONS=['B479','B227','B480','B481','B484'];
