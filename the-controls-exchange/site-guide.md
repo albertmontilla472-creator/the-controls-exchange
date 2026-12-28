@@ -502,6 +502,8 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 
 **Shared part** (`scene3d` in the app script, classes `.scene-*`): picture, canvas, air streaks, readings, parts to click, explanations, large view, pause, less motion. A scene calls `scene3d({id, link, name, scene, width, height, home, places, prefix, files}, build)`. `build` gets the tools (`at`, `put`, `strip`, `tint`, `air` and more) and returns its model and words: `step`, `settle`, `sentence`, `paint`, `TEACH`, `PARTS`, `TAGS`, `alarm`, `after`. Element ids start with the scene id (`ahu-`, `vav-`). A new scene also needs a line in `SCENES`, a line in the search list next to it, a card and a dialog in the template, and its tag positions in the styles. A part can lead to another scene with `scene: [link, text]`. Since edition 6.16 the parts of the control panel on Home can do the same (bus connector, token, zone temperature, supply air, duct pressure).
 
+**Walk and addresses** (edition 6.46): `partWalk` puts a row on top of the side column in all nine large views ("21 parts, Show me around", then "Part 5 of 21"). `indexParts` puts every part of `TEACH` in the top search, behind lessons with the same name. A part has an address: `index.html#air-handler/belt` opens the scene at the belt. The key of a part is permanent once shipped. `tools/test-parts.js` checks all of them.
+
 ### Air handler
 
 - **Where:** a card (`#ahu-card`) at the top of HVAC control sequences and its folders AHU and air handlers and Economizers and outdoor air (`places`). "Open the large view" or a click on a part opens `#ahu-dialog`. Its pictures load only when the card shows. Home stays as it is.
@@ -656,6 +658,28 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 - **Ways in:** Files in the Nav tree, Learning palette, Tools menu, "On a job?" on Home and the search. Nothing typed is saved or sent.
 - **Test:** `node the-controls-exchange/tools/test-bas-words.js` (about 20 seconds).
 
+## 7j. Folder pages (edition 6.45)
+
+- **Subfolders are open right away** on a folder with lessons: `renderFolderBrowser` puts them side by side (`.is-compact`), as many columns as fit, two on a phone. The icon, the name and the number are enough. The description is the tooltip. A folder that holds only folders keeps the large list. The visitor can fold them away for this visit to the folder.
+- **Level in plain words.** The data keeps `Foundation`, `Next`, `Advanced` and `Reference`. `LEVELS` in `app.js` and in `collection-pages.mjs` shows them as "First steps", "Next step" and "Advanced", and shows nothing for a reference. Change both together.
+- **The "Study" title** of the lesson list is there only when a lesson in the list has a mark.
+- **Long lists:** the rows use `content-visibility:auto`, so the browser draws the rows near the screen first. The find function of the browser still finds all of them.
+- **On a phone** the title and Properties share a line, and so do Filters and the order.
+- `tools/test-folders.js` checks all of this on four widths, light and dark.
+- **Controls news** is refreshed by hand from dated official papers. An item goes out when a newer notice replaces it. The release watch says "target" as long as the maker has not named a release.
+
+## 7k. Trend patterns (edition 6.46)
+
+`trend-patterns.html` shows sixteen faults as curves. The visitor recognizes the shape in the list, switches between the fault and the healthy run, and reads the usual causes and what to check first. It is a reference, with no quiz (Albert does not want training board labs or quizzes).
+
+- **Source:** `tools/codex/trends/`. `shapes.js` works out the curves with small models of a coil, a room and a plant, `patterns.mjs` has the words and links, `ui.js` draws, `trends.css` the looks, `trends-page.mjs` builds the page and the small pictures of the list.
+- **Curves:** every pattern has the same hours twice, `good` and `bad`, with the same number of points, so the lines can bend from one to the other in 0.26 seconds. The "random" ripple is the same on every visit. The page says that the curves are examples and not from a real building.
+- **One unit per picture.** Temperature and valve stand in two pictures with one time axis, never on two scales in one. Three line colors at most (blue, orange, green), checked for color blindness in light and dark, and the names stand above the lines. The values follow the pointer or the arrow keys, and there is a table.
+- **Numbers in the words** come from the public re-tuning guides of the Pacific Northwest National Laboratory, which are linked as lessons.
+- **Addresses** such as `trend-patterns.html#hunting` are permanent.
+- **Search:** the list in `app.js` must be the same as `patterns.mjs`. The test compares both.
+- **Test:** `node the-controls-exchange/tools/test-trends.js` (about 40 seconds). It also checks that the curves say what the words say, for example nine starts in one hour or 4 °F between supply and return.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
@@ -724,13 +748,3 @@ Always pull latest `main` and read `AGENTS.md` and this folder first. Preserve c
 The local workflow used `test-library.mjs` for navigation, counts and notes; `test-security.mjs` for URLs, CSP, assets and publication safety; `test-learning-updates.mjs` for actual addition dates; and `test-collections.mjs` for static scope. Shared public checks remain `tools/check-site.py` and `tools/smoke-test.js`; both passed for 5.39. The smoke test accepts `CONTROLS_EXCHANGE_CHROMIUM_PATH` for an existing trusted Chrome/Chromium executable, avoiding an unnecessary browser download.
 
 Publication used a changed-file tree based on the current remote tree, one parent commit and an expected-head update with force disabled. The final head, file fingerprints and modes were read back, followed by the Pages deployment and actual public edition. Preserve existing executable modes on shared tools. The current preview-first and explicit `publish` approval rules apply; the helpers do not grant publication permission.
-
-## 7j. Folder pages (edition 6.45)
-
-- **Subfolders are open right away** on a folder with lessons: `renderFolderBrowser` puts them side by side (`.is-compact`), as many columns as fit, two on a phone. The icon, the name and the number are enough. The description is the tooltip. A folder that holds only folders keeps the large list. The visitor can fold them away for this visit to the folder.
-- **Level in plain words.** The data keeps `Foundation`, `Next`, `Advanced` and `Reference`. `LEVELS` in `app.js` and in `collection-pages.mjs` shows them as "First steps", "Next step" and "Advanced", and shows nothing for a reference. Change both together.
-- **The "Study" title** of the lesson list is there only when a lesson in the list has a mark.
-- **Long lists:** the rows use `content-visibility:auto`, so the browser draws the rows near the screen first. The find function of the browser still finds all of them.
-- **On a phone** the title and Properties share a line, and so do Filters and the order.
-- `tools/test-folders.js` checks all of this on four widths, light and dark.
-- **Controls news** is refreshed by hand from dated official papers. An item goes out when a newer notice replaces it. The release watch says "target" as long as the maker has not named a release.

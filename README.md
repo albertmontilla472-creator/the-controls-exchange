@@ -203,3 +203,5 @@ Edition 6.43 adds fifteen field calculators with live drawings on one page: sens
 Edition 6.44 adds a dictionary of 217 BAS words in plain language, and a reader for point names. Type a name such as AHU1_SaTmpSp and the page takes it apart, says what every piece usually means and marks the place on our own 3D pictures. The top search explains short forms too.
 
 Edition 6.45 shows the subfolders of every folder right away, says the level of a lesson in plain words and brings Controls news up to date with nine official notices.
+
+Edition 6.46 adds sixteen trend patterns: curves with and without a fault, the usual causes and what to check first. Every 3D trainer now has a walk through its parts, and every part has its own address and stands in the search.

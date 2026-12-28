@@ -11,7 +11,7 @@ function showReading(name,example){
  const place=$('place');place.hidden=!r.spot;if(!r.spot)return;
  const [id,part]=r.spot,s=SPOTS[id][part];for(const scene of place.querySelectorAll('.scene')){const on=scene.dataset.scene===id;scene.hidden=!on;if(!on)continue;
   const ring=scene.querySelector('.ring'),img=scene.querySelector('img'),ratio=img.width/img.height||2,w=Math.max(s.w,4)+1.4,h=Math.max(s.h,4*ratio)+1.4*ratio,x=Math.min(99-w,Math.max(1,s.x+s.w/2-w/2)),y=Math.min(98-h,Math.max(2,s.y+s.h/2-h/2));Object.assign(ring.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
-  $('caption').textContent=scene.dataset.name+': '+s.name;$('open').href='index.html#'+scene.dataset.link;$('open').setAttribute('aria-label','Open the '+scene.dataset.name.toLowerCase()+' in 3D');}
+  $('caption').textContent=scene.dataset.name+': '+s.name;$('open').href='index.html#'+scene.dataset.link+'/'+part;$('open').setAttribute('aria-label','Open the '+scene.dataset.name.toLowerCase()+' in 3D at this part: '+s.name);}
 }
 function look(){
  const typed=ask.value.trim(),low=typed.toLowerCase(),key=plain(typed),topic=group.value,r=typed?Reader.read(typed):null,exact=byKey.get(key),named=r&&r.known&&!r.pieces.every(p=>p.role==='#');
