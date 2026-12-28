@@ -10,6 +10,7 @@ Changes that only touch this `the-controls-exchange/` folder, `AGENTS.md` or `CL
 - New resources: next free id per track (`check-site.py` prints them), every required field, flat fields equal to `metadata`, `checked` = today, `addedEdition` = the new edition, link host in `security.approvedHosts` (add the host if it's a new, reviewed publisher domain).
 - New creator: add to `recommended.publishers`, and add a logo only if it's verified (see site guide §6).
 - Update the matching static collection page(s) for any added, edited or removed resource.
+- New or changed explanations in a 3D scene: have every text checked a second time for wrong, misleading or unsafe statements **before** it is published. In editions 6.28 to 6.36 this came after publishing, and six live texts had to be corrected in 6.37.
 - Removed resource: delete the record, add its id to `retiredResourceIds`, remove it from collection pages and programming paths.
 
 ## 2. Bump the edition (all of these, same version and date)
