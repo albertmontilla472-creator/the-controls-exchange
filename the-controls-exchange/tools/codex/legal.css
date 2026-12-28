@@ -87,3 +87,10 @@ html { scroll-padding-top: 148px; text-size-adjust: 100%; }
 .legal-main p { font-size: 14px; line-height: 1.8; }
 }
 body.learning-workbench :is(.tree-count, .nav-count, .row-duration, .home-history-edition, time, #workspace-count, #result-count, .news-date, .home-system-text small) { font-variant-numeric: tabular-nums; }
+.footer a + a { margin-left: 18px; }
+/* edition 6.43: easy to read, lines of about 70 characters */
+.legal-main { max-width: 780px; }
+.legal-main > section > p, .legal-main .intro-text { font-size: 15px; line-height: 1.65; max-width: 70ch; }
+.legal-main h2 { font-size: 18px; margin-top: 28px; }
+.legal-main .footer { font-size: 13px; justify-content: space-between; }
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

@@ -631,6 +631,19 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 - **Beginner path** (`#path`): `renderStudyPath()` shows the seven steps with a tick for each lesson. The tick is the same record as "Studied" in the properties of a lesson. The button names the next lesson.
 - The desktop layout with its 90 percent size between 651 and 1199 px is Albert's choice from November 4, 2026. Only tablets that are used with a finger get the full size.
 
+## 7h. Field calculators (edition 6.43)
+
+`field-calculators.html` is one light page of its own with fifteen calculators, for a phone at the job. Albert asked for new features on December 28, 2026.
+
+- **Source:** `tools/codex/calculators/`. `core.js` has only the formulas and tables, `draw.js` the drawings, `ui.js` the behavior, `calc.css` the looks and `calc-page.mjs` the words and the page. `generate-public.mjs` puts them together.
+- **Address:** `field-calculators.html#sensor` and so on. The ids are permanent: `sensor`, `signal`, `address`, `power`, `water`, `valve`, `air`, `duct`, `box`, `mixed`, `humidity`, `reset`, `speed`, `subnet`, `units`.
+- **Ways in:** Files in the Nav tree, Learning palette, Tools menu, "On a job?" on Home, and the search. The search knows every calculator by name and by the words people type. That list stands in `app.js` and in `calc-page.mjs`, and the test compares both.
+- **How it works:** every value answers at once, there is no Calculate button. Where a formula can be turned around, "Find" chooses the result, and the result line turns green and cannot be typed. The drawing is made at its real size, so its text is never smaller than 12 px.
+- **Nothing is saved or sent.** No storage key, no request. The safety check of the generator forbids `<form>`, so the fields stand in a plain group.
+- **Sources of the numbers:** 10K Type 2 by Steinhart and Hart, 10K Type 3 from AutomationDirect, 20K from E+E Elektronik (makers of 20K sensors differ a little), platinum IEC 60751, nickel DIN 43760 and the 5000 ppm curve, wire from HyperPhysics, moist air by the ASHRAE formulas. Balco is left out, because no readable public table was found.
+- **Dark mode:** `withDark` turns the page. The drawings use `fill` and `stroke`, so their dark colors are written by hand in `calc.css`.
+- **Test:** `node the-controls-exchange/tools/test-calculators.js` (about 30 seconds): published values, every calculator on both screens in light and dark, accessibility and the ways in.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".

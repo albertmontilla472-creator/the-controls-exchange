@@ -90,6 +90,7 @@ export const ICON_ART=Object.freeze({
   "analytics": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-85.5\" y=\"-51.5\" width=\"187\" height=\"170\"/></svg>",
   "badge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-136.5\" y=\"-153.5\" width=\"187\" height=\"170\"/></svg>",
   "container": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-153.5\" width=\"187\" height=\"170\"/></svg>",
+  "field-calc": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-153.5\" width=\"187\" height=\"170\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"170\"/></svg>",
   "sequence": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-51.5\" width=\"187\" height=\"170\"/></svg>",
   "seq-zone": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-102.5\" y=\"-102.5\" width=\"187\" height=\"170\"/></svg>",
@@ -441,13 +442,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/nav-icons.webp": {
-    "width": 748,
-    "height": 680,
-    "sha256": "dd023f53815a8bccf5d7fdb71f43087817c8a8800aa4b4fe1cf55417b999522e",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/nav-icons-1.webp": {
     "width": 1360,
     "height": 816,
@@ -480,13 +474,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 1360,
     "height": 816,
     "sha256": "1cb75059a73941b578415122cc9d43d5bc9a3a3296698901385f09e77e403601",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/nav-icons-6.webp": {
-    "width": 1360,
-    "height": 816,
-    "sha256": "b4d0acebdb386b201878db04d94da814431a1f626c88fa8e5ef62caac94fe277",
     "type": "webp",
     "alpha": true
   },
@@ -1264,6 +1251,20 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 2200,
     "height": 773,
     "sha256": "797141f4e4aa15ccc517cc700330c0d860f6b2521b304387bb2d251213e58dcd",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons.webp": {
+    "width": 748,
+    "height": 680,
+    "sha256": "fcc324e15db198206ca96f24423d1ec90b62ef23cbc81c951420da218b61e261",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/nav-icons-6.webp": {
+    "width": 1360,
+    "height": 816,
+    "sha256": "f976a30c53f01332840d180cadb786754e97c5f52839005a79be19d3183ccfdd",
     "type": "webp",
     "alpha": true
   },
