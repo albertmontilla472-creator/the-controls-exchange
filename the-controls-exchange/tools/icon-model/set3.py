@@ -241,4 +241,25 @@ def bas_words(t):
         q.end()
     g.end()
 bas_words.view=(26,10); bas_words.fit=(0,.5)
+@icon
+def wiring_diagrams(t):
+    # a green screw terminal with three wires: the red wire comes out, slides back in, and its screw turns tight
+    G1=m('#2a9a48','g'); g=G(); g.box(-36,-31,-8,36,6,13,G1,2.6)
+    for i in (-1,0,1): g.box(i*23-7.5,2,-1,i*23+7.5,7.6,10,'#14202a',.8); g.cyl(i*23,-12,12.6,16.2,9.2,m('#d8dfe4','s'))
+    for x in (-11.5,11.5): g.box(x-1,-30,12,x+1,5,13.8,'#1b7434',.2)
+    for i in (-1,1): r=G((i*23,-12,16),rz=20*i); r.box(-7.6,-1.6,-.4,7.6,1.6,.7,'#39434b',.2); r.end()
+    g.end(); u=0 if t==0 else 11*there(t,.12,.5)
+    for i,c in ((-1,BLUE),(0,RED),(1,'#2b3238')):
+        d=u if i==0 else 0; cord([(i*23,5+d,4),(i*23,16+d,4),(i*31,27+d,4),(i*31,40+d*.4,4)],m(c,'g'),6)
+    a=-20 if t==0 else -20+180*ease(max(0,min(1,(t-.5)/.45))); s=G((0,-12,16),rz=a); s.box(-7.6,-1.6,-.4,7.6,1.6,.7,'#39434b',.2); s.end()
+wiring_diagrams.view=(24,16)
+@icon
+def trend_patterns(t):
+    # a paper chart: the red curve swings, and in the movement the swing dies out and comes back
+    g=G((0,0,-2),rx=-4); g.box(-42,-33,-6,42,33,-1.5,m('#5d6c77','g'),3); g.box(-38,-29,-1.6,38,29,1,WHITE,1.4)
+    for y in (-16,0,16): g.box(-38,y-.6,.8,38,y+.6,1.7,'#c9d4dc',0)
+    g.box(-38,-1.3,1,38,1.3,2.4,m(BLUE),.1); g.end()
+    a=1 if t==0 else abs(math.cos(math.pi*min(1,t/.92)))
+    cord([(-36+i*2.25,(6+15*min(1,i/9))*a*math.sin(i*.62),4.2) for i in range(33)],m(RED,'g'),2.7)
+trend_patterns.view=(22,12); trend_patterns.fit=(0,)
 if __name__=='__main__': main()

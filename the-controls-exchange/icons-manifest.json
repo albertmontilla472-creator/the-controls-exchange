@@ -762,12 +762,12 @@
    "height": 816
   },
   "icons/nav-icons-6.webp": {
-   "sha256": "14e3ad168ea9dd135247775d710ecdcbc45361adc5a19eaf6c8d7929f494c280",
+   "sha256": "b24e5ed6a3df1a91c58e34670c6c59e3aac9bded1bb9ee54ed0a77dfc3f85258",
    "width": 1360,
    "height": 816
   },
   "icons/nav-icons.webp": {
-   "sha256": "ea70772578ba80781b82efb23725330cff5795f01c3147d6c15abbfd080ee78d",
+   "sha256": "f055ca4a663fa94725886639d169162fe27aaccd7cdfa6e5efc89c177383ed84",
    "width": 748,
    "height": 748
   },
@@ -970,6 +970,161 @@
    "sha256": "e9fb0753b0347b38cf70a5dc6a5849c1bff70f88dd99fdf5a520e81e7ec92e44",
    "width": 413,
    "height": 765
+  },
+  "icons/wire-act.webp": {
+   "sha256": "e18f34aff80162fc6e6a3e76fd0acd57b9e30b29baf1a464cb52881ee4882508",
+   "width": 328,
+   "height": 418
+  },
+  "icons/wire-blades.webp": {
+   "sha256": "cb99ee5983fea1e9af41951e79789765bb860e0b5fcd637248c42883daa8a6d3",
+   "width": 211,
+   "height": 211
+  },
+  "icons/wire-ctl.webp": {
+   "sha256": "3446c3670b245d72a5dd69a431310a977c4a1105e065f011b769d9739c14afdd",
+   "width": 848,
+   "height": 331
+  },
+  "icons/wire-dial.webp": {
+   "sha256": "7002fc4f1bdaa96940ec8754c9dfe0cbbef3e25899a8a4a92675788f38caa2db",
+   "width": 124,
+   "height": 123
+  },
+  "icons/wire-dp.webp": {
+   "sha256": "24e157e0cfcedc7e380ecb122685742a330f6a5c72b722b76e1ec4bd6b11d26b",
+   "width": 364,
+   "height": 389
+  },
+  "icons/wire-duct.webp": {
+   "sha256": "8d31f1d0345cc6ea96d70a8a7a339edd1faf9d92d4f3f7a0021dcded6381554d",
+   "width": 364,
+   "height": 429
+  },
+  "icons/wire-fan.webp": {
+   "sha256": "70868a064e1a867d7ddc0b6017d0324db3a57415d1a08adb6d7f62b34c291daa",
+   "width": 296,
+   "height": 414
+  },
+  "icons/wire-feed.webp": {
+   "sha256": "41e9badb819d5b8e6257af499bda8815c6a28d11434b5be58e36c917e78d2313",
+   "width": 256,
+   "height": 350
+  },
+  "icons/wire-fst.webp": {
+   "sha256": "138b71df14a7c351586ce8b1f28131262a837fca823cec26793f91860e549b19",
+   "width": 288,
+   "height": 404
+  },
+  "icons/wire-hub.webp": {
+   "sha256": "4b62989b6552f1d244eb916e327e8b1a1e1d18dc549295249f5d833b01a471d1",
+   "width": 104,
+   "height": 133
+  },
+  "icons/wire-list.webp": {
+   "sha256": "bb6e327ab54c004a4f60aa9f4cb3798b3be856b60c6e57fcd90828a75c318fa7",
+   "width": 1352,
+   "height": 88
+  },
+  "icons/wire-meter.webp": {
+   "sha256": "4482b78c84f0765c3ca0c609e59f2896bcaaa82715111d4add30d96199db5286",
+   "width": 416,
+   "height": 704
+  },
+  "icons/wire-plug2.webp": {
+   "sha256": "20528c7dc8d863ee8d478a06ca3336fcb1246559d6150d5a85702d53bf8ad000",
+   "width": 240,
+   "height": 166
+  },
+  "icons/wire-plug3.webp": {
+   "sha256": "4e66d99994b7370a40e8b2b2ad38a0019500bd17bfd51179bb100a5d14bfd442",
+   "width": 328,
+   "height": 166
+  },
+  "icons/wire-plug4.webp": {
+   "sha256": "a8115a1892beb023def63a1ea74ad065d2d26e158d35f8aca6d27e7f6007f85f",
+   "width": 416,
+   "height": 166
+  },
+  "icons/wire-plugb.webp": {
+   "sha256": "ebaf1028fbb335b918dc98e10d747b7ba4c26d3b281395b7c33206f1c0035a07",
+   "width": 49,
+   "height": 87
+  },
+  "icons/wire-plugr.webp": {
+   "sha256": "1597bb663d5f2474e93bcb36cd568ff2c26905ed6aed58ceb0a5bab7c7e5953f",
+   "width": 49,
+   "height": 87
+  },
+  "icons/wire-probeb.webp": {
+   "sha256": "75ecf9bccb237d2d1d10165fb8ea6b7020b8f365fae3167e3579a2b2f7553211",
+   "width": 50,
+   "height": 303
+  },
+  "icons/wire-prober.webp": {
+   "sha256": "cd96a48496573775cd3fe485fcf32c6d91c81ca22bc126bfb56f47feabe5ec2e",
+   "width": 50,
+   "height": 303
+  },
+  "icons/wire-r120.webp": {
+   "sha256": "d8a308909e7bcd9da3dd569c190e1b011ea7e15a14b6f1f4964bd03534e63522",
+   "width": 104,
+   "height": 51
+  },
+  "icons/wire-r250.webp": {
+   "sha256": "4b2fe614721da6c4794b9887acac5d46967b45eddfc9680cfc6b91db79cb1718",
+   "width": 104,
+   "height": 51
+  },
+  "icons/wire-r500.webp": {
+   "sha256": "d3f93b1f056a290af3177997b4bc5609697d8b736bca91530e85abe9b152f43f",
+   "width": 104,
+   "height": 51
+  },
+  "icons/wire-relay.webp": {
+   "sha256": "9337e71097eac394a6ed227195259bd1bd1fcec9e9c6d94c5051cdbcc36cb4a8",
+   "width": 344,
+   "height": 385
+  },
+  "icons/wire-rh.webp": {
+   "sha256": "8a980ff3b18f3083b36671f18ef033227f83f5b4a3d2e5d985eba321ca050ec4",
+   "width": 328,
+   "height": 399
+  },
+  "icons/wire-ring.webp": {
+   "sha256": "8f2575f4da8c7a1e95fb9f01be0e3855b82c439af1e107aa96fc9431e3068126",
+   "width": 588,
+   "height": 389
+  },
+  "icons/wire-ring2.webp": {
+   "sha256": "289a4bc347e0c0e5a29abe5d30250cc11e4364388e0d7dd1cee1a9b58d362da2",
+   "width": 588,
+   "height": 389
+  },
+  "icons/wire-sc.webp": {
+   "sha256": "64ad2a3994c6afd576578940201e92b4ff24e2d40b85b80a53ba62ff6424a1b4",
+   "width": 304,
+   "height": 326
+  },
+  "icons/wire-smk.webp": {
+   "sha256": "2599c749c8fd97092f7c4fb536e580d24d263629d45d7cb16e3374502eb4a111",
+   "width": 288,
+   "height": 385
+  },
+  "icons/wire-trn.webp": {
+   "sha256": "662b27b5b8013afbd8651b79e0816981009228fdad710bf727b980982d9a5da5",
+   "width": 348,
+   "height": 402
+  },
+  "icons/wire-vfd.webp": {
+   "sha256": "9bbaee10d62173484b4de6315403d46be0e4e49787f9a2bf2612dfadd9a07d0a",
+   "width": 544,
+   "height": 460
+  },
+  "icons/wire-xf.webp": {
+   "sha256": "5dc4e047840918a3f3832ec78f7f35becc212e2bfe5d753224e4781e452f9bc5",
+   "width": 312,
+   "height": 434
   }
  }
 }

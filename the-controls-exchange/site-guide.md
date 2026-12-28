@@ -697,6 +697,21 @@ Albert's rule: if a trainer is not realistic in its design and setup, it defeats
 
 After a change of a model the pictures on the collection pages (`tools/collection-pictures.py`), the two pictures in Explore in 3D and the building on Home (`tools/building-model/build.sh`) show it only when they are made again.
 
+## 7m. Wiring diagrams (edition 6.48)
+
+`wiring-diagrams.html` shows how thirteen typical devices are connected to a controller. The visitor chooses a mistake, moves a slider or a switch, and measures. The meter and the screen of the controller always show what that circuit would show. It is a reference, with no quiz.
+
+- **Source:** `tools/codex/wiring/`. `circuits.js` has the parts, the wires, the mistakes and the calculation of every circuit, `wiring-words.mjs` has the words and links, `ui.js` draws, `wiring.css` the looks, `wiring-page.mjs` builds the page, `devices.json` has the places of all terminals. The pictures come from `tools/wiring-model/`.
+- **Terminals** are named by the device and a number from the left, for example `s.0`. A wire is `[key, color, from, to, way, options]`. `cut` leaves the end at the controller loose, `off` the end at the device. For a current measurement the page takes the wire off its terminal and puts the meter in between.
+- **A loose wire must stay loose when the meter goes in.** The first draft showed 0 mA with the meter in series at the loose end, but such a meter closes the loop again. So the broken loop and the broken sensor wire are off at the device.
+- **Checked by an independent reader** against public manuals of drive and sensor makers. Lessons: safeties of a fan must stop the drive in HAND and in AUTO; the start input of a drive wants a dry contact, and many drives count 24 V as "on"; a pair that is crossed at one device in the middle of the bus is crossed there on both cables, otherwise the next device is wrong as well; 0 V across a contact does not mean that the wires are dead.
+- **Safety notes** stand on every circuit with 120 V, and under every diagram the page says that the drawing of the device counts.
+- **On a phone** the meter hangs below the controller, and the leads run along the right edge, so that they never cover a terminal or a reading. `lane` in a circuit moves them.
+- **Numbers and units** are joined with a space that does not break.
+- **Addresses** such as `wiring-diagrams.html#loop` are permanent: thermistor, contact, current, loop, volt, resistor, actuator, floating, relay, drive, safety, power, bus.
+- **Search:** "wire a relay" or "4-20 mA wiring" leads with the diagram. The list in `app.js` must be the same as `wiring-words.mjs`. The test compares both.
+- **Test:** `node the-controls-exchange/tools/test-wiring.js` (about 45 seconds). It calculates every circuit with every mistake, checks that every wire ends at a terminal, and looks at four widths, light and dark, for words that touch or leave the picture.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
