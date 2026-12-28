@@ -1,6 +1,6 @@
 # Site guide: how The Controls Exchange is built
 
-Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band, edition 6.24 the objects of the main folders, edition 6.25 the pictures of the empty places, edition 6.26 the 3D icons, edition 6.27 the circuit board bar in the other themes. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
+Reference for anyone (Claude or a person) changing the site. It is kept up to date with every edition; the last full read-through was at edition 6.21 (December 27, 2026), edition 6.22 added the red band, edition 6.24 the objects of the main folders, edition 6.25 the pictures of the empty places, edition 6.26 the 3D icons, edition 6.39 the menu bar with two signal lines and the sun and moon. Update this file when the architecture changes. Picking the project up again? Read `START-HERE.md` first.
 
 ## 1. What the site is
 
@@ -440,16 +440,20 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **The large view teaches** (edition 6.4): `TEACH` in the app script holds twenty-two parts in five groups (Controllers, Power, Network, Wiring, Devices), each with a text, an "On the job" tip, lesson ids from the library and sometimes a folder. `SPOTS` places the click areas in units of the picture, `stateLine` tells what the visitor changed (plugs, breakers, setpoint). The list beside the picture (`#panel-index`) reaches every part with the keyboard; the click areas themselves are for mouse and touch. On Home nothing changed: the click areas show only in `#panel-dialog`. Keep texts to two or three short sentences, check facts, and when a lesson is retired pick another id (the test fails on an unknown one).
 - **Test:** `node the-controls-exchange/tools/test-home.js` (about 40 seconds).
 
-### The menu bar is a circuit board (editions 6.22 and 6.27)
+### The menu bar: two signal lines that cross like the X (edition 6.39)
 
-- **Every theme has the board in its own colors** since edition 6.27: red for CX Original, khaki with copper lanes for Lucid, light gray for Zebra, slate gray with green lanes for Evergreen, indigo with lanes from crimson to orange for Indigo. All but CX Original have a second set for dark mode. Size, menus and the color of each bar are as before. Evergreen and Indigo keep the colored line at the bottom of their bar, so the board ends 3 px higher there.
-- **Colors in three places that must match:** `themes.json` of the model, `COLORS` in `menuBoard` of the app script (edge, copper and hole of a lane, then glow, line and tip of a signal, for each look and its dark mode) and the `background-image` rules in the styles. A visitor loads only the two pictures of the look that is shown. `bar` in `themes.json` is the exact color of the menu bar: change both or an edge shows.
-- **Two layers:** `menuBoard` in the app script draws the five lanes as SVG from the real places of the five menus. The parts on the right are pictures from `tools/menu-board-model/` (`icons/menu-board.webp`, and `menu-board-lit.webp` for the two lamps; the other themes have `menu-board-<name>.webp`). Names are never covered: lanes pass above or below them, and on phones only the lamps and the screw are shown (`is-small`, `is-tiny`).
-- **Signals:** a click that opens a menu uses its own lane, a new page uses all five. RX blinks when the signal arrives, TX when the page has opened. Nothing for the keyboard, nothing with less motion.
-- **By itself:** only on Home, where the two lamps repeat what the CX-9000 of the control panel sends and hears. They stop with its pause button.
-- `menu-board-lit.webp` is the right end of the board (60 of 250 units) and shows only the two lamps, the rest is transparent. The styles cut it into an upper part (TX) and a lower part (RX).
-- The board is `aria-hidden` and never takes a click.
-- **Test:** `node the-controls-exchange/tools/test-menu-board.js` (about 26 seconds).
+- **Albert chose this from five ideas** (December 27, 2026) in place of the circuit board of editions 6.22 to 6.38, and wants the same drawing in every theme. The old board, its pictures and its model are in the git history (commit `793fb42` still has them).
+- **One drawing:** `#menu-signals` holds one SVG with the C and the two lines. `menuSignals` in the app script sets their points from the real width of the bar and the right end of the last menu, so names are never covered. The lines fade in after the last menu. On phones the C and the X move closer to the edge. Only where nothing fits (Indigo at 320 pixels) the bar stays plain.
+- **Colors:** `--bar-line`, `--bar-c` and `--bar-signal` in the styles, for each look and its dark mode. The size, the menus and the color of each bar are as before. Evergreen and Indigo keep the colored line at the bottom of their bar, so the drawing ends 3 px higher there.
+- **Signals:** a click that opens a menu, or a click that opens a page, sends one light along both lines (at most 0.9 seconds, and it blocks nothing). Nothing for the keyboard, nothing with less motion, and nothing by itself, also on Home.
+- The drawing is `aria-hidden` and never takes a click.
+
+### The switch for dark mode is a small sky (edition 6.39)
+
+- **Albert:** "I dont like the dark switch, give me a nice motion sun and moon" (December 27, 2026). He had seen a selector switch of a control panel, which was never published.
+- **How it works:** one inline SVG (`.sky`) in the button of the title row. The sun rolls to the right, folds in its rays and becomes a full moon, a shadow turns it into a crescent, and four stars come out one after the other. The way back is the same. Everything is CSS on `:root[data-theme="dark"]`, so a dark page opens with the moon at once and nothing moves.
+- With less motion the change is immediate. The button keeps its name "Dark mode" and `aria-pressed`.
+- **Test for the bar and the sky:** `node the-controls-exchange/tools/test-menu-signals.js` (about 25 seconds).
 
 ### Main folders show their icon as a real object (edition 6.24)
 
