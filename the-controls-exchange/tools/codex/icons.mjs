@@ -983,34 +983,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/building-day-1100.webp": {
-    "width": 1100,
-    "height": 387,
-    "sha256": "c3531b386e7cee87357cacfe1f0a11448769e0f9acf240f74aca9e5906330545",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-day-2200.webp": {
-    "width": 2200,
-    "height": 773,
-    "sha256": "e402a32186352ed41fafe238f4ed3aa48efc548dfc8df46e2d864647b26c3572",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-night-1100.webp": {
-    "width": 1100,
-    "height": 387,
-    "sha256": "75deaf43365b7680c94721ca5c856d727b58fdd68848e7dc96a5e94d7d86f5fd",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-night-2200.webp": {
-    "width": 2200,
-    "height": 773,
-    "sha256": "10f6c593fc0e11fc4c374faead784a1c588c200b2788ddbec91ecedf3cb23a26",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/collection-alc-webctrl.webp": {
     "width": 720,
     "height": 450,
@@ -1295,13 +1267,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 104,
     "height": 133,
     "sha256": "4b62989b6552f1d244eb916e327e8b1a1e1d18dc549295249f5d833b01a471d1",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/wire-list.webp": {
-    "width": 1352,
-    "height": 88,
-    "sha256": "bb6e327ab54c004a4f60aa9f4cb3798b3be856b60c6e57fcd90828a75c318fa7",
     "type": "webp",
     "alpha": true
   },
@@ -1631,6 +1596,48 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 640,
     "height": 400,
     "sha256": "7ce64f401d3c7f561cb4b7b2b088ac573a97b32b9cc7a732301448d49af9dfc3",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-day-1100.webp": {
+    "width": 1100,
+    "height": 434,
+    "sha256": "a059ead351c0e53d25d37e1fff56ec5283a9fbe69ab66d42440641af7356d799",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-day-2200.webp": {
+    "width": 2200,
+    "height": 867,
+    "sha256": "c49a90cffb9baef637b93c0f5ecde78a170f26119ddd8d9f8e56023c0440da7a",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-night-1100.webp": {
+    "width": 1100,
+    "height": 434,
+    "sha256": "86bbd784651f1b97541cf828a6dc0709623eac5a73d93ffc1c577c08b20b8ef6",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/building-night-2200.webp": {
+    "width": 2200,
+    "height": 867,
+    "sha256": "14f55cf82a7eb2a19105ca0d61cf803874975dfe1cbd20c2835e73b371c41091",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/wire-rtub.webp": {
+    "width": 704,
+    "height": 431,
+    "sha256": "67cd79fcb6d3359525e6b861331a5d45758c72c9b702507d71ad48a4265f433d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/wire-list.webp": {
+    "width": 1456,
+    "height": 88,
+    "sha256": "50f62c0dccb8faa6c7578912df952b8b46184a58e1b0b99e0e316a966d8cfa7e",
     "type": "webp",
     "alpha": true
   },

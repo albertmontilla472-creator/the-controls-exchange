@@ -1,6 +1,6 @@
 # Devices for the wiring diagrams (edition 6.48)
 
-Thirty brand-neutral pictures: controller, meter with probes and plugs, sensors, transmitter, actuators, relay, drive, safeties, transformer, bus device and resistors. Every measure is in units of the drawing (400 units wide), and the camera looks straight from a little above, so the wires that the page draws fit exactly on the terminals.
+Thirty-one brand-neutral pictures: controller, meter with probes and plugs, sensors, transmitter, actuators, relay, drive, safeties, transformer, bus device and resistors. Every measure is in units of the drawing (400 units wide), and the camera looks straight from a little above, so the wires that the page draws fit exactly on the terminals.
 
 ```bash
 node decals.js                                      # the few printed faces, into tex/

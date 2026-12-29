@@ -239,3 +239,5 @@ Edition 6.61 adds the page Who is in command?: a BACnet output with its sixteen 
 Edition 6.62 adds the sequence reader: four sequences of operation with 45 sentences. A click on a sentence shows its devices in the 3D picture, its meaning in plain words, its points and its test, and all tests of a system print as one sheet.
 
 Edition 6.63 adds a rooftop unit in 3D to the folder Air handlers: economizer, two compressors, gas heat in two stages and the room below, with 27 parts to click and eight faults. Thirteen free lessons on rooftop units, cooling circuits and gas heat come with it. The direct address is `#rooftop-unit`.
+
+Edition 6.64 brings the rooftop unit to the rest of the site: it stands on the roof of the building on Home, and the points list, the checkout sheet, the sequence reader and the reader for point names know it. There are now five systems with 59 sentences. The troubleshooting guide has five problems for it, and a wiring diagram shows its thermostat terminals.

@@ -4,7 +4,7 @@ import sys,json,os
 import numpy as np
 from PIL import Image
 src,dst,js=sys.argv[1:4]; D=json.load(open(src+'/devices.json')); PX=2.0; out={}
-LIST=['duct','dp','ring','trn','rh','r500','act','act','relay','vfd','fst','xf','sc']
+LIST=['duct','dp','ring','trn','rh','r500','act','act','relay','vfd','rtub','fst','xf','sc']
 def soft(name):
     im=Image.open(f'{src}/{name}.png').convert('RGBA'); d=D[name]; a=np.asarray(im).astype(float); h,w=a.shape[:2]; u=w/d['w']
     x=np.minimum(np.arange(w),np.arange(w)[::-1])/u; y=np.minimum(np.arange(h),np.arange(h)[::-1])/u; e=np.minimum.outer(y,x); ramp=np.clip(e/13,0,1); ramp=ramp*ramp*(3-2*ramp)
@@ -27,10 +27,11 @@ for name,d in D.items():
         if k in s: q[k]=round(s[k][1],1)
     if 'shelf' in s: q['shelf']=round(s['shelf'][1],1)
     if name=='ctl': q['leds']=[r(s['led%d'%i]) for i in range(3)]
-    if name in('ring','ring2','act','relay','xf','fan','sc'): q['ink']='onDark'
+    if 'lamp0' in s: q['lamps']=[r(s[f'lamp{i}']) for i in range(9) if f'lamp{i}' in s]
+    if name in('ring','ring2','act','relay','xf','fan','sc','rtub'): q['ink']='onDark'
     out[name]=q
 json.dump(out,open(js,'w'),separators=(',',':'))
-# the list: thirteen small pictures in one row, 52 by 44 units, two pixels each
+# the list: fourteen small pictures in one row, 52 by 44 units, two pixels each
 cell=(104,88); sheet=Image.new('RGBA',(cell[0]*len(LIST),cell[1]))
 for i,n in enumerate(LIST):
     im=made[n]; box=Image.fromarray(((np.asarray(im)[...,3]>240)*255).astype('uint8')).getbbox(); c=im.crop(box); k=min(98/c.width,84/c.height); c=resize(c,(max(1,round(c.width*k)),max(1,round(c.height*k)))); sheet.alpha_composite(c,(i*cell[0]+(cell[0]-c.width)//2,(cell[1]-c.height)//2))

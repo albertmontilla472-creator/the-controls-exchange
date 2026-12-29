@@ -78,6 +78,23 @@ def vfd():
     for i in range(4): Q.box(148+(i%2)*36,142-(i//2)*26,57,178+(i%2)*36,162-(i//2)*26,62,keyg,3,3)
     Q.cyl(163,86,57,62,11,mat('w_go','#2f9a48',.4),seg=32); Q.cyl(199,86,57,62,11,redm,seg=32); [Q.box(24+i*10,195.6,8,28+i*10,196.4,48,hole,0) for i in range(20)]
     block(Q,30,0,['s1','c1','ai','c2','r1','r2'],p=36,d=40,z=2); Q.done(); mark(20,74,58.4,26); spot('names',0,49,56.4); spot('lcd',25,113,61,102,60); return 240,196
+def rtub():
+    """the control board of a rooftop unit with its terminals for a thermostat"""
+    Q=Part('rtub'); pcb=mat('w_pcb','#1f6a45',.38,coat=.35); silk=mat('w_silk','#dfe9e2',.6); violet=mat('w_violet','#7a4fb0',.3,coat=.5,alpha=.92); case=mat('w_case','#20262c',.4,bump=.02,bscale=80); trace=mat('w_trace','#2c7f55',.38,coat=.35); gold=mat('w_gold','#c9a14a',.3,1)
+    Q.box(0,30,0,320,172,6,galvx,1,2); Q.box(5,35,7,315,167,11,pcb,.6)
+    for x in (12,308):
+        for y in (58,160): small(Q,x,y,11,4,25)
+    for i in range(7): x=28+i*44; Q.box(x-.9,68,10.7,x+.9,84,11.3,trace,0); Q.cyl(x,63,11,13.4,3.4,lens,seg=20); spot('lamp%d'%i,x,63,13.8)
+    for y in (88,93,98): Q.box(112,y,10.7,300,y+1.1,11.25,trace,0)
+    for i in range(4): x=146+i*41; Q.box(x,104,11,x+33,152,42,case,1.6,3); Q.box(x+5,122,41.6,x+28,138,42.3,silk,.2); [Q.box(x+6+j*8,99,10.7,x+9+j*8,104,12.4,gold,.2) for j in range(3)]
+    Q.box(24,92,11,56,110,24,blackx,1.4); Q.box(28,95,23,52,107,36,violet,1.4,3); Q.box(31,99,35.6,37,103,36.6,tipm,.2); Q.box(43,99,35.6,49,103,36.6,tipm,.2)
+    Q.box(74,90,11,104,114,14.4,blackx,.5); Q.cyl(78,110,14.2,14.8,1.6,lgray,seg=16); [Q.box(76+j*5,87,10.8,78+j*5,117,12,tipm,.1) for j in range(6)]
+    for x in (72,94): Q.cyl(x,142,11,36,9,slate,seg=36); Q.cyl(x,142,35.6,36.4,7.6,alux,seg=36)
+    Q.box(20,128,11,56,150,27,offw,1.2)
+    for j,(x,y) in enumerate(((112,146),(122,146),(112,132),(122,132))): Q.box(x,y,11,x+5,y+9,13.4,(tan,blackx,tan,blackx)[j],.4)
+    block(Q,28,0,['r','c','g','y1','y2','w1','w2'],blackx,d=34,z=4,h=44); Q.done(); mark(286,40,11.6,20) if 0 else None; spot('names',0,51,11.4)
+    for x,m in ((26,wr),(34,wb),(42,mat('w_wg2','#2b8f3c',.42)),(50,ww)): tube([(x,139,24),(x,158,30),(x,186,20)],m,2.7,7,'har'+str(x))
+    return 320,172
 def fst():
     Q=Part('fst'); Q.box(0,38,0,112,124,36,lgray,5,4); Q.box(16,68,35,96,114,37,blackx,2); Q.box(20,88,36,92,94,38,offw,.5); Q.box(48,82,36.5,51,100,39.5,redm,.4); block(Q,34,0,['1','2'],d=38,z=0); Q.done()
     tube([(104,118,16),(104,142,16),(8,142,16),(8,156,16),(104,156,16),(104,168,16),(20,168,16)],cop,2.6,6.4,'cap'); spot('names',0,51,36.4); return 112,170
@@ -112,7 +129,7 @@ def probe(m):
         for h in range(6): turned(Q,[(7.6,84+h*5),(7.6,86+h*5)],m,'y',0,10,44)
         Q.done(); spot('tip',0,0,10); spot('end',0,150,10); return 0,0
     return f
-LIST=dict(ctl=ctl,plug2=plug(2),plug3=plug(3),plug4=plug(4),duct=duct,dp=dp,ring=ring,trn=trn,rh=rh,act=act,hub=hub,relay=relay,fan=fan,blades=blades,feed=feed,vfd=vfd,fst=fst,smk=smk,xf=xf,sc=sc_,r500=resistor('#2f8a3c','#17191b','#5b3a20'),r250=resistor('#c22a22','#2f8a3c','#5b3a20'),r120=resistor('#5b3a20','#c22a22','#5b3a20'),meter=meter,dial=dialk,plugb=mplug(blackx),plugr=mplug(redm),prober=probe(redm),probeb=probe(blackx),ring2=lambda:ring(True))
+LIST=dict(ctl=ctl,plug2=plug(2),plug3=plug(3),plug4=plug(4),duct=duct,dp=dp,ring=ring,trn=trn,rh=rh,act=act,hub=hub,relay=relay,fan=fan,blades=blades,feed=feed,vfd=vfd,rtub=rtub,fst=fst,smk=smk,xf=xf,sc=sc_,r500=resistor('#2f8a3c','#17191b','#5b3a20'),r250=resistor('#c22a22','#2f8a3c','#5b3a20'),r120=resistor('#5b3a20','#c22a22','#5b3a20'),meter=meter,dial=dialk,plugb=mplug(blackx),plugr=mplug(redm),prober=probe(redm),probeb=probe(blackx),ring2=lambda:ring(True))
 # ---------------------------------------------------------------- light, camera, pictures
 wo_=bpy.data.worlds.new('w'); sc.world=wo_; wo_.use_nodes=True; bg=next(n for n in wo_.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=lin('#eceff1'); bg.inputs[1].default_value=.72
 def area(p,t,size,power,color='#ffffff'):

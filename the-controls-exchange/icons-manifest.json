@@ -67,14 +67,14 @@
    "height": 128
   },
   "icons/building-day-1100.webp": {
-   "sha256": "c3531b386e7cee87357cacfe1f0a11448769e0f9acf240f74aca9e5906330545",
+   "sha256": "a059ead351c0e53d25d37e1fff56ec5283a9fbe69ab66d42440641af7356d799",
    "width": 1100,
-   "height": 387
+   "height": 434
   },
   "icons/building-day-2200.webp": {
-   "sha256": "e402a32186352ed41fafe238f4ed3aa48efc548dfc8df46e2d864647b26c3572",
+   "sha256": "c49a90cffb9baef637b93c0f5ecde78a170f26119ddd8d9f8e56023c0440da7a",
    "width": 2200,
-   "height": 773
+   "height": 867
   },
   "icons/building-network-1000.webp": {
    "sha256": "024261c30b787669beffc589c44743e871895f0fc0c1d46b8361bf9d25d1178b",
@@ -112,14 +112,14 @@
    "height": 144
   },
   "icons/building-night-1100.webp": {
-   "sha256": "75deaf43365b7680c94721ca5c856d727b58fdd68848e7dc96a5e94d7d86f5fd",
+   "sha256": "86bbd784651f1b97541cf828a6dc0709623eac5a73d93ffc1c577c08b20b8ef6",
    "width": 1100,
-   "height": 387
+   "height": 434
   },
   "icons/building-night-2200.webp": {
-   "sha256": "10f6c593fc0e11fc4c374faead784a1c588c200b2788ddbec91ecedf3cb23a26",
+   "sha256": "14f55cf82a7eb2a19105ca0d61cf803874975dfe1cbd20c2835e73b371c41091",
    "width": 2200,
-   "height": 773
+   "height": 867
   },
   "icons/calendar-pad.webp": {
    "sha256": "fc3ab340afe8fc766c07223e0d03c169ce5450fd397ce47ce84c23875417ab99",
@@ -1122,8 +1122,8 @@
    "height": 133
   },
   "icons/wire-list.webp": {
-   "sha256": "bb6e327ab54c004a4f60aa9f4cb3798b3be856b60c6e57fcd90828a75c318fa7",
-   "width": 1352,
+   "sha256": "50f62c0dccb8faa6c7578912df952b8b46184a58e1b0b99e0e316a966d8cfa7e",
+   "width": 1456,
    "height": 88
   },
   "icons/wire-meter.webp": {
@@ -1200,6 +1200,11 @@
    "sha256": "289a4bc347e0c0e5a29abe5d30250cc11e4364388e0d7dd1cee1a9b58d362da2",
    "width": 588,
    "height": 389
+  },
+  "icons/wire-rtub.webp": {
+   "sha256": "67cd79fcb6d3359525e6b861331a5d45758c72c9b702507d71ad48a4265f433d",
+   "width": 704,
+   "height": 431
   },
   "icons/wire-sc.webp": {
    "sha256": "64ad2a3994c6afd576578940201e92b4ff24e2d40b85b80a53ba62ff6424a1b4",
