@@ -78,7 +78,7 @@ const compact=JSON.stringify(data).replaceAll('<','\\u003c');
 // Light rules from the source, then the generated dark theme (theme.mjs).
 const pageCss=withDark(css);
 // Edition 6.42: the page as delivered is Home. A link to another place shows "Opening" until the program has put that place there.
-const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f);"
+const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f);var u=document.createElement('i');u.style.cssText='position:absolute;visibility:hidden;zoom:2;width:50vw;height:1px';d.append(u);if(u.getBoundingClientRect().width<innerWidth*.75)d.dataset.units='window';u.remove();"
  // Edition 6.67: what somebody taps before the program is there is remembered and done as soon as it is. After a second the page says that it is still loading.
  +"var tap=null;addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||d.hasAttribute('data-ready'))return;if(tap)tap.removeAttribute('aria-busy');tap=b;b.setAttribute('aria-busy','true')},true);"
  +"setTimeout(function(){if(!d.hasAttribute('data-ready'))d.setAttribute('data-loading','')},1000);"

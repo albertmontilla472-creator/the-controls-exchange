@@ -899,6 +899,15 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **The sign "Loading the lessons"** (`.still-loading`) appears after one second and only as long as the program is missing. For a link to another place the page says "Opening the page" instead.
 - **Test:** `test-slow-line.js`. It also has a limit in KB for every tool page. Raise a limit only with a good reason.
 
+## 7ab. Safari (edition 6.69)
+
+- **Why:** until 6.68 every test ran in Chromium, but Albert and many technicians use an iPhone. `test-webkit.js` opens every page in WebKit for Linux next to Chromium, uses the same buttons, choices and sliders in both and compares the words, the open windows and what a click on a 3D picture meets.
+- **What it found:** three wrong sizes (below) and nothing in the programs. It is not a real iPhone: touch, the keyboard, the bars of Safari and printing are not covered.
+- **Window height:** on computers the workbench is enlarged with `zoom` (.9 and 1.125, Albert's choice). Chromium enlarges `100dvh` and `100vw` together with the page, WebKit does not. Never write `100dvh / 1.125` again: use `var(--cx-dvh)`, the window height in lengths of the page. `PAGE_BOOT` measures it once and sets `data-units="window"` on `<html>` where the browser leaves them alone.
+- **Container queries** in the enlarged part switch at slightly other widths in WebKit. Both layouts have to look good, as the row "On a job?" does.
+- **A window (`dialog`) with `display:grid`** needs `align-content:start`, otherwise WebKit stretches it to the full height.
+- **Old Safari:** no lookbehind (`(?<=`, `(?<!`) in the scripts of the pages. Versions before 16.4 stop at it, and then nothing on the page works. `check-site.py` refuses it.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
