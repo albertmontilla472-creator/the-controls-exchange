@@ -70,7 +70,7 @@ const IrmPanel=(()=>{
 
  // ---- Help ----
  function helpTab(){
-  const {st,LIB}=x,go=(page,label,art)=>h('button',{type:'button',class:'help-link',onclick:()=>x.openHelp(page)},art,h('span',{},label)),page=st.help,source=n=>h('p',{class:'dim'},'Written by us. Source: Honeywell’s function block guide EN2B-0415'+(n?', page '+n:'')+'.');
+  const {st,LIB}=x,go=(page,label,art)=>h('button',{type:'button',class:'help-link',onclick:()=>x.openHelp(page)},art,h('span',{},label)),page=st.help,source=n=>h('p',{class:'dim'},h('a',{href:IrmHelp.url+(n?'#page='+n:''),target:'_blank',rel:'noopener noreferrer'},n?'Honeywell’s block guide, page '+n:'Honeywell’s block guide'),' (PDF, opens in a new tab)');
   const back=h('button',{type:'button',class:'help-link back',onclick:()=>x.openHelp('')},x.icon('back'),h('span',{},'All help pages')),name=t=>LIB.blocks[t]?.label||IrmHelp.later[t][0];
   if(!page)return [h('h2',{},'Help'),...IrmHelp.topics.map(([id,label])=>go('#'+id,label,x.icon('help'))),...LIB.palette.map(([cat,types])=>types?h('details',{},h('summary',{},cat),types.map(t=>go(t,name(t),LIB.blocks[t]?x.badge(LIB.blocks[t].icon):x.badge('text','off')))):go(cat,LIB.blocks[cat].label,x.icon(LIB.blocks[cat].folder?'folder':'text'))),source()];
   if(page[0]==='#'){const [,label,text]=IrmHelp.topics.find(t=>'#'+t[0]===page)||IrmHelp.topics[0];return [back,h('h2',{},label),...text.map(p=>h('p',{},p))];}

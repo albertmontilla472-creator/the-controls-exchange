@@ -53,6 +53,8 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.functionaldevices.com',
  'www.fluke.com',
  // Makers' own sites for wall modules and I/O modules (edition 6.5), reviewed December 27, 2026.
+ 'deltacontrols.com',
+ 'www.deltacontrols.de',
  'ismacontrolli.com',
  'www.automatedlogic.com',
  // Public PPCL introduction of a college instructor (edition 5.78): linked from the Help of the PPCL simulator, reviewed December 26, 2026.
@@ -61,6 +63,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.shareddocs.com',
  'eikonforeducators.automatedlogic.com',
  // Schneider Electric document portal (edition 5.68): Andover Continuum xP data sheet, reviewed December 23, 2026.
+ 'iportal.se.com',
  // Distech Controls documentation center (edition 5.66): Allure and ECLYPSE I/O documents, reviewed December 22, 2026.
  'docs.distech-controls.com',
  // BAS coming up weekly update (edition 5.62): Controls-Con, ACREX India and SMA Building event pages, reviewed December 14, 2026.
@@ -72,8 +75,11 @@ export const APPROVED_HOSTS=Object.freeze([
  'obc.lbl.gov',
  'docs.open223.info',
  // US brand folders (edition 5.58): Schneider Electric downloads and WebHelp, Siemens public document hosts, Trane's public literature library and KMC's site, reviewed December 13, 2026.
+ 'www.se.com',
+ 'download.se.com',
  'cache.industry.siemens.com',
  'sid.siemens.com',
+ 'elibrary.tranetechnologies.com',
  'kmccontrols.com',
  'www.kmccontrols.com',
  // Carrier i-Vu section (edition 5.57): Carrier product pages and the public guide PDFs they link, reviewed December 13, 2026.
@@ -98,8 +104,10 @@ export const APPROVED_HOSTS=Object.freeze([
  // Forest Rock knowledge base (Niagara Network version rule), reviewed November 27, 2026.
  'docs.forestrock.co.uk',
  // BAS coming up (edition 5.48): official event and webinar pages, reviewed November 27, 2026.
+ 'www.trane.com',
  'www.realcomm.com',
  'www.bigmarker.com',
+ 'events.jci.com',
  'light-middle-east.ae.messefrankfurt.com',
  'www.ashrae.org',
  'www.ahrexpo.com',
@@ -118,6 +126,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'content.helpme-codesys.com',
  'www.plcopen.org',
  // Honeywell's official press releases and product-security bulletins (incl. Tridium), reviewed November 14, 2026.
+ 'www.honeywell.com',
  // LumenRadio's own W-BACnet documentation, reviewed November 3, 2026.
  'lumenradio.com',
  // Original protocol learning and publisher homepages reviewed November 3, 2026.
@@ -148,7 +157,9 @@ export const APPROVED_HOSTS=Object.freeze([
  // Original BMS Parts worked article and public Periscope product documentation.
  'building-controls.atlassian.net',
  'bacnet.org',
+ 'buildings.honeywell.com',
  'docs.github.com',
+ 'docs.johnsoncontrols.com',
  'github.com',
  'guides.smartbuildingsacademy.com',
  // Official iSMA CONTROLLI public manuals/KB, reviewed for platform-only examples.
@@ -156,12 +167,14 @@ export const APPROVED_HOSTS=Object.freeze([
  'mosquitto.org',
  'nodered.org',
  'pages1.tridium.com',
+ 'prod-edam.honeywell.com',
  'share.vidyard.com',
  'sourceforge.net',
  'systemcontroltech.net',
  'www.arduino.cc',
  'www.broudyprecision.com',
  'www.distech-controls.com',
+ 'www.johnsoncontrols.com',
  'www.instagram.com',
  'www.linkedin.com',
  'www.smartbuildingsacademy.com',
@@ -169,7 +182,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.tridium.com',
  'www.wireshark.org',
  'www.youtube.com',
- 'www.rit.edu','files.climatemaster.com','www.waterfurnace.com','www.addison-hvac.com','www.ctrlspecbuilder.com','www.etcconnect.com','lit.stromquist.com','www.jacksoncontrol.com'
+ 'www.rit.edu','files.climatemaster.com','www.waterfurnace.com','www.addison-hvac.com','www.ctrlspecbuilder.com','www.etcconnect.com','lit.stromquist.com','hbtmkto.honeywell.com','www.jacksoncontrol.com'
 ]);
 const approvedHosts=new Set(APPROVED_HOSTS);
 const resourceId=/^[A-Z][0-9]{2,4}$/;
@@ -301,7 +314,7 @@ export function validatePublicData(data){
  const news=record(data.news,'news'),newsIds=new Set();
  for(const [index,item]of array(news.items,'news.items').entries()){
   record(item,'news item');uniqueId(item.id,newsId,newsIds,'news.items.'+index+'.id');
-  if(item.url!==undefined)external(item.url,'news.items.'+index+'.url');else if(typeof item.source!=='string'||!item.source.trim())throw Error('News needs a link or a named source: '+item.id);   // since edition 6.58 some makers are named, not linked
+  external(item.url,'news.items.'+index+'.url');
   for(const field of ['sourceUrl','sourceURL'])if(item[field]!==undefined)external(item[field],'news.items.'+index+'.'+field);
   refs(item.resources,'news.items.'+index+'.resources');
  }

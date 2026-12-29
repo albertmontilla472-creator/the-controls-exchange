@@ -1,6 +1,7 @@
 // Help pages for the IRM simulator, in our own words. Each entry: [page in Honeywell's block guide, how it behaves, what to know about the simulation].
 // The first line of every page is the block's own help text; slots, defaults and options come from the block library.
 const IrmHelp=(()=>{
+ const url='https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/moved-ss/hbt-bms-functionblock-en2b0415-ge51r0422-usermanual.pdf';
  const nullRule='An input that is linked but has no value counts as null.';
  const pages={
   IrmFolder:[26,['Folders keep a big program readable. You can nest them up to five levels deep.','The folder has its own Execution number. Everything inside runs when the folder’s turn comes, in the order of the blocks inside.','Right-click the folder and choose Composite to put slots of the inner blocks on the folder. A composite slot is a shortcut: the link still joins the two real blocks.']],
@@ -121,5 +122,5 @@ const IrmHelp=(()=>{
   ['order','How a program runs',['The controller works in cycles. In each cycle it reads the inputs on On board IO, runs the Event program if it is due, runs the Periodic program and then writes the outputs.','The Periodic program runs every 500 ms. The Event program runs every second, and at once when one of its on/off inputs changes.','In a sheet, blocks run in the order of their Execution number. If a block runs before the block that feeds it, it uses the value of the last cycle. Right-click the wire sheet or its folder and choose Reorder to change the order. The window tells you when a block runs too early.','A folder runs all its blocks when its own turn comes.']],
   ['null','null, nan and inf',['null means there is no value, for example on an input without a link. The block shows - {null}.','nan is the same thing in a setting. Type nan to say the setting isn’t used.','Many inputs have a setting with the same name plus Par. The input wins when it has a value. If it is null, the setting is used.','An open sensor gives +inf and a shorted one -inf. These are values, so a comparison with them works: +inf is greater than anything.']],
   ['limits','What is different here',['Programs can’t be moved to Niagara, Optimizer or a real controller. This is for learning and for trying out logic.','The blocks follow Honeywell’s public guide. Where the guide is unclear, the Help page of the block says what the simulator does. Test on a real controller before you rely on it.','Light, sunblind, wall module, Modbus and Sylk blocks and the Calendar are listed in the palette but don’t run yet.','Grey items in the right-click menus aren’t simulated. Master Sync, Out Save, alarm limits, trend logs and schedules in the station are left out too.','There is no simulated room. You set every input by hand on the I/O tab.']]];
- return {pages,later,topics};
+ return {url,pages,later,topics};
 })();

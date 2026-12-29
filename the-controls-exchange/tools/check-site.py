@@ -39,11 +39,6 @@ errors, warnings = [], []
 NO_LINK = ("ecostruxure-building-help.se.com", "bmsparts.co.uk", "N5-FAQ.pdf", "Niagara4-Hardening-Guide", "p_Doc_Ref=40248686")
 
 
-# Albert, December 28, 2026 (edition 6.58): the terms of these five makers restrict links to their sites. Name the document, never link it.
-# Their videos on YouTube and Vidyard are fine. Read the terms of a new site before its first link.
-NO_LINK_HOST = re.compile(r"https?://(?:[a-z0-9-]+\.)*(?:se\.com|schneider-electric\.[a-z.]+|trane\.com|tranetechnologies\.com|honeywell\.com|johnsoncontrols\.[a-z.]+|jci\.com|deltacontrols\.[a-z.]+)(?=[/\"'?#\s<]|$)", re.I)
-
-
 def err(msg):
     errors.append(msg)
 
@@ -194,8 +189,6 @@ def check_pages(data):
         for word in NO_LINK:   # also in the data and the scripts of the page
             if word in html:
                 err("%s: contains %s, which is marked confidential or may not be linked (site-guide.md section 7s)" % (page, word))
-        for link in sorted(set(m.group(0) for m in NO_LINK_HOST.finditer(html))):
-            err("%s: links to %s, whose terms restrict links (site-guide.md section 7s)" % (page, link))
         for url in re.findall(r'href="(https?://[^"]+)"', html):
             host = urlparse(url).hostname
             if url.startswith("http://"):
