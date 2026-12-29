@@ -1,5 +1,6 @@
 // The frame that the separate pages share: the band at the top with the way home and to the field tools.
 // The tool pages have it since edition 6.52; the collections, privacy and terms (current = '') since 6.53.
+import {SITE_FIND,SITE_FIND_CSS} from './site-search/site-search.mjs';
 const e=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const TOOLS=[
  ['field-calculators.html','Field calculators','Calculators'],
@@ -11,10 +12,11 @@ export const TOOLS=[
  ['brand-translator.html','Brand translator','Brands']
 ];
 // wide screens show the short names in a row, narrow ones the full names in a menu
-export function toolHeader(current,version){
+// find: the search field over the whole site, on the tool pages and the learning collections
+export function toolHeader(current,version,find=Boolean(current)){
  if(current&&!TOOLS.some(([file])=>file===current))throw new Error('Unknown tool page: '+current);
  const list=name=>TOOLS.map(t=>`<a href="${t[0]}"${t[0]===current?' aria-current="page"':''}>${e(t[name])}</a>`).join('');
- return `<header class="brand-bar"><div class="brand-inner"><a class="brand" href="index.html#library/home"><img class="theme-light" src="controls-exchange-mark-clear.svg?v=${e(version)}" alt="" width="30" height="30"><img class="theme-dark" src="controls-exchange-mark-clear-dark.svg?v=${e(version)}" alt="" width="30" height="30">The Controls Exchange</a><nav class="tool-row" aria-label="Field tools"><a href="index.html#library/home">Home</a>${list(2)}</nav><details class="tool-menu"><summary>Tools</summary><nav aria-label="Field tools"><a href="index.html#library/home">Home</a>${list(1)}</nav></details></div></header>`;
+ return `<header class="brand-bar"><div class="brand-inner"><a class="brand" href="index.html#library/home"><img class="theme-light" src="controls-exchange-mark-clear.svg?v=${e(version)}" alt="" width="30" height="30"><img class="theme-dark" src="controls-exchange-mark-clear-dark.svg?v=${e(version)}" alt="" width="30" height="30">The Controls Exchange</a>${find?SITE_FIND:''}<nav class="tool-row" aria-label="Field tools"><a href="index.html#library/home">Home</a>${list(2)}</nav><details class="tool-menu"><summary>Tools</summary><nav aria-label="Field tools"><a href="index.html#library/home">Home</a>${list(1)}</nav></details></div></header>`;
 }
 export const TOOL_FRAME_CSS=`
 .brand{white-space:nowrap}
@@ -24,3 +26,4 @@ export const TOOL_FRAME_CSS=`
 @media(max-width:959px){.tool-row{display:none}.tool-menu{display:block}.brand-inner{padding-top:8px;padding-bottom:8px}}
 @media(max-width:350px){.brand-inner{gap:10px}.brand{font-size:14px}}
 `;
+export const TOOL_FIND_CSS=TOOL_FRAME_CSS+SITE_FIND_CSS;

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {PATTERNS,GROUPS} from './patterns.mjs';
 
@@ -20,7 +20,7 @@ function small(id){
 }
 export function buildTrendsPage({version,items}){
  const title='Trend patterns',description='What does a hunting valve, a stuck damper or a loose sensor wire look like in a trend? Sixteen typical curves with and without the fault, the usual causes and what to check first.';
- const css=withDark(read('trends.css')+TOOL_FRAME_CSS),js='(()=>{\n'+read('shapes.js')+'\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
+ const css=withDark(read('trends.css')+TOOL_FIND_CSS),js='(()=>{\n'+read('shapes.js')+'\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Trend patterns: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title.replace(/ \(Building Re-Tuning Training Guide\)$/,''))}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const list=GROUPS.map(([name,ids])=>`<h2>${name}</h2><ul>${ids.map(id=>`<li><a href="#${id}" data-go="${id}">${small(id)}<span>${PATTERNS[id].name}</span></a></li>`).join('')}</ul>`).join('');
  const body=GROUPS.flatMap(([,ids])=>ids).map(id=>{const p=PATTERNS[id];return `<section class="pattern" id="pattern-${id}" aria-labelledby="title-${id}" tabindex="-1" hidden><h2 id="title-${id}">${p.name}</h2><span hidden data-see>${e(p.see)}</span><span hidden data-good>${e(p.good)}</span><div class="slot"></div><div class="two"><div><h3>Usual causes</h3><ul class="why">${p.why.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div><div><h3>What to check, in this order</h3><ol class="look">${p.look.map(x=>`<li>${e(x)}</li>`).join('')}</ol></div></div>${p.links.length?`<p class="more">${p.links.map(([name,to])=>`<a href="${to}">${e(name)}</a>`).join('')}</p>`:''}<h3 class="lessons-title">Learn more about it</h3><ul class="lessons">${p.lessons.map(lesson).join('')}</ul></section>`;}).join('');

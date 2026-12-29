@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {WORDS,GROUPS} from './wiring-words.mjs';
 
@@ -14,7 +14,7 @@ export const IDS=GROUPS.flatMap(([,ids])=>ids);
 export function buildWiringPage({version,items}){
  const title='Wiring diagrams',description='How do you connect a temperature sensor, a 4 to 20 mA transmitter, an actuator, a relay or a drive to a controller? Thirteen typical connections with a live meter and the usual mistakes.';
  const short=Object.fromEntries(IDS.map(id=>[id,{faults:WORDS[id].faults,meters:WORDS[id].meters}])),pictures=`const Pictures={${Object.keys(Devices).map(n=>`${n}:'icons/wire-${n}.webp'`).join(',')}};`;
- const css=withDark(read('wiring.css')+TOOL_FRAME_CSS),js='(()=>{\n'+read('circuits.js')+'\nconst Devices='+JSON.stringify(Devices)+',Words='+JSON.stringify(short)+';\n'+pictures+'\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
+ const css=withDark(read('wiring.css')+TOOL_FIND_CSS),js='(()=>{\n'+read('circuits.js')+'\nconst Devices='+JSON.stringify(Devices)+',Words='+JSON.stringify(short)+';\n'+pictures+'\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Wiring diagrams: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const small=id=>`<svg class="small" viewBox="0 0 52 44" width="46" height="39" aria-hidden="true"><image href="icons/wire-list.webp" x="${-52*IDS.indexOf(id)}" y="0" width="${52*IDS.length}" height="44"/></svg>`;
  const list=GROUPS.map(([name,ids])=>`<h2>${name}</h2><ul>${ids.map(id=>`<li><a href="#${id}" data-go="${id}">${small(id)}<span>${e(WORDS[id].name)}</span></a></li>`).join('')}</ul>`).join('');

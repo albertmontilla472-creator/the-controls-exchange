@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {FIND_MARK,SITE_FIND_JS} from './site-search/site-search.mjs';
 import {contentSecurityPolicy, normalizeLf, validatePublicData, validatePublicationFile} from './security.mjs';
 import {buildCollectionPages} from './collection-pages.mjs';
 import {withDark,stripDark,THEME_BOOT} from './theme.mjs';
@@ -90,7 +91,7 @@ const legalPage=(kind,title)=>`<!doctype html><html lang="en"><head><meta charse
 const pages=new Map([['index.html',index],['privacy.html',legalPage('privacy','Privacy notice')],['terms.html',legalPage('terms','Terms & notices')],...buildCollectionPages({data}),[SIMULATOR_FILE,buildSimulatorPage({version:data.release.version})],[EBO_FILE,buildEboPage({version:data.release.version})],[SPYDER_FILE,buildSpyderPage({version:data.release.version})],[KIT_FILE,buildKitPage({version:data.release.version})],[SNAP_FILE,buildSnapPage({version:data.release.version})],[CCT_FILE,buildCctPage({version:data.release.version})],[GFX_FILE,buildGfxPage({version:data.release.version})],[PPCL_FILE,buildPpclPage({version:data.release.version})],[QX_FILE,buildQxPage({version:data.release.version})],[CALC_FILE,buildCalcPage({version:data.release.version})],[WORDS_FILE,buildWordsPage({version:data.release.version})],[TRENDS_FILE,buildTrendsPage({version:data.release.version,items:data.items})],[WIRING_FILE,buildWiringPage({version:data.release.version,items:data.items})],[POINTS_FILE,buildPointsPage({version:data.release.version,items:data.items})],[GUIDE_FILE,buildGuidePage({version:data.release.version,items:data.items})],[BRANDS_FILE,buildBrandsPage({version:data.release.version})],[VISITS_FILE,buildVisitsPage({version:data.release.version})]]);
 // Edition 6.58: every page counts its visits (visits.mjs), except the privacy page, the terms and Albert's own page with the numbers.
 for(const [file,content]of pages)if(file.endsWith('.html')&&!['index.html','privacy.html','terms.html',VISITS_FILE].includes(file)){
- const hash=text=>contentSecurityPolicy({scripts:[text]}).match(/script-src ('sha256-[^']+')/)[1],parts=[["<script>"+THEME_BOOT+"</script>","<script>"+THEME_BOOT+VISITS_JS+"</script>"],[hash(THEME_BOOT),hash(THEME_BOOT+VISITS_JS)],["connect-src 'none'","connect-src "+VISITS_CONNECT]];
+ const start=THEME_BOOT+VISITS_JS+(content.includes(FIND_MARK)?SITE_FIND_JS:''),hash=text=>contentSecurityPolicy({scripts:[text]}).match(/script-src ('sha256-[^']+')/)[1],parts=[["<script>"+THEME_BOOT+"</script>","<script>"+start+"</script>"],[hash(THEME_BOOT),hash(start)],["connect-src 'none'","connect-src "+VISITS_CONNECT]];
  let page=content;for(const [from,to]of parts){if(page.split(from).length!==2)throw Error(file+' has no single place for the visit counter');page=page.replace(from,()=>to);}pages.set(file,page);
 }
 for(const [file,content]of pages)validatePublicationFile(file,content);
