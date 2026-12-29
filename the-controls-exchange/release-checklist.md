@@ -8,7 +8,7 @@ Changes that only touch this `the-controls-exchange/` folder, `AGENTS.md` or `CL
 
 - Follow `site-guide.md`. Keep the existing layout, folder ids, resource ids and storage keys unless Albert explicitly asks otherwise.
 - New resources: next free id per track (`check-site.py` prints them), every required field, flat fields equal to `metadata`, `checked` = today, `addedEdition` = the new edition, link host in `security.approvedHosts` **and** in `APPROVED_HOSTS` in `tools/codex/security.mjs` (add the host in both if it's a new, reviewed publisher domain).
-- Documents: search the text of the PDF for "confidential", "proprietary" and "internal use" before you list it. In December 2026 three guides that looked public had such a note in the footer.
+- Documents: search the text of the PDF for "confidential", "proprietary" and "internal use" before you list it. Read what the terms of the site say about links too (`site-guide.md` section 7s). In December 2026 three guides that looked public had such a note in the footer.
 - New creator: add to `recommended.publishers` (required for videos, the build stops without it), and add a logo only if it's verified (see site guide §6).
 - Update the matching static collection page(s) for any added, edited or removed resource.
 - New or changed explanations in a 3D scene: have every text checked a second time for wrong, misleading or unsafe statements **before** it is published. In editions 6.28 to 6.36 this came after publishing, and six live texts had to be corrected in 6.37.

@@ -77,7 +77,6 @@ export const APPROVED_HOSTS=Object.freeze([
  // US brand folders (edition 5.58): Schneider Electric downloads and WebHelp, Siemens public document hosts, Trane's public literature library and KMC's site, reviewed December 13, 2026.
  'www.se.com',
  'download.se.com',
- 'ecostruxure-building-help.se.com',
  'cache.industry.siemens.com',
  'sid.siemens.com',
  'elibrary.tranetechnologies.com',
@@ -156,7 +155,6 @@ export const APPROVED_HOSTS=Object.freeze([
  'know.innon.com',
  'basbriefing.substack.com',
  // Original BMS Parts worked article and public Periscope product documentation.
- 'bmsparts.co.uk',
  'building-controls.atlassian.net',
  'bacnet.org',
  'buildings.honeywell.com',

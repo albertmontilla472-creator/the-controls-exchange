@@ -35,6 +35,10 @@ DATE_RE = re.compile(r"^(January|February|March|April|May|June|July|August|Septe
 errors, warnings = [], []
 
 
+# Albert, December 28, 2026: nothing that says confidential and nothing whose publisher asks not to be linked.
+NO_LINK = ("ecostruxure-building-help.se.com", "bmsparts.co.uk", "N5-FAQ.pdf", "Niagara4-Hardening-Guide", "p_Doc_Ref=40248686")
+
+
 def err(msg):
     errors.append(msg)
 
@@ -182,6 +186,9 @@ def check_pages(data):
         for src in re.findall(r'(?:src|href)="(icons/[^"?#]+|[a-z0-9-]+\.(?:svg|png|webp|html|md))(?:[?#][^"]*)?"', html):
             if not os.path.exists(os.path.join(ROOT, src)):
                 err("%s: references missing local file %s" % (page, src))
+        for word in NO_LINK:   # also in the data and the scripts of the page
+            if word in html:
+                err("%s: contains %s, which is marked confidential or may not be linked (site-guide.md section 7s)" % (page, word))
         for url in re.findall(r'href="(https?://[^"]+)"', html):
             host = urlparse(url).hostname
             if url.startswith("http://"):
