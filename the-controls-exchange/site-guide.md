@@ -824,7 +824,7 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Where:** in the band of the seven tool pages and the learning collections, not on privacy, terms and the statistics page. `toolHeader(current,version,find)` in `tools/codex/tool-frame.mjs` places it. The source is in `tools/codex/site-search/`. `generate-public.mjs` puts its script behind the visit counter and corrects the hash.
 - **What it does:** up to seven names come up while a visitor types: folders, 3D trainers, calculators, words, trends, wiring, problems and brands. Enter opens `index.html#search/<words>`, where the full search shows all lessons. The words disappear from the address there, and the counter never sends them. No form and no request is involved.
 - **After a change of folders, trainers, words or tools** run `node the-controls-exchange/tools/search-names.js` and build again. `test-site-search.js` compares the list with the main page.
-- **Below 1,150 pixels** a button with a magnifier opens the field in a row of its own. The slash key works everywhere.
+- **Below 1,240 pixels** a button with a magnifier opens the field in a row of its own. The slash key works everywhere.
 - **Notes of lessons** say what helps the visitor: what it covers, what it does not cover, which version, what is needed to try it. How and when the link was checked stays in the line with the date. Short sentences, no "authorized", "entitlement" or "original publisher". Most lessons need no note.
 
 ## 7v. Who is in command? (edition 6.61)
@@ -834,9 +834,18 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Rules it follows:** lowest number wins, release empties one slot only, no level means 16, the minimum time copies the value into slot 6 where nobody else may write, slots 1 to 5 do not wait for it, all empty means the fallback value. A writer that gets another slot leaves its old card behind, as at a real point. What a controller does after a restart depends on the maker, and the page says so.
 - **Levels of the systems:** every line of the table was read in the public document that is linked next to it. Change a line only with a new document.
 - **Safety:** each line that sends a visitor to a real fan names the check for people first. Out of service and an override are no locks, and the page says it. Keep this when you change a text.
-- **Header:** with nine names the row of tools needs 1,150 pixels. Below that the menu "Tools" takes its place (`tool-frame.mjs`), together with the button of the search field.
+- **Header:** with ten names (since 6.62) the row of tools needs 1,240 pixels. Below that the menu "Tools" takes its place (`tool-frame.mjs`), together with the button of the search field. The width stands in `tool-frame.mjs`, `site-search.mjs` and `test-site-search.js`.
 - **Links from other pages:** `slot:<case>` in the troubleshooting guide, `s-slots` in the BAS words, and `slot:` in the search of the main page.
 - **Test:** `test-command.js`.
+
+## 7w. Sequence reader (edition 6.62)
+
+- **What it is:** `sequence-reader.html` holds a sequence of operation for each of the four systems of the points lists, 45 sentences together. A click on a sentence shows its devices in color in our 3D picture, the points it needs, a test, when the test is good and where to look if it does not work. The addresses are `#<system>/<sentence>`, for example `#ahu/reset`, and are permanent.
+- **Source:** `tools/codex/sequence/`. `sequences.mjs` holds the sentences. The field `p` lists point names of `points/points.mjs`, and the page builder takes kind, signal, wiring diagram and place from there, so a point is described in one place only. `mark.js` finds the conditions and the numbers in a sentence. `ui.js` places the numbers, moves neighbors apart and prints the test sheet.
+- **Text rules:** the sentence itself is written like a real specification ("shall"). Everything else is plain. The numbers are usual examples, and the page says that the numbers of the project come first.
+- **Safety:** `stop: 1` marks each test that can start or stop a machine. The tests were read twice by an independent AI reader, 20 and 7 findings were worked in, and no person has reviewed them yet. A new or changed test needs the same check.
+- **The same list stands in the search** of the main page (`seq:` in the app script). `test-sequence.js` compares both.
+- **Ways in:** folder in Files, Home, Tools menu, palette, the points lists, the BAS word SOO and "On a job" in four trainers.
 
 ## 8. Static collection pages
 
