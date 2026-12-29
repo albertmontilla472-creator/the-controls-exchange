@@ -1,6 +1,6 @@
 # The Controls Exchange — Free BAS Learning
 
-Curated by **Smarty.ctrl**. Follow [Instagram](https://www.instagram.com/smarty.ctrl/) or connect on [LinkedIn](https://www.linkedin.com/in/albert-montilla-593356318/). These are direct profile links; no social embeds or tracking scripts load here.
+Curated by **Smarty.ctrl**. Follow [Instagram](https://www.instagram.com/smarty.ctrl/) or connect on [LinkedIn](https://www.linkedin.com/in/albert-montilla-593356318/). These are direct profile links; no social embeds load here. The site counts its visits without cookies; the [Privacy page](privacy.html) explains it.
 
 A free, independent directory of BAS videos, documentation and learning paths, covering Niagara, Honeywell Optimizer/Spyder/CIPer, Johnson Controls Facility Explorer/CCT, Distech EC-gfxProgram, iSMA CONTROLLI, Carrier i-Vu, Automated Logic WebCTRL, Schneider Electric EcoStruxure, Siemens Desigo and APOGEE, Trane Tracer, Delta Controls and KMC Controls.
 
@@ -227,3 +227,5 @@ Edition 6.55 is the weekly BAS coming up check for December 28, 2026. It adds th
 Edition 6.56 lets the name of a brand alone lead to the folder of that brand in the top search.
 
 Edition 6.57 makes every slider and button of the 3D trainers work over its whole size. It also removes ten documents that are marked confidential or whose publisher asks not to be linked.
+
+Edition 6.58 counts the visits of the site, so that the maintainer knows how many people use it. The count uses no cookie and sends no notes or typed words. The [Privacy page](privacy.html) explains it.

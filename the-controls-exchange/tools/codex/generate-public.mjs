@@ -26,6 +26,7 @@ import {POINTS_FILE,buildPointsPage} from './points/points-page.mjs';
 import {GUIDE_FILE,buildGuidePage} from './guide/guide-page.mjs';
 import {BRANDS_FILE,buildBrandsPage} from './brands/brands-page.mjs';
 import {QX_FILE,buildQxPage} from './simulators/qx-page.mjs';
+import {VISITS_JS,VISITS_TO} from './visits.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const args=process.argv.slice(2);
@@ -74,9 +75,9 @@ const compact=JSON.stringify(data).replaceAll('<','\\u003c');
 const pageCss=withDark(css);
 // Edition 6.42: the page as delivered is Home. A link to another place shows "Opening" until the program has put that place there.
 const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f)})();";
-const csp=contentSecurityPolicy({scripts:[PAGE_BOOT,compact,js],styles:[pageCss]});
+const csp=contentSecurityPolicy({scripts:[PAGE_BOOT+VISITS_JS,compact,js],styles:[pageCss],connect:VISITS_TO});
 const index=template.replace(/\?v=\d+\.\d+/g,'?v='+data.release.version)
- .replace('CX_PUBLIC_CSP',()=>csp).replace('CX_PUBLIC_STYLES',()=>pageCss).replace('CX_THEME_BOOT',()=>PAGE_BOOT)
+ .replace('CX_PUBLIC_CSP',()=>csp).replace('CX_PUBLIC_STYLES',()=>pageCss).replace('CX_THEME_BOOT',()=>PAGE_BOOT+VISITS_JS)
  .replace('CX_PUBLIC_DATA',()=>compact).replace('CX_PUBLIC_APP',()=>js);
 const e=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const site=data.publicSite,release=data.release;
@@ -86,6 +87,11 @@ const legalCss=withDark(read(path.join(root,'the-controls-exchange','tools','cod
 const legalCsp=contentSecurityPolicy({scripts:[THEME_BOOT],styles:[legalCss]});
 const legalPage=(kind,title)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${legalCsp}"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><title>${e(title)} | The Controls Exchange</title><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=${e(release.version)}"><script>${THEME_BOOT}</script><style>${legalCss}</style></head><body>${toolHeader('',release.version)}<main class="legal-main"><h1>${e(title)}</h1><p class="intro-text">Updated ${e(site.updated)}</p>${site[kind].map(section=>`<section${section.id?` id="${e(section.id)}"`:""}><h2>${e(section.title)}</h2><p>${e(section.text)}</p>${section.email?`<p>${emailLink()}</p>`:""}${(section.links||[]).map(([name,url])=>`<p><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(name)}</a></p>`).join('')}</section>`).join('')}<footer class="footer"><span>© 2026 The Controls Exchange. Original resources belong to their publishers.</span><span><a href="privacy.html">Privacy</a> <a href="terms.html">Terms & notices</a></span></footer></main></body></html>`;
 const pages=new Map([['index.html',index],['privacy.html',legalPage('privacy','Privacy notice')],['terms.html',legalPage('terms','Terms & notices')],...buildCollectionPages({data}),[SIMULATOR_FILE,buildSimulatorPage({version:data.release.version})],[EBO_FILE,buildEboPage({version:data.release.version})],[SPYDER_FILE,buildSpyderPage({version:data.release.version})],[KIT_FILE,buildKitPage({version:data.release.version})],[SNAP_FILE,buildSnapPage({version:data.release.version})],[CCT_FILE,buildCctPage({version:data.release.version})],[GFX_FILE,buildGfxPage({version:data.release.version})],[PPCL_FILE,buildPpclPage({version:data.release.version})],[QX_FILE,buildQxPage({version:data.release.version})],[CALC_FILE,buildCalcPage({version:data.release.version})],[WORDS_FILE,buildWordsPage({version:data.release.version})],[TRENDS_FILE,buildTrendsPage({version:data.release.version,items:data.items})],[WIRING_FILE,buildWiringPage({version:data.release.version,items:data.items})],[POINTS_FILE,buildPointsPage({version:data.release.version,items:data.items})],[GUIDE_FILE,buildGuidePage({version:data.release.version,items:data.items})],[BRANDS_FILE,buildBrandsPage({version:data.release.version})]]);
+// Edition 6.58: every page counts its visits (visits.mjs), except the privacy page and the terms.
+for(const [file,content]of pages)if(file.endsWith('.html')&&!['index.html','privacy.html','terms.html'].includes(file)){
+ const hash=text=>contentSecurityPolicy({scripts:[text]}).match(/script-src ('sha256-[^']+')/)[1],parts=[["<script>"+THEME_BOOT+"</script>","<script>"+THEME_BOOT+VISITS_JS+"</script>"],[hash(THEME_BOOT),hash(THEME_BOOT+VISITS_JS)],["connect-src 'none'","connect-src "+VISITS_TO]];
+ let page=content;for(const [from,to]of parts){if(page.split(from).length!==2)throw Error(file+' has no single place for the visit counter');page=page.replace(from,()=>to);}pages.set(file,page);
+}
 for(const [file,content]of pages)validatePublicationFile(file,content);
 if(!options['output-dir']||options.check){
  const changed=[...pages].filter(([file,content])=>read(path.join(root,file))!==content).map(([file])=>file);

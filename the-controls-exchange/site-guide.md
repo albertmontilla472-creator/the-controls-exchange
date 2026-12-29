@@ -8,7 +8,7 @@ A free, independent directory of BAS (building automation) training: videos, pla
 
 - Live site: https://albertmontilla472-creator.github.io/the-controls-exchange/
 - Hosting: GitHub Pages, published from the **`main` branch, repository root**. Whatever is on `main` is live. There is no build step on the server (`.nojekyll` is present, so every file is served as-is).
-- No backend, accounts, analytics, ads, trackers, embeds, web fonts or third-party scripts.
+- No backend, accounts, ads, trackers, embeds, web fonts or third-party scripts. The one exception is the visit counter (section 7t).
 
 The interface is modelled on a **Niagara / Honeywell Optimizer Workbench** (menu bar, Nav tree, Learning palette, tabs, Properties inspector, status bar), restyled in the site's own red, charcoal and white. The tree mirrors Workbench: `My Host → Platform` and `My Host → Station (The Controls Exchange) → Home / Config / Files`.
 
@@ -804,6 +804,16 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **New links to a maker's site:** read its terms of use first. When they restrict links, do not add the link and tell Albert.
 - **Controls stay free:** the click area of a part comes from its size in the 3D model and could reach beyond the picture, over the controls below. `scene3d` now cuts it at the edge of the picture and stacks small parts above big ones. `test-covered.js` points at every control of every trainer at six window sizes and also checks that the window fits the screen.
 - **Tablets have no 90 % scale** (`pointer:coarse`), so sizes that divide by .9 need a twin rule for touch. The trainer windows had none and were too tall there.
+
+## 7t. The visit counter (edition 6.58)
+
+- **Why:** Albert asked on December 28, 2026 for something "on our end only to know how many users the page has live and how many uses have used it". He made a free Umami Cloud account and sees the numbers at cloud.umami.is. Nobody else does.
+- **How:** `tools/codex/visits.mjs` is a small script of our own at the start of every page. It sends one message to `gateway.umami.is` when a page opens and, on the main page, when a visitor stays in a folder or trainer for 1.5 seconds. `connect-src` allows this one address and nothing else. Umami's own script is not used, because the site loads no scripts from other sites.
+- **What is sent:** the website id, the host name, the name of the page or folder, the browser language and the origin of the website before. Never add typed words, notes, lesson numbers or the rest of the address. The Privacy page lists exactly this, so change both together.
+- **Off** on local copies and in tests (only the public host name counts), with Do Not Track, with Global Privacy Control, and on the privacy page, the terms, 404 and the printable worksheets.
+- **Limits of the free plan:** one website, 100,000 messages a month, six months of history. A person counts again every month and on every device. Ad blockers hide some visitors.
+- **No link to umami.is on the site:** its terms do not allow unauthorized links. Name it as text.
+- `test-visits.js` opens every page under the public address with the network cut off and reads each message.
 
 ## 8. Static collection pages
 

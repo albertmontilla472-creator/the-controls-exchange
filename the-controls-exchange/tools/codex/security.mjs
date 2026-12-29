@@ -370,7 +370,9 @@ export function validatePublicData(data){
  return data;
 }
 
-export function contentSecurityPolicy({scripts=[],styles=[]}={}){
+// connect: the one address of the visit counter (visits.mjs). Without it a page can not talk to any server.
+export function contentSecurityPolicy({scripts=[],styles=[],connect}={}){
+ if(connect!==undefined&&connect!=='https://gateway.umami.is/api/send')throw new Error('Unreviewed connection');
  const hashes=values=>[...new Set(array(values,'CSP contents').map(value=>"'sha256-"+createHash('sha256').update(normalizeLf(value),'utf8').digest('base64')+"'"))].join(' ')||"'none'";
  return [
   "default-src 'none'",
@@ -379,7 +381,7 @@ export function contentSecurityPolicy({scripts=[],styles=[]}={}){
   'style-src '+hashes(styles),
   "style-src-attr 'none'",
   "img-src 'self'",
-  "connect-src 'none'",
+  "connect-src "+(connect||"'none'"),
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
