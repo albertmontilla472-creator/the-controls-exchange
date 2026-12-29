@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {WORDS,GROUPS,LINKS} from './words.mjs';
 
@@ -16,7 +16,7 @@ const SCENES=[['ahu','air-handler','Air handler','air-handler',452],['vav','vav-
 
 export function buildWordsPage({version}){
  const title='BAS words and point names',description='What do COV, BBMD, MAT and AHU1_SaTmpSp mean? A free dictionary of building automation in plain language, with a reader that explains point names and shows the place in a 3D picture.';
- const spots=JSON.parse(read('spots.json')),css=withDark(read('words.css')+TOOL_FRAME_CSS),js='(()=>{\n'+read('reader.js')+'\nconst SPOTS='+JSON.stringify(spots)+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
+ const spots=JSON.parse(read('spots.json')),css=withDark(read('words.css')+TOOL_FIND_CSS),js='(()=>{\n'+read('reader.js')+'\nconst SPOTS='+JSON.stringify(spots)+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
  const sorted=[...WORDS].sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'})),letterOf=w=>/^[a-z]/i.test(w[0])?w[0][0].toUpperCase():'0',letters=[...new Set(sorted.map(letterOf))];
  const row=([short,full,text,group,link])=>`<div class="word" id="${wordId(short)}" data-group="${group}" data-keys="${short.split(' / ').map(k=>k.toLowerCase().replace(/[^a-z0-9]/g,'')).join(' ')}"><dt>${e(short)}</dt><dd>${full?`<b>${e(full)}</b>`:''}<p>${e(text)}</p>${link?`<a href="${LINKS[link][0]}">${e(LINKS[link][1])}</a>`:''}</dd></div>`;
  const list=letters.map(letter=>`<section class="letter" aria-labelledby="letter-${letter}"><h3 id="letter-${letter}">${letter}</h3><dl>${sorted.filter(w=>letterOf(w)===letter).map(row).join('')}</dl></section>`).join('');

@@ -231,3 +231,5 @@ Edition 6.57 makes every slider and button of the 3D trainers work over its whol
 Edition 6.58 counts the visits of the site, so that the maintainer knows how many people use it. The count uses no cookie and sends no notes or typed words. The [Privacy page](privacy.html) explains it.
 
 Edition 6.59 lets the visit counter report to GoatCounter as well, so that the maintainer can follow the use of the directory over time. There is still no cookie, and no notes or typed words are sent.
+
+Edition 6.60 puts a search field for the whole site on the tool pages and the learning collections, and rewrites about 480 lesson notes in plainer words.

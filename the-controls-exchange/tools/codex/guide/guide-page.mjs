@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {PROBLEMS,GROUPS,GUIDE_LESSONS} from './problems.mjs';
 import {PATTERNS} from '../trends/patterns.mjs';
@@ -34,7 +34,7 @@ const TICK='<svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M8
 export function buildGuidePage({version,items}){
  const title='Troubleshooting guide',description='A room is too cold, the fan does not run or a controller is offline. Pick what you see and answer one question after the other. A 3D picture shows where to look, and the first no is the cause.';
  const used=[...new Set(Object.values(PROBLEMS).flatMap(p=>p.steps.map(s=>s[3])))],places={};for(const at of used){const [scene,part]=at.split('/'),s=PLACES[scene]?.[part];if(!s)throw new Error('Troubleshooting guide: unknown place '+at);(places[scene]??={})[part]=s;}
- const css=withDark(read('guide.css')+TOOL_FRAME_CSS,read('dark.css')),js='(()=>{\nconst Title='+JSON.stringify(title+' for HVAC and building automation | The Controls Exchange')+',Places='+JSON.stringify(places)+',Links='+JSON.stringify(Object.fromEntries(Object.entries(SCENES).map(([id,s])=>[id,s[0]])))+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
+ const css=withDark(read('guide.css')+TOOL_FIND_CSS,read('dark.css')),js='(()=>{\nconst Title='+JSON.stringify(title+' for HVAC and building automation | The Controls Exchange')+',Places='+JSON.stringify(places)+',Links='+JSON.stringify(Object.fromEntries(Object.entries(SCENES).map(([id,s])=>[id,s[0]])))+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Troubleshooting guide: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const links=keys=>keys.length?`<ul class="links">${keys.map(linkOf).map(([icon,text,href])=>`<li><a href="${href}">${iconMarkup(icon)}<span>${e(text)}</span></a></li>`).join('')}</ul>`:'';
  const pictures={'Rooms':'vav-box','Air handler':'air-handler','Chilled and hot water':'hot-water-plant','Controller and network':'mstp-bus'};

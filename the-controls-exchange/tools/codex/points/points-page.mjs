@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {SYSTEMS,KINDS,LESSONS} from './points.mjs';
 import {CHECKS,BEFORE,CHECK_LESSONS} from './checks.mjs';
@@ -17,7 +17,7 @@ const col=(text,name='')=>`<th scope="col"${name?` class="${name}"`:''}>${text}<
 export const HEADS=['<tr>'+first+col('Signal')+col('What it is for')+'</tr>','<tr>'+first+col('How to test it')+col('Good when')+col('Value found','fill')+col('OK','fill small')+col('Notes','fill')+'</tr>'];
 export function buildPointsPage({version,items}){
  const title='Points list',description='Which points does an air handler, a VAV box, a chilled water plant or a hot water plant need, and how do you test each one? Pick what belongs to it, see every device in a 3D picture and copy the list or the checkout sheet for Excel.';
- const spots=SYSTEMS.map(s=>s.places.filter(p=>p.x!=null).map(p=>`#system-${s.id} .mark[data-place="${p.id}"]{left:${p.x}%;top:${p.y}%}`).join('')).join('\n'),css=withDark(read('points.css')+TOOL_FRAME_CSS+spots+'\n',DARK),js='(()=>{\nconst Systems='+JSON.stringify(SYSTEMS)+',Kinds='+JSON.stringify(KINDS)+',Checks='+JSON.stringify(CHECKS)+',Heads='+JSON.stringify(HEADS)+';\n'+read('list.js')+read('table.js')+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
+ const spots=SYSTEMS.map(s=>s.places.filter(p=>p.x!=null).map(p=>`#system-${s.id} .mark[data-place="${p.id}"]{left:${p.x}%;top:${p.y}%}`).join('')).join('\n'),css=withDark(read('points.css')+TOOL_FIND_CSS+spots+'\n',DARK),js='(()=>{\nconst Systems='+JSON.stringify(SYSTEMS)+',Kinds='+JSON.stringify(KINDS)+',Checks='+JSON.stringify(CHECKS)+',Heads='+JSON.stringify(HEADS)+';\n'+read('list.js')+read('table.js')+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Points list: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const pick=SYSTEMS.map((s,i)=>`<label><input type="radio" name="system" value="${s.id}"${i?'':' checked'}><img src="icons/scene-${s.link}-a.webp" width="84" height="53" alt=""><span data-name="${e(s.name)}">${e(s.name)}</span></label>`).join('');
  const body=SYSTEMS.map((s,i)=>{

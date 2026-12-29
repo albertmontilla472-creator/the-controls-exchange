@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
-import {toolHeader,TOOL_FRAME_CSS} from '../tool-frame.mjs';
+import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 
 export const BRANDS_FILE='brand-translator.html';
@@ -14,7 +14,7 @@ export function buildBrandsPage({version}){
  const data=JSON.parse(read('brands.json')),{brands,rows,cells}=data;
  for(const b of brands)for(const r of rows){const c=cells[b.id][r.id];if(c&&(!c.v||!c.t||c.s&&!safeExternalUrl(c.s)))throw new Error('Brand translator: no source for '+b.id+'/'+r.id);}
  const title='Brand translator for building automation',description='You know one building automation brand and work on another? See what the same thing is called in Niagara, Metasys, Desigo, EcoStruxure, WebCTRL, i-Vu, Tracer and more, with the source of every word.';
- const css=withDark(read('brands.css')+TOOL_FRAME_CSS),js='(()=>{\nconst BRANDS='+JSON.stringify(data).replace(/</g,'\\u003c')+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
+ const css=withDark(read('brands.css')+TOOL_FIND_CSS),js='(()=>{\nconst BRANDS='+JSON.stringify(data).replace(/</g,'\\u003c')+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]});
  const [A,B]=['niagara','ebo'].map(id=>brands.find(b=>b.id===id)),options=on=>brands.map(b=>`<option value="${b.id}"${b===on?' selected':''}>${e(b.name)}</option>`).join('');
  const cell=(b,r)=>{const c=cells[b.id][r.id];return `<td data-brand="${e(b.name)}">${c?`<span class="is">${e(c.v)}</span>${c.d?`<p>${e(c.d)}</p>`:''}${c.s?`<a class="src" href="${e(safeExternalUrl(c.s))}" target="_blank" rel="noopener noreferrer">Source: ${e(c.t)}<span class="sr-only"> (opens in a new tab)</span></a>`:`<span class="src">Source: ${e(c.t)}</span>`}`:'<span class="open">No public source found yet</span>'}</td>`;};
  const body=rows.map(r=>`<tr id="row-${r.id}"><th scope="row"><b>${e(r.name)}</b><span>${e(r.ask)}</span><br><button type="button" class="job-all" data-job="${r.id}" aria-label="${e(r.name)} in every brand">In every brand</button></th>${cell(A,r)}${cell(B,r)}</tr>`).join('');

@@ -1,4 +1,4 @@
-const KEY='controls-exchange-visits-key',OUT='umami.disabled',$=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}}};
+const KEY='controls-exchange-visits-key',OUT='umami.disabled',COUNT='controls-exchange-visits-count-me',$=id=>document.getElementById(id),store={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}}};
 const DAY=864e5,wait=ms=>new Promise(ok=>setTimeout(ok,ms)),number=n=>n.toLocaleString('en-US'),visits=n=>number(n)+(n===1?' visit':' visits');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),midnight=(back=0,from=new Date())=>new Date(from.getFullYear(),from.getMonth(),from.getDate()-back),dayOf=text=>{const [y,m,d]=text.split('-').map(Number);return new Date(y,m-1,d);};
 const say=(d,o)=>d.toLocaleDateString('en-US',o),hourName=h=>(h%12||12)+(h<12?' AM':' PM');
@@ -50,6 +50,8 @@ async function refresh(all){if(running||!key)return;running=true;$('board').setA
  try{if(all||Date.now()-lastAll>3e5){keep((await ask('stats/total',{...span(dayOf(First),endOfDay()),...only('visit')})).stats);lastAll=Date.now();sums();draw();await live();sums();draw();await lists();}else{await live();sums();draw();}
   $('door').hidden=true;$('board').hidden=false;$('status').textContent='Updated at '+new Date().toLocaleTimeString('en-US')+'. This page asks for new numbers every 20 seconds.';$('status').classList.remove('bad');draw();
   if(store.get(KEY)!==key)store.set(KEY,key);
+  // The browser with the key belongs to the maintainer, so it is not counted, unless he says so with the switch.
+  if(!store.get(COUNT)&&!store.get(OUT)){store.set(OUT,'1');outs();}
  }catch(error){const wrong=error.status===401||error.status===403,text=wrong?'GoatCounter did not accept this key. Copy it again, and check that the key may read statistics.':'GoatCounter did not answer. Check the internet connection. An ad blocker can stop it too.';
   if(wrong||$('board').hidden){if(wrong){key='';store.set(KEY,'');}$('board').hidden=true;$('door').hidden=false;$('door-error').textContent=text;}else{$('status').textContent=text+' The numbers above are the last ones that arrived.';$('status').classList.add('bad');}}
  finally{running=false;$('board').removeAttribute('aria-busy');}}
@@ -60,7 +62,7 @@ $('forget').addEventListener('click',()=>{key='';store.set(KEY,'');days.clear();
 $('ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.range;chosen=-1;for(const o of $('ranges').children)o.setAttribute('aria-pressed',o===b);draw();const go=()=>running?setTimeout(go,200):lists().catch(()=>{});go();});
 const chart=$('chart');chart.addEventListener('pointermove',pick);chart.addEventListener('pointerdown',pick);chart.addEventListener('pointerleave',()=>{chosen=-1;tell();});chart.addEventListener('blur',()=>{chosen=-1;tell();});
 chart.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(!s)return;e.preventDefault();chosen=chosen<0?(s>0?0:bars.length-1):Math.min(bars.length-1,Math.max(0,chosen+s));tell();});
-const out=$('out');out.checked=!!store.get(OUT);out.addEventListener('change',()=>store.set(OUT,out.checked?'1':''));
+const boxes=[$('out'),$('door-out')],outs=()=>boxes.forEach(x=>x.checked=!!store.get(OUT));outs();for(const x of boxes)x.addEventListener('change',()=>{store.set(OUT,x.checked?'1':'');store.set(COUNT,x.checked?'':'1');outs();});
 new ResizeObserver(()=>{if(!$('board').hidden)draw();}).observe(chart);
 setInterval(()=>{if(document.visibilityState==='visible')refresh();},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();});
 key=store.get(KEY);if(key)refresh(true);else $('door').hidden=false;
