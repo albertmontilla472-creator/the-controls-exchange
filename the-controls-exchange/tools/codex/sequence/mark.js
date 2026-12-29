@@ -1,9 +1,10 @@
 // Marks a sentence the way a technician does with a highlighter: when something happens, and the numbers to set.
 const Marker=(()=>{
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const NUMBER=/(?<![A-Za-z])((?:\d[\d.,]*\d|\d|two|five)(?: more)?)(?: (°F|psi|ppm|percent|cfm|inch(?:es)? of water|inch|inches|minutes|seconds|hours))?(?![\w])/g,FRONT=/^(?:When|If|Below|Above) .*?(?=, )/,BACK=/ (?:when|until) [^.]*(?=\.)/;
- const numbers=t=>esc(t).replace(NUMBER,(all,n,unit)=>unit?`<b class="num">${n.replace(' ','\u00a0')}\u00a0${unit.replace(/ /g,'\u00a0')}</b>`:/^\d/.test(n)&&!/more/.test(n)?`<b class="num">${n}</b>`:all);
- const split=t=>t.split(/(?<=\.) (?=[A-Z])/);
+ // No lookbehind here: Safari before 16.4 stops at it.
+ const NUMBER=/((?:\d[\d.,]*\d|\d|two|five)(?: more)?)(?: (°F|psi|ppm|percent|cfm|inch(?:es)? of water|inch|inches|minutes|seconds|hours))?(?![\w])/g,FRONT=/^(?:When|If|Below|Above) .*?(?=, )/,BACK=/ (?:when|until) [^.]*(?=\.)/;
+ const numbers=t=>esc(t).replace(NUMBER,(all,n,unit,at,whole)=>/[A-Za-z]/.test(whole[at-1]||'')?all:unit?`<b class="num">${n.replace(' ','\u00a0')}\u00a0${unit.replace(/ /g,'\u00a0')}</b>`:/^\d/.test(n)&&!/more/.test(n)?`<b class="num">${n}</b>`:all);
+ const split=t=>t.replace(/\. (?=[A-Z])/g,'.\n').split('\n');
  // one sentence as parts: [text, is it a condition]
  function parts(line){
   const front=line.match(FRONT)?.[0]||'',rest=line.slice(front.length),back=rest.match(BACK);

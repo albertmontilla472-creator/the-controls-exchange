@@ -42,7 +42,7 @@ node the-controls-exchange/tools/smoke-test.js
 
 Both must end with 0 errors / "All pages loaded without errors". Also open the page and look at the area you changed (desktop and phone width).
 
-Before publishing run everything: `bash the-controls-exchange/tools/run-all-checks.sh` (about 6 minutes on four cores, ends with "VERDICT passed").
+Before publishing run everything: `bash the-controls-exchange/tools/run-all-checks.sh` (about 10 minutes on four cores, ends with "VERDICT passed"; look whether `test-webkit.js` was really tried).
 
 Optional but recommended (edition 5.48):
 

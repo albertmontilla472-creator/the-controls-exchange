@@ -180,6 +180,8 @@ def check_pages(data):
             err("%s: inline event handler attribute found; CSP blocks these (script-src-attr 'none')" % page)
         if re.search(r'\sstyle\s*=\s*"', html):
             err("%s: inline style attribute found; CSP blocks these (style-src-attr 'none')" % page)
+        if re.search(r"\(\?<[=!]", "".join(re.findall(r"<script(?! id=\"library-data\")[^>]*>(.*?)</script>", html, flags=re.S))):
+            err("%s: lookbehind in a script; Safari before 16.4 cannot read the whole script then (site-guide.md section 7ab)" % page)
         versions = set(re.findall(r"\?v=(\d+\.\d+)", html))
         if version and versions and versions != {version}:
             err("%s: cache-busting ?v= values %s do not all equal release %s" % (page, sorted(versions), version))
