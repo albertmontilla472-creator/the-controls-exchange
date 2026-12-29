@@ -97,6 +97,7 @@ export const ICON_ART=Object.freeze({
   "points-list": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-51.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "brand-translator": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-85.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "command-rack": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-102.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
+  "rooftop-unit": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-136.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "sequence-reader": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-119.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "troubleshooting": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-68.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"187\"/></svg>",
@@ -1539,6 +1540,97 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 88,
     "height": 88,
     "sha256": "e1e37073a6f02b2495addd519d41e7694d04d4514ea2d2d2079885bea8f29dab",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-1000.webp": {
+    "width": 1000,
+    "height": 612,
+    "sha256": "657b4e27c740ff8ca8de2a9f73aa47053f26cf622af4ef8cd5aef86d97c8626f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-2000.webp": {
+    "width": 2000,
+    "height": 1225,
+    "sha256": "7f7952df1c2db04798c783423a09c0968cb6c3f777fc21fa799c612d7d1c56bb",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-belt.webp": {
+    "width": 310,
+    "height": 246,
+    "sha256": "36ac8b74c554b91966269d03b916d1b75b3b6f9a0cc90d4a75aa22235785b1d9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-covers-1000.webp": {
+    "width": 1000,
+    "height": 612,
+    "sha256": "29cd968bfdbb70cc734296bc026ab4df7fe409afca86668d7173bf3e57d54bae",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-covers-2000.webp": {
+    "width": 2000,
+    "height": 1225,
+    "sha256": "43174b8edd35ae99c66dc2e2d8de4d7409edab2dd9ecda45ada9c428adc55127",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-economizer.webp": {
+    "width": 511,
+    "height": 6565,
+    "sha256": "a484c2153b06cf0a9d4e521567f9ec7af2d3a7b23d977fffc18ad0c4de9ebb3e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-fans.webp": {
+    "width": 396,
+    "height": 1575,
+    "sha256": "b3035c3eb1069296bf42212cb08931842f655c0fcf5676c95de5f3c06bfca49c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-filter.webp": {
+    "width": 254,
+    "height": 503,
+    "sha256": "26f85dfb89acd759bfd7c045f8f93481190ccf55872c01a6dfb16608814c9f74",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-gas-valve.webp": {
+    "width": 122,
+    "height": 71,
+    "sha256": "dfe67d10eba8fc3dd6a582d72ff18ce7ab3356c20a3c9f1c238e22a905cd2955",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-lint.webp": {
+    "width": 222,
+    "height": 526,
+    "sha256": "4c31ca653b4f8531c354ae161c4b1a2ca41119d9cfbce6125fdf6834e14753ed",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-wheel.webp": {
+    "width": 205,
+    "height": 1620,
+    "sha256": "2ecc772b80a99a7b0013707ad7f18b9c393dfe07eb3ffd98ff5333fd114d9399",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/scene-rooftop-unit-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "360a555bf27b3e28bff4624fce1951bcbe64e90e138f8844a59307a467609041",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-rooftop-unit-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "7ce64f401d3c7f561cb4b7b2b088ac573a97b32b9cc7a732301448d49af9dfc3",
     "type": "webp",
     "alpha": true
   },
