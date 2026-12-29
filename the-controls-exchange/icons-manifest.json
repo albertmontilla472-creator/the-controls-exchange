@@ -221,6 +221,41 @@
    "width": 720,
    "height": 450
   },
+  "icons/command-cards.webp": {
+   "sha256": "0fbdc75f004ddd8ee4630fd1bca00f11da2957c6aad5d7a6400f66fdc363a582",
+   "width": 304,
+   "height": 280
+  },
+  "icons/command-fan-blades.webp": {
+   "sha256": "60191928040a0cb859d989ad84e322c7a4b77acae08b943d500aa86048c393ad",
+   "width": 472,
+   "height": 472
+  },
+  "icons/command-fan-front.webp": {
+   "sha256": "6cf9ea0d2a47cb902e49a887f55b2e8da1e2f5ebf17dcff8b6113d8a63c05524",
+   "width": 848,
+   "height": 516
+  },
+  "icons/command-fan-knob.webp": {
+   "sha256": "e1e37073a6f02b2495addd519d41e7694d04d4514ea2d2d2079885bea8f29dab",
+   "width": 88,
+   "height": 88
+  },
+  "icons/command-fan-open.webp": {
+   "sha256": "4f925221877437641ebfa91873514fa47fdc27f1abdf305bf36321f468be0c49",
+   "width": 848,
+   "height": 516
+  },
+  "icons/command-fan.webp": {
+   "sha256": "2a2da082fa7750a38d3c61cea55a09cf5cafc8aa2906ab1e91bfc242d3010bcc",
+   "width": 848,
+   "height": 516
+  },
+  "icons/command-rack.webp": {
+   "sha256": "3f973542e4c80ae497aed1bea1f50e2d68a9f464be7dccb851d3f7180cdf3d17",
+   "width": 808,
+   "height": 1166
+  },
   "icons/control-loop-1000.webp": {
    "sha256": "9df9c8e08f7a5cd04912274bf5cf8333ae559fac9e592ac81e20e2304d69ae7e",
    "width": 1000,
@@ -762,12 +797,12 @@
    "height": 816
   },
   "icons/nav-icons-6.webp": {
-   "sha256": "5cef9dc5ebc0801ff1b493fa473de62553dcfc44d179dc268d85da16113e0973",
+   "sha256": "a35ae63e4893a88e3251e9c2866242e76512399e421379c5431e43f2d2ed4a46",
    "width": 1360,
    "height": 816
   },
   "icons/nav-icons.webp": {
-   "sha256": "3e469046f6f1693f2b90bc0aafd14d0cb94de19c640ea3ecb6af65953950f14f",
+   "sha256": "e2ee381a00009ee322af9a5a7d507ed866e6fa763db063cf4b122833cbcfacb9",
    "width": 748,
    "height": 748
   },

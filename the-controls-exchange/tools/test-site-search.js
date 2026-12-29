@@ -5,7 +5,7 @@ const ROOT = path.resolve(__dirname, '../..'), at = f => 'file://' + ROOT + '/' 
 let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; else { bad++; console.log('FAIL', name, more); } };
 (async () => {
   const b = await chromium.launch(), html = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), files = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')), have = files.filter(f => html(f).includes('class="site-find"'));
-  const tools = ['field-calculators.html', 'bas-words.html', 'wiring-diagrams.html', 'points-list.html', 'trend-patterns.html', 'troubleshooting.html', 'brand-translator.html'];
+  const tools = ['field-calculators.html', 'bas-words.html', 'wiring-diagrams.html', 'points-list.html', 'trend-patterns.html', 'troubleshooting.html', 'brand-translator.html', 'who-is-in-command.html'];
   check('all tool pages and collections have the field', tools.every(f => have.includes(f)) && have.length === files.filter(f => html(f).includes('class="tool-row"')).length - 3, have.length); check('privacy, terms and the statistics page do not', !['privacy.html', 'terms.html', 'visits.html', 'index.html'].some(f => have.includes(f)));
   check('the names are the ones of the main page (else run search-names.js)', text(await names(b)) === fs.readFileSync(OUT, 'utf8'));
   // every suggestion leads to a page that exists, and every address of a tool page is known there
