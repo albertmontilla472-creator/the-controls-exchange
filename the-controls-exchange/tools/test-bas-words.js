@@ -12,7 +12,7 @@ const READ = { 'LLT-A': ['Freezestat alarm', 'ahu.low'], 'SMOKE-A': ['Smoke dete
   const list = index.match(/for\(const pair of '([^']+)'\.split\('~'\)\)/); check('the search knows the same words', list && list[1] === WORDS.map(w => w[1] ? w[0] + '|' + w[1] : w[0]).join('~'));
   // the reader
   for (const [name, [sentence, spot]] of Object.entries(READ)) { const r = Reader.read(name); check('reads ' + name, r.sentence === sentence && (r.spot || []).join('.') === spot, r.sentence + ' ' + r.spot); }
-  const spots = JSON.parse(fs.readFileSync(OUT)); for (const m of source.matchAll(/\['(ahu|vav|plant|hot)',([^\]]*)\]/g)) for (const q of m[2].matchAll(/(?:^|[?:])'(\w+)'/g)) check('place ' + m[1] + ' ' + q[1], spots[m[1]][q[1]]?.name);
+  const spots = JSON.parse(fs.readFileSync(OUT)); for (const m of source.matchAll(/\['(ahu|rtu|vav|plant|hot)',([^\]]*)\]/g)) for (const q of m[2].matchAll(/(?:^|[?:])'(\w+)'/g)) check('place ' + m[1] + ' ' + q[1], spots[m[1]][q[1]]?.name);
   const b = await chromium.launch(), errors = []; const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); p.on('request', r => /^https?:/.test(r.url()) && errors.push(r.url())); return p; };
   const now = await places(b); check('the places are the ones of the trainers', JSON.stringify(now) === JSON.stringify(spots), 'run word-places.js again');
   // the page

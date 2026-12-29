@@ -1,4 +1,4 @@
-// Builds the page with the wiring diagrams (edition 6.48): thirteen typical connections with devices of our own model, live current and a meter.
+// Builds the page with the wiring diagrams (edition 6.48): fourteen typical connections with devices of our own model, live current and a meter.
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
@@ -12,7 +12,7 @@ const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 export const Circuits=new Function(read('circuits.js')+';return Circuits;')(),Devices=JSON.parse(read('devices.json'));
 export const IDS=GROUPS.flatMap(([,ids])=>ids);
 export function buildWiringPage({version,items}){
- const title='Wiring diagrams',description='How do you connect a temperature sensor, a 4 to 20 mA transmitter, an actuator, a relay or a drive to a controller? Thirteen typical connections with a live meter and the usual mistakes.';
+ const title='Wiring diagrams',description='How do you connect a temperature sensor, a 4 to 20 mA transmitter, an actuator, a relay, a drive or a rooftop unit to a controller? Fourteen typical connections with a live meter and the usual mistakes.';
  const short=Object.fromEntries(IDS.map(id=>[id,{faults:WORDS[id].faults,meters:WORDS[id].meters}])),pictures=`const Pictures={${Object.keys(Devices).map(n=>`${n}:'icons/wire-${n}.webp'`).join(',')}};`;
  const css=withDark(read('wiring.css')+TOOL_FIND_CSS),js='(()=>{\n'+read('circuits.js')+'\nconst Devices='+JSON.stringify(Devices)+',Words='+JSON.stringify(short)+';\n'+pictures+'\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Wiring diagrams: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};

@@ -41,6 +41,7 @@ function build(){
   if(p.cap&&d.name){const [x,y]=p.to(d.name);labels.append(text(x,y+4,p.cap[0],'onDark','start'));}
   else if(p.cap){const [s,x,y,anchor='start',two]=p.cap;labels.append(text(x,y,s,'cap',anchor));if(two)labels.append(text(x,y+18,two,'cap',anchor));}
   if(d.lcd){const [x,y]=p.to(d.lcd),w=d.lcd[2]*p.s,q=d.lcd[3]*p.s,cls=p.pic==='rh'?'glow':'ink';live.face=q>45?[text(x+w/2,y+q*.44,'','face '+cls),text(x+w/2,y+q*.8,'','unit '+cls)]:[text(x+w*.5,y+q*.5+(p.pic==='trn'?-1:7.5),'','face '+cls),text(x+w*.5,y+q*.88,'','unit '+cls)];if(p.pic==='rh')live.face[1].classList.add('gone');labels.append(...live.face);}
+  if(d.lamps){live.lamps=d.lamps.map(q=>{const [x,y]=p.to(q),n=el('circle',{cx:x,cy:y,r:3.6*p.s,class:'lamp'});labels.append(n);return n;});}
   if(d.led){const [x,y]=p.to(d.led);live.led=el('circle',{cx:x,cy:y,r:3.6*p.s,class:'lamp'});labels.append(live.led);}
   if(d.hub&&p.pic==='act'){const [x,y]=p.to(d.hub);live.hub=el('g',{},picture('hub',x,y,p.s));live.at=[x,y];front.append(live.hub);}
   if(p.pic==='fan'){const [x,y]=p.to(d.hub);live.fan=el('g',{class:'blades'},picture('blades',x,y,p.s));live.fan.style.transformOrigin=`${x}px ${y}px`;under.insertBefore(live.fan,under.lastChild);}
@@ -87,6 +88,7 @@ function update(){
  for(const [k,l] of Object.entries(geo.live)){
   if(l.face){const f=off&&id==='resistor'?['','']:s.face?.[k]||['',''];write(l.face[0],f[0]);write(l.face[1],f[1]);}
   if(l.led)l.led.setAttribute('class','lamp'+(s.led?.[k]&&!off?' '+s.led[k]:''));
+  if(l.lamps)l.lamps.forEach((n,i)=>n.setAttribute('class','lamp'+(s.lamps?.[k]?.[i]?' green':'')));
   if(l.dial)l.dial.style.transform=`rotate(${s.turn?.[k]??(id==='safety'?-20:0)}deg)`;
   if(l.fan)l.fan.classList.toggle('on',!!s.spin?.[k]);
   if(l.hub&&s.hub){turned=s.hub[k];}else if(l.hub&&!('drive' in s))turned=0;

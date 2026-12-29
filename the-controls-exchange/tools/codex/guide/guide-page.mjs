@@ -16,10 +16,10 @@ const BASE='https://albertmontilla472-creator.github.io/the-controls-exchange/',
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Numbers and their units stay on one line.
 const units=line=>e(line).replace(/(\d) (?=V\b|°F|psi|Hz|ohms|percent|feet|inches|minutes|ppm)/g,'$1\u00a0');
-export const SCENES={ahu:['air-handler','air-handler',452,'Air handler'],vav:['vav-box','vav-box',570,'VAV box and its room'],plant:['chilled-water-plant','water-plant',570,'Chilled water plant'],hot:['hot-water-plant','hot-plant',575,'Hot water plant'],bus:['mstp-bus','mstp-bus',575,'MS/TP bus'],loop:['control-loop','control-loop',575,'Control loop'],io:['inputs-and-outputs','io-board',575,'Input and output board'],net:['building-network','building-network',600,'Building network']};
+export const SCENES={ahu:['air-handler','air-handler',452,'Air handler'],rtu:['rooftop-unit','rooftop-unit',612,'Rooftop unit'],vav:['vav-box','vav-box',570,'VAV box and its room'],plant:['chilled-water-plant','water-plant',570,'Chilled water plant'],hot:['hot-water-plant','hot-plant',575,'Hot water plant'],bus:['mstp-bus','mstp-bus',575,'MS/TP bus'],loop:['control-loop','control-loop',575,'Control loop'],io:['inputs-and-outputs','io-board',575,'Input and output board'],net:['building-network','building-network',600,'Building network']};
 // places.json comes from the 3D trainers: node the-controls-exchange/tools/word-places.js
 export const {places:PLACES,faults:FAULTS}=JSON.parse(read('places.json'));
-const SCENE_ICONS={ahu:'seq-ahu',vav:'seq-zone',plant:'seq-chiller',hot:'seq-boiler',bus:'wire-bus',loop:'prog-loop',io:'wire-sensor',net:'net-ip'};
+const SCENE_ICONS={ahu:'seq-ahu',rtu:'rooftop-unit',vav:'seq-zone',plant:'seq-chiller',hot:'seq-boiler',bus:'wire-bus',loop:'prog-loop',io:'wire-sensor',net:'net-ip'};
 export const IDS=GROUPS.flatMap(g=>g[1]);
 export function linkOf(key){
  const [kind,rest]=key.split(':'),[scene,part]=rest.split('/'),need=(value)=>{if(!value)throw new Error('Troubleshooting guide: unknown link '+key);return value;};
@@ -39,7 +39,7 @@ export function buildGuidePage({version,items}){
  const css=withDark(read('guide.css')+TOOL_FIND_CSS,read('dark.css')),js='(()=>{\nconst Title='+JSON.stringify(title+' for HVAC and building automation | The Controls Exchange')+',Places='+JSON.stringify(places)+',Links='+JSON.stringify(Object.fromEntries(Object.entries(SCENES).map(([id,s])=>[id,s[0]])))+';\n'+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Troubleshooting guide: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const links=keys=>keys.length?`<ul class="links">${keys.map(linkOf).map(([icon,text,href])=>`<li><a href="${href}">${iconMarkup(icon)}<span>${e(text)}</span></a></li>`).join('')}</ul>`:'';
- const pictures={'Rooms':'vav-box','Air handler':'air-handler','Chilled and hot water':'hot-water-plant','Controller and network':'mstp-bus'};
+ const pictures={'Rooms':'vav-box','Air handler':'air-handler','Rooftop unit':'rooftop-unit','Chilled and hot water':'hot-water-plant','Controller and network':'mstp-bus'};
  const start=GROUPS.map(([name,ids])=>`<section class="group"><img src="icons/scene-${pictures[name]}-a.webp" width="168" height="106" alt=""><div><h2>${name}</h2><ul>${ids.map(id=>`<li><a id="link-${id}" href="#${id}">${e(PROBLEMS[id].name)}</a></li>`).join('')}</ul></div></section>`).join('');
  const problems=IDS.map(id=>{
   const p=PROBLEMS[id],scenes=[...new Set(p.steps.map(s=>s[3].split('/')[0]))],first=scenes[0];

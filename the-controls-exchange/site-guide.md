@@ -447,7 +447,7 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 ### The building, the tiles and the lists on Home (edition 6.41)
 
 - **Order on Home:** control panel and logo with the folder tiles, "Explore in 3D" (the building), "Learn from the people who made it" with "New to BAS?", "Coming up", "Why I built The Controls Exchange", "Recently added learning", BAS news, "About the creator", study progress, Change history.
-- **The building** (`#home-building`, block "Edition 6.41" in the app script) is one picture of our own model with all eight trainers in their rooms (`tools/building-model/`). `icons/building-day-*.webp` is the light picture, `icons/building-night-*.webp` the evening for the dark theme, each 1100 and 2200 wide.
+- **The building** (`#home-building`, block "Edition 6.41" in the app script) is one picture of our own model with all nine trainers in their places (`tools/building-model/`, the rooftop unit on the roof since 6.64). `icons/building-day-*.webp` is the light picture, `icons/building-night-*.webp` the evening for the dark theme, each 1100 and 2200 wide.
 - **Rooms:** `ROOMS` holds the four corners of every room and the place of its name, as parts of the picture. `rooms.py` computes them from the camera. The control loop lies inside the fan room, so it comes after the air handler in the list.
 - **Actions:** pointing at a room dims the rest and lights the room (180 ms, nothing by itself). A click or tap opens the trainer. The names are normal links, so the keyboard and "open in a new tab" work. On narrow screens the picture keeps 760 px and moves sideways inside its own box.
 - **Tiles:** icon, name, short description and the number of lessons. The word behind the number is in the tooltip and for screen readers. Between 901 and 1380 px the descriptions are left out so that every tile keeps the same height.
@@ -700,16 +700,17 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 
 ## 7m. Wiring diagrams (edition 6.48)
 
-`wiring-diagrams.html` shows how thirteen typical devices are connected to a controller. The visitor chooses a mistake, moves a slider or a switch, and measures. The meter and the screen of the controller always show what that circuit would show. It is a reference, with no quiz.
+`wiring-diagrams.html` shows how fourteen typical devices are connected to a controller. The visitor chooses a mistake, moves a slider or a switch, and measures. The meter and the screen of the controller always show what that circuit would show. It is a reference, with no quiz.
 
 - **Source:** `tools/codex/wiring/`. `circuits.js` has the parts, the wires, the mistakes and the calculation of every circuit, `wiring-words.mjs` has the words and links, `ui.js` draws, `wiring.css` the looks, `wiring-page.mjs` builds the page, `devices.json` has the places of all terminals. The pictures come from `tools/wiring-model/`.
 - **Terminals** are named by the device and a number from the left, for example `s.0`. A wire is `[key, color, from, to, way, options]`. `cut` leaves the end at the controller loose, `off` the end at the device. For a current measurement the page takes the wire off its terminal and puts the meter in between.
 - **A loose wire must stay loose when the meter goes in.** The first draft showed 0 mA with the meter in series at the loose end, but such a meter closes the loop again. So the broken loop and the broken sensor wire are off at the device.
 - **Checked by a separate AI reader** (not a person) against public manuals of drive and sensor makers. Lessons: safeties of a fan must stop the drive in HAND and in AUTO; the start input of a drive wants a dry contact, and many drives count 24 V as "on"; a pair that is crossed at one device in the middle of the bus is crossed there on both cables, otherwise the next device is wrong as well; 0 V across a contact does not mean that the wires are dead.
+- **Rooftop unit terminals (6.64):** the board of the unit has one lamp per terminal (`lamps` in `devices.json` and in the state of the circuit). The outputs are dry contacts, R of the unit feeds both commons, and C stays free, because the controller has a transformer of its own.
 - **Safety notes** stand on every circuit with 120 V, and under every diagram the page says that the drawing of the device counts.
 - **On a phone** the meter hangs below the controller, and the leads run along the right edge, so that they never cover a terminal or a reading. `lane` in a circuit moves them.
 - **Numbers and units** are joined with a space that does not break.
-- **Addresses** such as `wiring-diagrams.html#loop` are permanent: thermistor, contact, current, loop, volt, resistor, actuator, floating, relay, drive, safety, power, bus.
+- **Addresses** such as `wiring-diagrams.html#loop` are permanent: thermistor, contact, current, loop, volt, resistor, actuator, floating, relay, drive, safety, power, bus, and rtu since 6.64.
 - **Search:** "wire a relay" or "4-20 mA wiring" leads with the diagram. The list in `app.js` must be the same as `wiring-words.mjs`. The test compares both.
 - **Test:** `node the-controls-exchange/tools/test-wiring.js` (about 45 seconds). It calculates every circuit with every mistake, checks that every wire ends at a terminal, and looks at four widths, light and dark, for words that touch or leave the picture.
 
@@ -740,17 +741,18 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 
 ## 7o. Troubleshooting guide (edition 6.51)
 
-`troubleshooting.html` helps when something does not work: pick one of 25 problems (24 in 6.51) and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
+`troubleshooting.html` helps when something does not work: pick one of 30 problems (24 in 6.51, five for a rooftop unit since 6.64) and answer one question after the other. Yes means go on, the first no is the cause. The picture of the 3D trainer moves to the place of the question.
 
 - **Source:** `tools/codex/guide/`. `problems.mjs` has the problems, `guide-page.mjs` builds the page and turns the short link keys into links, `ui.js` runs it, `guide.css` and `dark.css` are the looks, `places.json` holds the places and the names of the faults from the eight trainers (made by `tools/word-places.js`, run it after a trainer picture or its parts have changed).
 - **A question** is `[question, how to check it, what a no means, place, links]`. The good answer is always yes, without a "no" or "not" in the question. Every question works on its own: after "Not solved?" the reader goes on.
+- **Lessons from the rooftop problems (6.64):** never build a question on a sensor that a later question doubts. If the problem itself makes a question impossible to answer with yes, it is the wrong question. Every command by hand ends with "release the command afterwards". Only a qualified person reads a lamp inside a live panel.
 - **Links:** `fault:vav/leak` opens the trainer with that fault, `trend:`, `wire:`, `calc:` and `test:` the other field pages, `go:` another problem. At most three per question. A link that leads nowhere stops the build.
 - **Order:** cheap and likely checks first, then the ones that need tools. Panels with a text come early.
 - **Safety first.** A separate AI reader (not a person) compared the first draft with makers' manuals, OSHA and the CPSC and found 28 points. What must stay: gas or a carbon monoxide alarm means leave and call 911; look for a lock or a tag before you switch anything on; no cold water into a hot boiler; never bridge a freezestat and never lower its setting; fill the trap of a condensing boiler again; a fixed low speed before the tube of a pressure sensor comes off; a pump never runs long without flow. The same goes for the checkout sheet (7n): lock off the fan before you trip a vibration switch or reach for a freezestat, and never take the water away from a running chiller or boiler. **Every new text about work on machines needs such a check before it is published.**
 - **Without the script** and on paper the page shows every question with its answer, on paper with boxes to tick.
 - **Search:** the words people say on a call ("cold call", "fan not running", "controller offline") stand as `also` in `problems.mjs` and in `app.js`. The test compares both and types the first three of every problem.
 - **Faults have addresses** since this edition: `index.html#vav-box/fault-leak` opens the trainer and sets the fault. The names are the values of the list "Fault".
-- **Permanent:** the 25 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
+- **Permanent:** the 30 addresses such as `troubleshooting.html#duct-low` and the values of the faults.
 - **Nothing is saved or sent.** It is a guide, not a quiz: there is no score.
 - **No pictures inside the style sheet.** `img-src 'self'` blocks `data:` addresses, also in CSS. The ticks are drawn with a small SVG in the page.
 - **Test:** `node the-controls-exchange/tools/test-guide.js`.
@@ -840,12 +842,12 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 
 ## 7w. Sequence reader (edition 6.62)
 
-- **What it is:** `sequence-reader.html` holds a sequence of operation for each of the four systems of the points lists, 45 sentences together. A click on a sentence shows its devices in color in our 3D picture, the points it needs, a test, when the test is good and where to look if it does not work. The addresses are `#<system>/<sentence>`, for example `#ahu/reset`, and are permanent.
+- **What it is:** `sequence-reader.html` holds a sequence of operation for each of the five systems of the points lists, 59 sentences together. A click on a sentence shows its devices in color in our 3D picture, the points it needs, a test, when the test is good and where to look if it does not work. The addresses are `#<system>/<sentence>`, for example `#ahu/reset`, and are permanent.
 - **Source:** `tools/codex/sequence/`. `sequences.mjs` holds the sentences. The field `p` lists point names of `points/points.mjs`, and the page builder takes kind, signal, wiring diagram and place from there, so a point is described in one place only. `mark.js` finds the conditions and the numbers in a sentence. `ui.js` places the numbers, moves neighbors apart and prints the test sheet.
 - **Text rules:** the sentence itself is written like a real specification ("shall"). Everything else is plain. The numbers are usual examples, and the page says that the numbers of the project come first.
 - **Safety:** `stop: 1` marks each test that can start or stop a machine. The tests were read twice by an independent AI reader, 20 and 7 findings were worked in, and no person has reviewed them yet. A new or changed test needs the same check.
 - **The same list stands in the search** of the main page (`seq:` in the app script). `test-sequence.js` compares both.
-- **Ways in:** folder in Files, Home, Tools menu, palette, the points lists, the BAS word SOO and "On a job" in four trainers.
+- **Ways in:** folder in Files, Home, Tools menu, palette, the points lists, the BAS word SOO and "On a job" in five trainers.
 
 ## 7x. The rooftop unit (edition 6.63)
 
@@ -855,6 +857,7 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Faults:** loaded filters, broken belt, damper stuck closed or open, sun on the outside air sensor, dirty condenser, refrigerant leak, closed gas valve. Some faults show only in certain weather. Then the sentence below the picture says which weather to choose.
 - **Pictures:** `icons/rooftop-unit-*.webp`, renders of our own model in `tools/rooftop-unit-model/`. `-covers-*` hold the panels, `-economizer`, `-wheel` and `-fans` are strips, `-filter`, `-belt`, `-lint` and `-gas-valve` show a fault.
 - **Sources:** public installation manuals of several makers were read for the order of the parts and the steps of the burner. Nothing was copied, and no maker is named. The tips were read by an AI safety reader, not by a person.
+- **Where else it stands (6.64):** on the building on Home, as `rtu` in `points/points.mjs`, `points/checks.mjs` and `sequence/sequences.mjs`, and in the reader for point names (`roof` in `words/reader.js`, which looks at every name that starts with RTU). `PART_POINTS` in the app script ties the parts to their points. The numbers of the sequence are the ones of the trainer: change both together.
 - **Test:** `node the-controls-exchange/tools/test-rooftop-unit.js` (about 60 seconds).
 
 ## 8. Static collection pages
