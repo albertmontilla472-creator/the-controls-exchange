@@ -901,12 +901,20 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 
 ## 7ab. Safari (edition 6.69)
 
-- **Why:** until 6.68 every test ran in Chromium, but Albert and many technicians use an iPhone. `test-webkit.js` opens every page in WebKit for Linux next to Chromium, uses the same buttons, choices and sliders in both and compares the words, the open windows and what a click on a 3D picture meets.
+- **Why:** until 6.68 every test ran in Chromium, but many technicians use an iPhone. `test-webkit.js` opens every page in WebKit for Linux next to Chromium, uses the same buttons, choices and sliders in both and compares the words, the open windows and what a click on a 3D picture meets.
 - **What it found:** three wrong sizes (below) and nothing in the programs. It is not a real iPhone: touch, the keyboard, the bars of Safari and printing are not covered.
 - **Window height:** on computers the workbench is enlarged with `zoom` (.9 and 1.125, Albert's choice). Chromium enlarges `100dvh` and `100vw` together with the page, WebKit does not. Never write `100dvh / 1.125` again: use `var(--cx-dvh)`, the window height in lengths of the page. `PAGE_BOOT` measures it once and sets `data-units="window"` on `<html>` where the browser leaves them alone.
 - **Container queries** in the enlarged part switch at slightly other widths in WebKit. Both layouts have to look good, as the row "On a job?" does.
 - **A window (`dialog`) with `display:grid`** needs `align-content:start`, otherwise WebKit stretches it to the full height.
 - **Old Safari:** no lookbehind (`(?<=`, `(?<!`) in the scripts of the pages. Versions before 16.4 stop at it, and then nothing on the page works. `check-site.py` refuses it.
+
+## 7ac. Phones held sideways (edition 6.70)
+
+- **Layout:** one block in `styles.css` (`orientation:landscape`, at most 500 px high, 560 to 1000 px wide). The window fills the phone. The picture stands at the left and stays (`position:sticky`), everything else is a second column that scrolls: controls first, then the sentence, the readings, the trend and the texts. The parts inside are lifted into one grid with `display:contents`, so the HTML is the same as everywhere.
+- **Picture size:** `--tall` (height divided by width of the picture, set by `scene3d`) gives the width at which the whole picture fits the height of the phone.
+- **A tapped part** starts its text at the top of the second column (`handheld()` in `scene3d`). When the window opens with a part (`#air-handler/belt`), it jumps there without a smooth scroll: WebKit stops a smooth scroll that starts while the page is still being laid out.
+- **Large phones** are wider than 900 px when they are held sideways and get the layout of the computer. The tiles of Home then need the narrow logo column.
+- **Test:** `test-sideways.js`, four phone sizes and all nine trainers.
 
 ## 8. Static collection pages
 

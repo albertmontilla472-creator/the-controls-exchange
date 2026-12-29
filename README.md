@@ -251,3 +251,5 @@ Edition 6.67 makes the site lighter for phones with slow reception. The tool pag
 Edition 6.68 makes the checkout sheets ready for the job: project, date and tester, all sheets in one list, a printout that says which unit it is, and a copy that Excel does not change. It also adds three news items and the missing section on the Privacy page.
 
 Edition 6.69 was tried page by page in WebKit, the engine that Safari is built on. The workbench, the 3D trainers and the notice of the simulators now have the right size there.
+
+Edition 6.70 is for phones held sideways: the 3D trainers show the whole picture with the controls next to it.

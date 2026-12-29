@@ -23,7 +23,9 @@ const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['rooftop-unit'
   await run('window sizes', async () => {
     const p = await open('#library/home'); for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [1366, 650], [1280, 500], [1200, 800], [1100, 700], [1024, 768], [980, 700], [932, 430], [905, 700], [844, 390], [768, 1024], [640, 360], [390, 844], [320, 600]]) {
       await p.setViewportSize({ width, height }); for (const [link, id] of [...SCENES, ['control-panel', 'panel']]) {
-        await go(p, link); await p.waitForTimeout(200); const at = link + ' at ' + width + 'x' + height, r = await layout(p, id); ok(await large(p) === id + '-dialog', 'only one large view: ' + at, await large(p)); ok(r.picture >= Math.min(415, width - 60), 'the picture is large enough: ' + at, r.picture);
+        await go(p, link); await p.waitForTimeout(200); const at = link + ' at ' + width + 'x' + height, r = await layout(p, id); ok(await large(p) === id + '-dialog', 'only one large view: ' + at, await large(p)); 
+        // a phone held sideways shows the whole picture next to its controls (test-sideways.js), so there it is as large as the height allows
+        const sideways = width > height && height <= 500 && width >= 560 && width <= 1000, enough = sideways ? Math.min(width * .5, (height - 120) * (link === 'control-panel' ? .95 : 1.6)) : Math.min(415, width - 60); ok(r.picture >= enough, 'the picture is large enough: ' + at, r.picture);
         ok(r.sideways <= 1 && r.inside, 'nothing to scroll sideways: ' + at, r); ok(!r.cut.length, 'the readings stand apart: ' + at, r.cut); if (width >= 1366 && height > 700 && id !== 'panel') ok(r.beside, 'the readings stand in the picture: ' + at);
       }
     } await p.context().close();
