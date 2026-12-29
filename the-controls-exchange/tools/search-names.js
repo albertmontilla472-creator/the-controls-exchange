@@ -2,8 +2,8 @@
 // Run it after folders, trainers, words or tools have changed: NODE_PATH=$(npm root -g) node the-controls-exchange/tools/search-names.js
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'codex/site-search/names.json');
-const PAGES = { 'calc:': 'field-calculators.html', 'word:': 'bas-words.html', 'trend:': 'trend-patterns.html', 'points:': 'points-list.html', 'wire:': 'wiring-diagrams.html', 'fix:': 'troubleshooting.html', 'brand:': 'brand-translator.html', 'slot:': 'who-is-in-command.html' };
-const KIND = { 'calc:': 'Calculator', 'word:': 'BAS word', 'trend:': 'Trend pattern', 'points:': 'Points list', 'wire:': 'Wiring diagram', 'fix:': 'Troubleshooting', 'brand:': 'Brand translator', 'slot:': 'BACnet priorities' };
+const PAGES = { 'calc:': 'field-calculators.html', 'word:': 'bas-words.html', 'trend:': 'trend-patterns.html', 'points:': 'points-list.html', 'wire:': 'wiring-diagrams.html', 'fix:': 'troubleshooting.html', 'brand:': 'brand-translator.html', 'slot:': 'who-is-in-command.html', 'seq:': 'sequence-reader.html' };
+const KIND = { 'calc:': 'Calculator', 'word:': 'BAS word', 'trend:': 'Trend pattern', 'points:': 'Points list', 'wire:': 'Wiring diagram', 'fix:': 'Troubleshooting', 'brand:': 'Brand translator', 'slot:': 'BACnet priorities', 'seq:': 'Sequence of operation' };
 async function names(browser) {
   const c = await browser.newContext({ bypassCSP: true }), p = await c.newPage(), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), at = '\n prepareSearch();';
   if (html.split(at).length !== 2) throw new Error('The search of the main page has changed');

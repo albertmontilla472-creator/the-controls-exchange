@@ -235,3 +235,5 @@ Edition 6.59 lets the visit counter report to GoatCounter as well, so that the m
 Edition 6.60 puts a search field for the whole site on the tool pages and the learning collections, and rewrites about 480 lesson notes in plainer words.
 
 Edition 6.61 adds the page Who is in command?: a BACnet output with its sixteen priorities as a rack with cards, a fan with its starter, and twelve cases from the forgotten override to a point that is out of service.
+
+Edition 6.62 adds the sequence reader: four sequences of operation with 45 sentences. A click on a sentence shows its devices in the 3D picture, its meaning in plain words, its points and its test, and all tests of a system print as one sheet.
