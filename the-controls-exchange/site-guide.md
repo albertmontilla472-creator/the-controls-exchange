@@ -727,7 +727,7 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **The checkout sheet (6.50)** is the second view of the same page: how to test every point and when it is good. The texts stand in `checks.mjs`, one pair per point name, with a mark for tests that stop equipment. A point without a test, or a test without a point, fails the check. On paper the sheet has columns for the value, OK and notes, and lies on its side.
 - **From the 3D trainers (6.50):** `PART_POINTS` in `app.js` connects a part with its place in the list (`#ahu/oat`) and with its test (`#ahu/checkout/oat`). The test compares it with `points.mjs`. `JOB_LINKS` names the field pages for the other trainers.
 - **The advice in the trainers and trends was checked the same way (6.50):** 40 sentences changed. The rule for every "On the job" line: when it asks for an action, it also names the step that keeps the reader and the equipment safe (look for a lock or tag, lock off, hold the output by hand before an input is opened, wait for the drive to discharge, let water cool down, open a valve again).
-- **Nothing is saved or sent.** The name in front of the points stays in the open page only.
+- **Nothing is sent.** Since 6.66 a filled in checkout sheet stays in the browser, see section 7z.
 - **Addresses** such as `points-list.html#plant` and `points-list.html#hot/v2` are permanent: ahu, vav, plant, hot, `checkout` and the ids of the places.
 - **Paper:** the print view shows the picture, the counts and the table without buttons. Rules for small screens are marked `screen`, because a sheet of paper is as narrow as a tablet.
 - **Search:** "vav points" or "ahu points list" leads with the list of that system.
@@ -878,6 +878,16 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Small parts under a finger:** `fingerAt()` in the shared trainer code gives a tap beside a small part to that part, but only when the finger hit an empty place or a large part. Do not enlarge the click areas themselves: they pushed neighbors out of reach, and `test-covered.js` found it.
 - **`here` in `command/cases.mjs`** is what somebody tries on the page. `look` is what is done on a job. Keep the two apart.
 - **A question in the troubleshooting guide needs an answer No that is the cause.** A missing low limit does not freeze a coil, so it became advice at the end.
+
+## 7z. Checkout sheets to fill in (edition 6.66)
+
+- **What it does:** on the checkout sheet every point has the buttons Passed and Failed, a field for the value found and a field for a note. The note appears as soon as something is entered. Above the table stand the progress, the saved sheets and "Clear this sheet", which asks once more.
+- **Storage:** `localStorage` key `controls-exchange-checkout-v1`, `{v:1,sheets:{'vav|VAV1':{t,on,rows:{'ZNT/AI':[1,'72.4','note']}}}}`. The name of a sheet is the system and the name in front of the points. 1 is passed, 0 is failed, an empty text is open. An empty row or sheet is deleted. `read()` in `points/ui.js` accepts only what fits this form. Every change first reads what another tab may have written. The key is permanent.
+- **Another name in front is another sheet.** "Rename VAV1 to VAV-2" takes the results along. The sheet that was used last opens first, with what belongs to it.
+- **Paper and Excel:** the hidden cells `.fill` carry the same entries as text. On paper the fields are gone.
+- **A browser that keeps nothing** (private window, full storage) says so above the table.
+- The Privacy page has its own section about it. Never send these entries anywhere, also not to the visit counters.
+- **Test:** `test-points.js`, part "filling in the sheet".
 
 ## 8. Static collection pages
 
