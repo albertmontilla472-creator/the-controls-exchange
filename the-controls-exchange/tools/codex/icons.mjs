@@ -96,6 +96,7 @@ export const ICON_ART=Object.freeze({
   "wiring-diagrams": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-34.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "points-list": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-51.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "brand-translator": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-85.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
+  "command-rack": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-102.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "troubleshooting": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-68.5\" y=\"-170.5\" width=\"187\" height=\"187\"/></svg>",
   "fan-coil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-170.5\" y=\"-34.5\" width=\"187\" height=\"187\"/></svg>",
   "sequence": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" class=\"i3\"><image href=\"icons/nav-icons.webp\" x=\"-153.5\" y=\"-51.5\" width=\"187\" height=\"187\"/></svg>",
@@ -1442,6 +1443,13 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/nav-icons.webp": {
+    "width": 748,
+    "height": 748,
+    "sha256": "e2ee381a00009ee322af9a5a7d507ed866e6fa763db063cf4b122833cbcfacb9",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/nav-icons-1.webp": {
     "width": 1360,
     "height": 816,
@@ -1480,14 +1488,56 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
   "icons/nav-icons-6.webp": {
     "width": 1360,
     "height": 816,
-    "sha256": "5cef9dc5ebc0801ff1b493fa473de62553dcfc44d179dc268d85da16113e0973",
+    "sha256": "a35ae63e4893a88e3251e9c2866242e76512399e421379c5431e43f2d2ed4a46",
     "type": "webp",
     "alpha": true
   },
-  "icons/nav-icons.webp": {
-    "width": 748,
-    "height": 748,
-    "sha256": "3e469046f6f1693f2b90bc0aafd14d0cb94de19c640ea3ecb6af65953950f14f",
+  "icons/command-rack.webp": {
+    "width": 808,
+    "height": 1166,
+    "sha256": "3f973542e4c80ae497aed1bea1f50e2d68a9f464be7dccb851d3f7180cdf3d17",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/command-cards.webp": {
+    "width": 304,
+    "height": 280,
+    "sha256": "0fbdc75f004ddd8ee4630fd1bca00f11da2957c6aad5d7a6400f66fdc363a582",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/command-fan.webp": {
+    "width": 848,
+    "height": 516,
+    "sha256": "2a2da082fa7750a38d3c61cea55a09cf5cafc8aa2906ab1e91bfc242d3010bcc",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/command-fan-open.webp": {
+    "width": 848,
+    "height": 516,
+    "sha256": "4f925221877437641ebfa91873514fa47fdc27f1abdf305bf36321f468be0c49",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/command-fan-blades.webp": {
+    "width": 472,
+    "height": 472,
+    "sha256": "60191928040a0cb859d989ad84e322c7a4b77acae08b943d500aa86048c393ad",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/command-fan-front.webp": {
+    "width": 848,
+    "height": 516,
+    "sha256": "6cf9ea0d2a47cb902e49a887f55b2e8da1e2f5ebf17dcff8b6113d8a63c05524",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/command-fan-knob.webp": {
+    "width": 88,
+    "height": 88,
+    "sha256": "e1e37073a6f02b2495addd519d41e7694d04d4514ea2d2d2079885bea8f29dab",
     "type": "webp",
     "alpha": true
   },

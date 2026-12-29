@@ -182,7 +182,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.tridium.com',
  'www.wireshark.org',
  'www.youtube.com',
- 'www.rit.edu','files.climatemaster.com','www.waterfurnace.com','www.addison-hvac.com','www.ctrlspecbuilder.com','www.etcconnect.com','lit.stromquist.com','hbtmkto.honeywell.com','www.jacksoncontrol.com'
+ 'www.rit.edu','files.climatemaster.com','www.waterfurnace.com','www.addison-hvac.com','www.ctrlspecbuilder.com','www.etcconnect.com','lit.stromquist.com','hbtmkto.honeywell.com','www.jacksoncontrol.com','ilovebms.com','episensor.com'
 ]);
 const approvedHosts=new Set(APPROVED_HOSTS);
 const resourceId=/^[A-Z][0-9]{2,4}$/;

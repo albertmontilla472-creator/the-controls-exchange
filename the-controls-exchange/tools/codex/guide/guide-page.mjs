@@ -6,6 +6,7 @@ import {toolHeader,TOOL_FIND_CSS} from '../tool-frame.mjs';
 import {iconMarkup,ICON_DEFS} from '../icons.mjs';
 import {PROBLEMS,GROUPS,GUIDE_LESSONS} from './problems.mjs';
 import {PATTERNS} from '../trends/patterns.mjs';
+import {CASES} from '../command/cases.mjs';
 import {CALCULATORS} from '../calculators/calc-page.mjs';
 import {WORDS as WIRES} from '../wiring/wiring-words.mjs';
 import {SYSTEMS} from '../points/points.mjs';
@@ -24,6 +25,7 @@ export function linkOf(key){
  const [kind,rest]=key.split(':'),[scene,part]=rest.split('/'),need=(value)=>{if(!value)throw new Error('Troubleshooting guide: unknown link '+key);return value;};
  if(kind==='fault')return [SCENE_ICONS[scene],'See this fault in 3D: '+need(FAULTS[scene]?.[part]),`index.html#${SCENES[scene][0]}/fault-${part}`];
  if(kind==='wire')return ['wiring-diagrams','Wiring diagram: '+need(WIRES[rest]).name,'wiring-diagrams.html#'+rest];
+ if(kind==='slot')return ['command-rack','Who is in command: '+need(CASES[rest]).name,'who-is-in-command.html#'+rest];
  if(kind==='trend')return ['trend-patterns','Trend pattern: '+need(PATTERNS[rest]).name,'trend-patterns.html#'+rest];
  if(kind==='calc')return ['field-calc','Calculator: '+need(CALCULATORS[rest]).name,'field-calculators.html#'+rest];
  if(kind==='test')return ['points-list','How to test it: '+need(SYSTEMS.find(s=>s.id===scene)?.places.find(p=>p.id===part)).name,`points-list.html#${scene}/checkout/${part}`];

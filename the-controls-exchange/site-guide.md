@@ -827,6 +827,17 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **Below 1,150 pixels** a button with a magnifier opens the field in a row of its own. The slash key works everywhere.
 - **Notes of lessons** say what helps the visitor: what it covers, what it does not cover, which version, what is needed to try it. How and when the link was checked stays in the line with the date. Short sentences, no "authorized", "entitlement" or "original publisher". Most lessons need no note.
 
+## 7v. Who is in command? (edition 6.61)
+
+- **What it is:** `who-is-in-command.html` shows one BACnet output with its sixteen priority slots as a rack with cards, and the exhaust fan that follows it. Twelve cases: how it works, what goes wrong on site, and a free one. The addresses `#normal`, `#empty`, `#minimum`, `#smoke`, `#forgotten`, `#twice`, `#same`, `#sixteen`, `#hand`, `#service`, `#restart` and `#free` are permanent.
+- **Source:** `tools/codex/command/`. `rack.js` holds the rules and knows nothing of the page, so the test can ask it directly. `cases.mjs` holds the texts, the lessons and the table with the usual levels of five systems. `ui.js` draws cards, fan and switch. `places.json` comes from the model in `tools/command-model/`.
+- **Rules it follows:** lowest number wins, release empties one slot only, no level means 16, the minimum time copies the value into slot 6 where nobody else may write, slots 1 to 5 do not wait for it, all empty means the fallback value. A writer that gets another slot leaves its old card behind, as at a real point. What a controller does after a restart depends on the maker, and the page says so.
+- **Levels of the systems:** every line of the table was read in the public document that is linked next to it. Change a line only with a new document.
+- **Safety:** each line that sends a visitor to a real fan names the check for people first. Out of service and an override are no locks, and the page says it. Keep this when you change a text.
+- **Header:** with nine names the row of tools needs 1,150 pixels. Below that the menu "Tools" takes its place (`tool-frame.mjs`), together with the button of the search field.
+- **Links from other pages:** `slot:<case>` in the troubleshooting guide, `s-slots` in the BAS words, and `slot:` in the search of the main page.
+- **Test:** `test-command.js`.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".

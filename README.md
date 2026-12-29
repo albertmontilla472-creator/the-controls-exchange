@@ -233,3 +233,5 @@ Edition 6.58 counts the visits of the site, so that the maintainer knows how man
 Edition 6.59 lets the visit counter report to GoatCounter as well, so that the maintainer can follow the use of the directory over time. There is still no cookie, and no notes or typed words are sent.
 
 Edition 6.60 puts a search field for the whole site on the tool pages and the learning collections, and rewrites about 480 lesson notes in plainer words.
+
+Edition 6.61 adds the page Who is in command?: a BACnet output with its sixteen priorities as a rack with cards, a fan with its starter, and twelve cases from the forgotten override to a point that is out of service.

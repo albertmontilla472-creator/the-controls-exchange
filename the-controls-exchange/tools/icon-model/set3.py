@@ -294,4 +294,30 @@ def brand_translator(t):
     bubble((11,15+4*u,-9+7*u),30,19,1,m('#2f6fc0','g'),((7,-20,20),(-6,-20,8)),u)
     bubble((-12,-10+4*v,9+7*v),29,20,-1,m(RED,'g'),((7,-16,16),(-6,-16,16)),v)
 brand_translator.view=(16,12); brand_translator.fit=(0,)
+@icon
+def command_rack(t):
+    # a rack with three slots: the blue card is pulled out, so the orange one below counts, and it comes back
+    steel=m('#8e989f','g'); dark=m('#2b3238','g'); g=G((0,0,-3),rx=-4); g.box(-31,-41,-8,31,41,-3,dark,3); [g.box(s*31-3.4,-41,-8,s*31+3.4,41,9,steel,2) for s in (-1,1)]; g.box(-34,34,-8,34,42,9,steel,2)
+    u=there(t,.4,.6) if 0<t<1 else 0
+    for y,c,k in ((9,BLUE,1),(-15,'#ee8a1d',0),(-39,None,0)):
+        if c: d=22*u*k; g.box(-23,y+2,-1.5,23,y+21+d,1.5,m(c,'g'),1.6); g.box(-16,y+13+d,1.2,(9 if k else 14),y+16.6+d,2.4,WHITE,.6)
+        g.box(-29,y-1,1.5,29,y+10,7,steel,1.6)
+    g.end()
+command_rack.view=(18,14); command_rack.fit=(0,.5)
+@icon
+def sequence_reader(t):
+    # a sheet with sentences: the yellow marker goes over one line, and the red valve of that sentence answers
+    g=G((-7,0,-3),rx=-4); g.box(-28,-39,-5,28,39,0,WHITE,2.4); [g.box(-21,24-i*11,-.4,(20,15,21,11,18)[i],27.6-i*11,1.4,m('#6d7983'),.3) for i in range(5)]
+    u=1 if t==0 or t>=.62 else ease(min(1,t/.5)); g.box(-23.5,10.4,-.2,-23.5+42*max(.02,u),19.4,.9,m('#ffd23a'),.3); g.end()
+    v=there((t-.45)/.5,.4,.6) if .45<t<.95 else 0; q=G((21,-17,6)); q.cyl(0,0,-22,22,9,m(RED,'g'),axis='x'); [q.cyl(0,0,x-3,x+3,13,m(RED,'g'),axis='x') for x in (-19,19)]; q.cyl(0,0,8,23,3.4,m('#c9d2d9','s'),axis='y'); w=G((0,24,0),ry=180*v,parent=q); w.cyl(0,0,-2.4,2.4,15,m('#2f6fc0','g'),axis='y'); w.box(-15,1.6,-2.6,15,4.6,2.6,m('#dfe8f2','g'),1); w.end(); q.end()
+sequence_reader.view=(20,14); sequence_reader.fit=(0,)
+@icon
+def rooftop_unit(t):
+    # a packaged unit on the roof: the condenser fan on top turns
+    body=m('#b7c0c7','g'); dark=m('#2b3238','g'); g=G((0,-4,0)); g.box(-44,-30,-24,44,-24,24,m('#7b858c','g'),1.5); g.box(-41,-24,-22,41,18,22,body,2.4); g.box(-41.6,18,-22.6,41.6,21,22.6,m('#9aa4ab','g'),1)
+    [g.box(4,-19+i*6.4,21.4,37,-16.4+i*6.4,23.6,dark,.6) for i in range(6)]; g.box(-37,-20,21.4,-21,14,23.4,m('#9fa9b0','g'),1); g.box(-18,-20,21.4,-2,14,23.4,m('#9fa9b0','g'),1); [g.box(x,-6,23,x+2.4,2,25.4,dark,.6) for x in (-24.6,-5.6)]
+    g.cyl(20,0,20.6,27,18,m('#8e989f','g'),axis='y'); g.cyl(20,0,26.6,27.6,15.6,dark,axis='y'); f=G((20,28,0),ry=-120*(t%1),parent=g)
+    for i in range(3): b=G((0,0,0),ry=i*120,parent=f); b.box(2,-.8,-4.6,15,.9,4.6,m('#dfe5e9','g'),.8); b.end()
+    f.cyl(0,0,-1.4,2.6,4.2,m(RED,'g'),axis='y'); f.end(); g.end()
+rooftop_unit.view=(26,24); rooftop_unit.fit=(0,)
 if __name__=='__main__': main()
