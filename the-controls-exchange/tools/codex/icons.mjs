@@ -240,6 +240,14 @@ export const CREATOR_ICON_KEYS=Object.freeze({
 });
 export function resourceIconKey(resource={},creatorIcons={}){if(resource.format==='Reference'||resource.type==='Supporting documentation'||/\.pdf(?:$|[?#])/i.test(String(resource.url||'')))return 'document';return Object.hasOwn(creatorIcons,String(resource.provider||''))?creatorIcons[resource.provider]:'video';}
 export function iconMarkup(name){const key=Object.hasOwn(ICON_ART,name)?name:'folder';return `<span class="wb-icon wb-icon-${key}" data-icon="${key}" aria-hidden="true">${ICON_ART[key]}</span>`;}
+// Edition 6.67: a page with a few of the small 3D icons loads them one by one (about 2 KB each) and not the whole sheet (150 KB).
+// data-n is the place in the sheet, which the script for the movement needs. Home has them all and keeps the sheet.
+const SHEET=/<image href="icons\/nav-icons\.webp" x="(-[\d.]+)" y="(-[\d.]+)" width="187" height="187"\/>/g,placeOf=(x,y)=>Math.floor(-x/17)+11*Math.floor(-y/17);
+export function singleIcons(file,html){
+ const names={};for(const [name,art]of Object.entries(ICON_ART))for(const m of art.matchAll(SHEET)){const n=placeOf(m[1],m[2]);if(!names[n]||!ICON_ASSETS['icons/icon-'+names[n]+'.webp'])names[n]=name;}
+ const parts=html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>)/);if(parts.some((part,i)=>part.startsWith('<script')&&part.includes('icons/nav-icons.webp')))return html;
+ return parts.map((part,i)=>i%2?part:part.replace(SHEET,(all,x,y)=>{const n=placeOf(x,y),one='icons/icon-'+names[n]+'.webp';if(!ICON_ASSETS[one])throw Error(file+' needs '+one+', see site-guide 7aa');return `<image href="${one}" width="16" height="16" data-n="${n}"/>`;})).join('');
+}
 export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
   "icons/creator-saia-burgess-controls.png": {
     "width": 128,
@@ -1410,13 +1418,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/nav-icons.webp": {
-    "width": 748,
-    "height": 748,
-    "sha256": "e2ee381a00009ee322af9a5a7d507ed866e6fa763db063cf4b122833cbcfacb9",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/nav-icons-1.webp": {
     "width": 1360,
     "height": 816,
@@ -1640,6 +1641,279 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "sha256": "13649a565ec4adeb908059ebd1327a348497d55c4db6c5a4c7a7d57df3711209",
     "type": "webp",
     "alpha": false
+  },
+  "icons/nav-icons.webp": {
+    "width": 748,
+    "height": 748,
+    "sha256": "ebfd3f7502c77126193716956089d1b4fbc6ae536e9102227f607dedc87e7ca7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-bas.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "5f24be29ed8cf164a24e636d533d3a3f0bc8332278b2ddba3888f4be3b859d22",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-document.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "67c581a24a9c0f52af84d6d107b464194883ee485464b46cba2759f7d71721c2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-video.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "155cfcb9b92940d6a75ddf29d188bfe3e8e73f2feaaec0b87ba82295c742efc8",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-fan-coil.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "eab45cea4a927c897c371a1d4ed83daf32cf363072347aca5ee45fc5a987144e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-analytics.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "ad82be2816fb8a85f3fa83cd22d7d034d95a706a1959a70af7fab01370c8d191",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-protocol-communications.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "08ca767f2d5750d72b3f333e49dcd9b9caf1a1c5f3e002bfc8005339f7ff8eb2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-prog-loop.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "79013ea5e2533f90700ddc31e8efdf3e1133681bde689cb014fc4ed83688ce63",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wire-power.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "5a661626cd2e68f0466cd5604c1479bbc172f3875e2022b869306094c4153222",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wire-sensor.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "0ebc69889bbd19defe086d61fc71f2c6dc1ebd97bc8b5bae95707ad2a46e0725",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wire-actuator.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "9b52ca2ba659f3b64bce003070086274bd1b87853c88518fa882c255fef0ab09",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wire-bus.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "e457330ec3cba088c1bd6459dd8b36122f580240da70292026ef844ad1ede1f3",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wire-meter.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "a7f4961549ec1571e938174b85224dddafe49ce2badd62f6db7e4694a523cc93",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-zone.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "dbe49c1d1b5d26692ac716ec3807b1074dd2859e8e7ffe5fd18a94466206ef53",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-ahu.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "e73cc92e733b98838ed2652987cd1809d8f6007e376ed59c9f93bc279ceffeac",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-econ.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "606ece1feb0c02ac4c14eef3214e920ddbd12084656a6014911d3122650122e9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-reset.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "bc101eec9cae567dc993ff7418ac87466a6f57c2e45d6803d077a5a5d2ad8897",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-chiller.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "fad35d00f8c20c1791b3677204fc99b1b0ec4d01017de6cd806ed358501483b5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-seq-boiler.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "62b7dc4c85b8f30af2466582ef229b9752741d2c7d74057a07c96026ee22c7d2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-net-ip.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "f3c97dc9d27ebd6977353cca2536f7781f4a3b91082fb2ac7619bbd3b9bb0bda",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-prj-tag.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "33c6d052ae4cb7f6b98da48711a7b80552ccafecb93caad4a744cfe0373a8d2e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-prj-meter.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "14992733e8955cb217e8832b4dc5abb38efb8f53b7bbfcc554abd5983a9799e0",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-lab-switch.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "d482791e7d4b9780a906247a3c77397872a0d9e07245c2fe0d7e97bd13028830",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-field-calc.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "b9d09bb9eac9414a61c875229887aa8480239b212233c1e0e0bc47a3bdbcdf80",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-bas-words.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "75c887c31bbc77db2942851ab3943a14971ff715cdd3d8db0610f9bc84bd876e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-trend-patterns.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "32e60e3143ea293cb13fe7d31e3be214ceb6a847d5c081f35959a84b11d86008",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-wiring-diagrams.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "c24660f3b7af58f534ec642c09a642e40f5e98c2f4c8218196a6543ec9ec5ef5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-points-list.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "fa1a4df1bbd47412d1739cb983ac5565b59c042928174052fb55d2a1dcb30d35",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-troubleshooting.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "161ba14a3ab50f7f607abb39a0bf1148dc6497ba5b3384a6404ec4632e8b1eea",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-brand-translator.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "5ba3b36b1708d4ca9d0407e71db6febc749cf6db369220ba52760cbb978a8ff7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-command-rack.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "7834111222457c3a46c5501ba8a9b3663efe50f5c3c21a89c13753b570acdb5c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-sequence-reader.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "1f4c340362a6e69b6b69aaaacd3afb596cb6efc7f74aa7b76e8d4409c4a1e9f6",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-rooftop-unit.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "3d52009cbc90044168df5f3a96b0a44157047161fce4e9ca29147809bbc6785b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-air-handler-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "7f3506092a282f4a3c9b6414e7d3eebd117fc114fa551cc249c9c152cfa7f277",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-rooftop-unit-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "4505245eccef4a46947a0f09897d4e9a59212ed117b08b25489d2a36d53266a1",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-vav-box-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "8b80834b066000b64b3fd1e339d824a97eb92f25a35f9858db0849f0214be3dd",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-chilled-water-plant-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "c8b65c923943791e466ee5a877a867c491186377a8940161d936a7878545e7c4",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-hot-water-plant-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "73f6cc1e263fd39d8ae1d2d619505ce1b21764839909ba30a400d6e715407be7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-mstp-bus-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "fdfbce4ed4715b5d5f862ba443afba3f133e9bbcdcad4510c1f27e7bbd78dc0f",
+    "type": "webp",
+    "alpha": true
   },
   "icons/control-panel-parts.webp": {
     "width": 1440,

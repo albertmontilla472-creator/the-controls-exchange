@@ -245,3 +245,5 @@ Edition 6.64 brings the rooftop unit to the rest of the site: it stands on the r
 Edition 6.65 corrects what three AI testers found on the pages of the night: a more realistic rooftop unit, corrected steps for work at a machine, a search that understands more words, and pages that fit a narrow phone.
 
 Edition 6.66 lets you fill in the checkout sheets on the page: mark a point as passed or failed, write down the value and a note, then print the sheet or copy it for Excel. The entries stay in your browser.
+
+Edition 6.67 makes the site lighter for phones with slow reception. The tool pages load about half as much, and Home remembers what you tap while it is still loading.
