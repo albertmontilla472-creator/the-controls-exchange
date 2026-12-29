@@ -225,3 +225,5 @@ Edition 6.54 adds the brand translator. It shows what the same thing is called i
 Edition 6.55 is the weekly BAS coming up check for December 28, 2026. It adds three events, each linked to the organizer’s own page: a free Siemens webinar on data center automation (online, January 21, 2027), IBS Middle East in Abu Dhabi (May 11 to 13, 2027) and Guangzhou Electrical Building Technology (June 9 to 12, 2027).
 
 Edition 6.56 lets the name of a brand alone lead to the folder of that brand in the top search.
+
+Edition 6.57 makes every slider and button of the 3D trainers work over its whole size. It also removes ten documents that are marked confidential or whose publisher asks not to be linked.

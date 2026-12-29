@@ -796,6 +796,15 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **How the words were found:** AI helpers read public documents of the makers in December 2026. A second AI reader compared about half of the cells with the documents and the rest with the research notes, and its corrections are in. No person has checked them on a real screen yet. EcoStruxure is the least proven brand, because its documents refuse automated readers. If Albert corrects a word, his word wins.
 - **A new brand** needs all twenty topics, an entry in `app.js` (the search list with `brand:`) and the test.
 
+## 7s. What we do not link, and controls that stay free (edition 6.57)
+
+- **Rule (Albert, December 28, 2026):** nothing that explicitly says it is confidential, and nothing whose publisher asks not to be linked. It counts for lessons, news, events, tool pages, simulator Help and sources.
+- **Before a new link:** search the text of the document for "confidential", "proprietary", "not to be disclosed" and "hypertext links", and read what the terms of the site say about linking.
+- **Removed in 6.57:** the web help of Schneider Electric (E15, E37 to E40, E53) and a Schneider guide that forbids links to itself (E14), Tridium's Niagara 5 FAQ (N63) and Niagara 4 Hardening Guide (N60), which call themselves confidential, and BMS Parts (N87), whose terms forbid links. `NO_LINK` in `check-site.py` stops the build when one of them comes back. Quote the Niagara 5 product page or Forest Rock's public questions instead of the FAQ.
+- **New links to a maker's site:** read its terms of use first. When they restrict links, do not add the link and tell Albert.
+- **Controls stay free:** the click area of a part comes from its size in the 3D model and could reach beyond the picture, over the controls below. `scene3d` now cuts it at the edge of the picture and stacks small parts above big ones. `test-covered.js` points at every control of every trainer at six window sizes and also checks that the window fits the screen.
+- **Tablets have no 90 % scale** (`pointer:coarse`), so sizes that divide by .9 need a twin rule for touch. The trainer windows had none and were too tall there.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".

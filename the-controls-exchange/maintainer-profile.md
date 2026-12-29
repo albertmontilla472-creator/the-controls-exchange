@@ -124,6 +124,7 @@ These override anything in the *(inferred)* sections below. Claude follows them.
 ## Content priorities *(inferred)*
 
 - **Free, public, original-source only.** No paid training, enrollment catalogs, partner-only or registration-gated material, no affiliate links, ads or sponsorships (policy since 3.1).
+- **Nothing confidential, nothing that should not be linked** (Albert, December 28, 2026: "I dont want anything that explicitly says confidential or that should not be linked"). Section 7s of `site-guide.md` says how to check it and what was removed.
 - **Credit the creators first.** Link to the original, never rehost. Home leads with "Learn from the people who made it." Every video publisher is listed in Recommended resources.
 - **Priority sources:** Broudy Precision, Smart Buildings Academy and System Control Tech (Albert's three preferred creators, 4.4). SBA is the priority source for General BAS Learning (5.31). Research order for vendor content: **Honeywell first, JCI second** (4.9).
 - Honest labeling: controller generation, software release, recording date, "historical" or "discontinued", and licensed-practice requirements.
@@ -203,4 +204,5 @@ The following additional context comes from Albert's direct requests in the orig
 - **Home** (Albert, December 28, 2026): he asked for a better Home page and, late that evening, to keep going and publish it without a preview. Edition 6.41 is the result. Reversals and wishes after he has looked at it go first.
 - **Work through the night** (Albert, December 28, 2026): improvements of the UI and Home, a check of the 3D scenes for realness, new features and learning proper web design, published edition by edition, with a report in the morning. The design rules that came out of it are in `site-guide.md` section 7g.
 - **Protect the project** (Albert, December 28, 2026: nobody should be able to take the project from GitHub). `LICENSE.md` in the main folder, the README and Terms say what belongs to The Controls Exchange and what needs permission. All rights reserved, no open source license. Using the site, linking to it and printing the worksheets for own learning stay free.
+- **After the night report** (Albert, December 28, 2026): he liked the page and wants to keep improving and adding. He is not interested in a hidden fault to find, calculators that work offline or another share picture, so do not offer these again. He uses the trainers himself and expects every slider and button in them to work.
 - Copyright, privacy, trademark, educational-use and no-endorsement notices matter to Albert. Keep them accurate; identifying logos or a disclaimer do not establish ownership or a license from a manufacturer.
