@@ -370,9 +370,10 @@ export function validatePublicData(data){
  return data;
 }
 
-// connect: the one address of the visit counter (visits.mjs). Without it a page can not talk to any server.
+// connect: the addresses of the visit counter (visits.mjs), or for Albert's own page visits.html the place where the numbers are read. Without it a page can not talk to any server.
+const CONNECTIONS=['https://gateway.umami.is/api/send https://controls-exchange.goatcounter.com/count','https://controls-exchange.goatcounter.com/api/v0/'];
 export function contentSecurityPolicy({scripts=[],styles=[],connect}={}){
- if(connect!==undefined&&connect!=='https://gateway.umami.is/api/send')throw new Error('Unreviewed connection');
+ if(connect!==undefined&&!CONNECTIONS.includes(connect))throw new Error('Unreviewed connection');
  const hashes=values=>[...new Set(array(values,'CSP contents').map(value=>"'sha256-"+createHash('sha256').update(normalizeLf(value),'utf8').digest('base64')+"'"))].join(' ')||"'none'";
  return [
   "default-src 'none'",

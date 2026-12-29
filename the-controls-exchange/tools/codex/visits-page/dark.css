@@ -1,0 +1,12 @@
+:root[data-theme="dark"] #chart text{fill:#aeb7c0}
+:root[data-theme="dark"] #chart .grid{stroke:#343b42}
+:root[data-theme="dark"] #chart .base{stroke:#7b858f}
+:root[data-theme="dark"] #chart .bar{fill:#8fa0b1}
+:root[data-theme="dark"] #chart .bar.open{fill:#5f6d7b}
+:root[data-theme="dark"] #chart .bar.on{fill:#ef6a60}
+:root[data-theme="dark"] .lists i{background:#8fa0b1}
+:root[data-theme="dark"] #ranges [aria-pressed="true"]{background:#dfe4e9;border-color:#dfe4e9;color:#181c20}
+:root[data-theme="dark"] .screen{background:linear-gradient(160deg,#3a434d,#262c33 46%,#20252b);color:#fff}
+:root[data-theme="dark"] #now{color:#c9d1d9}
+:root[data-theme="dark"] #now strong{color:#fff}
+:root[data-theme="dark"] .ends{color:#aab4be}
