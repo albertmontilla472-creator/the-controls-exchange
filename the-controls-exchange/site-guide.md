@@ -651,7 +651,7 @@ Albert asked on December 28, 2026 to learn proper web design and to use it here.
 
 `bas-words.html` is a dictionary and a reader in one field. A word filters the list, a point name is taken apart.
 
-- **Source:** `tools/codex/words/`. `words.mjs` has the 227 entries as `[short form, full name, meaning, topic, link]`, `reader.js` reads names, `ui.js` the behavior, `words.css` the looks, `words-page.mjs` the page and `spots.json` the places in the pictures.
+- **Source:** `tools/codex/words/`. `words.mjs` has the 228 entries as `[short form, full name, meaning, topic, link]`, `reader.js` reads names, `ui.js` the behavior, `words.css` the looks, `words-page.mjs` the page and `spots.json` the places in the pictures.
 - **Words:** own wording, one to three short sentences, no dashes, dots or semicolons. The address is made from the short form (`bas-words.html#cov`, `&` becomes `and`) and is permanent once shipped, so never rename a short form.
 - **Reader:** `Reader.read('AHU1_SaTmpSp')` gives the pieces, one sentence, the kind of point and a place. It splits at signs, at capitals and by known short forms, longest first. It says "usually", because every company has its own habits. What it does not know it says so, and it never guesses. A name in a link works too: `bas-words.html#name=ZN-T`.
 - **Places:** the ring on the picture uses the places of the parts in four trainers (air handler, VAV box, both plants). After a trainer picture or its parts change, run `node the-controls-exchange/tools/word-places.js` and build again. The test fails when they differ.
@@ -849,16 +849,35 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **The same list stands in the search** of the main page (`seq:` in the app script). `test-sequence.js` compares both.
 - **Ways in:** folder in Files, Home, Tools menu, palette, the points lists, the BAS word SOO and "On a job" in five trainers.
 
-## 7x. The rooftop unit (edition 6.63)
+## 7x. The rooftop unit (editions 6.63 and 6.65)
 
 - **Place:** folder Air handlers (`#rooftop-unit`), below the card of the air handler. Prefix of the ids: `rtu`. The trainer itself is the block "Edition 6.63" in the app script.
 - **What it shows:** a packaged unit of about 20 tons on its roof curb, with hood, economizer, filters, cooling coil with two circuits, belt driven fan with a drive, gas heat with four tubes, control box, two compressors, condenser, disconnect, gas line, ducts and the room below. The panels are on when it opens.
-- **The program** is that of a thermostat with two steps of cooling and two of heating. One second is about a minute and a half. Cooling with outside air alone is allowed up to 65 °F outside. Compressors keep three minutes between starts and lock out after three trips of a pressure switch. The burner runs its steps in order: draft fan, spark, flame, and it locks out after three tries. All numbers are simplified and stand at the top of the block.
+- **The program** is that of a thermostat with two steps of cooling and two of heating. One second is about a minute and a half. Cooling with outside air alone is allowed up to 65 °F outside. Since 6.65 the cooling and the heating setpoint lie five degrees apart (energy codes ask for that much), a stage starts half a degree past its setpoint and stops half a degree on the other side, and the second stage may start when the first one has run for 15 minutes. A compressor helps free cooling only when the program wants the damper fully open. The filter switch works only at high fan speed, and its alarm stays until it is reset. Compressors keep three minutes between starts and lock out after three trips of a pressure switch. The burner runs its steps in order: draft fan, spark, flame, and it locks out after three tries. All numbers are simplified and stand at the top of the block. The proof of air takes about two minutes here instead of 30 seconds, and the burner runs slower too, so that both can be seen.
 - **Faults:** loaded filters, broken belt, damper stuck closed or open, sun on the outside air sensor, dirty condenser, refrigerant leak, closed gas valve. Some faults show only in certain weather. Then the sentence below the picture says which weather to choose.
 - **Pictures:** `icons/rooftop-unit-*.webp`, renders of our own model in `tools/rooftop-unit-model/`. `-covers-*` hold the panels, `-economizer`, `-wheel` and `-fans` are strips, `-filter`, `-belt`, `-lint` and `-gas-valve` show a fault.
-- **Sources:** public installation manuals of several makers were read for the order of the parts and the steps of the burner. Nothing was copied, and no maker is named. The tips were read by an AI safety reader, not by a person.
+- **Sources:** public installation manuals of several makers were read for the order of the parts and the steps of the burner. Nothing was copied, and no maker is named. The tips were read by an AI safety reader, not by a person. An AI helper with the task of an HVAC engineer checked the model, the numbers and the sentences for 6.65 and found 21 mistakes, which are corrected. What to remember for the next unit: relief air leaves before the return damper, hot gas enters a condenser high and liquid leaves low, a solid panel stands in front of the compressors so that the fans pull through the coil, a gas line has a shutoff valve before its regulator, power never runs through a coil, a jumper test needs G before Y1, and the boiling temperature follows the air that leaves the coil.
 - **Where else it stands (6.64):** on the building on Home, as `rtu` in `points/points.mjs`, `points/checks.mjs` and `sequence/sequences.mjs`, and in the reader for point names (`roof` in `words/reader.js`, which looks at every name that starts with RTU). `PART_POINTS` in the app script ties the parts to their points. The numbers of the sequence are the ones of the trainer: change both together.
 - **Test:** `node the-controls-exchange/tools/test-rooftop-unit.js` (about 60 seconds).
+
+## 7y. What the testers changed (edition 6.65)
+
+- **Parts of the trainers in the search of the tool pages:** `search-names.js` wakes every trainer first and adds each part as `index.html#<scene>/<part>` with the name of its scene. A part whose name is also a BAS word or a diagram is left out. Problems, cases, points lists, wiring diagrams and trends bring their search words along.
+- **Short words** (up to three letters) have to stand at the beginning of a word in `site-search/ui.js`, because "rtu" is also inside "virtual" and "startup". When no name fits, the list says so and offers the full search.
+- **`index.html#search/<words>`** can run before the trainers are awake. The last step of `prepareTrainers()` searches again when the list is still open, so names of parts appear a moment later.
+- **"Outdoor" means "outside"** in both search normalizers. A sentence with "shall" that finds nothing leads to the sequence reader.
+- **A part that is opened by its address** takes the panels off when all its places lie behind them, also when its text forgets `inside`. `test-scenes.js` opens every part of every trainer this way and looks for its ring. On a phone it also scrolls to the text.
+- **Narrow phones:** the header of the tool pages needs the small form up to 384 px. 360 px is a very common width, so look at 320, 360 and 390 px.
+- **Cause and effect stay close on a phone:** the result of a choice belongs right below the choice, not below a tall picture.
+- **`sign` in `command/cases.mjs`** is the line under a case in the list: what somebody sees at the machine.
+- **Steps at a machine:** a check must be able to find the fault it is made for. The mark on an actuator says nothing about a clamp that slips, and a locked off unit closes its spring damper. Say who does the step, what is locked off, and how everything goes back.
+- **One thing at a time** (cases, wiring diagrams, trends, calculators): the next one starts at its heading, on a computer too. The page moves only when the heading is above the screen. In the sequence reader a new explanation starts at its heading, a long one moves along when the page is scrolled, and next to the last sentences `room()` gives it enough space. `test-one-at-a-time.js` tests it.
+- **No element may have the name of an address.** The button `id="restart"` caught the address `#restart`, and the browser jumped to the button. The same test looks for this.
+- **`needs` in a trainer** (rooftop unit) names the sliders that a fault address sets first, so that the fault shows at once: `needs:{gas:{outside:20,sun:0}}`.
+- **"How it works" in the list of parts** (`data-intro`) brings back the first text of every trainer.
+- **Small parts under a finger:** `fingerAt()` in the shared trainer code gives a tap beside a small part to that part, but only when the finger hit an empty place or a large part. Do not enlarge the click areas themselves: they pushed neighbors out of reach, and `test-covered.js` found it.
+- **`here` in `command/cases.mjs`** is what somebody tries on the page. `look` is what is done on a job. Keep the two apart.
+- **A question in the troubleshooting guide needs an answer No that is the cause.** A missing low limit does not freeze a coil, so it became advice at the end.
 
 ## 8. Static collection pages
 

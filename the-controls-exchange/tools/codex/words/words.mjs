@@ -122,6 +122,7 @@ export const WORDS=[
  ['MSV','Multi-state value','A point with a few named steps, such as off, low and high.','points','protocols'],
  ['NC / NO','Normally closed and normally open','How a contact or a valve stands when nothing drives it. A closed contact lets current pass, but a closed valve stops the water.','points','w-contact'],
  ['OCC','Occupied','The time when people are in the building. UNOCC is the time without them, with wider setpoints.','points','vav'],
+ ['Modulate','','To move step by step to any position between closed and open, as a valve or a damper with an analog output does.','points','c-signal'],
  ['Override','','A person sets a value by hand, and the program has to wait. Forgotten overrides waste a lot of energy.','points','protocols'],
  ['PID','Proportional, integral, derivative','The three parts of a control loop. Most loops in buildings use only P and I.','points','loop'],
  ['Point','','One piece of information: an input, an output or a value.','points','p-list'],

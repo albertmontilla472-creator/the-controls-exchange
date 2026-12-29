@@ -37,6 +37,14 @@ const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['rooftop-unit'
     const p = await open('#library/home'), names = { 'control-panel': 'panel', ...Object.fromEntries(SCENES.map(s => [s[0], s[1]])) }; for (const [link, id] of Object.entries(names)) { await go(p, link); const others = await p.locator('#' + id + '-index .panel-more a[href^="#"]').evaluateAll(a => a.map(x => x.getAttribute('href').slice(1))); ok(others.length === Object.keys(names).length - 1 && !others.includes(link) && others.every(o => names[o]), 'links to all other scenes: ' + link, others); }
     await go(p, 'vav-box'); await p.click('#vav-index .panel-more a[href="#control-loop"]'); await p.waitForTimeout(450); ok(await large(p) === 'loop-dialog', 'a link opens the other scene', await large(p)); await p.goBack(); await p.waitForTimeout(450); ok(await large(p) === 'vav-dialog', 'Back returns to the first one', await large(p)); await p.context().close();
   });
+  // Edition 6.65: a part that is opened by its address always gets its ring, so the panels in front of it have to go. Ideas such as the token or the gain have no place in the picture.
+  await run('every part shows its place', async () => {
+    const p = await open('#library/home'); for (const [link, id] of SCENES) {
+      await go(p, link); const parts = await p.locator('#' + id + '-index [data-topic]').evaluateAll(all => [...new Set(all.map(b => b.dataset.topic))]), dark = [];
+      for (const part of parts) { await p.evaluate(h => { location.hash = h; }, 'library/home'); await p.waitForTimeout(60); await p.evaluate(h => { location.hash = h; }, link + '/' + part); await p.waitForTimeout(120); const seen = await p.evaluate(([id, part]) => { const mine = [...document.querySelectorAll('#' + id + '-spots .scene-spot')].filter(x => x.dataset.topic === part), on = mine.filter(x => x.classList.contains('is-shown')); return { all: mine.length, on: on.length, seen: on.filter(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden').length }; }, [id, part]); if (seen.all && !seen.seen) dark.push(part); }
+      ok(parts.length > 5 && !dark.length, 'every part opened by its address has a ring: ' + link, dark);
+    } await p.context().close();
+  });
   await run('parts lead to other scenes', async () => {
     const p = await open('#library/home'), names = { 'control-panel': 'panel', ...Object.fromEntries(SCENES.map(s => [s[0], s[1]])) }, found = [];
     for (const [link, id] of Object.entries(names)) { await go(p, link); const parts = await p.locator('#' + id + '-index [data-topic]').evaluateAll((all, id) => all.map(n => { n.click(); const b = document.querySelector('#' + id + '-dialog [data-open-scene]'); return b ? [n.dataset.topic, b.dataset.openScene] : null; }).filter(Boolean), id); ok(parts.length > 0 && parts.every(x => names[x[1]] && x[1] !== link), 'the links of ' + link, parts); found.push(...parts.map(x => [link, id, ...x])); }

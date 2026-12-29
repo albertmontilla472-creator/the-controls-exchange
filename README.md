@@ -241,3 +241,5 @@ Edition 6.62 adds the sequence reader: four sequences of operation with 45 sente
 Edition 6.63 adds a rooftop unit in 3D to the folder Air handlers: economizer, two compressors, gas heat in two stages and the room below, with 27 parts to click and eight faults. Thirteen free lessons on rooftop units, cooling circuits and gas heat come with it. The direct address is `#rooftop-unit`.
 
 Edition 6.64 brings the rooftop unit to the rest of the site: it stands on the roof of the building on Home, and the points list, the checkout sheet, the sequence reader and the reader for point names know it. There are now five systems with 59 sentences. The troubleshooting guide has five problems for it, and a wiring diagram shows its thermostat terminals.
+
+Edition 6.65 corrects what three AI testers found on the pages of the night: a more realistic rooftop unit, corrected steps for work at a machine, a search that understands more words, and pages that fit a narrow phone.

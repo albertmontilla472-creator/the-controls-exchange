@@ -122,7 +122,7 @@ function show(focus){
  for(const s of document.querySelectorAll('.circuit'))s.hidden=s.id!=='circuit-'+k;for(const l of document.querySelectorAll('[data-go]')){if(l.dataset.go===k)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current');}
  document.title=(k?$('title-'+k).textContent+', a wiring diagram':'Wiring diagrams for building automation')+' | The Controls Exchange';
  if(k){const fresh=k!==id;id=k;$('circuit-'+k).querySelector('.slot').append($('wire-view'));if(fresh){fault='';probe=Object.keys(circuit().meters)[0];set=Circuits.start(k);tips=null;turned=45;}controls();build();const i=IDS.indexOf(k),next=IDS[(i+1)%IDS.length];$('wire-next').href='#'+next;$('wire-next').textContent='Next: '+$('title-'+next).textContent;}
- if(focus){if(phone.matches)scrollTo(0,0);if(k)$('circuit-'+k).focus({preventScroll:true});}
+ if(focus){if(phone.matches)scrollTo(0,0);else if(k&&$('circuit-'+k).getBoundingClientRect().top<0)scrollTo(0,scrollY+$('circuit-'+k).getBoundingClientRect().top-24);if(k)$('circuit-'+k).focus({preventScroll:true});}
 }
 addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>show());
 document.querySelector('[data-skip]').addEventListener('click',ev=>{ev.preventDefault();$(id&&!document.body.classList.contains('at-list')?'circuit-'+id:'wire-list').focus();});

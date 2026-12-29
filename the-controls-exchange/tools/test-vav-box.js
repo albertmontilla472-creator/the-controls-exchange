@@ -40,7 +40,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
   });
   await run('explanations', async () => {
     const p = await open('#library/' + ZONES); await p.click('#vav-open'); await p.waitForTimeout(400); const box = await p.locator('#vav-dialog').boundingBox(); ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 1440 && box.y + box.height <= 900, 'the large view fits', box);
-    const names = await p.locator('#vav-index button').evaluateAll(b => b.map(x => x.dataset.topic)); ok(names.length === 17, '17 parts', names.length);
+    const names = await p.locator('#vav-index button[data-topic]').evaluateAll(b => b.map(x => x.dataset.topic)); ok(names.length === 17, '17 parts', names.length);
     for (const name of names) { await p.click('#vav-index [data-topic="' + name + '"]'); const lessons = await p.locator('#vav-card-text .panel-lessons a').evaluateAll(a => a.map(x => x.href)); ok(lessons.length >= 2 && lessons.every(u => /^https:/.test(u)), 'lessons for ' + name, lessons.length); ok(await p.locator('#vav-card-text .panel-job').count() === 1, 'tip for ' + name); ok(await p.locator('#vav-card-text [data-open-folder]').count() === 1, 'folder for ' + name); ok(await p.locator('#vav-spots .is-shown').count() >= 1, 'marked in the picture: ' + name); }
     await p.locator('#vav-spots [data-topic="controller"]').click(); ok(await p.textContent('#vav-part-title') === 'VAV controller', 'a click in the picture explains the part');
     await p.click('#vav-index [data-topic="duct"]'); await p.click('#vav-card-text [data-open-scene]'); await p.waitForTimeout(400); ok(await p.locator('#ahu-dialog').evaluate(d => d.open) && !await p.locator('#vav-dialog').evaluate(d => d.open), 'the duct leads to the air handler');

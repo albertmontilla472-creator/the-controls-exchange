@@ -22,7 +22,7 @@ half=lambda im:im.resize((1000,round(1000*H/W)),Image.LANCZOS)
 # ---- panels: the front of the unit, the near sides of both hoods, and the curb with its two openings
 m=Image.new('L',(W,H)); d=ImageDraw.Draw(m)
 d.polygon(box(-.4,19.2,83,168.4,82.2,85.6),fill=255); d.polygon(box(113,30,84,129,47,93),fill=255)
-d.polygon(hull([at(x,y,z) for z in (6,78.6) for x,y in ((0,79.9),(0,35.2),(-3,35.2),(-25.6,67),(-25.6,70.4))]),fill=255); d.polygon(hull([at(x,y,z) for z in (9,75.6) for x,y in ((0,35),(-9.4,30.6),(-9.4,27),(0,22))]),fill=255)
+d.polygon(hull([at(x,y,z) for z in (6,78.6) for x,y in ((0,79.9),(0,35.2),(-3,35.2),(-25.6,67),(-25.6,70.4))]),fill=255); d.polygon(hull([at(x,y,z) for z in (9,75.6) for x,y in ((0,32.5),(-9.4,28.1),(-9.4,24.5),(0,19.5))]),fill=255)
 for x0,x1 in ((1.6,37),(66.6,110)): d.polygon(box(x0,-.2,81,x1,14.2,84.6),fill=255)
 d.polygon(box(-.4,-.3,82,168.4,19.8,85.6),fill=255)                    # rail and curb: they hide the air behind them
 m=m.filter(ImageFilter.GaussianBlur(1.1*u/2.5)); A=np.asarray(closed,float); B=np.asarray(base,float); k=np.asarray(m,float)/255

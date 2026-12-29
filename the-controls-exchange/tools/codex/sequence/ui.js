@@ -31,11 +31,16 @@ function fill(l){
  $('line-wrong').hidden=!l.wrong.length;$('line-wrong').lastElementChild.innerHTML=l.wrong.map(([text,to])=>`<a href="${to}">${esc(text)}</a>`).join('');
  const own=lines.filter(x=>x.system===s),after=own[(own.indexOf(l)+1)%own.length];$('line-next').href='#'+after.key;$('line-next').textContent='Next: '+after.name;$('line-list').href='points-list.html#'+s.id;$('line-list').textContent='All points of the '+nameOf(s);
 }
-// On a phone the answer opens below the sentence. On a wide screen it stays next to the text.
+// On a phone the answer opens below the sentence. On a wide screen it stays next to the text: a new answer starts at its heading, and a long one moves along when the page is scrolled.
+let top=14,hold=0,before=scrollY;
+addEventListener('scroll',()=>{const step=scrollY-before;before=scrollY;if(phone.matches||performance.now()<hold)return;top=Math.min(14,Math.max(Math.min(14,innerHeight-side.offsetHeight-14),top-step));side.style.top=top+'px';},{passive:true});
+for(const type of ['wheel','touchmove','keydown'])addEventListener(type,()=>{hold=0;},{passive:true});
 function settle(){
- const at=chosen&&link(chosen);if(phone.matches&&at){if(detail.parentElement!==at.parentElement)at.after(detail);side.style.top='';}
- else{if(detail.parentElement!==side)side.append(detail);side.style.top=Math.min(14,innerHeight-side.offsetHeight-14)+'px';}
+ const at=chosen&&link(chosen);if(phone.matches&&at){if(detail.parentElement!==at.parentElement)at.after(detail);side.style.top=side.parentElement.style.minHeight='';}
+ else{if(detail.parentElement!==side)side.append(detail);top=14;side.style.top='14px';}
 }
+// Next to one of the last sentences the explanation needs more room than the text has left. Without it, its heading would stand above the screen.
+function room(at){const desk=side.parentElement,need=Math.max(0,at)+14+side.offsetHeight-(desk.getBoundingClientRect().top+scrollY);desk.style.minHeight=need>$('spec-'+now).closest('.paper').offsetHeight?Math.round(need)+'px':'';}
 function show(id){now=id;for(const s of Reader)$('spec-'+s.id).hidden=s.id!==id;const r=document.querySelector('.pick input[value="'+id+'"]');if(r)r.checked=true;}
 function choose(key){
  chosen=key;for(const a of document.querySelectorAll('[data-line]'))a.toggleAttribute('aria-current',false);
@@ -45,7 +50,7 @@ function choose(key){
 function go(first){
  const [id='',line='']=location.hash.slice(1).split('/'),s=Reader.find(x=>x.id===id);if(!s&&!first)return;show(s?s.id:now);
  const key=now+'/'+line,known=find(key);choose(known?key:phone.matches?'':now+'/'+Reader.find(x=>x.id===now).parts[0].lines[0].id);
- if(!known)return;const a=link(key),box=a.getBoundingClientRect();if(phone.matches)a.scrollIntoView({block:'start',behavior:first||still.matches?'auto':'smooth'});else if(box.top<0||box.bottom>innerHeight)a.scrollIntoView({block:'center',behavior:first||still.matches?'auto':'smooth'});
+ if(!known)return;const a=link(key),box=a.getBoundingClientRect();if(phone.matches)a.scrollIntoView({block:'start',behavior:first||still.matches?'auto':'smooth'});else{const out=box.top<0||box.bottom>innerHeight,middle=(box.top+box.bottom-innerHeight)/2;room(scrollY+(out?middle:0));if(out){hold=performance.now()+(first||still.matches?80:700);a.scrollIntoView({block:'center',behavior:first||still.matches?'auto':'smooth'});}}
  if(!first)say(known.name+'. '+known.plain);
 }
 function say(text){$('say').textContent=text;clearTimeout(timer);timer=setTimeout(()=>{$('say').textContent='';},8000);}

@@ -1,6 +1,7 @@
 // With the same match, a trainer or folder stands before a word and a single problem.
-const Rank=Kinds.map(([kind])=>kind==='3D trainer'?0:/^(Folder|Page)/.test(kind)?1:kind==='BAS word'?2:3);
-const Normal=normalizeControlsSearch,Matches=controlsTermMatches;
+const Rank=Kinds.map(([kind])=>kind==='3D trainer'?0:/^(Folder|Page)/.test(kind)?1:kind==='BAS word'?2:/ in 3D$/.test(kind)?4:3);
+// A short word has to stand at the beginning of a word: "rtu" is not in "virtual".
+const Normal=normalizeControlsSearch,Matches=(text,term)=>term.length<4?text.split(/[^a-z0-9.]+/).some(word=>word.startsWith(term)):controlsTermMatches(text,term);
 function start(){
  const box=document.querySelector('.site-find');if(!box)return;
  const field=box.querySelector('input'),list=box.querySelector('[role=listbox]'),open=box.querySelector('.find-open'),bar=box.closest('.brand-bar');let hits=[],active=-1,keys=null;
@@ -12,7 +13,7 @@ function start(){
  const find=words=>{const query=Normal(words),terms=query.split(' ').filter(Boolean);if(!terms.length)return [];keys??=Names.map(([name,,,also])=>{const own=Normal(name);return [own,own+' '+Normal(also||'')];});
   return Names.map((x,i)=>{const [own,every]=keys[i];if(!terms.every(term=>Matches(every,term)))return null;return [own===query?0:own.startsWith(query)?1:terms.every(term=>own.split(' ').includes(term))?2:terms.every(term=>own.includes(term))?3:5,x[1],own.length,x];}).filter(Boolean).sort((a,b)=>a[0]-b[0]||Rank[a[1]]-Rank[b[1]]||a[2]-b[2]).slice(0,7).map(hit=>hit[3]);};
  const mark=n=>{active=n;[...list.children].forEach((row,i)=>row.setAttribute('aria-selected',i===n));if(n<0)field.removeAttribute('aria-activedescendant');else{field.setAttribute('aria-activedescendant',list.children[n].id);list.children[n].scrollIntoView({block:'nearest'});}};
- const show=()=>{const words=field.value.trim();if(!words){close();list.replaceChildren();return;}hits=[...find(words).map(([name,kind,to])=>[name,Kinds[kind][0],Kinds[kind][1]+to]),['Search all lessons for “'+words.slice(0,40)+'”','',all()]];
+ const show=()=>{const words=field.value.trim();if(!words){close();list.replaceChildren();return;}const found=find(words);hits=[...found.map(([name,kind,to])=>[name,Kinds[kind][0],Kinds[kind][1]+to]),[(found.length?'Search':'No name fits. Search')+' all lessons for “'+words.slice(0,40)+'”','',all()]];
   list.replaceChildren(...hits.map(([name,kind,to],i)=>{const row=document.createElement('a');row.id='site-find-'+i;row.href=to;row.tabIndex=-1;row.setAttribute('role','option');row.setAttribute('aria-selected','false');const strong=document.createElement('strong');strong.textContent=name;row.append(strong);if(kind){const small=document.createElement('small');small.textContent=kind;row.append(small);}else row.className='find-all';return row;}));
   list.hidden=false;active=-1;field.setAttribute('aria-expanded','true');field.removeAttribute('aria-activedescendant');};
  field.addEventListener('input',show);field.addEventListener('focus',()=>{if(field.value.trim())show();});
