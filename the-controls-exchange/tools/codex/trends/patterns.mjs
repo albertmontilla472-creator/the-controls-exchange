@@ -42,7 +42,7 @@ export const PATTERNS={
   see:'The pressure is the same all day, and most VAV dampers are nearly closed. The fan works against them.',good:'The pressure follows the rooms. The dampers stay in the middle of their way, and the fan runs slower.',
   why:['There is no reset, or somebody switched it off.','The setpoint was written by hand and forgotten.','One room with too little air holds the pressure up for all the others.'],
   look:['Look for an override on the pressure setpoint.','Find the VAV box that is always wide open and repair it first.','Let the setpoint follow the most open damper. A public guide wants most dampers between 50 and 75 % open.'],
-  links:[['See the pressure sensor in 3D','index.html#air-handler/pressure'],['Work out a reset','field-calculators.html#reset']],lessons:['B312','B318']},
+  links:[['See the pressure sensor in 3D','index.html#air-handler/pressure'],['Work out a reset','field-calculators.html#reset']],lessons:['B312','B555']},
  stuck:{name:'Airflow does not follow the damper',also:'VAV box damper stuck slipping shaft actuator airflow cfm flow ring no change',
   see:'The room asks for more air and the command climbs to 100 %, but the airflow stays the same.',good:'The airflow follows its setpoint, and the damper moves only as far as it has to.',
   why:['The actuator slips on the damper shaft.','The actuator has no power or is broken.','A tube of the flow sensor is loose or blocked, so the number is wrong.'],

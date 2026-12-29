@@ -1,7 +1,7 @@
 // Help pages of the CCT simulator, in our own words. Every example is a small program in the module text format: the drawing and the table both come from it.
 const CCTHelp=(()=>{
- const T=CCT.types,G=CCTEngine,M=CCTModules,PV=G.PV,PAGE={},HOME={},DOC='https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/';
- const LINKS=[['Controller Tool Help, version 18',DOC+'Controller-Tool-Help/18.0'],['Controller Tool Help, version 17',DOC+'Controller-Tool-Help/17.0'],['CCT and controller licensing','https://docs.johnsoncontrols.com/bas/r/Johnson-Controls/en-US/Controller-Configuration-Tool-CCT-Catalog-Page/17.0/Controller-Configuration-Tool-CCT/CCT-and-Field-Controller-Package-Licensing'],['Metasys CG and CV controllers',DOC+'Metasys-CG-CV-Equipment-Controllers-and-XPM-Expansion-Modules-Product-Bulletin/15.0']];
+ const T=CCT.types,G=CCTEngine,M=CCTModules,PV=G.PV,PAGE={},HOME={};
+ const SOURCES=['Controller Tool Help, versions 17 and 18','CCT catalog page: CCT and field controller licensing','Metasys CG and CV controllers, product bulletin'];
  // block: page id, types it covers, title, what it does, points, example, "port=meaning|...", more search words, {src:'m' for our own model}
  const block=(types,title,say,pts=[],ex=null,ports='',also='',more={})=>{const l=types.split(' '),id='b:'+l[0];PAGE[id]={title:title||T[l[0]].name,say,pts,ex,ports,also,kind:'Block',types:l,...more};for(const t of l)HOME['b:'+t]=id;};
  const module=(ids,title,say,pts=[],ex=null,ports='',also='',more={})=>{const l=ids.split(' '),id='m:'+l[0];PAGE[id]={title:title||M.list[l[0]].name,say,pts,ex,ports,also,kind:'Module',mods:l,...more};for(const t of l){HOME['m:'+t]=id;if(T[t])HOME['b:'+t]=id;}};
@@ -189,7 +189,7 @@ const CCTHelp=(()=>{
   parts.push(h('p',{class:'dim'},p.src==='m'?'After the public Controller Tool Help of Johnson Controls. Where it gives no numbers, the model is ours.':p.mods&&!M.list[p.mods[0]].type?'What it does follows the public Controller Tool Help of Johnson Controls. The logic inside is ours.':'Checked against the public Controller Tool Help of Johnson Controls.'));
   return parts;
  }
- function part(x,h,go,to){if(typeof x==='string')return h('p',{},x);const [k,a,b]=x;if(k==='ul'||k==='ol')return h(k,{},a.map(t=>h('li',{},t)));if(k==='h2')return h('h2',{},a);if(k==='link')return h('p',{},to(a,b));if(k==='table')return h('table',{class:'h-keys'},h('tbody',{},a.map(r=>h('tr',{},h('th',{scope:'row'},r[0]),h('td',{},r[1])))));if(k==='links')return h('ul',{},LINKS.map(([t,u])=>h('li',{},h('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t))));return null;}
+ function part(x,h,go,to){if(typeof x==='string')return h('p',{},x);const [k,a,b]=x;if(k==='ul'||k==='ol')return h(k,{},a.map(t=>h('li',{},t)));if(k==='h2')return h('h2',{},a);if(k==='link')return h('p',{},to(a,b));if(k==='table')return h('table',{class:'h-keys'},h('tbody',{},a.map(r=>h('tr',{},h('th',{scope:'row'},r[0]),h('td',{},r[1])))));if(k==='links')return h('ul',{},SOURCES.map(t=>h('li',{},t)));return null;}
  // The picture of an example: the same drawing as on the Logic tab, laid out for a narrow panel.
  function picture(m,h){
   const D=CCTDraw,B=CCTBuild,Z=B.SIZE,was={...Z},{blocks,wires}=JSON.parse(JSON.stringify(m)),tags=blocks.filter(B.isTag),el=h('div',{class:'h-pic',tabindex:0,role:'group','aria-label':'Drawing of the example'});

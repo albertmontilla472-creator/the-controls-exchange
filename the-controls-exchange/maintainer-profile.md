@@ -125,6 +125,7 @@ These override anything in the *(inferred)* sections below. Claude follows them.
 
 - **Free, public, original-source only.** No paid training, enrollment catalogs, partner-only or registration-gated material, no affiliate links, ads or sponsorships (policy since 3.1).
 - **Nothing confidential, nothing that should not be linked** (Albert, December 28, 2026: "I dont want anything that explicitly says confidential or that should not be linked"). Section 7s of `site-guide.md` says how to check it and what was removed.
+- **No links to sites whose terms restrict links** (Albert, December 28, 2026: "remove those lessons that are flagged with the linking issue", "Make this a rule moving forward"). This took out every document on the sites of Schneider Electric, Honeywell, Johnson Controls, Trane and Delta Controls. Videos about these brands stay.
 - **Credit the creators first.** Link to the original, never rehost. Home leads with "Learn from the people who made it." Every video publisher is listed in Recommended resources.
 - **Priority sources:** Broudy Precision, Smart Buildings Academy and System Control Tech (Albert's three preferred creators, 4.4). SBA is the priority source for General BAS Learning (5.31). Research order for vendor content: **Honeywell first, JCI second** (4.9).
 - Honest labeling: controller generation, software release, recording date, "historical" or "discontinued", and licensed-practice requirements.
