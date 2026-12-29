@@ -889,6 +889,15 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - The Privacy page has its own section about it. Never send these entries anywhere, also not to the visit counters.
 - **Test:** `test-points.js`, part "filling in the sheet".
 
+## 7aa. Slow reception (edition 6.67)
+
+- **Why:** technicians open the site in mechanical rooms. On a line with 1.6 Mbit/s the points list took 3.4 seconds to load and takes 1.8 now (626 KB before, 304 KB now).
+- **Single icons:** only Home loads the sheet `icons/nav-icons.webp`. Every other page loads the icons it needs one by one as `icons/icon-<id>.webp` (about 2 KB each). `singleIcons()` in `codex/icons.mjs` swaps them while the pages are generated and stops with a message when a file is missing. Then run `python3 the-controls-exchange/tools/single-icons.py <icon id>`. After a change of the sheet, run it for all existing single icons.
+- **Small previews:** `icons/scene-<name>-s.webp` (336 x 210) for the pickers of the tool pages. Home and the folders keep `-a` and `-b`.
+- **Early taps on Home:** Home shows after less than a second, but its program arrives with the last byte. `PAGE_BOOT` in `generate-public.mjs` remembers the last button that was tapped (`aria-busy`), and `cxReady()` at the end of `app.js` presses it. Links and typed words were already kept.
+- **The sign "Loading the lessons"** (`.still-loading`) appears after one second and only as long as the program is missing. For a link to another place the page says "Opening the page" instead.
+- **Test:** `test-slow-line.js`. It also has a limit in KB for every tool page. Raise a limit only with a good reason.
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".

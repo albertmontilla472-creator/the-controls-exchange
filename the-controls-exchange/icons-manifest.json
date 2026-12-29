@@ -651,6 +651,166 @@
    "width": 985,
    "height": 286
   },
+  "icons/icon-analytics.webp": {
+   "sha256": "ad82be2816fb8a85f3fa83cd22d7d034d95a706a1959a70af7fab01370c8d191",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-bas-words.webp": {
+   "sha256": "75c887c31bbc77db2942851ab3943a14971ff715cdd3d8db0610f9bc84bd876e",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-bas.webp": {
+   "sha256": "5f24be29ed8cf164a24e636d533d3a3f0bc8332278b2ddba3888f4be3b859d22",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-brand-translator.webp": {
+   "sha256": "5ba3b36b1708d4ca9d0407e71db6febc749cf6db369220ba52760cbb978a8ff7",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-command-rack.webp": {
+   "sha256": "7834111222457c3a46c5501ba8a9b3663efe50f5c3c21a89c13753b570acdb5c",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-document.webp": {
+   "sha256": "67c581a24a9c0f52af84d6d107b464194883ee485464b46cba2759f7d71721c2",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-fan-coil.webp": {
+   "sha256": "eab45cea4a927c897c371a1d4ed83daf32cf363072347aca5ee45fc5a987144e",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-field-calc.webp": {
+   "sha256": "b9d09bb9eac9414a61c875229887aa8480239b212233c1e0e0bc47a3bdbcdf80",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-lab-switch.webp": {
+   "sha256": "d482791e7d4b9780a906247a3c77397872a0d9e07245c2fe0d7e97bd13028830",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-net-ip.webp": {
+   "sha256": "f3c97dc9d27ebd6977353cca2536f7781f4a3b91082fb2ac7619bbd3b9bb0bda",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-points-list.webp": {
+   "sha256": "fa1a4df1bbd47412d1739cb983ac5565b59c042928174052fb55d2a1dcb30d35",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-prj-meter.webp": {
+   "sha256": "14992733e8955cb217e8832b4dc5abb38efb8f53b7bbfcc554abd5983a9799e0",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-prj-tag.webp": {
+   "sha256": "33c6d052ae4cb7f6b98da48711a7b80552ccafecb93caad4a744cfe0373a8d2e",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-prog-loop.webp": {
+   "sha256": "79013ea5e2533f90700ddc31e8efdf3e1133681bde689cb014fc4ed83688ce63",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-protocol-communications.webp": {
+   "sha256": "08ca767f2d5750d72b3f333e49dcd9b9caf1a1c5f3e002bfc8005339f7ff8eb2",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-rooftop-unit.webp": {
+   "sha256": "3d52009cbc90044168df5f3a96b0a44157047161fce4e9ca29147809bbc6785b",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-ahu.webp": {
+   "sha256": "e73cc92e733b98838ed2652987cd1809d8f6007e376ed59c9f93bc279ceffeac",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-boiler.webp": {
+   "sha256": "62b7dc4c85b8f30af2466582ef229b9752741d2c7d74057a07c96026ee22c7d2",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-chiller.webp": {
+   "sha256": "fad35d00f8c20c1791b3677204fc99b1b0ec4d01017de6cd806ed358501483b5",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-econ.webp": {
+   "sha256": "606ece1feb0c02ac4c14eef3214e920ddbd12084656a6014911d3122650122e9",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-reset.webp": {
+   "sha256": "bc101eec9cae567dc993ff7418ac87466a6f57c2e45d6803d077a5a5d2ad8897",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-seq-zone.webp": {
+   "sha256": "dbe49c1d1b5d26692ac716ec3807b1074dd2859e8e7ffe5fd18a94466206ef53",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-sequence-reader.webp": {
+   "sha256": "1f4c340362a6e69b6b69aaaacd3afb596cb6efc7f74aa7b76e8d4409c4a1e9f6",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-trend-patterns.webp": {
+   "sha256": "32e60e3143ea293cb13fe7d31e3be214ceb6a847d5c081f35959a84b11d86008",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-troubleshooting.webp": {
+   "sha256": "161ba14a3ab50f7f607abb39a0bf1148dc6497ba5b3384a6404ec4632e8b1eea",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-video.webp": {
+   "sha256": "155cfcb9b92940d6a75ddf29d188bfe3e8e73f2feaaec0b87ba82295c742efc8",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wire-actuator.webp": {
+   "sha256": "9b52ca2ba659f3b64bce003070086274bd1b87853c88518fa882c255fef0ab09",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wire-bus.webp": {
+   "sha256": "e457330ec3cba088c1bd6459dd8b36122f580240da70292026ef844ad1ede1f3",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wire-meter.webp": {
+   "sha256": "a7f4961549ec1571e938174b85224dddafe49ce2badd62f6db7e4694a523cc93",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wire-power.webp": {
+   "sha256": "5a661626cd2e68f0466cd5604c1479bbc172f3875e2022b869306094c4153222",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wire-sensor.webp": {
+   "sha256": "0ebc69889bbd19defe086d61fc71f2c6dc1ebd97bc8b5bae95707ad2a46e0725",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-wiring-diagrams.webp": {
+   "sha256": "c24660f3b7af58f534ec642c09a642e40f5e98c2f4c8218196a6543ec9ec5ef5",
+   "width": 64,
+   "height": 64
+  },
   "icons/io-board-1000.webp": {
    "sha256": "4d580e48c14b8ced8d5e21c7e9e9057da299549356d09e145a917143c50cee53",
    "width": 1000,
@@ -802,7 +962,7 @@
    "height": 816
   },
   "icons/nav-icons.webp": {
-   "sha256": "e2ee381a00009ee322af9a5a7d507ed866e6fa763db063cf4b122833cbcfacb9",
+   "sha256": "ebfd3f7502c77126193716956089d1b4fbc6ae536e9102227f607dedc87e7ca7",
    "width": 748,
    "height": 748
   },
@@ -911,6 +1071,11 @@
    "width": 640,
    "height": 400
   },
+  "icons/scene-air-handler-s.webp": {
+   "sha256": "7f3506092a282f4a3c9b6414e7d3eebd117fc114fa551cc249c9c152cfa7f277",
+   "width": 336,
+   "height": 210
+  },
   "icons/scene-building-network-a.webp": {
    "sha256": "22fad113b1097abc516fd5dff8d18faf1570f328be1238631a5ca9b1bdd4d647",
    "width": 640,
@@ -930,6 +1095,11 @@
    "sha256": "9c2a7a908be4aeb8bdabe2900843e06123502e01b983a958a839f1f6af5249b8",
    "width": 640,
    "height": 400
+  },
+  "icons/scene-chilled-water-plant-s.webp": {
+   "sha256": "c8b65c923943791e466ee5a877a867c491186377a8940161d936a7878545e7c4",
+   "width": 336,
+   "height": 210
   },
   "icons/scene-control-loop-a.webp": {
    "sha256": "dc73dde1c89502bcb2d3f9b17ba68ae50c8448e0281e66778e359caa02171de4",
@@ -961,6 +1131,11 @@
    "width": 640,
    "height": 400
   },
+  "icons/scene-hot-water-plant-s.webp": {
+   "sha256": "73f6cc1e263fd39d8ae1d2d619505ce1b21764839909ba30a400d6e715407be7",
+   "width": 336,
+   "height": 210
+  },
   "icons/scene-inputs-and-outputs-a.webp": {
    "sha256": "6203d165f8318701fd2fbaf068936d8ea7a9ae495a2eb77ea3081c5cbb00f969",
    "width": 640,
@@ -981,6 +1156,11 @@
    "width": 640,
    "height": 400
   },
+  "icons/scene-mstp-bus-s.webp": {
+   "sha256": "fdfbce4ed4715b5d5f862ba443afba3f133e9bbcdcad4510c1f27e7bbd78dc0f",
+   "width": 336,
+   "height": 210
+  },
   "icons/scene-rooftop-unit-a.webp": {
    "sha256": "360a555bf27b3e28bff4624fce1951bcbe64e90e138f8844a59307a467609041",
    "width": 640,
@@ -991,6 +1171,11 @@
    "width": 640,
    "height": 400
   },
+  "icons/scene-rooftop-unit-s.webp": {
+   "sha256": "4505245eccef4a46947a0f09897d4e9a59212ed117b08b25489d2a36d53266a1",
+   "width": 336,
+   "height": 210
+  },
   "icons/scene-vav-box-a.webp": {
    "sha256": "cc2c43add6582b648df7bff099652be9be4e69e8589c9751c10d914e5e4d9f75",
    "width": 640,
@@ -1000,6 +1185,11 @@
    "sha256": "c150018aa3717d4a308302e0f3c9d6bb2576294bf1d5f9b458c92888792d3a7a",
    "width": 640,
    "height": 400
+  },
+  "icons/scene-vav-box-s.webp": {
+   "sha256": "8b80834b066000b64b3fd1e339d824a97eb92f25a35f9858db0849f0214be3dd",
+   "width": 336,
+   "height": 210
   },
   "icons/vav-box-1000.webp": {
    "sha256": "0012ebe185ab6326e848a1d3a1950e3a3eed89df4aa2bf96a883313948bab8d1",

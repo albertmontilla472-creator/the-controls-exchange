@@ -9,7 +9,7 @@ import {contentSecurityPolicy, normalizeLf, validatePublicData, validatePublicat
 import {buildCollectionPages} from './collection-pages.mjs';
 import {withDark,stripDark,THEME_BOOT} from './theme.mjs';
 import {toolHeader,TOOL_FRAME_CSS} from './tool-frame.mjs';
-import {ICON_ASSETS} from './icons.mjs';
+import {ICON_ASSETS,singleIcons} from './icons.mjs';
 import {ICON_MOTION_CSS} from './icon-motion.mjs';
 import {SIMULATOR_FILE,buildSimulatorPage} from './simulators/irm-page.mjs';
 import {EBO_FILE,buildEboPage} from './simulators/ebo-page.mjs';
@@ -78,7 +78,11 @@ const compact=JSON.stringify(data).replaceAll('<','\\u003c');
 // Light rules from the source, then the generated dark theme (theme.mjs).
 const pageCss=withDark(css);
 // Edition 6.42: the page as delivered is Home. A link to another place shows "Opening" until the program has put that place there.
-const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f)})();";
+const PAGE_BOOT=THEME_BOOT+"(function(){var d=document.documentElement,f=function(){if(!d.hasAttribute('data-ready'))d.toggleAttribute('data-opening',!/^(#((library|home)\\/)?home)?$/.test(location.hash))};f();addEventListener('hashchange',f);"
+ // Edition 6.67: what somebody taps before the program is there is remembered and done as soon as it is. After a second the page says that it is still loading.
+ +"var tap=null;addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||d.hasAttribute('data-ready'))return;if(tap)tap.removeAttribute('aria-busy');tap=b;b.setAttribute('aria-busy','true')},true);"
+ +"setTimeout(function(){if(!d.hasAttribute('data-ready'))d.setAttribute('data-loading','')},1000);"
+ +"window.cxReady=function(){var b=tap;tap=null;d.removeAttribute('data-loading');if(b){b.removeAttribute('aria-busy');if(b.isConnected)b.click()}}})();";
 const csp=contentSecurityPolicy({scripts:[PAGE_BOOT+VISITS_JS,compact,js],styles:[pageCss],connect:VISITS_CONNECT});
 const index=template.replace(/\?v=\d+\.\d+/g,'?v='+data.release.version)
  .replace('CX_PUBLIC_CSP',()=>csp).replace('CX_PUBLIC_STYLES',()=>pageCss).replace('CX_THEME_BOOT',()=>PAGE_BOOT+VISITS_JS)
@@ -91,6 +95,7 @@ const legalCss=withDark(read(path.join(root,'the-controls-exchange','tools','cod
 const legalCsp=contentSecurityPolicy({scripts:[THEME_BOOT],styles:[legalCss]});
 const legalPage=(kind,title)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${legalCsp}"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d52e24"><title>${e(title)} | The Controls Exchange</title><link rel="icon" type="image/svg+xml" href="controls-exchange-mark.svg?v=${e(release.version)}"><script>${THEME_BOOT}</script><style>${legalCss}</style></head><body>${toolHeader('',release.version)}<main class="legal-main"><h1>${e(title)}</h1><p class="intro-text">Updated ${e(site.updated)}</p>${site[kind].map(section=>`<section${section.id?` id="${e(section.id)}"`:""}><h2>${e(section.title)}</h2><p>${e(section.text)}</p>${section.email?`<p>${emailLink()}</p>`:""}${(section.links||[]).map(([name,url])=>`<p><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(name)}</a></p>`).join('')}</section>`).join('')}<footer class="footer"><span>© 2026 The Controls Exchange. Original resources belong to their publishers.</span><span><a href="privacy.html">Privacy</a> <a href="terms.html">Terms & notices</a></span></footer></main></body></html>`;
 const pages=new Map([['index.html',index],['privacy.html',legalPage('privacy','Privacy notice')],['terms.html',legalPage('terms','Terms & notices')],...buildCollectionPages({data}),[SIMULATOR_FILE,buildSimulatorPage({version:data.release.version})],[EBO_FILE,buildEboPage({version:data.release.version})],[SPYDER_FILE,buildSpyderPage({version:data.release.version})],[KIT_FILE,buildKitPage({version:data.release.version})],[SNAP_FILE,buildSnapPage({version:data.release.version})],[CCT_FILE,buildCctPage({version:data.release.version})],[GFX_FILE,buildGfxPage({version:data.release.version})],[PPCL_FILE,buildPpclPage({version:data.release.version})],[QX_FILE,buildQxPage({version:data.release.version})],[CALC_FILE,buildCalcPage({version:data.release.version})],[WORDS_FILE,buildWordsPage({version:data.release.version})],[TRENDS_FILE,buildTrendsPage({version:data.release.version,items:data.items})],[WIRING_FILE,buildWiringPage({version:data.release.version,items:data.items})],[POINTS_FILE,buildPointsPage({version:data.release.version,items:data.items})],[GUIDE_FILE,buildGuidePage({version:data.release.version,items:data.items})],[BRANDS_FILE,buildBrandsPage({version:data.release.version})],[COMMAND_FILE,buildCommandPage({version:data.release.version,items:data.items})],[SEQUENCE_FILE,buildSequencePage({version:data.release.version,items:data.items})],[VISITS_FILE,buildVisitsPage({version:data.release.version})]]);
+for(const [file,content]of pages)if(file.endsWith('.html')&&file!=='index.html')pages.set(file,singleIcons(file,content));
 // Edition 6.58: every page counts its visits (visits.mjs), except the privacy page, the terms and Albert's own page with the numbers.
 for(const [file,content]of pages)if(file.endsWith('.html')&&!['index.html','privacy.html','terms.html',VISITS_FILE].includes(file)){
  const start=THEME_BOOT+VISITS_JS+(content.includes(FIND_MARK)?SITE_FIND_JS:''),hash=text=>contentSecurityPolicy({scripts:[text]}).match(/script-src ('sha256-[^']+')/)[1],parts=[["<script>"+THEME_BOOT+"</script>","<script>"+start+"</script>"],[hash(THEME_BOOT),hash(start)],["connect-src 'none'","connect-src "+VISITS_CONNECT]];
