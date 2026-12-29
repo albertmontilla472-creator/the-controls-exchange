@@ -243,3 +243,5 @@ Edition 6.63 adds a rooftop unit in 3D to the folder Air handlers: economizer, t
 Edition 6.64 brings the rooftop unit to the rest of the site: it stands on the roof of the building on Home, and the points list, the checkout sheet, the sequence reader and the reader for point names know it. There are now five systems with 59 sentences. The troubleshooting guide has five problems for it, and a wiring diagram shows its thermostat terminals.
 
 Edition 6.65 corrects what three AI testers found on the pages of the night: a more realistic rooftop unit, corrected steps for work at a machine, a search that understands more words, and pages that fit a narrow phone.
+
+Edition 6.66 lets you fill in the checkout sheets on the page: mark a point as passed or failed, write down the value and a note, then print the sheet or copy it for Excel. The entries stay in your browser.
