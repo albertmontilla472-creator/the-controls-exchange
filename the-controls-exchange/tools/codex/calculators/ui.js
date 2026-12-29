@@ -101,7 +101,7 @@ const IDS=[...document.querySelectorAll('.calc')].map(s=>s.id.slice(5)),phone=ma
 function show(focus){
  const want=location.hash.slice(1),id=IDS.includes(want)?want:phone.matches?'':'sensor';open=id;document.body.classList.toggle('at-list',!id);
  for(const s of document.querySelectorAll('.calc'))s.hidden=s.id!=='calc-'+id;for(const a of document.querySelectorAll('[data-go]')){if(a.dataset.go===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
- document.title=(id?document.querySelector('#title-'+id).textContent+' calculator':'Field calculators for building controls')+' | The Controls Exchange';if(id)RUN[id]();if(focus){if(phone.matches)scrollTo(0,0);if(id)$('calc-'+id).focus({preventScroll:true});}
+ document.title=(id?document.querySelector('#title-'+id).textContent+' calculator':'Field calculators for building controls')+' | The Controls Exchange';if(id)RUN[id]();if(focus){if(phone.matches)scrollTo(0,0);else if(id&&$('calc-'+id).getBoundingClientRect().top<0)scrollTo(0,scrollY+$('calc-'+id).getBoundingClientRect().top-24);if(id)$('calc-'+id).focus({preventScroll:true});}
 }
 // The first tap into a field selects its number, so that typing replaces it.
 let entered=null;addEventListener('focusin',ev=>{entered=ev.target;});addEventListener('click',ev=>{const f=ev.target;if(f===entered&&f.matches('input[type=number],input[type=text]'))f.select();entered=null;});

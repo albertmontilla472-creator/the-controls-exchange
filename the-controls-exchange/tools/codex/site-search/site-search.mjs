@@ -17,6 +17,6 @@ export const SITE_FIND_CSS=`
 @media(max-width:1239px){.site-find{flex:none;min-width:0}.find-open{display:flex}.site-find .find-box{display:none;position:absolute}.is-finding .site-find{position:static}.is-finding .brand-inner{position:relative;padding-bottom:58px}.is-finding .site-find .find-box{display:block;left:24px;right:24px;bottom:10px}.site-find input{width:100%;height:40px;font-size:16px}.find-list{left:0;right:auto;width:100%;max-width:none}}
 @media(max-width:959px){.brand-inner{gap:10px}}
 @media(max-width:859px){.is-finding .site-find .find-box{left:16px;right:16px}}
-@media(max-width:350px){.site-find~.tool-menu summary{padding:0 10px}.brand img{display:none!important}}
+@media(max-width:384px){.site-find~.tool-menu summary{padding:0 10px}.brand img{display:none!important}}
 @media print{.site-find{display:none}}
 `;

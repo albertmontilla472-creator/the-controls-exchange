@@ -54,7 +54,7 @@ function show(focus){
  for(const s of document.querySelectorAll('.pattern'))s.hidden=s.id!=='pattern-'+k;for(const l of document.querySelectorAll('[data-go]')){if(l.dataset.go===k)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current');}
  document.title=(k?$('title-'+k).textContent+', a trend pattern':'Trend patterns: what a fault looks like in a trend')+' | The Controls Exchange';id=k;at=null;geo=null;
  if(k){$('pattern-'+k).querySelector('.slot').append($('trend-view'));const p=pattern();$('trend-chart').setAttribute('aria-valuemax',p.t.length-1);$('trend-chart').setAttribute('aria-label','Trend: '+$('title-'+k).textContent);document.querySelector('input[name="trend-run"][value="1"]').checked=true;turn(1,true);draw();const i=IDS.indexOf(k);$('trend-next').href='#'+IDS[(i+1)%IDS.length];$('trend-next').textContent='Next: '+$('title-'+IDS[(i+1)%IDS.length]).textContent;}
- if(focus){if(phone.matches)scrollTo(0,0);if(k)$('pattern-'+k).focus({preventScroll:true});}
+ if(focus){if(phone.matches)scrollTo(0,0);else if(k&&$('pattern-'+k).getBoundingClientRect().top<0)scrollTo(0,scrollY+$('pattern-'+k).getBoundingClientRect().top-24);if(k)$('pattern-'+k).focus({preventScroll:true});}
 }
 const chart=$('trend-chart'),point=ev=>{if(!geo)return;const x=ev.clientX-chart.getBoundingClientRect().left,t=pattern().t,h=geo.a+(x-geo.left)/(geo.w-geo.left-geo.right)*(geo.b-geo.a);at=Math.max(0,Math.min(t.length-1,Math.round((h-geo.a)/(geo.b-geo.a)*(t.length-1))));read();};
 chart.addEventListener('pointermove',point);chart.addEventListener('pointerdown',point);chart.addEventListener('pointerleave',()=>{if(document.activeElement!==chart){at=null;read();}});chart.addEventListener('blur',()=>{at=null;read();});

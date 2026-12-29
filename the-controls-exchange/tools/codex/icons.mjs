@@ -1508,83 +1508,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/rooftop-unit-1000.webp": {
-    "width": 1000,
-    "height": 612,
-    "sha256": "657b4e27c740ff8ca8de2a9f73aa47053f26cf622af4ef8cd5aef86d97c8626f",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-2000.webp": {
-    "width": 2000,
-    "height": 1225,
-    "sha256": "7f7952df1c2db04798c783423a09c0968cb6c3f777fc21fa799c612d7d1c56bb",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-belt.webp": {
-    "width": 310,
-    "height": 246,
-    "sha256": "36ac8b74c554b91966269d03b916d1b75b3b6f9a0cc90d4a75aa22235785b1d9",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-covers-1000.webp": {
-    "width": 1000,
-    "height": 612,
-    "sha256": "29cd968bfdbb70cc734296bc026ab4df7fe409afca86668d7173bf3e57d54bae",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-covers-2000.webp": {
-    "width": 2000,
-    "height": 1225,
-    "sha256": "43174b8edd35ae99c66dc2e2d8de4d7409edab2dd9ecda45ada9c428adc55127",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-economizer.webp": {
-    "width": 511,
-    "height": 6565,
-    "sha256": "a484c2153b06cf0a9d4e521567f9ec7af2d3a7b23d977fffc18ad0c4de9ebb3e",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-fans.webp": {
-    "width": 396,
-    "height": 1575,
-    "sha256": "b3035c3eb1069296bf42212cb08931842f655c0fcf5676c95de5f3c06bfca49c",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-filter.webp": {
-    "width": 254,
-    "height": 503,
-    "sha256": "26f85dfb89acd759bfd7c045f8f93481190ccf55872c01a6dfb16608814c9f74",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-gas-valve.webp": {
-    "width": 122,
-    "height": 71,
-    "sha256": "dfe67d10eba8fc3dd6a582d72ff18ce7ab3356c20a3c9f1c238e22a905cd2955",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-lint.webp": {
-    "width": 222,
-    "height": 526,
-    "sha256": "4c31ca653b4f8531c354ae161c4b1a2ca41119d9cfbce6125fdf6834e14753ed",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/rooftop-unit-wheel.webp": {
-    "width": 205,
-    "height": 1620,
-    "sha256": "2ecc772b80a99a7b0013707ad7f18b9c393dfe07eb3ffd98ff5333fd114d9399",
-    "type": "webp",
-    "alpha": false
-  },
   "icons/scene-rooftop-unit-a.webp": {
     "width": 640,
     "height": 400,
@@ -1640,6 +1563,83 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "sha256": "50f62c0dccb8faa6c7578912df952b8b46184a58e1b0b99e0e316a966d8cfa7e",
     "type": "webp",
     "alpha": true
+  },
+  "icons/rooftop-unit-1000.webp": {
+    "width": 1000,
+    "height": 612,
+    "sha256": "519e57b9fcbf9e956c7fd3403dd36d95fdb7a3431092525e3d8339b5a4814d60",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-2000.webp": {
+    "width": 2000,
+    "height": 1225,
+    "sha256": "cac21e7a93e298c30d84a19693e7add6446c5bc9a91c7b863518bf9225a8ecaf",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-belt.webp": {
+    "width": 310,
+    "height": 246,
+    "sha256": "4932c81da6b8499673e1b6fe1c96c70e96d3e4c94d5896f86c224721562c5c6d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-covers-1000.webp": {
+    "width": 1000,
+    "height": 612,
+    "sha256": "b478790a4cc0573b5baa39a16f6bd916470dec6684ed34f8fed9a8624a7f1ca4",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-covers-2000.webp": {
+    "width": 2000,
+    "height": 1225,
+    "sha256": "f9cd8aec6c9a601606653761f34088b3fcecba5419136bfe77171f93755ff280",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-economizer.webp": {
+    "width": 511,
+    "height": 6565,
+    "sha256": "ee89bb2a61ff29a4c04c9180546bc331fedb0533eee7cb86eb73597de40c8d61",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-fans.webp": {
+    "width": 396,
+    "height": 1575,
+    "sha256": "087267c4ea30057e2054448d6548acd665235c7f8bf83967c93b7e9f19fa0a0d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-filter.webp": {
+    "width": 254,
+    "height": 503,
+    "sha256": "26e18b294fada1ace6e4fca4655a31b6b6ef12f6a13b605d2c50481bb1ad5f1b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-gas-valve.webp": {
+    "width": 122,
+    "height": 71,
+    "sha256": "f83c97713637457b3d3aa418490731f9ccd1feba9b60d57e4a839d4dab0999c7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-lint.webp": {
+    "width": 222,
+    "height": 526,
+    "sha256": "9849c11189a1f696a94f791ea1fc2171b7e1a1b14e40b0e2e496fde65697b21e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/rooftop-unit-wheel.webp": {
+    "width": 205,
+    "height": 1620,
+    "sha256": "13649a565ec4adeb908059ebd1327a348497d55c4db6c5a4c7a7d57df3711209",
+    "type": "webp",
+    "alpha": false
   },
   "icons/control-panel-parts.webp": {
     "width": 1440,

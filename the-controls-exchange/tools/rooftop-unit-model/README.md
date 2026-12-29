@@ -1,6 +1,6 @@
-# The rooftop unit (edition 6.63)
+# The rooftop unit (editions 6.63 and 6.65)
 
-Our own 3D model of a packaged rooftop unit with economizer, two cooling circuits and gas heat, on a curb above a room. One unit of length is one inch. Sizes and the order of the parts follow common units of about 20 tons. No product is copied and no manufacturer is named. The site only uses the finished pictures; these files are for changing the scene later.
+Our own 3D model of a packaged rooftop unit with economizer, two cooling circuits and gas heat, on a curb above a room. One unit of length is one inch. Sizes and the order of the parts follow common units of about 20 tons. No product is copied and no manufacturer is named. Since 6.65 the relief opening lies below the return damper, hot gas enters the condenser near its top and liquid leaves near its bottom, a solid panel covers the compressors, the gas line has a shutoff valve on both sides of the regulator, and the picture shows the limit switch of the heat exchanger and the pressure switch that proves the air. The site only uses the finished pictures; these files are for changing the scene later.
 
 | File | What it does |
 | --- | --- |
