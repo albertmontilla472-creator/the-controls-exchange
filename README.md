@@ -247,3 +247,5 @@ Edition 6.65 corrects what three AI testers found on the pages of the night: a m
 Edition 6.66 lets you fill in the checkout sheets on the page: mark a point as passed or failed, write down the value and a note, then print the sheet or copy it for Excel. The entries stay in your browser.
 
 Edition 6.67 makes the site lighter for phones with slow reception. The tool pages load about half as much, and Home remembers what you tap while it is still loading.
+
+Edition 6.68 makes the checkout sheets ready for the job: project, date and tester, all sheets in one list, a printout that says which unit it is, and a copy that Excel does not change. It also adds three news items and the missing section on the Privacy page.

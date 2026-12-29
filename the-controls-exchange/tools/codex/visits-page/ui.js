@@ -34,12 +34,13 @@ function draw(){const svg=$('chart'),W=Math.max(280,svg.clientWidth),H=svg.clien
 function tell(){const b=bars[chosen];$('chart').querySelectorAll('.bar').forEach(p=>p.classList.toggle('on',+p.dataset.i===chosen));$('readout').textContent=b?b.name+': '+visits(b.n)+(b.open?' so far':''):visits(bars.reduce((s,b)=>s+b.n,0))+' '+{day:'today',month:'in 30 days',half:'in six months',year:'in twelve months'}[range];}
 const pick=e=>{const r=$('chart').getBoundingClientRect(),x=(e.clientX-r.left)-34;chosen=x<0?-1:Math.min(bars.length-1,Math.floor(x/(r.width-34)*bars.length));tell();};
 // ---- the lists ----
-const pretty=path=>{const s=path.replace(/^\/(folder\/)?/,'').replace(/^(track|programming|service|protocol|general-bas)-/,'').replace(/\.html$/,'').replace(/-/g,' ').replace(/\b3d\b/,'3D');return s?s[0].toUpperCase()+s.slice(1):'Home';};
+const WORDS={mstp:'MS/TP',vav:'VAV',bas:'BAS',bacnet:'BACnet',hvac:'HVAC',io:'I/O',ip:'IP',lon:'LON',jci:'JCI','3d':'3D'};   // also in visits-report.py
+const pretty=path=>{const s=path.replace(/^\/(folder\/)?/,'').replace(/^(track|programming|service|protocol|general-bas)-/,'').replace(/\.html$/,'').replace(/-/g,' ').replace(/\b\w+\b/g,w=>WORDS[w]||w);return s?s[0].toUpperCase()+s.slice(1):'Home';};
 function list(id,rows,empty){const max=Math.max(1,...rows.map(r=>r[1]));$(id).replaceChildren(...(rows.length?rows:[[empty]]).map(([name,n])=>{const li=document.createElement('li');if(n===undefined){li.textContent=name;li.className='none';return li;}const a=document.createElement('span'),b=document.createElement('b'),m=document.createElement('i');a.textContent=name;b.textContent=number(n);m.style.width=(100*n/max).toFixed(1)+'%';li.append(a,b,m);return li;}));}
 async function lists(){const at=range,when=span(START[at](),endOfDay()),named=s=>s.stats.filter(x=>x.count).map(x=>[x.name||'Not known',x.count]);
  const pages=await ask('stats/hits',{...when,limit:'10',path_by_name:'true',exclude_paths:MARKS}),refs=await ask('stats/toprefs',{...when,limit:'8',...only('visit')}),lands=await ask('stats/locations',{...when,limit:'8',...only('visit')}),systems=await ask('stats/systems',{...when,limit:'8',...only('visit')});
  if(at!==range)return;
- list('pages',pages.hits.filter(h=>!h.event&&h.count).map(h=>[h.title||pretty(h.path),h.count]),'Nothing opened in this time.');
+ list('pages',pages.hits.filter(h=>!h.event&&h.count&&h.path!=='/test-page').map(h=>[h.title||pretty(h.path),h.count]),'Nothing opened in this time.');
  list('refs',refs.stats.filter(x=>x.count).map(x=>[x.name.replace(/^(https?:\/\/)?(www\.)?/,'').replace(/\/$/,'')||'Typed the address, a saved link or an app',x.count]),'Nobody came in this time.');
  list('lands',named(lands),'Nobody came in this time.');list('systems',named(systems),'Nobody came in this time.');}
 // ---- fresh numbers ----

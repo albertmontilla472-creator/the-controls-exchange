@@ -7,6 +7,8 @@ import {assertResourceReportUrl} from './resource-report.mjs';
 // Reviewed against the published v3.1 link inventory. New hosts require review;
 // neither a suffix match nor a host found in newly imported content approves it.
 export const APPROVED_HOSTS=Object.freeze([
+ // Controls news (edition 6.68), terms read December 29, 2026: they say nothing against links
+ 'www.lynxspring.com',
  // Security notices in Controls news (edition 6.45), reviewed December 28, 2026
  'www.cisa.gov',
  // Tables behind the field calculators (edition 6.43), reviewed December 28, 2026

@@ -881,13 +881,14 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 
 ## 7z. Checkout sheets to fill in (edition 6.66)
 
-- **What it does:** on the checkout sheet every point has the buttons Passed and Failed, a field for the value found and a field for a note. The note appears as soon as something is entered. Above the table stand the progress, the saved sheets and "Clear this sheet", which asks once more.
-- **Storage:** `localStorage` key `controls-exchange-checkout-v1`, `{v:1,sheets:{'vav|VAV1':{t,on,rows:{'ZNT/AI':[1,'72.4','note']}}}}`. The name of a sheet is the system and the name in front of the points. 1 is passed, 0 is failed, an empty text is open. An empty row or sheet is deleted. `read()` in `points/ui.js` accepts only what fits this form. Every change first reads what another tab may have written. The key is permanent.
-- **Another name in front is another sheet.** "Rename VAV1 to VAV-2" takes the results along. The sheet that was used last opens first, with what belongs to it.
-- **Paper and Excel:** the hidden cells `.fill` carry the same entries as text. On paper the fields are gone.
+- **What it does:** on the checkout sheet every point has the buttons Passed and Failed, a field for the value found and a field for a note. The note appears as soon as something is entered. Under the equipment name stand the saved sheets of all systems, then Project, Date and Checked by. Above the table stand the progress and "Clear this sheet", which asks once more and ignores the second tap of a double tap. The points list shows the saved sheets at the top.
+- **Storage:** `localStorage` key `controls-exchange-checkout-v1`, `{v:1,who:['project','checked by'],sheets:{'vav|VAV1':{t,on,about:['project','2026-12-29','checked by'],rows:{'ZNT/AI':[1,'72.4','note']}}}}`. `who` holds what was typed last, a new sheet begins with it. The date is filled in with the first entry. The name of a sheet is the system and the equipment name (32 characters, other signs become a dash). 1 is passed, 0 is failed, an empty text is open. An empty row or sheet is deleted. `read()` in `points/ui.js` accepts only what fits this form. Every change first reads what another tab may have written. The key is permanent.
+- **Another equipment name is another sheet.** The page says "New sheet AHU2. AHU1 is kept." and offers "Rename AHU1 to AHU2", which takes the results along. The sheet to rename is the one that was open when the field got the focus (`from`), because the letters pass other sheets on the way (VAV-1 while somebody types VAV-12). The sheet that was used last opens first, with what belongs to it.
+- **Paper:** the hidden cells `.fill` carry the same entries as text. The title names the unit, and the file gets its name (`AHU1 checkout`). A failed point says FAILED.
+- **Excel:** the copy holds plain text and an HTML table. The table marks everything except plain numbers as text (`mso-number-format`), because Excel turned 4-20 into a date and =ON into an error. It is written in a `copy` event: the newer clipboard interface of the browser removes that mark.
 - **A browser that keeps nothing** (private window, full storage) says so above the table.
-- The Privacy page has its own section about it. Never send these entries anywhere, also not to the visit counters.
-- **Test:** `test-points.js`, part "filling in the sheet".
+- The Privacy page has its own section "Checkout sheets". In 6.66 it was announced but missing, now `test-points.js` looks for it. Never send these entries anywhere, also not to the visit counters.
+- **Test:** `test-points.js`, parts "filling in the sheet" and "a whole job". It runs over a small local web server: in local files (`file://`) Chromium loses entries of `localStorage` when the page changes quickly, over http it does not. A new test that reads stored entries after a page change should do the same.
 
 ## 7aa. Slow reception (edition 6.67)
 
