@@ -78,6 +78,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'www.se.com',
  'download.se.com',
  'cache.industry.siemens.com',
+ 'cert-portal.siemens.com',
  'sid.siemens.com',
  'elibrary.tranetechnologies.com',
  'kmccontrols.com',

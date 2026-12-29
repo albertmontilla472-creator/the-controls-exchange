@@ -847,6 +847,16 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **The same list stands in the search** of the main page (`seq:` in the app script). `test-sequence.js` compares both.
 - **Ways in:** folder in Files, Home, Tools menu, palette, the points lists, the BAS word SOO and "On a job" in four trainers.
 
+## 7x. The rooftop unit (edition 6.63)
+
+- **Place:** folder Air handlers (`#rooftop-unit`), below the card of the air handler. Prefix of the ids: `rtu`. The trainer itself is the block "Edition 6.63" in the app script.
+- **What it shows:** a packaged unit of about 20 tons on its roof curb, with hood, economizer, filters, cooling coil with two circuits, belt driven fan with a drive, gas heat with four tubes, control box, two compressors, condenser, disconnect, gas line, ducts and the room below. The panels are on when it opens.
+- **The program** is that of a thermostat with two steps of cooling and two of heating. One second is about a minute and a half. Cooling with outside air alone is allowed up to 65 °F outside. Compressors keep three minutes between starts and lock out after three trips of a pressure switch. The burner runs its steps in order: draft fan, spark, flame, and it locks out after three tries. All numbers are simplified and stand at the top of the block.
+- **Faults:** loaded filters, broken belt, damper stuck closed or open, sun on the outside air sensor, dirty condenser, refrigerant leak, closed gas valve. Some faults show only in certain weather. Then the sentence below the picture says which weather to choose.
+- **Pictures:** `icons/rooftop-unit-*.webp`, renders of our own model in `tools/rooftop-unit-model/`. `-covers-*` hold the panels, `-economizer`, `-wheel` and `-fans` are strips, `-filter`, `-belt`, `-lint` and `-gas-valve` show a fault.
+- **Sources:** public installation manuals of several makers were read for the order of the parts and the steps of the burner. Nothing was copied, and no maker is named. The tips were read by an AI safety reader, not by a person.
+- **Test:** `node the-controls-exchange/tools/test-rooftop-unit.js` (about 60 seconds).
+
 ## 8. Static collection pages
 
 Each `collectionPages[]` entry maps a page to a workbench folder. Membership is by track, except `communication-protocols.html`, which takes every resource with `protocols` from any track (`protocolsOnly` in `tools/codex/collection-pages.mjs`); `bas-fundamentals.html` leaves those out (`excludeProtocols`). The pages are **fully pre-rendered**: an `<article class="resource collection-filter-row" id="resource-N39" data-resource-id="N39" data-find="…">` per resource, with videos first, then a Documentation / PDFs section, and header counts such as "3 resources · 1 videos & collections · 2 documents".
