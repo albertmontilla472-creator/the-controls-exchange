@@ -7,19 +7,21 @@ const Wb=(()=>{
   e.append(...kids.flat(3).filter(x=>x!==null&&x!==undefined&&x!==false));return e;
  }
  const plural=(n,word)=>n+' '+word+(n===1?'':'s'),small=()=>matchMedia('(max-width:820px)').matches,natural=(a,b)=>a.name.localeCompare(b.name,'en',{numeric:true});
- function toast(text,bad=false){const t=$('toast');t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
+ // a window lies above the whole page, so while one is open the message stands inside it
+ function toast(text,bad=false){const t=toast.el??=$('toast'),d=[...document.querySelectorAll('dialog[open]')].at(-1),home=d||document.body;if(t.parentNode!==home){home.append(t);d?.addEventListener('close',()=>{if(d.contains(t))document.body.append(t);},{once:true,capture:true});}t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
 
  // ---- Windows ----
  // A window can open on top of another one. buttons and left hold [label, value]; a value may be a function: undefined keeps the window open.
  let count=0;
- function dialog({title,body,buttons=[['OK',true],['Cancel',false]],left=[],focus,wide,art}){
+ function dialog({title,body,buttons=[['OK',true],['Cancel',false]],left=[],focus,wide,art,stay}){
   return new Promise(done=>{
    const id='dlg-'+(++count),box=h('dialog',{'aria-labelledby':id,class:wide===true?'wide':wide||null});let answer=false;const back=document.activeElement;
    const press=value=>{const v=typeof value==='function'?value(box):value;if(v===undefined)return;answer=v;box.close();};
    const make=(list,main)=>list.map(([label,value],k)=>h('button',{type:'button',class:main&&!k?'main':'',onclick:()=>press(value)},label)),bar=h('div',{class:'dlg-bar'},make(left),left.length?h('span',{class:'grow'}):null,make(buttons,true));
-   box.append(h('div',{class:'dlg-head'},h('b',{id},title),h('button',{type:'button',class:'tool','aria-label':'Close',onclick:()=>box.close()},icon('close'))),h('div',{class:'dlg-body'+(art?' with-art':'')},art||null,art?h('div',{class:'dlg-in'},body):body),bar);
+   box.append(h('div',{class:'dlg-head'},h('b',{id},title),h('button',{type:'button',class:'tool','aria-label':'Close',onclick:()=>{if(!stay?.())box.close();}},icon('close'))),h('div',{class:'dlg-body'+(art?' with-art':'')},art||null,art?h('div',{class:'dlg-in'},body):body),bar);
    on(box,'keydown',e=>{if(e.key==='Enter'&&/^(INPUT|SELECT)$/.test(e.target.tagName)&&!e.defaultPrevented){e.preventDefault();bar.querySelector('.main').click();}});
    on(box.firstChild,'pointerdown',e=>{if(e.target.closest('button'))return;const r=box.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;e.preventDefault();track(e,m=>{box.style.margin='0';box.style.left=Math.max(0,Math.min(innerWidth-60,m.clientX-dx))+'px';box.style.top=Math.max(0,Math.min(innerHeight-40,m.clientY-dy))+'px';});});
+   if(stay)on(box,'cancel',e=>{if(stay())e.preventDefault();});
    on(box,'close',()=>{box.remove();if(back?.isConnected)back.focus({preventScroll:true});done(answer);},{once:true});
    document.body.append(box);box.showModal();const f=typeof focus==='string'?box.querySelector(focus):focus||bar.querySelector('.main');f?.focus();if(f?.type==='text'||f?.type==='number')f.select();
   });

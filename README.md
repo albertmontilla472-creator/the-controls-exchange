@@ -252,3 +252,5 @@ Edition 6.74 adds the eleventh 3D trainer, a pump with its drive and three air h
 
 Edition 6.75 makes technical words in the 3D trainers, the building, the troubleshooting guide and the sequence reader explain themselves on a tap, and leads from every picked fault to its steps in the troubleshooting guide. Nineteen more BAS words are new, every machine of the building has its own address, and many small errors that three AI testers found are corrected.
 
+Edition 6.76 is a second round of polishing. Pages come out clean on paper, notes are safe in a backup and in two tabs, a turned phone no longer clears a half filled tool, and errors in seven of the nine program simulators are corrected.
+

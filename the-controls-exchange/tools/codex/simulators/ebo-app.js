@@ -41,9 +41,10 @@ const App=(()=>{
   Ws.restore(objs?v?.ws:null,objs?null:['server','iobus',...app.A.kids('server').filter(x=>x.kind==='folder').map(x=>x.id)]);
   if(!objs&&first){const p=app.A.programs().find(x=>x.kind==='fb');if(p)Ws.show(p.id);}
  }
+ function macros(list){app.macros.length=0;for(const m of Array.isArray(list)?list.slice(0,200):[])try{const c=P.clean({blocks:m.part.blocks,wires:m.part.wires,consts:m.part.consts});app.macros.push({id:s(m.id,30),name:s(m.name,60),about:'',part:{blocks:c.blocks,wires:c.wires,consts:c.consts,top:P.on(c,'').map(b=>b.id)}});}catch{/* a macro that can't be read is left out */}}
  function boot(){
   let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null');}catch{/* no saved work */}
-  if(v){for(const [k,[lo,hi]]of Object.entries(SIZES)){const x=parseFloat(v.sizes?.[k]);if(x>=lo&&x<=hi)document.documentElement.style.setProperty(k,x+'px');}if([1,10,60].includes(v.speed))clock.speed=v.speed;clock.run=v.run!==false;for(const k of Object.keys(panes))if(typeof v.panes?.[k]==='boolean')panes[k]=v.panes[k];for(const m of Array.isArray(v.macros)?v.macros.slice(0,200):[])try{const c=P.clean({blocks:m.part.blocks,wires:m.part.wires,consts:m.part.consts});app.macros.push({id:s(m.id,30),name:s(m.name,60),about:'',part:{blocks:c.blocks,wires:c.wires,consts:c.consts,top:P.on(c,'').map(b=>b.id)}});}catch{/* a macro that can't be read is left out */}}
+  if(v){for(const [k,[lo,hi]]of Object.entries(SIZES)){const x=parseFloat(v.sizes?.[k]);if(x>=lo&&x<=hi)document.documentElement.style.setProperty(k,x+'px');}if([1,10,60].includes(v.speed))clock.speed=v.speed;clock.run=v.run!==false;for(const k of Object.keys(panes))if(typeof v.panes?.[k]==='boolean')panes[k]=v.panes[k];macros(v.macros);}
   Ui.init();Ws.build();Fbe.build();Se.build();Side.build();load(v,true);Side.restore(v?.side);Fbe.restore(v?.fbe);Se.restore(v?.se,v?.seState);
   let win=v?.win;if(win==='fbe'){const e=Fbe.list.find(x=>x.id===v.fbeCur)||Fbe.list[0];if(e)Fbe.show(e);else win='ws';}else if(win==='se'&&Se.cur)Se.show(Se.cur);else win='ws';if(win!=='fbe'&&win!=='se')show('ws');
   $('theme').addEventListener('click',theme);$('side-open').addEventListener('click',()=>toggleSide());Ui.splitter($('side-split'),'--side',{min:240,max:()=>innerWidth-420,sign:-1,done:d=>d&&save()});
@@ -81,7 +82,7 @@ const App=(()=>{
  // Leaves nothing behind in the browser, then opens the page as for a first visit.
  const erase=()=>Ui.sure('Erase Saved Work',['This removes your practice server, programs and macros from this browser.','Use File, Back Up Server first if you want to keep a copy.'],'Erase',()=>{clearTimeout(timer);ready=seen=false;try{localStorage.removeItem(KEY);}catch{/* nothing was saved */}location.reload();});
  const backup=()=>Ui.download(app.A.get('server').name+' backup.json',JSON.stringify({kind:'ebo-server',...app.A.record(),macros:app.macros},null,1));
- function restore(){Ui.openFile(v=>{let objs;try{objs=cleanObjects(v?.objs);}catch(e){return Ui.toast(e.message,true);}Ui.sure('Restore Server','Replace everything in Server 1 with this backup?','Restore',()=>{closeAll();load({objs,watch:v.watch},false);show('ws');Ui.toast('Server 1 is restored.');});});}
+ function restore(){Ui.openFile(v=>{let objs;try{objs=cleanObjects(v?.objs);}catch(e){return Ui.toast(e.message,true);}Ui.sure('Restore Server','Replace everything in Server 1 with this backup?','Restore',()=>{closeAll();if(Array.isArray(v.macros))macros(v.macros);load({objs,watch:v.watch},false);show('ws');Ui.toast('Server 1 is restored.');});});}
  const about=()=>Ui.dialog({title:'About',body:EboHelp.get('about').body().slice(0,1).concat(h('p',{},'EcoStruxure, Building Operation and Schneider Electric are names of Schneider Electric.')),buttons:[{label:'Close',main:true},{label:'What Is Different',run:()=>help('about')}],focus:'button.main'});
  return Object.assign(app,{show,windows,save,changed,help,useExample,about,edit,bind,drop,renamed,cleanObjects,toggleSide,pane,setClock,startOver,erase,backup,restore,boot,layout});
 })();

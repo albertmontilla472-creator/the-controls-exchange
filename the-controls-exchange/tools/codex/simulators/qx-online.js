@@ -29,7 +29,7 @@ const QxOnline=(()=>{
   t=t.replace(/\[([^\][]*)\]/g,(m,x)=>'['+x.split(',').map(i=>{if(/^\s*-?\d+\s*$/.test(i))return i.trim();const n=a.eval(i,fr.D);try{return n?String(n.get(fr.f)):i;}catch{return i;}}).join(',')+']');return own?fr.path+'.'+t:t;
  }
  const safe=(n,f)=>{try{return n.get(f||{});}catch{return undefined;}};
- const show=(v,t)=>v===undefined?'':X.show(v,t,S.opt.radix);
+ const show=(v,t)=>v===undefined?'':X.show(v,t,{bin:2,hex:16}[S.opt.radix]||10);
  // ---- Values on the screen ----
  // A cell shows one variable. It writes to the page only what is new, so nothing flickers.
  function cell(path,n,getF,cls=''){

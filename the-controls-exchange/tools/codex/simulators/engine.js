@@ -96,7 +96,7 @@ const SimEngine=(()=>{
    if(!def||typeof b.id!=='string'||!/^b\d{1,6}$/.test(b.id)||ids.has(b.id)||placement(lib,program,b.type,b.sheet))continue;
    ids.add(b.id);program.seq=Math.max(program.seq,Number(b.id.slice(1)));
    const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
-   const block={id:b.id,type:b.type,name:text(b.name,60)||def.name,sheet:b.sheet,x:num(b.x,4000),y:num(b.y,4000),exec:def.noExec?0:num(b.exec,9999),params:{}};
+   const block={id:b.id,type:b.type,name:text(b.name,60)||def.name,sheet:b.sheet,x:num(b.x,20000),y:num(b.y,20000),exec:def.noExec?0:num(b.exec,9999),params:{}};
    if(text(b.note,200))block.note=text(b.note,200);
    if(b.vis&&typeof b.vis==='object')for(const s of def.slots)if(Object.hasOwn(b.vis,s.id))(block.vis??={})[s.id]=b.vis[s.id]?1:0;
    for(const s of def.slots){

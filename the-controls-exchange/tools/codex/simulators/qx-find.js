@@ -21,8 +21,14 @@ const QxFind=(()=>{
  function next(d=1){if(!last.q)return open();list=search(last.q,{...last,scope:scope()});if(!list.length){at=-1;return Wb.toast("'"+last.q+"' was not found.");}at=((at+d)%list.length+list.length)%list.length;show(list[at]);tell();}
  const tell=()=>{const p=win?.querySelector('.fd-n');if(p)p.textContent=list.length?(at+1)+' of '+list.length:'';};
  const show=f=>ui.goto({obj:f.o.id,part:f.part,row:f.row,col:f.col,len:f.len,el:f.el});
- function put(f){const by=last.by;if(f.ref){f.ref[f.key]=f.text.slice(0,f.col-1)+by+f.text.slice(f.col-1+f.len);}else{const k=f.part==='decl'?'decl':'body',r=f.o[k].split('\n');r[f.row-1]=r[f.row-1].slice(0,f.col-1)+by+r[f.row-1].slice(f.col-1+f.len);f.o[k]=r.join('\n');}}
+ function put(f,by=last.by){if(f.ref){f.ref[f.key]=f.text.slice(0,f.col-1)+by+f.text.slice(f.col-1+f.len);}else{const k=f.part==='decl'?'decl':'body',r=f.o[k].split('\n');r[f.row-1]=r[f.row-1].slice(0,f.col-1)+by+r[f.row-1].slice(f.col-1+f.len);f.o[k]=r.join('\n');}}
  function replace(){if(S.online)return Wb.toast('Log out to change the program.',true);const f=list[at];if(!f)return next();const now=search(last.q,{...last,scope:scope()}),same=now.find(x=>x.o===f.o&&x.part===f.part&&x.row===f.row&&x.el===f.el&&x.key===f.key&&x.col===f.col);if(!same){at=-1;return next();}QxState.change(()=>put(same));at--;next();}
+ // A new name of an object goes to every place that uses it: calls, types, mapped channels and the watch lists. An object with a variable of the same name is left alone.
+ function moved(was,now){
+  const own=o=>new RegExp('(^|[\\s,;])'+was+'\\s*(,[^;:]*)?:(?!=)','i').test(o.decl||''),rx=new RegExp('(^|[^\\w.])((?:Application\\.)?)'+was+'(?=\\.)','gi'),at=t=>typeof t==='string'?t.replace(rx,(m,a,b)=>a+b+now):t;
+  for(const f of search(was,{word:true}).reverse())if(!own(f.o)&&f.text[f.col-2]!=='.')put(f.ref?{...f,text:f.ref[f.key]}:f,now);
+  for(const r of S.prj.racks)for(const m of r.slots)for(const c of m?.ch||[])c.v=at(c.v);S.opt.watch=S.opt.watch.map(l=>l.map(at));
+ }
  function replaceAll(){if(S.online)return Wb.toast('Log out to change the program.',true);const all=search(last.q,{...last,scope:scope()});if(!all.length)return Wb.toast("'"+last.q+"' was not found.");QxState.change(()=>{for(const f of [...all].reverse()){const t=f.ref?{...f,text:f.ref[f.key]}:f;put(t);}});list=[];at=-1;tell();Wb.toast(all.length===1?'1 place replaced.':all.length+' places replaced.');}
  function findAll(){const all=search(last.q,{...last,scope:scope()});QxOnline.note([{lvl:'info',text:"Find All '"+last.q+"'"},...all.map(f=>({lvl:'info',text:f.text.trim(),obj:f.o.id,part:f.part,row:f.row,col:f.col,len:f.len,el:f.el,name:f.o.name,where:f.where})),{lvl:'info',text:all.length+' matches'}],'Find');ui.low('messages');}
  function open(rep=false,q){
@@ -46,5 +52,5 @@ const QxFind=(()=>{
   for(const c of QxIo.channels(S.prj)){const v=c.s.ch[c.c].v.trim();if(v&&up(v.split('.').pop())===key)refs.push({o:{name:c.s.name,id:''},tab:'m:'+c.rack+'.'+c.slot,where:c.name+' '+c.addr,access:c.inn?'Write':'Read',type:c.type.name,note:''});}
  }
  function cross(n){lookup(n);ui.low('cross');}
- return {attach,texts,search,open,close,next,cross,lookup,get refs(){return refs;},get name(){return name;},get query(){return last.q;},set query(q){last.q=q;}};
+ return {moved,attach,texts,search,open,close,next,cross,lookup,get refs(){return refs;},get name(){return name;},get query(){return last.q;},set query(q){last.q=q;}};
 })();

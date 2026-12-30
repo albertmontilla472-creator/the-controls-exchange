@@ -27,7 +27,7 @@ const IrmPanel=(()=>{
  // A number box and a slider for the same value.
  function dial(pin,kind,[lo,hi],step,unit,wide){
   const by=x.bench.at(pin,kind),n=h('input',{type:'number',min:wide?.[0]??lo,max:wide?.[1]??hi,step,'aria-label':pin+' value in '+unit}),r=h('input',{type:'range',min:lo,max:hi,step,'aria-label':pin+' slider'});n.value=r.value=by.value;
-  const set=(v,from)=>{if(v===''||!Number.isFinite(+v))return;const now=x.bench.set(pin,kind,{value:+v});(from===n?r:n).value=now.value;x.save();x.tick();};n.addEventListener('input',()=>set(n.value,n));r.addEventListener('input',()=>set(r.value,r));return [h('span',{class:'with-unit'},n,unit),r];
+  const set=(v,from)=>{if(v===''||!Number.isFinite(+v))return;const now=x.bench.set(pin,kind,{value:+v});(from===n?r:n).value=now.value;x.save();x.tick();};n.addEventListener('input',()=>set(n.value,n));n.addEventListener('change',()=>{n.value=x.bench.at(pin,kind).value;});r.addEventListener('input',()=>set(r.value,r));return [h('span',{class:'with-unit'},n,unit),r];
  }
  function ioTab(){
   const {st,LIB,bench,ctl}=x,on=type=>st.p.blocks.filter(b=>b.type===type),list=st.p.blocks.filter(b=>LIB.PINS[b.type]).map(b=>({b,p:x.params(b),pin:LIB.pinName(b.type,x.get(b,'pin'))})).filter(e=>e.pin).sort((a,b)=>a.pin.localeCompare(b.pin,'en',{numeric:true}));

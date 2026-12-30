@@ -30,7 +30,7 @@ const PpclRight=(()=>{
   if(input||hold){
    if(st){const s=segs(p.name,st.map((x,i)=>[i,x]),()=>S.sim.value(p),v=>put(+v));ctl=s;sync=s.show;}
    else{const [a,b]=RANGE[p.units]||[0,100],v=S.sim.value(p),lo=Math.min(a,Math.floor(v)),hi=Math.max(b,Math.ceil(v)),step=p.dec===0?1:p.units==='IN WG'?0.05:0.5,r=h('input',{type:'range',min:lo,max:hi,step,'aria-label':p.name}),n=h('input',{type:'text',inputmode:'decimal',class:'num','aria-label':p.name+' value'});
-    const set=x=>{put(x);val.textContent=S.sim.withUnits(p);ui.live(true);PpclState.store();};on(r,'input',()=>{set(+r.value);n.value=S.sim.text(p);});on(n,'change',()=>{const x=Number(n.value.trim().replace(',','.'));if(n.value.trim()===''||!Number.isFinite(x)){n.value=S.sim.text(p);Wb.toast('Type a number.',true);return;}if(x<+r.min)r.min=Math.floor(x);if(x>+r.max)r.max=Math.ceil(x);set(x);r.value=x;});on(n,'focus',()=>n.select());
+    const set=x=>{put(x);val.textContent=S.sim.withUnits(p);ui.live(true);PpclState.store();};on(r,'input',()=>{set(+r.value);n.value=S.sim.text(p);});on(n,'change',()=>{const x=Number(n.value.trim().replace(',','.'));if(n.value.trim()===''||!Number.isFinite(x)){n.value=S.sim.text(p);Wb.toast('Type a number.',true);return;}r.min=Math.min(a,Math.floor(x));r.max=Math.max(b,Math.ceil(x));set(x);r.value=x;});on(n,'focus',()=>n.select());
     ctl=h('span',{class:'dial'},r,n);sync=()=>{const x=S.sim.value(p);if(document.activeElement!==r&&+r.value!==x)r.value=x;if(document.activeElement!==n){const t=S.sim.text(p);if(n.value!==t)n.value=t;}};}
   }
   const more=h('button',{type:'button',class:'dots','aria-label':'More for '+p.name,'aria-haspopup':'menu',onclick:e=>Wb.below(e,extras(p))},'\u22ef'),name=(away?dev.id+':':'')+p.name;

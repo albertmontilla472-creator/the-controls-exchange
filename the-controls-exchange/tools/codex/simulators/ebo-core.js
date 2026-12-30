@@ -7,7 +7,8 @@ const Ui=(()=>{
   for(const k of kids.flat(3))if(k!==null&&k!==undefined&&k!==false)n.append(k);return n;
  }
  const small=()=>matchMedia('(max-width:820px)').matches;
- function toast(text,bad=false){const t=$('toast');t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
+ // a window lies above the whole page, so while one is open the message stands inside it
+ function toast(text,bad=false){const t=toast.el??=$('toast'),d=[...document.querySelectorAll('dialog[open]')].at(-1),home=d||document.body;if(t.parentNode!==home){home.append(t);d?.addEventListener('close',()=>{if(d.contains(t))document.body.append(t);},{once:true,capture:true});}t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
  // ---- Dialogs. A button's run() can return false to keep the dialog open.
  let after=null;
  function dialog({title,body,buttons,cls='',focus,done}){
@@ -76,7 +77,7 @@ const Ui=(()=>{
   bar.addEventListener('pointerdown',e=>{e.preventDefault();const from=get(),at=down?e.clientY:e.clientX;track(e,x=>{put(from+((down?x.clientY:x.clientX)-at)*sign);done?.(false);},()=>done?.(true));});
   bar.addEventListener('keydown',e=>{const k={ArrowLeft:-16,ArrowUp:-16,ArrowRight:16,ArrowDown:16}[e.key];if(!k)return;e.preventDefault();put(get()+k*sign);done?.(true);});
  }
- function download(name,data){const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:name.replace(/[^\w .()-]+/g,'_')});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+ function download(name,data,type='application/json'){const a=h('a',{href:URL.createObjectURL(new Blob([data],{type})),download:name.replace(/[^\w .()-]+/g,'_')});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
  function openFile(run){const f=$('file');f.value='';f.onchange=()=>{const x=f.files[0];if(!x)return;if(x.size>4e6)return toast('That file is too large.',true);x.text().then(t=>{let v;try{v=JSON.parse(t);}catch{return toast('That file is not a practice file from this simulator.',true);}run(v,x.name);});};f.click();}
  function init(){
   $('dialog').addEventListener('close',()=>{const f=after;after=null;f?.();});

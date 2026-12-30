@@ -22,23 +22,23 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
   });
   await run('program', async () => {
     const p = await open('#air-handler', still); ok(await p.locator('#ahu-dialog').evaluate(d => d.open), 'the direct link opens the large view'); ok(await p.evaluate(() => location.hash.slice(0, 9) !== '#library/' && history.state.folderId) === 'general-bas-sequences', 'it keeps its address, with its folder behind it'); const see = async (state, wanted) => { await set(p, state); const got = await read(p); for (const [key, value] of Object.entries(wanted)) ok(value instanceof RegExp ? value.test(got[key]) : got[key] === value, JSON.stringify(state) + ' ' + key, got[key]); };
-    await see({ outside: 45, fault: 'none' }, { oat: '45 °F', oa: '53 %', ea: '38 %', mixed: '59 °F', hw: '0 %', cw: '0 %', supply: '60 °F', fan: '62 %', pressure: '1.50 in.', filter: '0.35 in.', says: /^Free cooling/ });
-    await see({ outside: 88 }, { oa: '25 %', ea: '0 %', mixed: /^7[78] °F/, hw: '0 %', supply: '55 °F', says: /Too warm for free cooling/ });
-    await see({ outside: 65 }, { oa: '100 %', ea: '100 %', mixed: '65 °F', supply: '55 °F', hw: '0 %', says: /cooling valve does the rest/ });
-    await see({ outside: 10 }, { oa: '25 %', cw: '0 %', mixed: '58 °F', supply: '65 °F', says: /Cold outside/ });
+    await see({ outside: 45, fault: 'none' }, { oat: '45 °F', oa: '53%', ea: '38%', mixed: '59 °F', hw: '0%', cw: '0%', supply: '60 °F', fan: '62%', pressure: '1.50 in.', filter: '0.35 in.', says: /^Free cooling/ });
+    await see({ outside: 88 }, { oa: '25%', ea: '0%', mixed: /^7[78] °F/, hw: '0%', supply: '55 °F', says: /Too warm for free cooling/ });
+    await see({ outside: 65 }, { oa: '100%', ea: '100%', mixed: '65 °F', supply: '55 °F', hw: '0%', says: /cooling valve does the rest/ });
+    await see({ outside: 10 }, { oa: '25%', cw: '0%', mixed: '58 °F', supply: '65 °F', says: /Cold outside/ });
     for (let outside = 0; outside <= 100; outside += 4) { await set(p, { outside }); const r = await read(p), want = outside >= 60 ? 55 : outside <= 30 ? 65 : 55 + (60 - outside) / 3; ok(Math.abs(parseFloat(r.supply) - want) <= 1, 'supply holds its setpoint at ' + outside, r.supply); ok(!(parseFloat(r.hw) > 0 && parseFloat(r.cw) > 0), 'never heats and cools at ' + outside); ok(parseFloat(r.oa) >= 25, 'minimum outside air at ' + outside, r.oa); }
-    await see({ outside: 45, fault: 'filter' }, { filter: '1.20 in.', fan: '86 %', pressure: '1.50 in.', supply: '60 °F', says: /loaded filter takes 1.20 in/ });
-    await see({ fault: 'belt' }, { fan: 'No status', pressure: '0.00 in.', oa: '0 %', says: /no proof that it runs/ });
-    await see({ outside: 100, fault: 'stuck' }, { oa: '25 %', cw: '100 %', mixed: '89 °F', says: /stands wide open.*not enough/ });
-    await see({ outside: 20, fault: 'water' }, { hw: '11 %', says: /air does not get warmer/ });
-    await see({ outside: 45, fault: 'leak' }, { cw: '0 %', supply: '60 °F', mixed: /^6[67] °F/, says: /still gets 8 °F colder/ });
+    await see({ outside: 45, fault: 'filter' }, { filter: '1.20 in.', fan: '86%', pressure: '1.50 in.', supply: '60 °F', says: /loaded filter takes 1.20 in/ });
+    await see({ fault: 'belt' }, { fan: 'No status', pressure: '0.00 in.', oa: '0%', says: /no proof that it runs/ });
+    await see({ outside: 100, fault: 'stuck' }, { oa: '25%', cw: '100%', mixed: '89 °F', says: /stands wide open.*not enough/ });
+    await see({ outside: 20, fault: 'water' }, { hw: '11%', says: /air does not get warmer/ });
+    await see({ outside: 45, fault: 'leak' }, { cw: '0%', supply: '60 °F', mixed: /^6[67] °F/, says: /still gets 8 °F colder/ });
     ok(await p.locator('#ahu-reset').isHidden(), 'no reset before a trip');
-    await see({ outside: 0, fault: 'water' }, { fan: '0 %', oa: '0 %', hw: '100 %', says: /freezestat found air below 38/ }); ok(await p.locator('#ahu-reset').isVisible(), 'reset after a trip'); ok(await p.locator('#ahu').evaluate(n => n.classList.contains('has-alarm')), 'marked as an alarm');
-    await set(p, { outside: 60, fault: 'none' }); ok((await read(p)).fan === '0 %', 'the low limit stays tripped until someone resets it'); await p.click('#ahu-reset'); ok((await read(p)).fan === '62 %', 'runs again after the reset', await read(p));
-    await p.click('#ahu-fan'); const off = await read(p); ok(off.fan === '0 %' && off.oa === '0 %' && off.pressure === '0.00 in.' && /fan is off/.test(off.says), 'fan off closes everything', off); await see({ outside: 20, fault: 'stuck' }, { hw: '30 %', says: /stays open.*heating valve stays 30 % open/ });
+    await see({ outside: 0, fault: 'water' }, { fan: '0%', oa: '0%', hw: '100%', says: /freezestat found air below 38/ }); ok(await p.locator('#ahu-reset').isVisible(), 'reset after a trip'); ok(await p.locator('#ahu').evaluate(n => n.classList.contains('has-alarm')), 'marked as an alarm');
+    await set(p, { outside: 60, fault: 'none' }); ok((await read(p)).fan === '0%', 'the low limit stays tripped until someone resets it'); await p.click('#ahu-reset'); ok((await read(p)).fan === '62%', 'runs again after the reset', await read(p));
+    await p.click('#ahu-fan'); const off = await read(p); ok(off.fan === '0%' && off.oa === '0%' && off.pressure === '0.00 in.' && /fan is off/.test(off.says), 'fan off closes everything', off); await see({ outside: 20, fault: 'stuck' }, { hw: '30%', says: /stays open.*heating valve stays 30% open/ });
     // a stopped unit in the cold keeps hot water moving through its coil, and says why
-    await see({ outside: 39, fault: 'none' }, { fan: '0 %', oa: '0 %', hw: '30 %', cw: '0 %', says: /Below 40 °F outside the heating valve stays 30 % open.*does not freeze/ }); await see({ outside: 40 }, { hw: '0 %', says: /both valves are closed/ }); await see({ outside: 10, fault: 'water' }, { hw: '30 %', says: /water in it is cold/ });
-    await see({ outside: 32, fault: 'none' }, { hw: '30 %' }); await p.click('#ahu-fan'); await see({}, { fan: '62 %', supply: '64 °F', says: /Cold outside|Free cooling/ }); await see({ outside: 20, fault: 'belt' }, { fan: 'No status', oa: '0 %', hw: '30 %', says: /no proof that it runs.*does not freeze/ }); await see({ outside: 45 }, { hw: '0 %', says: /belts lie on the frame\.(?: Find it step by step)?$/ }); await p.context().close();
+    await see({ outside: 39, fault: 'none' }, { fan: '0%', oa: '0%', hw: '30%', cw: '0%', says: /Below 40 °F outside the heating valve stays 30% open.*does not freeze/ }); await see({ outside: 40 }, { hw: '0%', says: /both valves are closed/ }); await see({ outside: 10, fault: 'water' }, { hw: '30%', says: /water in it is cold/ });
+    await see({ outside: 32, fault: 'none' }, { hw: '30%' }); await p.click('#ahu-fan'); await see({}, { fan: '62%', supply: '64 °F', says: /Cold outside|Free cooling/ }); await see({ outside: 20, fault: 'belt' }, { fan: 'No status', oa: '0%', hw: '30%', says: /no proof that it runs.*does not freeze/ }); await see({ outside: 45 }, { hw: '0%', says: /belts lie on the frame\.(?: Find it step by step)?$/ }); await p.context().close();
   });
   await run('explanations', async () => {
     const p = await open('#library/general-bas-sequences'); await p.click('#ahu-open'); await p.waitForTimeout(400); const box = await p.locator('#ahu-dialog').boundingBox(); ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 1440 && box.y + box.height <= 900, 'the large view fits', box);

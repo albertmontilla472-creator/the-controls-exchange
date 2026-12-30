@@ -32,3 +32,4 @@ a{color:#a82821;text-underline-offset:3px}a:hover{color:#8a1f19}:is(a,button,inp
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 /* a phone held sideways: the whole drawing fits on the screen */
 @media screen and (max-height:560px) and (min-width:600px){#wire-picture svg{max-height:calc(100vh - 20px);overflow:visible}}
+@media print{.show{display:block}#wire-picture svg{width:auto;max-width:100%;max-height:120mm;margin:auto}#wire-picture,.two>*,.lessons li{break-inside:avoid}#wire-pause{display:none}.says{min-height:0}}

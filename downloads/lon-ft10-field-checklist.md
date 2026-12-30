@@ -55,7 +55,7 @@ Honeywell status LED (63-2685, Table 8): off = no power, low voltage or damaged;
 | --- | --- | --- |
 | LonWorks Interfaces → Comm | Press a controller's service pin; does the round trip answer? | |
 | NodeUtil | Device found by service pin; status and error statistics | |
-| LonScanner 5 | Channel load (aim under 40 %) and CRC error rate (aim under 4 %), per EnOcean KB1419 | |
+| LonScanner 5 | Channel load (aim under 40%) and CRC error rate (aim under 4%), per EnOcean KB1419 | |
 | Niagara Lon Device Manager | Discover / Match result; device status | |
 
 Keep laptop tools to monitoring and tests on a network the JACE manages; commissioning from a second tool can conflict with the supervisor. Honeywell routes Spyder tool work through the JACE's LON driver.
