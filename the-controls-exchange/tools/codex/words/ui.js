@@ -28,6 +28,8 @@ function look(){
  list.classList.toggle('is-filtered',!!key);$('title').textContent=!key&&!topic?words.length+' words':found.length===1?'1 word':found.length+' words';$('title').hidden=!found.length;$('none').hidden=!!found.length||!!named&&reading;
 }
 ask.addEventListener('input',look);group.addEventListener('change',look);
+// The typed name goes into the history first, so that Back returns to it.
+$('pieces').addEventListener('click',event=>{if(event.target.closest('a')&&ask.value.trim())history.replaceState(null,'','#name='+encodeURIComponent(ask.value.trim().slice(0,60)));});
 document.querySelector('.try').addEventListener('click',event=>{const name=event.target.dataset?.try;if(name){ask.value=name;look();}});
 // A link to a word, such as #cov, opens the whole list at that word. A link such as #name=ZN-T reads the name.
 function go(){const hash=decodeURIComponent(location.hash.slice(1));if(hash.startsWith('name=')){ask.value=hash.slice(5,65);look();return;}if(hash&&words.some(w=>w.node.id===hash)&&(ask.value||group.value)){ask.value='';group.value='';look();}const node=hash&&document.getElementById(hash);if(node)node.scrollIntoView({block:node.matches('.word')?'center':'start'});}

@@ -1,14 +1,19 @@
-# The building on Home (edition 6.41, rooftop unit since 6.64)
+# The building on Home (edition 6.71)
 
-One building cut open, with all nine 3D trainers where they belong: the rooftop unit on the roof, air handler and control loop in the fan room, VAV box above the office, MS/TP bus and input and output board on the bench of the training lab, network rack in the closet, boilers below, chiller plant in the low part and the cooling tower on its roof. Everything is our own model, no company is named.
+A building of six floors with a basement and a roof, cut open from the front, with the equipment that heats, cools and controls it. The nine 3D trainers stand where they belong. Everything is our own model, no company is named. `site-guide.md` section 7ad says why it is set up like this.
 
 | File | What it does |
 | --- | --- |
 | `build.sh` | Does everything in a new folder outside the repository. |
-| `export.py` | Builds one trainer from its own `tools/*-model` folder and saves its geometry. The pipes stay closed, because the page draws no water here. |
-| `town.py` | Helpers: walls, decks, lamps, light, and `bring`, which puts a trainer into a room. |
-| `compose.py` | The building, the light and the camera. `night=1` renders the evening for the dark theme. Draft: `px=900 spp=4`. |
-| `crop.py` | Cuts both pictures the same way and saves them in two sizes. |
-| `rooms.py` | Computes the corners of every room and the place of its name in the cut picture (`rooms.json`). It must use the same `cx`, `cy`, `wide` and `ar` as the render. |
+| `export.py` | Builds one trainer from its own `tools/*-model` folder and saves its geometry. The pipes stay closed. |
+| `base.py` | Helpers: walls, floors, windows, lamps, furniture, and `bring`, which puts a trainer into its place. |
+| `tower.py` | The building, its pipes, the light and the camera. Draft: `px=900 spp=8 out=out/t.png`. `night=1` is the evening, `occ=0` is after hours, `crop=x0,y0,x1,y1` renders a part (inches in the picture plane), `only=car` the elevator car, `mask=1` and `mask=2` the colors for the outlines. |
+| `coils.py` | Air handlers, VAV boxes, fan coils of five kinds, ventilators, rooftop unit. |
+| `rooms.py` | The rooms, the elevator, the network room and the safety parts of the chiller room. |
+| `people.py` | The people. |
+| `marks.py` | Which parts belong to which machine. A new machine needs a line here, in the app script and in `test-building.js`. |
+| `outlines.py` | Turns the two masks into outlines (`marks.json`) and draws them over the picture for a look. |
+| `into-page.py` | Puts `marks.json` into the block "Edition 6.71" of the app script. |
+| `pictures.py` | The web pictures: two whole sizes, eight bands and the car for each of the four states. |
 
-After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, and put `rooms.json` into `ROOMS` and `SIZE` of the block "Edition 6.41" in the app script. Then run `node the-controls-exchange/tools/test-building.js`.
+Units are inches: x to the right, y up, z to the viewer. After new pictures: copy them to `icons/`, update size and checksum in `tools/codex/icons.mjs`, run `check-site.py --write-icon-manifest`, then `into-page.py`. Then run `node the-controls-exchange/tools/test-building.js`.

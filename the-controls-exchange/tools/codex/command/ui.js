@@ -22,7 +22,7 @@ function draw(){
  for(const b of document.querySelectorAll('[name="fallback"]'))b.checked=Number(b.value)===s.fallback;$('away').checked=s.away;
  $('says').textContent=Rack.says(s)+(s.left?` The minimum time ends in ${s.left} s.`:'');
  $('raw-value').textContent=Rack.value(s)?'active':'inactive';$('raw-list').textContent=s.slots.slice(1).map(c=>c?c.v?'active':'inactive':'Null').join(', ');$('raw-default').textContent=s.fallback?'active':'inactive';$('raw-away').textContent=s.away?'true':'false';
- $('pause').hidden=still.matches||!(run||moves());
+ $('pause').hidden=still.matches||!(paused||run||moves());
 }
 const moves=()=>{const again=Rack.ORDER.filter(k=>Rack.WRITERS[k].again&&(s.want[k]??null)!==null);return again.some((k,i)=>again.some((q,j)=>j>i&&s.at[k]===s.at[q]));};
 function speak(text){$('spoken').textContent='';requestAnimationFrame(()=>{$('spoken').textContent=text;});}

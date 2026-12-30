@@ -48,7 +48,7 @@ function choose(key){
  link(key).setAttribute('aria-current','true');detail.hidden=false;settle();fill(find(key));settle();
 }
 function go(first){
- const [id='',line='']=location.hash.slice(1).split('/'),s=Reader.find(x=>x.id===id);if(!s&&!first)return;show(s?s.id:now);
+ const [id='',line='']=location.hash.slice(1).split('/'),s=Reader.find(x=>x.id===id);if(!s&&!first&&id)return;show(s?s.id:first?now:Reader[0].id);
  const key=now+'/'+line,known=find(key);choose(known?key:phone.matches?'':now+'/'+Reader.find(x=>x.id===now).parts[0].lines[0].id);
  if(!known)return;const a=link(key),box=a.getBoundingClientRect();if(phone.matches)a.scrollIntoView({block:'start',behavior:first||still.matches?'auto':'smooth'});else{const out=box.top<0||box.bottom>innerHeight,middle=(box.top+box.bottom-innerHeight)/2;room(scrollY+(out?middle:0));if(out){hold=performance.now()+(first||still.matches?80:700);a.scrollIntoView({block:'center',behavior:first||still.matches?'auto':'smooth'});}}
  if(!first)say(known.name+'. '+known.plain);
@@ -73,7 +73,7 @@ for(const type of ['pointerover','focusin'])document.addEventListener(type,event
 let dark=false;
 addEventListener('beforeprint',()=>{
  const s=Reader.find(x=>x.id===now),d=document.documentElement;
- $('sheet').innerHTML=`<h2>${esc(s.name)}: test of the sequence</h2><p class="who"><span>Project</span><span>System</span><span>Date</span><span>Tested by</span></p><ol>${Before.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><table><thead><tr><th>Sentence</th><th>How to test it</th><th>Good when</th><th>OK</th><th>Notes</th></tr></thead>${s.parts.map(p=>`<tbody><tr class="part"><th colspan="5">${esc(p.title)}</th></tr>${p.lines.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.test)}${l.stop?' <b>Stops or starts a machine.</b>':''}</td><td>${esc(l.good)}</td><td></td><td></td></tr>`).join('')}</tbody>`).join('')}</table>`;
+ $('sheet').innerHTML=`<h2>${esc(s.name)}: test of the sequence</h2><p class="who"><span>Project</span><span>System</span><span>Date</span><span>Tested by</span></p><ol>${Before.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><table><thead><tr><th>Sentence</th><th>How to test it</th><th>Passes when</th><th>OK</th><th>Notes</th></tr></thead>${s.parts.map(p=>`<tbody><tr class="part"><th colspan="5">${esc(p.title)}</th></tr>${p.lines.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.test)}${l.stop?' <b>Stops or starts a machine.</b>':''}</td><td>${esc(l.good)}</td><td></td><td></td></tr>`).join('')}</tbody>`).join('')}</table>`;
  dark=d.dataset.theme==='dark';if(dark)d.removeAttribute('data-theme');
 });
 addEventListener('afterprint',()=>{if(dark)document.documentElement.setAttribute('data-theme','dark');});

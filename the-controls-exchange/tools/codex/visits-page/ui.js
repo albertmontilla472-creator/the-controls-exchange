@@ -47,13 +47,14 @@ async function lists(){const at=range,when=span(START[at](),endOfDay()),named=s=
 async function live(){const now=new Date(),slot=Math.floor(now/60000/Minutes)%Slots,names=Array.from({length:60/Minutes+1},(_,i)=>'now-'+(slot+Slots-60/Minutes+i)%Slots),a=new Date(now-65*60000);a.setMinutes(0,0,0);const b=new Date(now);b.setMinutes(59,59,0);
  const h=await ask('stats/hits',{...span(a,b),limit:'20',...only(names.join(','))}),found=new Map(h.hits.map(x=>[x.path,x.count]));people(names.map(x=>found.get(x)||0));
  keep((await ask('stats/total',{...span(midnight(),endOfDay()),...only('visit')})).stats);}
-async function refresh(all){if(running||!key)return;running=true;$('board').setAttribute('aria-busy','true');
+async function refresh(all){if(running||!key)return;running=true;const asked=key;$('board').setAttribute('aria-busy','true');
  try{if(all||Date.now()-lastAll>3e5){keep((await ask('stats/total',{...span(dayOf(First),endOfDay()),...only('visit')})).stats);lastAll=Date.now();sums();draw();await live();sums();draw();await lists();}else{await live();sums();draw();}
+  if(key!==asked)return;
   $('door').hidden=true;$('board').hidden=false;$('status').textContent='Updated at '+new Date().toLocaleTimeString('en-US')+'. This page asks for new numbers every 20 seconds.';$('status').classList.remove('bad');draw();
   if(store.get(KEY)!==key)store.set(KEY,key);
   // The browser with the key belongs to the maintainer, so it is not counted, unless he says so with the switch.
   if(!store.get(COUNT)&&!store.get(OUT)){store.set(OUT,'1');outs();}
- }catch(error){const wrong=error.status===401||error.status===403,text=wrong?'GoatCounter did not accept this key. Copy it again, and check that the key may read statistics.':'GoatCounter did not answer. Check the internet connection. An ad blocker can stop it too.';
+ }catch(error){if(key!==asked)return;const wrong=error.status===401||error.status===403,text=wrong?'GoatCounter did not accept this key. Copy it again, and check that the key may read statistics.':'GoatCounter did not answer. Check the internet connection. An ad blocker can stop it too.';
   if(wrong||$('board').hidden){if(wrong){key='';store.set(KEY,'');}$('board').hidden=true;$('door').hidden=false;$('door-error').textContent=text;}else{$('status').textContent=text+' The numbers above are the last ones that arrived.';$('status').classList.add('bad');}}
  finally{running=false;$('board').removeAttribute('aria-busy');}}
 // ---- controls ----

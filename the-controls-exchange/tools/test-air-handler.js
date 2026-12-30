@@ -33,7 +33,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     await see({ outside: 20, fault: 'water' }, { hw: '11 %', says: /air does not get warmer/ });
     await see({ outside: 45, fault: 'leak' }, { cw: '0 %', supply: '60 °F', mixed: /^6[67] °F/, says: /still gets 8 °F colder/ });
     ok(await p.locator('#ahu-reset').isHidden(), 'no reset before a trip');
-    await see({ outside: 0, fault: 'water' }, { fan: '0 %', oa: '0 %', hw: '100 %', says: /low limit found air below 38/ }); ok(await p.locator('#ahu-reset').isVisible(), 'reset after a trip'); ok(await p.locator('#ahu').evaluate(n => n.classList.contains('has-alarm')), 'marked as an alarm');
+    await see({ outside: 0, fault: 'water' }, { fan: '0 %', oa: '0 %', hw: '100 %', says: /freezestat found air below 38/ }); ok(await p.locator('#ahu-reset').isVisible(), 'reset after a trip'); ok(await p.locator('#ahu').evaluate(n => n.classList.contains('has-alarm')), 'marked as an alarm');
     await set(p, { outside: 60, fault: 'none' }); ok((await read(p)).fan === '0 %', 'the low limit stays tripped until someone resets it'); await p.click('#ahu-reset'); ok((await read(p)).fan === '62 %', 'runs again after the reset', await read(p));
     await p.click('#ahu-fan'); const off = await read(p); ok(off.fan === '0 %' && off.oa === '0 %' && off.pressure === '0.00 in.' && /fan is off/.test(off.says), 'fan off closes everything', off); await see({ outside: 20, fault: 'stuck' }, { hw: '30 %', says: /stays open.*heating valve stays 30 % open/ });
     // a stopped unit in the cold keeps hot water moving through its coil, and says why
