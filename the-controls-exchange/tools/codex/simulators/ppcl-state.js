@@ -14,7 +14,7 @@ const PpclState=(()=>{
  // The clock and the values move all the time. That alone is no reason to write.
  const sleepy=t=>t.replace(/"clock":\d+(\.\d+)?/,'');
  function now(){clearTimeout(timer);timer=0;const t=all();if(sleepy(t)===sleepy(last))return;try{localStorage.setItem(KEY,t);last=t;}catch{Wb.toast('The browser has no room left to save. Export your program to a file.',true);}}
- function erase(){clearTimeout(timer);take(P.blank());S.opt=structuredClone(OPT);first();try{localStorage.removeItem(KEY);}catch{}last=all();}
+ function erase(){clearTimeout(timer);timer=0;take(P.blank());S.opt=structuredClone(OPT);first();try{localStorage.removeItem(KEY);}catch{}last=all();}
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,d=0)=>Number.isFinite(v)?v:d;
  // Reads a saved project again and leaves out what doesn't fit.
  function good(raw){

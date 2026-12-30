@@ -229,6 +229,12 @@ def check_data(data):
     seen_versions = [m["version"] for m in maint]
     if len(seen_versions) != len(set(seen_versions)):
         err("maintenance has duplicate versions")
+    told = {}
+    for m in maint:
+        key = json.dumps(m.get("changes"), ensure_ascii=False)
+        if key in told:
+            err("maintenance entry %s has the same changes as %s" % (m["version"], told[key]))
+        told.setdefault(key, m["version"])
 
     ids = [r["id"] for r in items]
     for rid, count in Counter(ids).items():

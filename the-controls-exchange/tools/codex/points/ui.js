@@ -61,7 +61,7 @@ function show(on){
 const address=()=>history.replaceState(null,'','#'+now+(check?'/checkout':''));
 function open(id){
  if(id!==now){clearTimeout(sure);sure=0;}
- now=id;for(const x of ids)box(x).hidden=x!==id;const r=document.querySelector('.pick input[value="'+id+'"]');if(r)r.checked=true;
+ now=id;document.documentElement.dataset.list=id;for(const x of ids)box(x).hidden=x!==id;const r=document.querySelector('.pick input[value="'+id+'"]');if(r)r.checked=true;
  if(!mineOf(id)){const day=state[id].about[1];about(id);if(day){state[id].about[1]=day;box(id).querySelector('[data-about="1"]').value=day;}}status(id);grow(box(id));
 }
 function go(){

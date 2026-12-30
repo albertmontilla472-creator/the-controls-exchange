@@ -14,8 +14,8 @@ const IrmViews=(()=>{
   const input=h('input',{type:'text',id,autocomplete:'off',spellcheck:'false',class:'num'});input.value=value===null||value===undefined?'nan':value===Infinity?'+inf':value===-Infinity?'-inf':String(value);
   const read=()=>{
    const t=input.value.trim().toLowerCase().replace(',','.');let v;if(t===''||t==='nan'||t==='null')v=null;else if(/^\+?inf$/.test(t))v=Infinity;else if(t==='-inf')v=-Infinity;else v=Number(t);
-   const range=v!==null&&((s.min!==undefined&&v<s.min)||(s.max!==undefined&&v>s.max)),bad=Number.isNaN(v)||range||(!s.free&&v!==null&&!Number.isFinite(v))||(!s.free&&v===null&&!s.nan);input.setAttribute('aria-invalid',String(bad));
-   if(bad){input.focus();x.toast(range?s.label+' takes '+s.min+' to '+s.max+'.':s.label+' needs a number'+(s.nan?', or nan for no value.':'.'),true);return undefined;}return v;};
+   const low=s.min??(s.unit==='s'?0:undefined),range=v!==null&&((low!==undefined&&v<low)||(s.max!==undefined&&v>s.max)),bad=Number.isNaN(v)||range||(!s.free&&v!==null&&!Number.isFinite(v))||(!s.free&&v===null&&!s.nan);input.setAttribute('aria-invalid',String(bad));
+   if(bad){input.focus();x.toast(range?s.label+(s.max===undefined?' takes '+low+' or more.':low===undefined?' takes '+s.max+' or less.':' takes '+low+' to '+s.max+'.'):s.label+' needs a number'+(s.nan?', or nan for no value.':'.'),true);return undefined;}return v;};
   return {el:h('span',{class:'with-unit'},input,s.unit?h('span',{class:'dim'},s.unit):null),input,read};
  }
  const cube=()=>x.icon('cube'),dash=t=>h('i',{class:'dash t-'+t});

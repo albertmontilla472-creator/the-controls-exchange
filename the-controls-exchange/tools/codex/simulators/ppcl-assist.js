@@ -88,7 +88,7 @@ const PpclAssist=(()=>{
  // ---- New program ----
  function newProgram(anchor){
   const d=PpclState.device(),ptec=d.kind==='ptec',name=h('input',{type:'text',maxlength:ptec?12:30,autocomplete:'off',spellcheck:'false',value:ptec?'PPCL.PGM':'',disabled:ptec}),prio=h('input',{type:'number',min:1,max:16,value:ptec?15:16,disabled:ptec});
-  const go=()=>{const n=name.value.trim(),no=d.programs.some(g=>g.name===n)?'':L.badName(n),p=+prio.value;if(no||!Number.isInteger(p)||p<1||p>16){(no?name:prio).setAttribute('aria-invalid','true');Wb.toast(no||'The priority goes from 1 to 16.',true);return;}close();ui.addProgram(n,p);};
+  const go=()=>{const n=name.value.trim(),no=d.programs.some(g=>g.name===n)?ptec?'':n+' is there already.':L.badName(n),p=+prio.value;if(no||!Number.isInteger(p)||p<1||p>16){(no?name:prio).setAttribute('aria-invalid','true');Wb.toast(no||'The priority goes from 1 to 16.',true);return;}close();ui.addProgram(n,p);};
   callout(anchor,[field('PPCL Name:',name,true),field('Priority:',prio),h('div',{class:'cb'},btn('Create',go))],{label:'New PPCL program',side:'below',focus:ptec?'button':'input'});for(const e of [name,prio])on(e,'keydown',k=>{if(k.key==='Enter')go();});
  }
  // ---- Find/Replace: a small window that stays open ----

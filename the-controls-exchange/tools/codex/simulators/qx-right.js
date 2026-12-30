@@ -86,7 +86,7 @@ const QxRight=(()=>{
   if(t==='io')io();else if(t==='examples')examples();else $('panel').replaceChildren(...((S.opt.help&&page(S.opt.help))||index(find)).flat(3).filter(Boolean));$('panel').scrollTop=same?top:0;
  }
  // After a change of the project: the channels may be others.
- let sig='';const changed=()=>{const k=JSON.stringify([S.prj.racks,S.prj.name,S.opt.allCh]);if(k!==sig){sig=k;if(S.opt.right!=='help'){const a=document.activeElement?.closest?.('#panel');if(!a)show(true);}}tick();};
+ let sig='';const changed=()=>{const k=JSON.stringify([S.prj.racks,S.prj.name,S.opt.allCh]);if(k!==sig){sig=k;if(S.opt.right!=='help'){const a=document.activeElement;if(!(a?.closest?.('#panel')&&a.matches('input,select,textarea')))show(true);}}tick();};
  function attach(x){ui=x;on($('right-tabs'),'keydown',e=>{const b=[...$('right-tabs').children],k=b.indexOf(document.activeElement),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||k<0)return;e.preventDefault();const n=(k+d+b.length)%b.length;b[n].click();$('right-tabs').children[n].focus();});}
  return {attach,show,tick,changed};
 })();

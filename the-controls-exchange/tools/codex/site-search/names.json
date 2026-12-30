@@ -985,7 +985,7 @@
 ["Refrigerant leaked out","Fault in the 3D trainer: Rooftop unit","index.html#rooftop-unit/fault-gasout"],
 ["Gas shutoff valve closed","Fault in the 3D trainer: Rooftop unit","index.html#rooftop-unit/fault-gas"],
 ["Low duct pressure","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-pressure"],
-["Damper stuck at 30 %","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-stuck","%"],
+["Damper stuck at 30%","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-stuck","30%"],
 ["Tube off the flow sensor","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-tube"],
 ["Reheat valve leaks","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-leak"],
 ["Room sensor next to a lamp","Fault in the 3D trainer: VAV box","index.html#vav-box/fault-sensor"],

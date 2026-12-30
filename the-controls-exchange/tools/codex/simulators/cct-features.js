@@ -7,7 +7,7 @@ const CCTFeatures=(()=>{
  const top=(left,title,topic,right)=>h('div',{class:'f-top'},h('div',{class:'f-left'},left),h('h3',{},title),h('div',{class:'f-right'},right||null,help(topic)));
  const editor=(value,p)=>{if(p.t==='b')return choice([['false','False'],['true','True']],String(!!value));if(p.t==='e')return choice(X.statesOf(p).map((n,k)=>[k,n]),value??0);const i=h('input',{type:'text',inputmode:'decimal',autocomplete:'off',spellcheck:'false'});i.value=String(+Number(value||0).toPrecision(9));return i;};
  // Reads a field: undefined when it holds no number.
- const readField=(el,p)=>{if(p.t==='b')return el.value==='true';if(p.t==='e')return +el.value;const v=Number(String(el.value).trim().replace(',','.'));if(el.value.trim()===''||!Number.isFinite(v)){el.setAttribute('aria-invalid','true');el.focus();toast('Type a number.',true);return undefined;}el.removeAttribute('aria-invalid');return v;};
+ const readField=(el,p)=>{if(p.t==='b')return el.value==='true';if(p.t==='e')return +el.value;const v=Number(String(el.value).trim().replace(',','.'));if(el.value.trim()===''||!Number.isFinite(v)){el.setAttribute('aria-invalid','true');el.focus();toast('Type a number.',true);return undefined;}if(p.unit==='Seconds'&&v<0){el.setAttribute('aria-invalid','true');el.focus();toast('A time takes 0 or more.',true);return undefined;}el.removeAttribute('aria-invalid');return v;};
  // ---- Parameters ----
  const paramsOf=b=>[...G.insOf(b).map(p=>({p,side:'in'})),...G.outsOf(b).map(p=>({p,side:'out'}))].filter(({p})=>p.std?O.isBac(b,p):b.bac?.[p.name]).sort((a,b)=>a.p.name.localeCompare(b.p.name));
  function params(){

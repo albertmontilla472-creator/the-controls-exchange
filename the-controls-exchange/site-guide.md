@@ -996,6 +996,21 @@ A newcomer, a technician with a phone and a bug hunter (three AI helpers, no peo
 - **Search:** every fault of a trainer is an entry (made in `trainer()`), words written together are split where both halves are words of a name (`twoWords`), and small words are dropped when a sentence finds nothing.
 - **A sentence of a trainer follows what the machine does now,** not only what the program asks for. "Not enough" may come only when the fan and the valve have arrived at their end and the load is really larger than the unit.
 
+## 7ak. Paper, notes and simulators (edition 6.76)
+
+Two more AI testers (no people) went through saving, backup, printing, the keyboard and the nine program simulators on December 30, 2026.
+
+- **Paper:** the start line in the head of every page (`THEME_BOOT` in `theme.mjs`) takes the dark theme off before printing and puts it back afterwards. It ends with `;` because other scripts follow it. `privacy.html`, `terms.html` and `404.html` hold the same line by hand. `TOOL_FRAME_CSS` hides menus, search and back links on paper. `points/ui.js` writes the open list to `data-list` on the page, so that a long checkout table can start on a new sheet.
+- **A change of the window size resets nothing.** Printing and the keyboard of a phone change the size too. The tool pages open their list only when nothing is open yet.
+- **Notes:** another tab takes over a changed note at once (`storage` event). A backup can have 12 MB. Of two notes for one lesson the newer one stays, and the message says how many. Notes of the first editions (`albert-ame-controls-study-v1`) are still read and never removed.
+- **Simulators:** messages move into the open window (`toast` in `wb-core.js`, `irm-ui.js` and `ebo-core.js`), because a window lies above the whole page. A window that must not close while something is being edited gets `stay` in `Wb.dialog`, which also holds the Escape key. The security rule of the pages forbids `data:` pictures, so a diagram of the EBO editor is saved as an SVG file instead of going to the clipboard. The IRM simulator keeps the values that an operator has set. In the QronoX simulator a new name of an object goes to every place that uses it (`moved` in `qx-find.js`), and a project with changes is never replaced without a question. Blocks may lie up to 20,000 pixels from the corner of a sheet.
+- **Tests:** `test-paper-and-saving.js` (about 30 seconds) and new lines in the tests of the IRM, EBO, Spyder, CCT, PPCL and QronoX simulators.
+- **Slider names (all trainers):** up to 1000 px wide the name of a slider never breaks (`white-space:nowrap`, `min-width:min-content`). A slider without room takes its own row. On phones the pause button and the covers button share the first row (`order`). `test-scenes.js` checks both at 16 window sizes.
+- **Troubleshooting guide on a slow phone:** a short script in the head marks the page with `is-early`, so the 33 problems are hidden before their pictures (92 KB each) can load. The mark goes away when the page has loaded. Without scripts all problems stay visible.
+- **Lists that follow a trainer text:** after a fault name or a part name changes, run `word-places.js`, build, `search-names.js`, build.
+- **Percent:** readings are written `45%` without a space, whole sentences say `45 percent`.
+
+
 ## 7ae. One thing has one name (edition 6.71)
 
 Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:

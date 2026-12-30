@@ -34,7 +34,7 @@ document.addEventListener('click',ev=>{
  else if(b.id==='knob'){s.starter={hand:'off',off:'auto',auto:'hand'}[s.starter];after();}
  else if(b.id==='do-restart'){Rack.restart(s);draw();speak('The controller starts again. '+Rack.says(s));}
  else if(b.id==='again'){begin();speak(Rack.says(s));}
- else if(b.id==='pause'){paused=!paused;b.textContent=paused?'Move again':'Pause';b.setAttribute('aria-pressed',paused);}
+ else if(b.id==='pause'){paused=!paused;b.textContent=paused?'Move again':'Pause';}
 });
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.slot){Rack.move(s,t.dataset.slot,Number(t.value));after();}else if(t.name==='fallback'){s.fallback=Number(t.value);if(!s.away)s.held=Rack.value(s);after();}else if(t.id==='away'){s.away=t.checked;if(!s.away)s.held=Rack.value(s);after();}});
 // one clock for everything that repeats: a round of the programs every 2.4 seconds, the minimum time every second
@@ -49,6 +49,6 @@ function show(focus){
  if(k){document.body.classList.remove('ready');$('case-'+k).querySelector('.slot').append($('view'));begin();void $('view').offsetWidth;document.body.classList.add('ready');const i=IDS.indexOf(k),to=IDS[(i+1)%IDS.length];$('next').href='#'+to;$('next').textContent='Next: '+$('title-'+to).textContent;}
  if(focus){if(phone.matches)scrollTo(0,0);else if(k&&$('case-'+k).getBoundingClientRect().top<0)scrollTo(0,scrollY+$('case-'+k).getBoundingClientRect().top-24);if(k)$('case-'+k).focus({preventScroll:true});}
 }
-addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>show());
+addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>{if(!matchMedia('print').matches&&document.body.classList.contains('at-list'))show();});
 document.querySelector('[data-skip]').addEventListener('click',ev=>{ev.preventDefault();const goal=id?$('case-'+id):$('case-list');goal.focus();goal.scrollIntoView();});
 show();

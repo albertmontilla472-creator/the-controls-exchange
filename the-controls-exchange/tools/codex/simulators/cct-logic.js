@@ -19,7 +19,7 @@ const CCTLogic=(()=>{
  function draw(){
   const s=X.scope(),world=$('world');if(!s||S.opt.tab!=='logic'){return;}V.key=s.path+'|'+s.state;V.plan=D.plan({blocks:s.draw,wires:s.wires});
   const m=model(s);world.innerHTML=D.diagram(m,V.plan||D.plan(m));if(!V.view[s.path])fit(false);turn();$('board').classList.toggle('wand',!!V.link);$('board').classList.toggle('panning',V.tool==='pan');$('board').classList.toggle('arming',!!V.arm);
-  $('board').setAttribute('aria-label','Logic diagram: '+X.names(s.path).join(', ')+(s.state===null||s.state===undefined?'':', '+(s.state==='e'?'event logic':'state '+CCT.sets[s.b.s][1][s.state]))+'. '+Wb.plural(s.draw.filter(b=>b.t!=='state').length,'block'));$('board-empty').hidden=s.draw.some(b=>b.t!=='state')||(s.b?.t==='hybrid');
+  $('board').setAttribute('aria-label','Logic diagram: '+X.names(s.path).join(', ')+(s.state===null||s.state===undefined?'':', '+(s.state==='e'?'event logic':'state '+CCT.sets[s.b.s][1][s.state]))+'. '+Wb.plural(s.draw.filter(b=>b.t!=='state').length,'block'));$('board-empty').textContent=s.top?'Add modules and points on the Control tab. Their connections show here.':'Drag a block from the palette, or click it and then click here.';$('board-empty').hidden=s.draw.some(b=>b.t!=='state')||(s.b?.t==='hybrid');
  }
  // While the system runs only the texts change, unless the shown state does.
  function tick(){if(S.opt.tab!=='logic')return;const s=X.scope();if(!s)return;if(V.key!==s.path+'|'+s.state||(s.b?.t==='hybrid'&&V.active!==X.rtOf(s.path)?.state)){V.active=s.b?.t==='hybrid'?X.rtOf(s.path)?.state:undefined;draw();tools();return;}const g=$('world').querySelector('.vals');if(g)g.innerHTML=D.vals(model(s),V.plan);}

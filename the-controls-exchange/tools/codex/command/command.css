@@ -40,3 +40,4 @@ body>main>.levels{margin:30px 0 0}.levels h2{margin:0 0 2px;font-size:20px}.leve
 @media(max-width:430px){.plate{padding:0 3px;gap:5px}}
 @media(max-width:375px){.plate .narrow{display:inline}.plate .narrow+.wide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.card{font-size:12px}.paper{padding:0 4px;gap:3px}.pos{font-size:12px;min-width:26px}.nameplate{font-size:12px;font-weight:500;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}.lamp,.glow{transition:opacity .16s}.machine .open{transition:opacity .28s .18s}#knob img{transition:transform .18s cubic-bezier(.2,.7,.3,1)}}
+@media print{.rack,.machine{break-inside:avoid}#pause,#again{display:none!important}}

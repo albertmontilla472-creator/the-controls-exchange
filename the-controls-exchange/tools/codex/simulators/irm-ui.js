@@ -17,7 +17,7 @@
   nav:new Set(['station','stconfig','drivers','network','device','points',ROOT]),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true},diff:{changed:new Set(),removed:0},faults:new Map(),taughtAt:0,changedAt:0,snap:null};
  const bench=new IrmBench.Bench(LIB.curves),ctl=new SimEngine.Controller(LIB,bench),station=new IrmStation.Station(ctl);
  const def=b=>LIB.blocks[b.type],isSheet=id=>LIB.sheets.some(s=>s.id===id),title=id=>id===ROOT?'IRM Program':LIB.sheets.find(s=>s.id===id)?.label||blockOf(st.p,id)?.name||'';
- const get=(b,id)=>Object.hasOwn(b.params,id)?b.params[id]:slotOf(def(b),id).def;
+ const get=(b,id)=>Object.hasOwn(b.params,id)?b.params[id]:slotOf(def(b),id)?.def;
  const params=b=>{const p={};for(const s of def(b).slots)if(s.k==='par')p[s.id]=get(b,s.id);return p;};
  const inSync=()=>!st.diff.changed.size&&!st.diff.removed,device=()=>st.p.device||'IRM_1',points=()=>IrmStation.points(st.p);
  // A sheet with fixed contents: IRM Program itself and Alarms.
@@ -26,7 +26,7 @@
  // ---- Saved work: this browser only ----
  // Opening the page writes nothing: `ready` turns on after the start, `used` with the visitor's first change.
  let saveTimer=0,storage=true,ready=false,used=false;
- const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,panes:st.panes}});};
+ const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,values:[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&c.live.pv!==undefined).map(c=>[c.block.id,c.live.pv]),hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,panes:st.panes}});};
  function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
  function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
@@ -103,7 +103,8 @@
  function migrate(){let result;if(edit(p=>{result=IrmModels.migrate(p,true);}))IrmViews.modelChanged(result);}
 
  // ---- Small windows ----
- function toast(text,bad=false){const t=$('toast');t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
+ // a window lies above the whole page, so while one is open the message stands inside it
+ function toast(text,bad=false){const t=toast.el??=$('toast'),d=[...document.querySelectorAll('dialog[open]')].at(-1),home=d||document.body;if(t.parentNode!==home){home.append(t);d?.addEventListener('close',()=>{if(d.contains(t))document.body.append(t);},{once:true,capture:true});}t.textContent=text;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},bad?6000:3200);}
  function dialog({title:name,body,buttons=[['OK',true],['Cancel',false]],focus,wide}){
   return new Promise(done=>{
    const box=$('dialog');let answer=false;const back=document.activeElement;
@@ -782,7 +783,7 @@
  if(old?.program)try{
   const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null,v=old.view||{};
   for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(['help','points'].includes(v.tab))st.tab=v.tab;if(v.tool==='points')st.tab='points';if(v.jar==='presets')showJar('presets');
-  used=true;open(p,{taught,keep:true});st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
+  used=true;open(p,{taught,keep:true});for(const [id,pv]of Array.isArray(old.values)?old.values.slice(0,400):[]){const c=ctl.cells.get(id);if(c&&VALUE.test(c.block.type)&&typeof pv==='number'&&Number.isFinite(pv))c.live.pv=pv;}st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
   if(old.snap?.program)try{st.snap={program:SimEngine.sanitize(LIB,old.snap.program),at:+old.snap.at||ctl.clock};}catch{}
   // Older saves had one page.
   const pages=(Array.isArray(v.pages)?v.pages.slice(0,60):[{sheet:v.sheet,view:'sheet',focus:'',zoom:v.zoom}]).map(q=>({id:++pageId,sheet:title(q?.sheet)?q.sheet:'periodic',view:Object.hasOwn(VIEW,q?.view)?q.view:'sheet',focus:typeof q?.focus==='string'?q.focus:'',zoom:q?.zoom>=0.3&&q.zoom<=2?q.zoom:1,scroll:{},trail:[],at:-1,sel:new Set()})).filter(q=>stands(q)&&(q.view!=='note'||q.focus==='notify'||IrmMenus.DEVICE.some(d=>d.id===q.focus)));

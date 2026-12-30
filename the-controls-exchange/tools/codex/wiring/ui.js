@@ -97,7 +97,7 @@ function update(){
  if(geo.amps)write(geo.amps,set.on?'Motor, '+s.amps.toFixed(1)+' A':'Motor, 0 A');
  const [kind,value,unit]=s.read[probe];write(geo.digits,value);write(geo.unit,unit);write(geo.kindText,{vac:'AC',vdc:'DC',ohm:'',ma:'DC'}[kind]);
  if(kind!==geo.kind){geo.kind=kind;geo.knob.style.transform=`rotate(${{vac:-36,vdc:0,ohm:36,ma:72}[kind]}deg)`;}
- $('wire-says').textContent=s.say.replace(/(\d) (?=(V|Ω|mA|VA|A|%|°F|Hz|in\.)(\W|$))/g,'$1\u00a0');$('wire-says').classList.toggle('wrong',!!s.bad);$('wire-reads').textContent='The meter shows '+(value==='OL'?'OL, no connection':value.includes('−−')?'a jumping value':value+' '+unit+({vac:' AC',vdc:' DC'}[kind]||''))+'.'+(off?` The wire is off, so the controller shows ${off[1]}.`+(off[2]?' '+off[2]:''):'');
+ $('wire-says').textContent=(off?`The wire is off for this measurement, so the controller shows ${off[1].replace(/\.$/,'')}. With the wire on: `+s.say:s.say).replace(/(\d) (?=(V|Ω|mA|VA|A|%|°F|Hz|in\.)(\W|$))/g,'$1\u00a0');$('wire-says').classList.toggle('wrong',!!s.bad);$('wire-reads').textContent='The meter shows '+(value==='OL'?'OL, no connection':value.includes('−−')?'a jumping value':value+' '+unit+({vac:' AC',vdc:' DC'}[kind]||''))+'.'+(off?` The wire is off, so the controller shows ${off[1]}.`+(off[2]?' '+off[2]:''):'');
 }
 // the hub of an actuator turns from 0 to 90 degrees; a floating one moves as long as its output is on
 function hub(){for(const l of Object.values(geo.live))if(l.hub)l.hub.setAttribute('transform',`rotate(${(turned*.9-45).toFixed(1)} ${l.at[0].toFixed(1)} ${l.at[1].toFixed(1)})`);}
@@ -114,7 +114,7 @@ function controls(){
  box.replaceChildren(...kids);box.hidden=!kids.length;
  const note=tag('p','note',words.meters[probe][1]);$('wire-probe').replaceChildren(choice('wire-probe','Measure',Object.entries(words.meters).map(([k,[n]])=>[k,n]),probe,v=>{probe=v;note.textContent=words.meters[v][1];build();}),note);
 }
-$('wire-pause').addEventListener('click',()=>{paused=!paused;$('wire-view').classList.toggle('paused',paused);$('wire-pause').textContent=paused?'Move again':'Pause';$('wire-pause').setAttribute('aria-pressed',paused);});
+$('wire-pause').addEventListener('click',()=>{paused=!paused;$('wire-view').classList.toggle('paused',paused);$('wire-pause').textContent=paused?'Move again':'Pause';});
 // ---- one circuit at a time; the address of the page names it, so it can be shared
 const IDS=[...document.querySelectorAll('.circuit')].map(s=>s.id.slice(8));
 function show(focus){
@@ -124,6 +124,6 @@ function show(focus){
  if(k){const fresh=k!==id;id=k;$('circuit-'+k).querySelector('.slot').append($('wire-view'));if(fresh){fault='';probe=Object.keys(circuit().meters)[0];set=Circuits.start(k);tips=null;turned=45;}controls();build();const i=IDS.indexOf(k),next=IDS[(i+1)%IDS.length];$('wire-next').href='#'+next;$('wire-next').textContent='Next: '+$('title-'+next).textContent;}
  if(focus){if(phone.matches)scrollTo(0,0);else if(k&&$('circuit-'+k).getBoundingClientRect().top<0)scrollTo(0,scrollY+$('circuit-'+k).getBoundingClientRect().top-24);if(k)$('circuit-'+k).focus({preventScroll:true});}
 }
-addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>show());
+addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>{if(matchMedia('print').matches)return;if(document.body.classList.contains('at-list'))show();else{tips=null;build();}});
 document.querySelector('[data-skip]').addEventListener('click',ev=>{ev.preventDefault();$(id&&!document.body.classList.contains('at-list')?'circuit-'+id:'wire-list').focus();});
 show();

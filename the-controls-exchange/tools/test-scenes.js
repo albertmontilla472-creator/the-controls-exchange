@@ -21,14 +21,15 @@ const SCENES = [['air-handler', 'ahu', 'belt', 'outside', '10'], ['rooftop-unit'
   const layout = (page, id) => page.evaluate(id => {
     const box = n => n.getBoundingClientRect(), dialog = document.getElementById(id + '-dialog'), stage = box(document.getElementById(id === 'panel' ? 'home-panel-stage' : id + '-stage')), tags = [...document.querySelectorAll('#' + id + '-tags > *')], beside = tags.length && getComputedStyle(tags[0]).position === 'absolute', cut = [];
     if (beside) tags.forEach((a, i) => { const p = box(a); if (p.left < stage.left - 8 || p.right > stage.right + 8) cut.push(a.dataset.tag + ' leaves the picture'); tags.slice(i + 1).forEach(b => { const q = box(b); if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) cut.push(a.dataset.tag + ' and ' + b.dataset.tag); }); });
-    return { picture: Math.round(stage.width), beside, cut, sideways: dialog.scrollWidth - dialog.clientWidth, inside: box(dialog).left >= 0 && box(dialog).right <= innerWidth + 1 };
+    const names = [...dialog.querySelectorAll('.scene-slider > span')].filter(e => { const r = document.createRange(); r.selectNodeContents(e); return e.getClientRects().length && new Set([...r.getClientRects()].map(q => Math.round(q.top / 6))).size > 1; }).map(e => e.textContent);
+    return { names, picture: Math.round(stage.width), beside, cut, sideways: dialog.scrollWidth - dialog.clientWidth, inside: box(dialog).left >= 0 && box(dialog).right <= innerWidth + 1 };
   }, id);
   for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [1366, 650], [1280, 500], [1200, 800], [1100, 700], [1024, 768], [980, 700], [932, 430], [905, 700], [844, 390], [768, 1024], [640, 360], [390, 844], [320, 600]]) run('window ' + width + 'x' + height, async () => {
       const p = await open('#library/home', { viewport: { width, height } }); for (const [link, id] of [...SCENES, ['control-panel', 'panel']]) {
         await go(p, link); await p.waitForTimeout(200); const at = link + ' at ' + width + 'x' + height, r = await layout(p, id); ok(await large(p) === id + '-dialog', 'only one large view: ' + at, await large(p)); 
         // a phone held sideways shows the whole picture next to its controls (test-sideways.js), so there it is as large as the height allows
         const sideways = width > height && height <= 500 && width >= 560 && width <= 1000, enough = sideways ? Math.min(width * .5, (height - 120) * (link === 'control-panel' ? .95 : 1.6)) : Math.min(415, width - 60); ok(r.picture >= enough, 'the picture is large enough: ' + at, r.picture);
-        ok(r.sideways <= 1 && r.inside, 'nothing to scroll sideways: ' + at, r); ok(!r.cut.length, 'the readings stand apart: ' + at, r.cut); if (width >= 1366 && height > 700 && id !== 'panel') ok(r.beside, 'the readings stand in the picture: ' + at);
+        ok(r.sideways <= 1 && r.inside, 'nothing to scroll sideways: ' + at, r); ok(!r.names.length, 'the name of a slider stays on one line: ' + at, r.names); ok(!r.cut.length, 'the readings stand apart: ' + at, r.cut); if (width >= 1366 && height > 700 && id !== 'panel') ok(r.beside, 'the readings stand in the picture: ' + at);
       } await p.context().close();
   });
   run('back', async () => {

@@ -15,7 +15,7 @@ export const THEME_KEY = 'controls-exchange-theme-v1';
 export const LOOK_KEY = 'controls-exchange-look-v1';
 // Indigo was saved under another name until 6.26. That is the only other value a browser can hold, so it becomes indigo here.
 export const LOOK_IDS = ['lucid', 'zebra', 'distech', 'indigo'];
-export const THEME_BOOT = "try{var d=document.documentElement,s=localStorage,l=s.getItem('" + LOOK_KEY + "');if(s.getItem('" + THEME_KEY + "')==='dark')d.setAttribute('data-theme','dark');if(l){if(!/^(" + LOOK_IDS.join('|') + ")$/.test(l))s.setItem('" + LOOK_KEY + "',l='indigo');d.setAttribute('data-look',l)}}catch(e){}";
+export const THEME_BOOT = "try{var d=document.documentElement,s=localStorage,l=s.getItem('" + LOOK_KEY + "');if(s.getItem('" + THEME_KEY + "')==='dark')d.setAttribute('data-theme','dark');if(l){if(!/^(" + LOOK_IDS.join('|') + ")$/.test(l))s.setItem('" + LOOK_KEY + "',l='indigo');d.setAttribute('data-look',l)}}catch(e){}addEventListener('beforeprint',function(){var r=document.documentElement;if(r.getAttribute('data-theme')==='dark'){r.removeAttribute('data-theme');addEventListener('afterprint',function(){r.setAttribute('data-theme','dark')},{once:true})}});";
 export const DARK_MARK = '/* Dark theme: generated from the light rules by tools/codex/theme.mjs. Do not edit by hand. */';
 const DARK = ':root[data-theme="dark"]';
 

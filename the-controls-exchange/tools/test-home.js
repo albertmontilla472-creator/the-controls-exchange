@@ -11,6 +11,8 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options }), page = await context.newPage(); page.setDefaultTimeout(8000); page.setDefaultNavigationTimeout(20000);
     page.on('pageerror', e => problems.push(e.message)); page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); });
     if (dark) await page.addInitScript(() => localStorage.setItem('controls-exchange-theme-v1', 'dark'));
+    // the first visit shows the closed door for a moment: noted from the start, because a busy computer may look too late
+    if (first) await page.addInitScript(() => new MutationObserver(() => { if (document.querySelector('.home-panel-room.is-on')) window.doorSeen = true; }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }));
     await page.goto(base + 'index.html' + hash); if (!first) await page.reload(); await page.waitForTimeout(250); return page;
   };
   const status = page => page.textContent('#home-panel-status'), part = (page, name) => page.locator('.home-panel-part[aria-label^="' + name + '"]');
@@ -56,7 +58,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
       await p.keyboard.press('Escape'); await p.waitForTimeout(150); ok(await p.locator('.is-shown').count() === 0, 'nothing stays marked on Home'); await p.click('#home-panel-enlarge'); await p.waitForTimeout(350); ok(await title() === 'Inside the panel', 'it starts fresh the next time'); await p.locator('#panel-dialog .panel-group button[data-topic=bus]').click(); await p.click('#panel-dialog .panel-folder:not([data-step])'); await p.waitForTimeout(400); ok(await p.locator('#panel-dialog[open]').count() === 0 && /MS\/TP/.test(await p.textContent('#workspace-title')), 'the button opens the folder', await p.textContent('#workspace-title'));
     }),
     run('first visit', async () => {
-      const p = await open({ first: true }); await p.waitForTimeout(150); ok(await p.locator('.home-panel-room.is-on').count() === 1, 'the door starts closed'); await p.waitForTimeout(2600); ok(await p.locator('.home-panel-room.is-on').count() === 0 && await p.locator('#home-panel.is-running').count() === 1, 'it opens and the panel runs');
+      const p = await open({ first: true }); await p.waitForTimeout(2750); ok(await p.evaluate(() => window.doorSeen) === true, 'the door starts closed'); ok(await p.locator('.home-panel-room.is-on').count() === 0 && await p.locator('#home-panel.is-running').count() === 1, 'it opens and the panel runs');
       await p.locator('#nav-home').click(); await p.evaluate(() => { location.hash = 'news'; }); await p.waitForTimeout(200); ok(await p.locator('#home-panel.is-running').count() === 0, 'it stops when Home is not on screen');
     }),
     run('less motion', async () => {

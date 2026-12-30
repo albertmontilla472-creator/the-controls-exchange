@@ -60,7 +60,7 @@ const chart=$('trend-chart'),point=ev=>{if(!geo)return;const x=ev.clientX-chart.
 chart.addEventListener('pointermove',point);chart.addEventListener('pointerdown',point);chart.addEventListener('pointerleave',()=>{if(document.activeElement!==chart){at=null;read();}});chart.addEventListener('blur',()=>{at=null;read();});
 chart.addEventListener('keydown',ev=>{const n=pattern().t.length-1,big=Math.max(1,Math.round(n/24)),to={ArrowRight:big,ArrowUp:big,ArrowLeft:-big,ArrowDown:-big}[ev.key];if(to)at=Math.max(0,Math.min(n,(at??0)+to));else if(ev.key==='Home')at=0;else if(ev.key==='End')at=n;else if(ev.key==='Escape')at=null;else return;ev.preventDefault();read();});
 for(const r of document.querySelectorAll('input[name="trend-run"]'))r.addEventListener('change',()=>turn(Number(r.value)));
-addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>show());
+addEventListener('hashchange',()=>show(true));phone.addEventListener('change',()=>{if(matchMedia('print').matches)return;if(document.body.classList.contains('at-list'))show();else draw();});
 document.querySelector('[data-skip]').addEventListener('click',ev=>{ev.preventDefault();$(id?'pattern-'+id:'trend-list').focus();});
 new ResizeObserver(draw).observe($('trend-work'));
 show();
