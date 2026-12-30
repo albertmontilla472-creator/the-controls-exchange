@@ -15,6 +15,7 @@ function look(box,step){
  view.style.setProperty('--ratio',step.dataset.ratio||'');link.textContent=s.name+' in 3D';link.href='index.html#'+Links[scene]+'/'+part;
 }
 function draw(id,move){
+ closeWords();
  const box=$(id),{at,no}=state.get(id),list=steps(box),end=box.querySelector('.end');
  list.forEach((step,i)=>{
   step.classList.toggle('is-past',i<at);step.classList.toggle('is-now',i===at);step.classList.toggle('is-later',i>at);
