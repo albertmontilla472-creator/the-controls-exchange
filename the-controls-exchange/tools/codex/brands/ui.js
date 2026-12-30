@@ -44,4 +44,5 @@ function go(){
  if(rows.some(r=>r.id===hash))job=hash;else{if(brandOf(a))know.value=a;if(brandOf(b))work.value=b;if(brandOf(a)&&!b&&work.value===a)work.value=brands.find(x=>x.id!==a).id;}
  draw();
 }
+document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();const goal=document.querySelector(event.currentTarget.getAttribute('href'));goal.tabIndex=-1;goal.focus();goal.scrollIntoView();});
 addEventListener('hashchange',()=>{try{go();}catch{}});addEventListener('popstate',()=>{try{go();}catch{}});try{go();}catch{draw();}

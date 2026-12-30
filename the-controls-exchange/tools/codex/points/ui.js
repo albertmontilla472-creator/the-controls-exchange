@@ -45,8 +45,8 @@ function draw(id){
  const s=system(id),mine=state[id],list=Points.places(s,mine.on),n=Points.count(list),root=box(id);
  root.querySelector('tbody').outerHTML=Table(s,list,mine.front,check,mineOf(id)?.rows);status(id);
  const marks=root.querySelector('.marks'),old=new Map([...marks.children].map(m=>[m.dataset.place,m]));
- list.forEach((p,i)=>{if(p.x==null)return;let m=old.get(p.id);old.delete(p.id);if(!m){m=document.createElement('a');m.className='mark is-new';m.dataset.place=p.id;m.href='#'+id+'/'+p.id;requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.remove('is-new')));}
-  m.innerHTML=(i+1)+'<span class="sr-only"> '+esc(p.name)+'</span>';m.title=p.name;marks.append(m);});
+ list.forEach((p,i)=>{if(p.x==null)return;let m=old.get(p.id);old.delete(p.id);if(!m){m=document.createElement('a');m.className='mark is-new';m.dataset.place=p.id;requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.remove('is-new')));}
+  m.href='#'+id+(check?'/checkout':'')+'/'+p.id;m.innerHTML=(i+1)+'<span class="sr-only"> '+esc(p.name)+'</span>';m.title=p.name;marks.append(m);});
  for(const m of old.values())m.remove();
  for(const k of ['AI','BI','AO','BO'])root.querySelector('[data-count="'+k+'"]').textContent=n[k];
  root.querySelector('[data-count="all"]').textContent=n.AI+n.BI+n.AO+n.BO;grow(root);
@@ -60,6 +60,7 @@ function show(on){
 }
 const address=()=>history.replaceState(null,'','#'+now+(check?'/checkout':''));
 function open(id){
+ if(id!==now){clearTimeout(sure);sure=0;}
  now=id;for(const x of ids)box(x).hidden=x!==id;const r=document.querySelector('.pick input[value="'+id+'"]');if(r)r.checked=true;
  if(!mineOf(id)){const day=state[id].about[1];about(id);if(day){state[id].about[1]=day;box(id).querySelector('[data-about="1"]').value=day;}}status(id);grow(box(id));
 }
@@ -78,7 +79,8 @@ document.addEventListener('change',event=>{
 document.addEventListener('input',event=>{const t=event.target;if(t.matches('[data-front]')){
   // VAV-1/2 and VAV 12 get a dash, so that they do not become the sheet of VAV-12 or VAV12. What stands in the box is the name of the sheet.
   const name=t.value.trim().replace(/[^A-Za-z0-9_.-]+/g,'-').replace(/^-+/,'').slice(0,32);if(name!==t.value.trim()){const at=t.selectionStart;t.value=name;t.setSelectionRange(at,at);}
-  state[now].front=name;sure=0;options(now,mineOf(now)?.on||begun);about(now);draw(now);}
+  // A date that was typed before the first result belongs to this visit, so it stays while the name is typed.
+  const day=mineOf(now)?'':state[now].about[1];state[now].front=name;sure=0;options(now,mineOf(now)?.on||begun);about(now);if(day&&!mineOf(now)){state[now].about[1]=day;box(now).querySelector('[data-about="1"]').value=day;}draw(now);}
  if(t.dataset.about){const i=Number(t.dataset.about),v=i===1?t.value:text(t.value,60).trim();state[now].about[i]=v;keep(all=>{if(i!==1)who[i&&1]=v;const sheet=all[nameOf(now)];if(sheet)Object.assign(sheet,{about:[...state[now].about],t:Date.now()});});status(now);}
  if(t.dataset.found){const row=enter(t.closest('.result'),Number(t.dataset.found),text(t.value,t.maxLength).trim());if(row)t.closest('.result').classList.toggle('is-open',full(row)||t.dataset.found==='2');if(!grows)grow(t.closest('tr'));}});
 // The sheet that was open when somebody began to change the name is the one that can be renamed, also when the letters pass other sheets on the way.
@@ -106,7 +108,7 @@ document.addEventListener('click',event=>{
  if(event.target.closest('[data-clear]')&&!(sure&&Date.now()-asked<700)){if(sure){const name=nameOf(now);clearTimeout(sure);sure=0;keep(all=>{delete all[name];if(!Object.keys(all).length)who=['',''];});from='';about(now);draw(now);say('The sheet is empty again.');box(now).querySelector('[data-front]').focus({preventScroll:true});}else{asked=Date.now();sure=setTimeout(()=>{sure=0;status(now);},6000);status(now);box(now).querySelector('[data-clear]').focus();}}
  if(event.target.closest('[data-print]'))print();
  if(event.target.closest('[data-copy]')){
-  const s=system(now),mine=state[now],tests=Checks[s.id],n=tally(now,mineOf(now)?.rows),grid=[...(check?[['Checkout sheet',s.name+(mine.front?': '+mine.front:'')],['Project',mine.about[0]],['Date',day(mine.about[1])],['Checked by',mine.about[2]],['Tested',mineOf(now)?`${n.good+n.bad} of ${n.all} points${n.bad?`, ${n.bad} failed`:''}`:''],['']]:[]),['No.','Place','Point','Name','Type',...(check?['How to test it','Good when','Value found','Result','Notes']:['Signal','What it is for'])],...Points.places(s,mine.on).flatMap((p,i)=>p.rows.map(r=>{const t=tests[r[1]+'/'+r[2]]||tests[r[1]];return [i+1,p.name,r[0],Points.name(mine.front,r[1]),r[2],...(check?[t[0]+(t[2]?' Stops equipment.':''),t[1],...(row=>[row[1],{1:'Passed',0:'Failed'}[row[0]]||'',row[2]])(mineOf(now)?.rows[r[1]+'/'+r[2]]||['','',''])]:[r[3],r[5]])];}))];
+  const s=system(now),mine=state[now],tests=Checks[s.id],n=tally(now,mineOf(now)?.rows),grid=[...(check?[['Checkout sheet',s.name+(mine.front?': '+mine.front:'')],['Project',mine.about[0]],['Date',day(mine.about[1])],['Checked by',mine.about[2]],['Tested',mineOf(now)?`${n.good+n.bad} of ${n.all} points${n.bad?`, ${n.bad} failed`:''}`:''],['']]:[]),['No.','Place','Point','Name','Type',...(check?['How to test it','Passes when','Value found','Result','Notes']:['Signal','What it is for'])],...Points.places(s,mine.on).flatMap((p,i)=>p.rows.map(r=>{const t=tests[r[1]+'/'+r[2]]||tests[r[1]];return [i+1,p.name,r[0],Points.name(mine.front,r[1]),r[2],...(check?[t[0]+(t[2]?' Stops equipment.':''),t[1],...(row=>[row[1],{1:'Passed',0:'Failed'}[row[0]]||'',row[2]])(mineOf(now)?.rows[r[1]+'/'+r[2]]||['','',''])]:[r[3],r[5]])];}))];
   // Excel would turn 4-20 into a date and =ON into an error. So it also gets a table that says "this is text", and only plain numbers stay numbers.
   const text=grid.map(r=>r.map(v=>String(v).startsWith('"')?'"'+String(v).replace(/"/g,'""')+'"':v).join('\t')).join('\n'),html='<meta charset="utf-8"><table>'+grid.map(r=>'<tr>'+r.map(v=>/^-?\d{1,9}(\.\d+)?$/.test(v)?`<td>${v}</td>`:`<td sdnum="1033;0;@" style='mso-number-format:"\\@"'>${esc(v)}</td>`).join('')+'</tr>').join('')+'</table>';
   const old=()=>{const area=document.createElement('textarea'),both=e=>{e.preventDefault();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);};area.value=text;area.className='sr-only';document.body.append(area);area.select();document.addEventListener('copy',both,true);const ok=document.execCommand('copy');document.removeEventListener('copy',both,true);area.remove();button.focus({preventScroll:true});return ok;};

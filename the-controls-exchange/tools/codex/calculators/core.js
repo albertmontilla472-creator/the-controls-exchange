@@ -1,8 +1,8 @@
 // The formulas of the field calculators (edition 6.44). Pure numbers in, numbers out: tools/test-calculators.js checks them against published tables.
 const Calc=(()=>{
- const toC=f=>(f-32)/1.8,toF=c=>c*1.8+32,K=273.15,round=(n,d=0)=>Number(Math.round(Number(n+'e'+d))+'e'+-d);
+ const toC=f=>(f-32)/1.8,toF=c=>c*1.8+32,K=273.15,round=(n,d=0)=>/e-/.test(String(n))?0:Number(Math.round(Number(n+'e'+d))+'e'+-d);
  // finds x between lo and hi with f(x)=y for a function that only rises or only falls
- const solve=(f,y,lo,hi)=>{const up=f(hi)>f(lo);if(y<Math.min(f(lo),f(hi))||y>Math.max(f(lo),f(hi)))return NaN;for(let i=0;i<60;i++){const m=(lo+hi)/2;if((f(m)<y)===up)lo=m;else hi=m;}return (lo+hi)/2;};
+ const solve=(f,y,lo,hi)=>{if(!Number.isFinite(y))return NaN;const up=f(hi)>f(lo);if(y<Math.min(f(lo),f(hi))||y>Math.max(f(lo),f(hi)))return NaN;for(let i=0;i<60;i++){const m=(lo+hi)/2;if((f(m)<y)===up)lo=m;else hi=m;}return (lo+hi)/2;};
  // ---- sensors: resistance at a temperature in °C
  const steinhart=(a,b,c)=>t=>{const y=(a-1/(t+K))/c,x=Math.sqrt((b/3/c)**3+y*y/4);return Math.exp(Math.cbrt(x-y/2)-Math.cbrt(x+y/2));};
  // published points; between them ln(R) against 1/T is close to a straight line, so four neighbors give the curve

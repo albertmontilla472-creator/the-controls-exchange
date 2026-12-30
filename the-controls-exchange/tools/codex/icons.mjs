@@ -1523,34 +1523,6 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
-  "icons/building-day-1100.webp": {
-    "width": 1100,
-    "height": 434,
-    "sha256": "a059ead351c0e53d25d37e1fff56ec5283a9fbe69ab66d42440641af7356d799",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-day-2200.webp": {
-    "width": 2200,
-    "height": 867,
-    "sha256": "c49a90cffb9baef637b93c0f5ecde78a170f26119ddd8d9f8e56023c0440da7a",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-night-1100.webp": {
-    "width": 1100,
-    "height": 434,
-    "sha256": "86bbd784651f1b97541cf828a6dc0709623eac5a73d93ffc1c577c08b20b8ef6",
-    "type": "webp",
-    "alpha": true
-  },
-  "icons/building-night-2200.webp": {
-    "width": 2200,
-    "height": 867,
-    "sha256": "14f55cf82a7eb2a19105ca0d61cf803874975dfe1cbd20c2835e73b371c41091",
-    "type": "webp",
-    "alpha": true
-  },
   "icons/wire-rtub.webp": {
     "width": 704,
     "height": 431,
@@ -1912,6 +1884,314 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "width": 336,
     "height": 210,
     "sha256": "fdfbce4ed4715b5d5f862ba443afba3f133e9bbcdcad4510c1f27e7bbd78dc0f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-1.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "b175ac04ef96c697659fc0ebf62656f4e70b04fdaa70928215d171fc51960a0d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-1100.webp": {
+    "width": 1100,
+    "height": 1225,
+    "sha256": "db09822b19425c29948ed520284bca77a2fcc3073fd45bfa1b0c30d2b12c5d03",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-2.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "82d504c9c545ce62c938a541caa3d3132b4866bd87400f4ab363078d562378ed",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-2200.webp": {
+    "width": 2200,
+    "height": 2450,
+    "sha256": "32b62f6f94bab456401cbfb84d11d9f13044cd4d677520b99a053385da57623c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-3.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "bfaa60037c9075bfc948c26a2486c8f0427b009e7e311264d76421fdbab1e165",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-4.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "4c37d24478b8ac6cdfa893aba2bbbc3934e49b45d38d6c78b7e196bb01408688",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-5.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "981be6cd78531b67a8b5ca0c69205d6bc5076e3ebab6c20fd93d83fa60ac18e8",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-6.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "d4b1241537503933724e09e1e8daedeb7e4bb76b6443f25b45797b530404e98e",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-7.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "38feee3a1a75136c6efebec01c3aacb3863165ae019b7bb31d84b1ca1f265f76",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-8.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "b47a12f959d575ac4af416dae066170ef419907c36078db98ccf36183b7b4017",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-off-car.webp": {
+    "width": 400,
+    "height": 433,
+    "sha256": "32ef78b4a5da278f9c1befe23a9876270495145f0a301cb9df91ece69d52b232",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-1.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "5ca2289a085d79b2f30f5750812d9dee122baeb946df71b65eddac2be10b9dbf",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-1100.webp": {
+    "width": 1100,
+    "height": 1225,
+    "sha256": "c837734cc931b438405a61da9e85a1c43d240c80a69dac81b521a74d863099b5",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-2.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "4150e954f574f0002436615b2ab84d9f2664576571c338706ad3ba2737e11378",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-2200.webp": {
+    "width": 2200,
+    "height": 2450,
+    "sha256": "65eab92a14d134b233113d7ae23e156dbf29b0371841f1b0c2bee1e1ee7c8aa9",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-3.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "090971f488fc6317fe83e7193d8553204e17b48cb16d7977f9ceb31668c45c9c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-4.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "0389b9fc59a24b0e2e59fee1f0b0ec69f50164689ee1928e81dec2c0cc80f3aa",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-5.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "80ebd1d2d841c737c6626c5ebe35d81e1467f5e2a8e946a07bf8c8732655e856",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-6.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "09584de3a87cd1c3a8ea3ce8938073e273cb32a8d89ce8376ef79d1b1374e468",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-7.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "52787db5de2c0652172bdb0442718305736ff199746efb5cc30e6b1ef099e7ee",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-8.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "af14d96c1ec8f053625213c16f5779eaa769776a3fb6568ccacc88873ef948ac",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-day-on-car.webp": {
+    "width": 400,
+    "height": 433,
+    "sha256": "a2e7d08daf7f30f01a777c49ee3e0ddfa4065191bd63a33386b7d7721e58f942",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-1.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "3b0ddf720ffe84019e5aac5da25fec569fc4f4d1a8f9fa505eed685bf3ec2077",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-1100.webp": {
+    "width": 1100,
+    "height": 1225,
+    "sha256": "84124d2ae1be5097098389214970463be67f13ca49d9d63b8c48e7d4cf1e817f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-2.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "01f80642fe6be8deca1957db3c0231a3285faac51f44a2c05fdee6f231bcc1ff",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-2200.webp": {
+    "width": 2200,
+    "height": 2450,
+    "sha256": "f3c4fbefbf66816bfbd57153e7a6e5835de225571c33641aa878731250570aa3",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-3.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "516988099adbf780f7ddb83aad4762a17e3a407439dbf603980b966942f2b05a",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-4.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "8361fdd8cf01421b1713082b495cd400ab6b16723b7952e5829b13a9a3f5b43f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-5.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "ca6c10b844d50f1c327a9916aeb3dd82da832191b5577cb352a5c3b645e1c26b",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-6.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "98cf994a19a06fa5db4d089e6411145c7db7b4c42b557059d782bdea0ea1f8b4",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-7.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "0c8d4db2efbdf9861510feead42058bec613cd8d8d209e2f9dbde54fb1f9f9f7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-8.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "011aea9a2b5ba05211a9e338b169908054581c71313cbc230c148e7588cd8209",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-off-car.webp": {
+    "width": 400,
+    "height": 433,
+    "sha256": "545dccdd7df15a86aadc72b79f5a3ac04a45e266612fa633c9ebc32b4cd88c3c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-1.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "706510dd0e5ea567173b0ef0f2ad1c43906dfc2d2aceb1841f100ea6b2879ba2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-1100.webp": {
+    "width": 1100,
+    "height": 1225,
+    "sha256": "f87ba42beaa7ffa3881b7afb15ba37084a51d4699c6090d4d77220e7e2637937",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-2.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "f858d2386f99b5328f47162d8955fb9c84e53cae569f14d0f4b1ab4badbd05fa",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-2200.webp": {
+    "width": 2200,
+    "height": 2450,
+    "sha256": "ac7867a7ce4a65337e436344926f16d04065385e021816853868603124d6db83",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-3.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "b8d33c7c8f691a678aa2de70d7f2e9fbc2bae62b5e183e29b1241825760699d2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-4.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "ca995154f46b503a1357cc283dddd91544877e8323056313b9d0e112715c0aa7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-5.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "fdee03d9365ccaf195e35dd0b75194b1bb72cc93db9105bf7368dad4fc7d474d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-6.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "98735f45a3a60381285f47f0e6ccfcb36f020650a5bdf92011b97a38138adc9d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-7.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "5e61d89d6850263a83947459553ff06a866a5c9da828cca9f1f9f1b0468ff9f1",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-8.webp": {
+    "width": 4440,
+    "height": 618,
+    "sha256": "8e3df3dc0c592bfdd95efa760ebfddee1be649b0882f4f3437df7404b04cafab",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/tower-night-on-car.webp": {
+    "width": 400,
+    "height": 433,
+    "sha256": "2d8690e5c214fef358ac012e18e9916c00a0e1cc6c4d80c16f84a1f43e94d50b",
     "type": "webp",
     "alpha": true
   },

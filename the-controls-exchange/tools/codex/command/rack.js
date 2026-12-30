@@ -36,7 +36,7 @@ const Rack=(()=>{
   const n=top(s),c=n&&s.slots[n],run=runs(s),fan=run?'The fan runs.':'The fan stands still.';
   if(s.starter!=='auto')return `The switch at the starter is in ${s.starter==='hand'?'Hand':'Off'}. ${fan} The slots say ${word(value(s))}, but they do not reach the fan now.`;
   if(s.away)return `The output is out of service. The slots say ${word(value(s))}, and the fan stays as it was. ${fan}`;
-  if(!n)return `All sixteen slots are empty. The fallback value counts: ${word(s.fallback)}. ${fan}`;
+  if(!n)return `All sixteen slots are empty. The fallback value is in command: ${word(s.fallback)}. ${fan}`;
   const more=s.slots.filter((x,i)=>x&&i>n&&x.v!==c.v).length;
   return `Slot ${n} is in command: ${the(c.by)} says ${word(c.v)}. ${fan}${more?` ${more<5?['','One card','Two cards','Three cards','Four cards'][more]:more+' cards'} below ${more===1?'says':'say'} ${word(!c.v)} and ${more===1?'has':'have'} to wait.`:''}`;
  }

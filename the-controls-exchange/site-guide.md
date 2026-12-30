@@ -444,16 +444,14 @@ node the-controls-exchange/tools/codex/simulators/test-qx-ui.js
 - **The large view teaches** (edition 6.4): `TEACH` in the app script holds twenty-two parts in five groups (Controllers, Power, Network, Wiring, Devices), each with a text, an "On the job" tip, lesson ids from the library and sometimes a folder. `SPOTS` places the click areas in units of the picture, `stateLine` tells what the visitor changed (plugs, breakers, setpoint). The list beside the picture (`#panel-index`) reaches every part with the keyboard; the click areas themselves are for mouse and touch. On Home nothing changed: the click areas show only in `#panel-dialog`. Keep texts to two or three short sentences, check facts, and when a lesson is retired pick another id (the test fails on an unknown one).
 - **Test:** `node the-controls-exchange/tools/test-home.js` (about 40 seconds).
 
-### The building, the tiles and the lists on Home (edition 6.41)
+### The tiles and the lists on Home (edition 6.41)
 
 - **Order on Home:** control panel and logo with the folder tiles, "Explore in 3D" (the building), "Learn from the people who made it" with "New to BAS?", "Coming up", "Why I built The Controls Exchange", "Recently added learning", BAS news, "About the creator", study progress, Change history.
-- **The building** (`#home-building`, block "Edition 6.41" in the app script) is one picture of our own model with all nine trainers in their places (`tools/building-model/`, the rooftop unit on the roof since 6.64). `icons/building-day-*.webp` is the light picture, `icons/building-night-*.webp` the evening for the dark theme, each 1100 and 2200 wide.
-- **Rooms:** `ROOMS` holds the four corners of every room and the place of its name, as parts of the picture. `rooms.py` computes them from the camera. The control loop lies inside the fan room, so it comes after the air handler in the list.
-- **Actions:** pointing at a room dims the rest and lights the room (180 ms, nothing by itself). A click or tap opens the trainer. The names are normal links, so the keyboard and "open in a new tab" work. On narrow screens the picture keeps 760 px and moves sideways inside its own box.
+- **The building** is the large one of edition 6.71, see section 7ad.
 - **Tiles:** icon, name, short description and the number of lessons. The word behind the number is in the tooltip and for screen readers. Between 901 and 1380 px the descriptions are left out so that every tile keeps the same height.
 - **Recently added** takes the newest lesson of each brand first (`recent` in the app script), so that one brand does not fill the list.
 - Home text uses no dots between words, no arrows on links and no capitals for labels. Albert does not want it to look made by AI.
-- **Test:** `node the-controls-exchange/tools/test-building.js` (about 25 seconds). It also checks that the names never touch at eight widths and themes.
+- **Test:** `node the-controls-exchange/tools/test-building.js`, together with the building.
 
 ### The menu bar: two signal lines that cross like the X (edition 6.39)
 
@@ -915,6 +913,40 @@ The AI tester in the role of a web designer (see 7p) wrote down what looked unfi
 - **A tapped part** starts its text at the top of the second column (`handheld()` in `scene3d`). When the window opens with a part (`#air-handler/belt`), it jumps there without a smooth scroll: WebKit stops a smooth scroll that starts while the page is still being laid out.
 - **Large phones** are wider than 900 px when they are held sideways and get the layout of the computer. The tiles of Home then need the narrow logo column.
 - **Test:** `test-sideways.js`, four phone sizes and all nine trainers.
+
+## 7ad. The building on Home (edition 6.71)
+
+Albert asked for it on December 29, 2026: a building that is set up like a real one, with the equipment and the rooms it serves, a chilled water plant with two-way valves and drives on the pumps, a hot water plant with three-way valves, fan coils of several kinds, and the pipes in the open. Not too tall, so that the machines stay easy to see, and with a sign that they can be clicked. No names on the picture.
+
+- **Where things are.** Basement: chiller, chilled water pumps and condenser water pumps with drives, flow meter, air separator, expansion tank, minimum flow bypass, city water booster, plant panel, leak detector. Floor 1: lobby, controls shop with the MS/TP panel and the input and output board, network room with its own split unit. Floors 2 and 3: air handler with two VAV rooms each (AHU-1 open, AHU-2 with its covers on). Floors 4 and 5: seven fan coils (console, ducted, four-way and three-way cassette, stack) and a fresh air ventilator per floor. Floor 6: cafeteria below the rooftop unit. Roof: rooftop unit, exhaust fan, boiler room with two condensing boilers and two constant speed pumps, cooling tower, elevator machine.
+- **Why it is set up like this.**
+  - Chilled water is variable primary flow: two-way valves at the coils, drives on the pumps, a pressure sensor at the farthest coil, a flow meter on the chiller side and a bypass that opens when the flow gets too low.
+  - Hot water has three-way mixing valves in the coil returns with a bypass from the supply. The flow in the loop stays about the same, so these pumps have no drives. The price is a warmer return, and condensing boilers condense less.
+  - The network room has its own split unit, so the plant can stop at night.
+- **After hours.** Fans off, outside air dampers closed, chiller, tower and their pumps off. The hot water pumps run when it is cold outside. Fan coils start their own fan when a room gets too cold. On the VAV floors the boxes open first, then the air handler starts with its outside air damper closed.
+- **The page.** Block "Edition 6.71" in the app script. `FLOORS` lists every machine by floor, `TEXT` its name, its three sentences (what it is, occupied, unoccupied) and its links, `PARTS` the smaller parts, `WATER` the three systems. `OUTLINE`, `PART`, `EDGE`, `FLOW` and `SIZE` come from the model. Thin amber outlines are always there as the sign that a machine can be clicked. They disappear while a machine is open or water is shown.
+- **The zoom** moves one large picture (`.tower-world`). Zoomed in, the bands of the 4,440 px render that are in view load on top of the small picture. A machine keeps some of its surroundings, so small ones stay small on purpose.
+- **Addresses:** `#building/<machine>` and `#building/<machine>.<part>`, for example `#building/ahu1.v3`. They are permanent like all others.
+- **Motion (his wish, longer than 300 ms):** the zoom, the lights that go off floor by floor, the outlines that light up once, the elevator. The water moves only while its button is on. With `prefers-reduced-motion` everything changes at once.
+- **Pictures:** `icons/tower-<day|night>-<on|off>-*.webp`: two whole sizes, eight bands and the elevator car for each state. Dark theme is night. The people are there while the building is occupied.
+- **Model:** `tools/building-model/` (README there). A change of a trainer model shows only after a new render.
+- **Do not claim:** tons, pipe sizes, code rules, or that this is a high-rise by code. It is a slice of a building, drawn to be read.
+- **Read by:** two AI helpers, one for the design and one for picture and texts. No person has checked it yet.
+- **Sources read:** public design guides on variable primary flow and three-way valves, university and VA standard details for coil hookups, and articles about real tall buildings. Nothing was copied.
+- **Test:** `node the-controls-exchange/tools/test-building.js` (about two minutes). A new machine goes into its `MACHINES` table too.
+
+## 7ae. One thing has one name (edition 6.71)
+
+Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:
+
+- **Trainer** (3D), **program simulator** (programming tools), **tool page** (calculators, words, wiring, points, sequence, trends, guide, translator, priority array).
+- **Beginner path**, **Controls news**, **Software & worksheets**, **Points list**, **Checkout sheet**, **Troubleshooting guide**.
+- **Freezestat** (not low limit switch or freeze stat), **dirty filters** (not loaded or clogged filters), **bypass** (the pipe and its valve), **slot** (one of the 16 in a priority array), **passes when** (the result of a test).
+- Units with a space that does not break: 55 °F, 30 %, 400 cfm.
+- Every sentence that sends somebody into a machine says first to switch it off and lock it off.
+
+**When something gets a new name:** keep the old one as a search word (`searchAlso` of a folder, `also` or `more` of a search entry), never change an id or an address. `test-search-words.json` holds words that must lead to the right place.
+**The lists in the search** (BAS words, sentences, wiring, trends, problems) are written into `app.js` and must equal their source in `tools/codex/`. The tests compare both and name the entry that differs.
 
 ## 8. Static collection pages
 

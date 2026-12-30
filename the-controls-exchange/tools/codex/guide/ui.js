@@ -32,6 +32,7 @@ function show(){
  if(known){for(const img of $(id).querySelectorAll('img[loading]'))img.removeAttribute('loading');draw(id);}
 }
 document.addEventListener('click',event=>{
+ const skip=event.target.closest('.skip-link');if(skip){event.preventDefault();const goal=$('main');goal.tabIndex=-1;goal.focus();return;}
  const button=event.target.closest('button');if(!button||!now)return;const mine=state.get(now),list=steps($(now)),step=button.closest('.step'),i=list.indexOf(step);
  if(button.matches('[data-print]')){print();return;}
  if(button.matches('[data-again]')){mine.at=0;mine.no=false;}
