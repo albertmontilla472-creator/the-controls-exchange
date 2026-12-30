@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 API, FIRST, ZONE = 'https://controls-exchange.goatcounter.com/api/v0/', datetime.date(2026, 12, 28), ZoneInfo('America/New_York')
 MARKS = ','.join(['visit'] + ['now-%d' % i for i in range(144)])   # the counter's own markers, see visits.mjs
 
-WORDS = {'mstp': 'MS/TP', 'vav': 'VAV', 'bas': 'BAS', 'bacnet': 'BACnet', 'hvac': 'HVAC', 'io': 'I/O', 'ip': 'IP', 'lon': 'LON', 'jci': 'JCI', '3d': '3D'}   # also in visits-page/ui.js
+WORDS = {'mstp': 'MS/TP', 'vav': 'VAV', 'fcu': 'FCU', 'bas': 'BAS', 'bacnet': 'BACnet', 'hvac': 'HVAC', 'io': 'I/O', 'ip': 'IP', 'lon': 'LON', 'jci': 'JCI', '3d': '3D'}   # also in visits-page/ui.js
 def readable(path):
     # the same names as on visits.html: "/hot-water-plant" becomes "Hot water plant"
     short = re.sub(r'\.html$', '', re.sub(r'^(track|programming|service|protocol|general-bas)-', '', re.sub(r'^/(folder/)?', '', path))).replace('-', ' ')

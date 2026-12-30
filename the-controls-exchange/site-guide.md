@@ -935,6 +935,18 @@ Albert asked for it on December 29, 2026: a building that is set up like a real 
 - **Sources read:** public design guides on variable primary flow and three-way valves, university and VA standard details for coil hookups, and articles about real tall buildings. Nothing was copied.
 - **Test:** `node the-controls-exchange/tools/test-building.js` (about two minutes). A new machine goes into its `MACHINES` table too.
 
+## 7af. The fan coil unit (edition 6.72)
+
+- **Place:** folder Air handlers (`#fan-coil`), below the rooftop unit. Prefix of the ids: `fcu`. Its block in the app script starts with "Edition 6.72".
+- **What it shows:** a four-pipe unit above the lowered ceiling of a hotel room, seen from the side, with controller, filter, fan, chilled and hot water coil, both valve hookups, drain pan with float switch and trap, outlet, room sensor, occupancy sensor and window. The covers are on when it opens.
+- **The program:** the fan stays at low speed while a valve does the work, and it speeds up only after the valve is fully open. Between the two setpoints both valves are closed. With nobody in the room the setpoints lie farther apart and the fan rests until one of them is reached. A full drain pan stops the fan and closes both valves until someone presses Reset. The numbers are simplified and stand at the top of the block.
+- **Faults:** clogged drain, dirty filter, fan motor, chilled water valve that leaks, swapped valve wires, air in the heating coil. Some show only in certain weather, and then the sentence says what to change. Swapped wires run away on their own as soon as the room passes a setpoint. Only an exactly balanced room hides them.
+- **The window** is blue by day. With a negative load it is night, it snows, and the lamp is on while somebody is in the room. The lamp light is drawn before the window, otherwise the day comes through the glass.
+- **Pictures:** `icons/fan-coil-*.webp`, renders of our own model in `tools/fan-coil-model/`.
+- **Where else it stands:** `fcu` in `points/points.mjs`, `points/checks.mjs` and `sequence/sequences.mjs`, the problems `fcu-warm`, `fcu-cold` and `fcu-water` of the guide, `coil` in `words/reader.js` for names that start with FCU or FC, `PART_POINTS` in the app script, and the fan coils of the building on Home.
+- **Sources:** public guides of makers, a VA standard detail, university standards and a maintenance handbook, read for the order of the parts and the usual way to control them. Nothing was copied, and no maker is named. An AI helper read all machine texts for safety and accuracy. No person has checked them yet.
+- **Test:** `node the-controls-exchange/tools/test-fan-coil.js` (about 40 seconds).
+
 ## 7ae. One thing has one name (edition 6.71)
 
 Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:

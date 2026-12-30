@@ -58,6 +58,16 @@ export const CHECKS={
   ZNT:['Compare it with a thermometer. Then hold your hand on the sensor.','Both agree within about 1 °F, and with your hand the value of the right box goes up.'],
   ZNT_SP:['Turn the knob to both ends.','The value moves over the whole range that the program allows.'],
   OVRD:['Press the button while the schedule is off.','The box goes to occupied, and back again after the time that is set.'],ZN_CO2:co2},
+ fcu:{
+  FAN_CMD:['Command the fan off, wait until it stands still, then command it on.','The air at the grille stops and comes back, and the status follows both times.',1],
+  FAN_SPD:['Command 40, 70 and 100 percent and hold a strip of paper at the grille.','The airflow rises in three clear steps, and the motor makes no noise at low speed.'],
+  FAN_STS:['Command the fan off, then on. If the status stays on without the motor, a qualified person sets the current switch.','It follows the motor both times.',1],
+  CHWV_CMD:['Fan on, hot water valve closed. Command the chilled water valve open for a few minutes, then closed.','The discharge air gets clearly colder and comes back to the room temperature. Only the actuator on the chilled water pipe moves.'],
+  HWV_CMD:['Fan on, chilled water valve closed. Command the hot water valve open for a few minutes, then closed.','The discharge air gets clearly warmer and comes back to the room temperature. Only the actuator on the hot water pipe moves.'],
+  DAT:['Command both valves closed with the fan on and wait a few minutes.','It reads within a few degrees of the room temperature.'],
+  PAN_ALM:['Lock the unit off, tie the float up and put all covers back on. Keep away and switch the unit on, because the fan can start at once. Look at the point and the commands. Then lock it off again and free the float.','The alarm comes, the fan stays off and both valves stay closed.',1],
+  WIN_STS:['Open the window or the balcony door, wait 2 minutes, then close it.','The point changes both times. Both valves close and the fan stops while it is open.',1],
+  OVRD:['Press the button while the schedule is off.','The unit starts, and stops again after the time that is set.',1]},
  plant:{
   CT1_VIB_ALM:['Stop the fan and lock it off. Trip the switch by hand. Leave the tower, take the lock off and command the fan on.','The fan does not start, even in Hand. Lock it off again before you reset the switch.',1],
   CT1_LVL_ALM:['If the float is inside the tower, lock off the fan and the pump first. Push the float down for a moment.','The point shows the alarm.',1],
@@ -89,6 +99,6 @@ export const CHECKS={
   OAT:null,RM101_T:['Compare it with a thermometer. Then hold your hand on the sensor.','Both agree within about 1 °F, and with your hand the value of the right room goes up.'],
   RM101_HWV_CMD:['Command the valve open and closed while the pipes are hot.','The baseboard gets warm, and cools down again.']}
 };
-CHECKS.plant.OAT=CHECKS.hot.OAT=CHECKS.ahu.OAT;for(const end of ['MAT','SMK_ALM'])CHECKS.rtu[end]=CHECKS.ahu[end];for(const end of ['ZNT','ZNT_SP'])CHECKS.rtu[end]=CHECKS.vav[end].map(x=>typeof x==='string'?x.replace('the right box','the right unit'):x);for(const end of ['EN','STS','ALM','SP','ISOV_CMD','ISOV_STS'])CHECKS.hot['B2_'+end]=CHECKS.hot['B1_'+end];
+CHECKS.plant.OAT=CHECKS.hot.OAT=CHECKS.ahu.OAT;for(const end of ['MAT','SMK_ALM'])CHECKS.rtu[end]=CHECKS.ahu[end];for(const end of ['ZNT','ZNT_SP','OCC_STS'])CHECKS.fcu[end]=CHECKS.vav[end].map(x=>typeof x==='string'?x.replace('the right box','the right unit'):x);for(const end of ['ZNT','ZNT_SP'])CHECKS.rtu[end]=CHECKS.vav[end].map(x=>typeof x==='string'?x.replace('the right box','the right unit'):x);for(const end of ['EN','STS','ALM','SP','ISOV_CMD','ISOV_STS'])CHECKS.hot['B2_'+end]=CHECKS.hot['B1_'+end];
 export const BEFORE=['Tell the people in the building, and the company that watches the fire alarm.','The system must be ready. The pipes are full, the valves and dampers are open, and the first start is done.','A fan or a pump can start at any moment. Switch it off and lock it off before you reach in. Work in an open drive or panel is for qualified people.','A test that stops a machine says so at its end. Others can stop it too.','Never leave a jumper on a safety. Write down what you change, and set it back.'];
 export const CHECK_LESSONS=['B479','B227','B480','B481','B484'];

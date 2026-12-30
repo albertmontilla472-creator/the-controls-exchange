@@ -5,7 +5,7 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(new 
 let passed=0;const failed=[],check=(name,good,info)=>{if(good)passed++;else failed.push(name+(info===undefined?'':' '+JSON.stringify(info)));};
 const home=fs.readFileSync(path.join(root,'index.html'),'utf8'),data=JSON.parse(home.match(/<script id="library-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
 const WORDS=new Set([...fs.readFileSync(path.join(root,'bas-words.html'),'utf8').matchAll(/ id="([^"]+)"/g)].map(m=>m[1])),POINTS=fs.readFileSync(path.join(root,'points-list.html'),'utf8');
-const SCENES=['air-handler','control-loop','vav-box','mstp-bus','inputs-and-outputs','building-network','hot-water-plant','chilled-water-plant','rooftop-unit'],opened=new Set();
+const SCENES=['air-handler','control-loop','vav-box','mstp-bus','inputs-and-outputs','building-network','hot-water-plant','chilled-water-plant','rooftop-unit','fan-coil'],opened=new Set();
 // Every machine of the picture and the parts that open inside it. A new machine in the model must be added here too.
 const VALVES=['v2','v3'],MACHINES={tower:[],rtu:[],exhaust:[],boilers:[],hotpumps:[],lift:[],ducts:[],dps:[],erv1:[],erv6:[],erv7:[],fc1a:VALVES,fc1b:VALVES,fc6a:[],fc6b:VALVES,fc6c:VALVES,fc6d:VALVES,fc7a:VALVES,fc7b:VALVES,fc7c:[],ahu1:['v2','v3','vfd','fan','frz','flt','heat','cool','smk'],ahu2:['v2','v3','vfd'],vav2a:[],vav2b:[],vav3a:[],vav3b:[],bus:[],io:[],racks:[],bas:[],split:[],outdoor:[],chiller:[],chwpumps:[],cwpumps:[],drives1:[],drives2:[],bypass:[],meter:[],airsep:[],tank:[],panel:[],booster:[],leak:[],shaft:[]};
 (async()=>{await new Promise(k=>s.listen(0,'127.0.0.1',k));const base='http://127.0.0.1:'+s.address().port+'/',b=await chromium.launch();
@@ -56,6 +56,6 @@ const VALVES=['v2','v3'],MACHINES={tower:[],rtu:[],exhaust:[],boilers:[],hotpump
   const recent=await p.evaluate(()=>[...document.querySelectorAll('.recent-resource-meta')].map(x=>x.textContent));check('Home '+width+' four recent lessons of different kinds',recent.length===4&&new Set(recent.map(x=>x.split(', by ')[0])).size===4,recent);
   check('Home '+width+' no dots between words and no arrows on links',await p.evaluate(()=>!/ · |[→↗]/.test(['#home-overview','#home-building','#home-coming-up','#home-recent','#home-news'].map(q=>document.querySelector(q)?.innerText||'').join(' '))));
   if(width===1440){await p.click('#home-short');await p.waitForTimeout(400);check('the short lessons open',!await p.evaluate(()=>document.body.classList.contains('home-view'))&&await p.locator('.resource-row').count()>0,p.url());}await p.context().close();});
- await Promise.all([0,1,2].map(async()=>{while(jobs.length)await jobs.shift()();}));check('all nine trainers can be reached from the building',SCENES.every(x=>opened.has(x)),[...opened]);await b.close();s.close();
+ await Promise.all([0,1,2].map(async()=>{while(jobs.length)await jobs.shift()();}));check('all ten trainers can be reached from the building',SCENES.every(x=>opened.has(x)),[...opened]);await b.close();s.close();
  failed.forEach(f=>console.log('FAIL '+f.slice(0,600)));console.log('Home building: '+passed+' checks passed, '+failed.length+' failed');process.exit(failed.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

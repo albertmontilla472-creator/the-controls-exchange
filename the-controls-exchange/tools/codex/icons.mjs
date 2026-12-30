@@ -2195,6 +2195,90 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/fan-coil-1000.webp": {
+    "width": 1000,
+    "height": 570,
+    "sha256": "39c21d05ca87ba8e0fd6259535394954b93d18e17f9b29d1828d979d4a47f584",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-2000.webp": {
+    "width": 2000,
+    "height": 1140,
+    "sha256": "6dfc1d84d39091776f4fd9734abf86c70e976e0cab0fac7d14cfe52bb285154d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-dirty.webp": {
+    "width": 445,
+    "height": 376,
+    "sha256": "6eba2637c8f7781b96e3a89ec61f4a3752ceff7d5a9c0b93069f07ebbeb1c142",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-lamp.webp": {
+    "width": 689,
+    "height": 449,
+    "sha256": "afa90aa5574fa22a82dd29d3f70d181a19cb7ba2eac965718ebea6374b82f03f",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-pan.webp": {
+    "width": 38,
+    "height": 57,
+    "sha256": "4dac89c5ad16c5432d158465798de5369c3a3aa710d479562b641b22d23771fd",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-sun.webp": {
+    "width": 1166,
+    "height": 760,
+    "sha256": "8dcda94c5db70a316895eb426d6e9f50243f11f2fc600122d0a5040a2ec4ef1a",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-wheel.webp": {
+    "width": 126,
+    "height": 952,
+    "sha256": "fe437addbe769aaf9b1035e019be94d8f1f7cacd5f52fb74a3c20d3c5e28af11",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/scene-fan-coil-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "9f1976ed91deb627faa4aa5915e81c837317b8d30fdb0bcf1b4c4a7d7cc85692",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-fan-coil-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "6d41ad113c6f4ec0dc0cd2d78238293735cf3f29e83724e15705c65bdd664434",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-fan-coil-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "422cd85e1a2da1c559d579f127ccb7d25d2f0dff96da7f684ba87d7bfd624469",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-covers-1000.webp": {
+    "width": 1000,
+    "height": 570,
+    "sha256": "edad200b5e0a5c0138015e6434575b70d3861115635992318f22cb98c749b16d",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/fan-coil-covers-2000.webp": {
+    "width": 2000,
+    "height": 1140,
+    "sha256": "cca1402a59e98443ac30e50540f04df47caf9e5196220b83dd7aa6aa7f06406d",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,

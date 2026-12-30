@@ -26,6 +26,7 @@ tbody th{width:178px}tbody th b{float:left;display:grid;place-items:center;width
 tr.is-on>*{background:#f3f6f9}tr.is-on th b{background:#d52e24;color:#fff}
 .lessons-title{margin:26px 0 4px;font-size:15px}.lessons{margin:0;padding:0;list-style:none}.lessons li{margin:0 0 6px}.lessons span:not(.sr-only){margin-left:6px;font-size:13px;color:var(--muted)}.made{margin:14px 0 0;font-size:13px;color:var(--muted);max-width:78ch}
 .foot{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;max-width:1240px;margin:auto;padding:20px 24px 40px;font-size:13px;color:var(--muted)}.foot p{margin:4px 0}.foot nav{display:flex;flex-wrap:wrap;gap:4px 18px}.foot a{padding:4px 0}
+@media screen and (min-width:860px) and (max-width:1100px){.pick label{gap:7px;padding:6px 10px 8px 6px;font-size:14px}.pick img{width:54px}}
 @media screen and (min-width:860px) and (max-width:1200px){.checking tbody th{width:124px}.checking .point{width:122px}.checking .name{width:104px}.checking .how{width:29%}.checking .result{width:152px}}
 @media screen and (min-width:860px) and (max-width:1000px){.checking tbody th{width:104px}.checking .point{width:108px}.checking .name{width:98px}.checking .how{width:222px}}
 @media screen and (max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:1fr 1fr;gap:24px}.needs{margin:0;padding:0;border:0}.why,.how{width:auto}}

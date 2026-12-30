@@ -12,7 +12,7 @@ const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 export const wordId=short=>short.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const EXAMPLES=['AHU1_SaTmpSp','ZN-T','MAD-O','VAV-204 DmprPos','CHWS-T','HWP2-S'];
 // The pictures are the ones of the 3D trainers. spots.json holds the places of the parts, taken from the trainers with spots.js.
-const SCENES=[['ahu','air-handler','Air handler','air-handler',452],['rtu','rooftop-unit','Rooftop unit','rooftop-unit',612],['vav','vav-box','VAV box and its room','vav-box',570],['plant','chilled-water-plant','Chilled water plant','water-plant',570],['hot','hot-water-plant','Hot water plant','hot-plant',575]];
+const SCENES=[['ahu','air-handler','Air handler','air-handler',452],['rtu','rooftop-unit','Rooftop unit','rooftop-unit',612],['vav','vav-box','VAV box and its room','vav-box',570],['fcu','fan-coil','Fan coil unit and its room','fan-coil',570],['plant','chilled-water-plant','Chilled water plant','water-plant',570],['hot','hot-water-plant','Hot water plant','hot-plant',575]];
 
 export function buildWordsPage({version}){
  const title='BAS words and point names',description='What do COV, BBMD, MAT and AHU1_SaTmpSp mean? A free dictionary of building automation in plain language, with a reader that explains point names and shows the place in a 3D picture.';
