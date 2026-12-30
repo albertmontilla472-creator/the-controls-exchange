@@ -255,3 +255,5 @@ Edition 6.69 was tried page by page in WebKit, the engine that Safari is built o
 Edition 6.70 is for phones held sideways: the 3D trainers show the whole picture with the controls next to it.
 
 Edition 6.71 gives Home a whole building to explore: six floors, a basement and a roof, cut open, with the equipment and the rooms it serves. Click a machine to zoom in, switch between occupied and unoccupied hours, and show the chilled, hot and condenser water on their way. Addresses such as `#building/chiller` lead straight to a machine. It also corrects more than seventy errors that four AI reviewers found on all pages, gives every thing one name, and adds three BAS words, so there are now 231.
+
+Edition 6.72 adds the tenth 3D trainer, a four-pipe fan coil unit above the ceiling of a hotel room, with twenty parts and six faults to try. It also has a points list, a checkout sheet, a sequence of operation and three problems in the troubleshooting guide. The direct address is `#fan-coil`.

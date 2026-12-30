@@ -1,4 +1,4 @@
-// Builds the sequence reader (edition 6.62, rooftop unit since 6.64): five sequences of operation, and for every sentence its devices in the 3D picture, its points and its test.
+// Builds the sequence reader (edition 6.62, rooftop unit since 6.64, fan coil unit since 6.72): six sequences of operation, and for every sentence its devices in the 3D picture, its points and its test.
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';

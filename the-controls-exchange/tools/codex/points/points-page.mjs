@@ -1,4 +1,4 @@
-// Builds the page with the points lists (edition 6.49, rooftop unit since 6.64): five systems, the picture of the 3D trainer with a number at every device, and the usual points.
+// Builds the page with the points lists (edition 6.49, rooftop unit since 6.64, fan coil unit since 6.72): six systems, the picture of the 3D trainer with a number at every device, and the usual points.
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';

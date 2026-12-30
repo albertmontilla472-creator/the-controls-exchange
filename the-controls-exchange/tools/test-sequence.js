@@ -5,7 +5,7 @@ let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; 
 (async () => {
   const { READER, Marker } = await import('./codex/sequence/sequence-page.mjs'), { SEQUENCES } = await import('./codex/sequence/sequences.mjs'), index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), page = fs.readFileSync(path.join(ROOT, FILE), 'utf8'), other = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const lines = READER.flatMap(s => s.parts.flatMap(p => p.lines.map(l => ({ ...l, key: s.id + '/' + l.id, s })))), plain = h => h.replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').replace(/&amp;/g, '&');
-  check('five sequences with 59 sentences', READER.map(s => s.id).join() === 'ahu,rtu,vav,plant,hot' && lines.length === 59 && new Set(lines.map(l => l.key)).size === 59, lines.length);
+  check('six sequences with 69 sentences', READER.map(s => s.id).join() === 'ahu,rtu,vav,fcu,plant,hot' && lines.length === 69 && new Set(lines.map(l => l.key)).size === 69, lines.length);
   // the words
   for (const l of lines) {
     const all = [l.t, l.plain, l.test, l.good]; check(l.key + ' plain sentences', all.every(x => /\.$/.test(x) && !/[—–;·→!]| - /.test(x) && !/  /.test(x)) && l.name.length < 42, all.find(x => !/\.$/.test(x))); check(l.key + ' uses shall', /\bshall\b/.test(l.t)); check(l.key + ' has points in the right place', l.points.length > 0 && new Set(l.points.map(p => p.name)).size === l.points.length && l.points.every(p => /^(AI|BI|AO|BO)$/.test(p.kind)));

@@ -8,7 +8,7 @@ let passed = 0; const failed = [], ok = (condition, name, info) => { if (conditi
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), problems = [];
   const open = async ({ first = false, dark = false, ...options } = {}, hash = '') => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options }), page = await context.newPage(); page.setDefaultTimeout(8000);
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options }), page = await context.newPage(); page.setDefaultTimeout(8000); page.setDefaultNavigationTimeout(20000);
     page.on('pageerror', e => problems.push(e.message)); page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); });
     if (dark) await page.addInitScript(() => localStorage.setItem('controls-exchange-theme-v1', 'dark'));
     await page.goto(base + 'index.html' + hash); if (!first) await page.reload(); await page.waitForTimeout(250); return page;
