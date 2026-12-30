@@ -40,7 +40,7 @@ Needed on the computer: Node.js, Playwright with Chromium, Python 3 and `gh` wit
 
 **The weekly BAS coming up check**, Mondays 5:37 a.m. Eastern. Its instructions are in `weekly-events-check.md`. It is a scheduled task that wakes one particular Claude session, not a file GitHub runs. If that session is archived or deleted, the check stops. Then create it again from that file in a session that has this repository attached.
 
-**The visits report**, every day at 6:41 a.m. Eastern. Its instructions are in `daily-visits-report.md`. It wakes the same session and needs the GoatCounter key that Albert saved on the cloud environment.
+**The visits report**, every day at 6:41 a.m. Eastern. Its instructions are in `daily-visits-report.md`. Each report opens as its own new chat, with a push message to Albert's phone. It needs the GoatCounter key that Albert saved on the cloud environment.
 
 Nothing else runs on a schedule. The former daily review stays paused.
 
