@@ -1,6 +1,6 @@
 // One field for everything: a word filters the list, and a point name is read piece by piece. Nothing is saved or sent.
 const $=id=>document.getElementById('words-'+id),ask=$('ask'),list=$('list'),group=$('group'),plain=text=>text.toLowerCase().replace(/[^a-z0-9]/g,'');
-const words=[...list.querySelectorAll('.word')].map(node=>({node,group:node.dataset.group,keys:node.dataset.keys.split(' '),full:(node.querySelector('b')?.textContent||'').toLowerCase(),text:node.querySelector('p').textContent.toLowerCase()}));
+const words=[...list.querySelectorAll('.word')].map(node=>({node,group:node.dataset.group,keys:node.dataset.keys.split(' '),full:((node.querySelector('b')?.textContent||'')+(node.dataset.also?' '+node.dataset.also:'')).toLowerCase(),text:node.querySelector('p').textContent.toLowerCase()}));
 const byKey=new Map();for(const w of words)for(const key of w.keys)if(!byKey.has(key))byKey.set(key,w);
 const wordOf=piece=>byKey.get(plain(piece.text))||(piece.id&&byKey.get(plain(piece.id)))||null,EXAMPLE='AHU1_SaTmpSp';
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text)node.textContent=text;return node;};
@@ -20,8 +20,8 @@ function look(){
  let found;
  if(!key)found=words;else{
   const pieces=named&&r.pieces.filter(p=>p.role!=='#').length>1&&!exact?[...new Set(r.pieces.map(wordOf).filter(Boolean))]:[];
-  const rank=w=>w.keys.includes(key)?0:w.keys.some(k=>k.startsWith(key))?1:w.full.startsWith(low)?2:low.length>2&&w.full.includes(' '+low)?3:key.length>3&&(' '+w.text).includes(' '+low)?4:9;
-  found=pieces.length?pieces:words.filter(w=>rank(w)<9);
+  const rank=w=>w.keys.includes(key)||w.full===low?0:w.keys.some(k=>k.startsWith(key))?1:w.full.startsWith(low)||key.length>3&&plain(w.full).startsWith(key)?2:low.length>2&&w.full.includes(' '+low)?3:key.length>3&&(' '+w.text).includes(' '+low)?4:9;
+  const whole=words.filter(w=>rank(w)<4);found=/\s/.test(typed)&&whole.length?whole:pieces.length?pieces:words.filter(w=>rank(w)<9);
  }
  found=found.filter(w=>!topic||w.group===topic);const set=new Set(found);
  for(const w of words)w.node.hidden=!set.has(w);for(const section of list.querySelectorAll('.letter'))section.hidden=!section.querySelector('.word:not([hidden])');

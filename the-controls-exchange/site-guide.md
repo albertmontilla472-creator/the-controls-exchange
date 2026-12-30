@@ -947,6 +947,55 @@ Albert asked for it on December 29, 2026: a building that is set up like a real 
 - **Sources:** public guides of makers, a VA standard detail, university standards and a maintenance handbook, read for the order of the parts and the usual way to control them. Nothing was copied, and no maker is named. An AI helper read all machine texts for safety and accuracy. No person has checked them yet.
 - **Test:** `node the-controls-exchange/tools/test-fan-coil.js` (about 40 seconds).
 
+## 7ag. A day in the building (edition 6.73)
+
+Albert picked it from the list of December 30, 2026: a summer and winter switch, a clock for one day, and "what happens if" on the building of 7ad.
+
+- **The controls** stand in the panel beside the building: Occupied and Unoccupied, Summer and Winter, a slider for the time in steps of half an hour, the three water systems, Show what runs now.
+- **The clock** works through `DAY` in the app script: night, early start, people arriving, working day, lunch, hot afternoon, a late meeting on floor 5. Each entry has its hour, its name, the state of the building, the outside temperature in summer and winter, and its text. The lights and the people follow the hour. Occupied sets the clock to 10 AM, Unoccupied to 9 PM.
+- **What runs** comes from `RUNS`: for each season and state the machines that run and the ones that start only now and then. Show what runs now marks them on the picture and names them in the panel. Something that starts only now and then has a dashed outline, so the color is not the only sign. `PASSIVE` lists what neither runs nor rests (tanks, ducts, sensors).
+- **What a machine does right now** comes from `NOW`, `EARLY` and `LATE`. Without an entry the two sentences from `TEXT` are used.
+- **What happens if** comes from `STOPS` (what happens first, what follows, who notices nothing) and `ASK` (which question stands on the card of which machine). The machines that notice it light up. No answer sends anybody to a machine. If one ever does, it names the lock first (7n).
+- **Zoomed in**, the picture ends where the ground ends, so there is no empty strip below the basement.
+- **An unknown address** (`#something`, `#library/something`) leads Home since this edition. Before that it led to the Drivers folder.
+- **Read by:** an AI helper for physics and safety. Its corrections are in. No person has checked the texts yet.
+- **Test:** `node the-controls-exchange/tools/test-building.js`.
+
+## 7ah. The pump and its drive (edition 6.74)
+
+- **Place:** folder Chilled water plants (`#pump-and-drive`), below the plant. Prefix of the ids: `pump`. Its block in the app script starts with "Edition 6.74".
+- **What it shows:** one base-mounted chilled water pump with everything around it (suction and discharge valve, flexible connectors, strainer, check valve, gauges, inertia base with springs, expansion tank), its drive with disconnect, a plant controller, a flow meter, and above it three air handlers with two-way valves. The pressure sensor is at the last one. The covers are on when it opens.
+- **The program:** the valves open until each coil has its water. The drive holds the pressure at the last coil. The pump follows the affinity laws, the pipes follow a square law, and the point where both meet is the black dot in the chart. "Without a drive" is the same pump at 60 Hz whose water is held back by the valves. The numbers are simplified and stand at the top of the block.
+- **Faults:** half closed valve, clogged strainer, broken coupling, wrong direction, air in the pump, pressure sensor that reads too low.
+- **Safety in the texts:** Off on the drive is no lockout. A pump never runs against a closed valve. The coupling guard comes off only behind a lock.
+- **Covers and live drawings.** The cover picture lies above the canvas. `pics.py` (function `sheets`) makes it transparent where both renders are the same and punches holes at dials and displays. Without that the displays stay dark while the covers are on. The fan coil unit uses the same function. A new trainer with a display needs it too.
+- **Pictures:** `icons/pump-*.webp`, renders of our own model in `tools/pump-model/`.
+- **Where else it stands:** the problem `flow` of the guide, the pumps of the building on Home, the parts Pump and Drive of the chilled water plant.
+- **Sources:** pump standards of universities, guides of the U.S. Department of Energy (two of them are lessons now) and articles about pressure control, read for the order of the parts and the usual way to control them. Nothing was copied, and no maker is named. An AI helper read all machine texts for safety and accuracy. No person has checked them yet.
+- **Test:** `node the-controls-exchange/tools/test-pump-and-drive.js` (about 40 seconds).
+
+## 7ai. Words that explain themselves, and the way from a fault to its steps (edition 6.75)
+
+- **Explained words.** In the cards of the 3D trainers, of the control panel and of the building, in the troubleshooting guide and in the sequence reader, a technical word has a dotted line. A tap opens its meaning below the paragraph, a second tap or Escape closes it. At most five words per card, each one once, and never the word that the card itself is about.
+- **Where they come from:** `tools/codex/words/tips.mjs` lists the patterns and takes the first one or two sentences of `words.mjs`. The troubleshooting guide and the sequence reader import it. `index.html` has the same list as `WORD_TIPS` in the app script. When a word or a meaning changes, copy the list again (`node -e "import('./the-controls-exchange/tools/codex/words/tips.mjs').then(m=>console.log(JSON.stringify(m.WORD_TIPS)))"`). The test compares both.
+- **`withWords(title)`** gives a function that marks the words in a piece of HTML. Use one per card, so that a word is marked only once in text and job. Watch words with two meanings. `OTHER_MEANING` gives "coil" in the control panel and at the inputs and outputs the meaning of a relay coil, and "gateway" in the building network the one of the default gateway. A unit that has locked out leads to Lockout, a power that is locked out to LOTO, and "never bypass" to Bypassed safety, not to the pipe. The fourth value of a rule (`root`) keeps two meanings of one word out of the same card.
+- **From a fault to its steps:** `FAULT_GUIDE` says for each trainer which problem of the troubleshooting guide belongs to a fault. `~name` is a trend pattern instead. `io/ct` and `net/loop` have no fitting problem and so no link. A new fault needs an entry here.
+- **Nineteen new words** (coil, damper, diffuser, load and more) make 250. `ALSO` in `words-page.mjs` holds other names that people type, for example air handler for AHU.
+- **Tests:** `test-word-tips.js` (about 20 seconds) and `test-fault-links.js` (about 15 seconds).
+
+## 7aj. What three AI testers found (edition 6.75)
+
+A newcomer, a technician with a phone and a bug hunter (three AI helpers, no people) tried the site on December 30, 2026. `test-second-look.js` repeats their findings one by one (about 60 seconds). What changed in how things work:
+
+- **Address of a machine:** `#building/<machine>`, `#building/<machine>.<part>` and `#building/stop.<question>` stay in the address bar while the building is zoomed in. `towerPlace()` tells the history what is open, `towerPut()` puts it back. Leaving goes one step back in the history (`towerLeft`), so that Back does not open the machine again. Season, hour, water and What runs now come back only after a reload. The visit counter still sees Home.
+- **Escape** works on the whole page while a machine is open, but not in a field, a menu or the Nav tree.
+- **A trainer starts over when it is closed** (`startOver`): it runs, no fault is set, an alarm is reset. Back and Forward still bring the fault of their place, because the history keeps the fields. Switches are put back last, because a slider can turn one off.
+- **The keyboard goes on where the trainer was opened** (`sceneFrom`).
+- **The close event of a dialog comes late** (up to 60 ms). If the trainer is open again by then, the handler does nothing. Without this a part that was opened by its address lost its ring now and then.
+- **An address of a page closes every large view** (`hashchange`), also the control panel, which stands on Home itself.
+- **Search:** every fault of a trainer is an entry (made in `trainer()`), words written together are split where both halves are words of a name (`twoWords`), and small words are dropped when a sentence finds nothing.
+- **A sentence of a trainer follows what the machine does now,** not only what the program asks for. "Not enough" may come only when the fan and the valve have arrived at their end and the load is really larger than the unit.
+
 ## 7ae. One thing has one name (edition 6.71)
 
 Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:

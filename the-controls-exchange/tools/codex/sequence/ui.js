@@ -25,9 +25,10 @@ function spread(list){
 }
 function fill(l){
  const s=l.system,list=picture(l),number=p=>{const n=list.findIndex(d=>d.place===p.place);return n<0?'':n+1;};
- $('line-name').textContent=l.name;$('line-plain').textContent=l.plain;
+ closeWords();const said=Marks[s.id+'/'+l.id],put=(id,i,text)=>{if(said)$(id).innerHTML=said[i];else $(id).textContent=text;};
+ $('line-name').textContent=l.name;put('line-plain',0,l.plain);
  $('line-points').innerHTML=l.points.map(p=>`<li data-place="${p.place}"><b class="no${number(p)?'':' off'}">${number(p)||''}</b><span class="what">${esc(p.what)}<small>${esc(s.prefix?s.prefix+'_'+p.name:p.name)}</small></span><span class="kind ${p.kind[1]==='I'?'in':'out'}">${p.kind}</span>${p.wire?`<a href="wiring-diagrams.html#${p.wire}">${esc(p.signal)}</a>`:`<span class="signal">${esc(p.signal)}</span>`}</li>`).join('');
- $('line-test').textContent=l.test;$('line-stops').hidden=!l.stop;$('line-good').textContent=l.good;
+ put('line-test',1,l.test);$('line-stops').hidden=!l.stop;put('line-good',2,l.good);
  $('line-wrong').hidden=!l.wrong.length;$('line-wrong').lastElementChild.innerHTML=l.wrong.map(([text,to])=>`<a href="${to}">${esc(text)}</a>`).join('');
  const own=lines.filter(x=>x.system===s),after=own[(own.indexOf(l)+1)%own.length];$('line-next').href='#'+after.key;$('line-next').textContent='Next: '+after.name;$('line-list').href='points-list.html#'+s.id;$('line-list').textContent='All points of the '+nameOf(s);
 }

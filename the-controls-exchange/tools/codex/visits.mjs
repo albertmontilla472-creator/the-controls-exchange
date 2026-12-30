@@ -17,7 +17,7 @@ const count=function(to,website,also,minutes,slots){
  try{if(place.hostname!=='albertmontilla472-creator.github.io'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||localStorage.getItem('umami.disabled'))return;}catch(error){}
  // Only the name of the page, and on the main page the name of the folder or trainer. Words that a visitor types never leave the browser.
  const page=()=>{const file=place.pathname.replace(home,'/').replace(/index\.html$/,'').slice(0,60);if(file!=='/')return file;
-  const [first,second]=place.hash.slice(1).split('/');return /^(library|docs)$/.test(first)&&/^[a-z0-9-]{2,70}$/.test(second||'')&&second!=='home'?'/folder/'+second:/^[a-z][a-z-]{2,30}$/.test(first)&&!/^(library|docs|home|search)$/.test(first)?'/'+first:'/';};
+  const [first,second]=place.hash.slice(1).split('/');return /^(library|docs)$/.test(first)&&/^[a-z0-9-]{2,70}$/.test(second||'')&&second!=='home'?'/folder/'+second:/^[a-z][a-z-]{2,30}$/.test(first)&&!/^(library|docs|home|search|building)$/.test(first)?'/'+first:'/';};
  let from='',last='',timer=0,name='',slot=-1,touched=Date.now();try{const u=new URL(document.referrer);if(u.host!==place.host)from=u.origin+'/';}catch(error){}
  const quiet={keepalive:true,credentials:'omit'},goat=(path,more)=>fetch(also+'?'+new URLSearchParams({p:path,...more,rnd:Math.random().toString(36).slice(2,8)}),quiet).catch(()=>{});
  // "Somebody is here", once in five minutes, and only while the page is in front and was used in the last ten.

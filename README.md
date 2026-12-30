@@ -20,7 +20,6 @@ See [Privacy](privacy.html) and [Terms & notices](terms.html). Email [smarty.ctr
 
 Published as a static GitHub Pages website from main, repository root. The sitemap lists the public collection pages; search-engine indexing is not guaranteed.
 
-
 For suspected security vulnerabilities, use [private vulnerability reporting](https://github.com/albertmontilla472-creator/the-controls-exchange/security/advisories/new) and read [SECURITY.md](SECURITY.md). Email is an alternative if the private reporting form is unavailable. Do not post exploit details publicly or send credentials, customer data or building-access information through either channel.
 
 Navigation combines original functional symbols with identifying manufacturer/product marks. Videos and playlists show verified original creator logos; absent or unverified logos use a general video icon, and documents retain their document icon. All logo files are stored on this site, pinned by full fingerprints and dimensions, and make no background connections to the publishers. Manufacturer and creator marks belong to their respective owners and do not imply endorsement. See Terms & notices for details. No external icon library loads.
@@ -29,38 +28,27 @@ Each resource includes Report via Gmail, which opens Gmail in a new browser tab 
 
 General BAS Learning sits under Config immediately below Programming, with BAS advanced and the relocated BAS fundamentals folder. BAS advanced starts with twenty verified SBA videos and welcomes other original creators, with each technical, field-practice, project and career topic clearly labeled. BAS fundamentals retains its original beginner lessons and stable links. New relevant SBA learning is prioritized for this section during future collection updates; the daily automation remains paused. The existing bas-fundamentals.html URL now hosts the broader General BAS Learning collection. Each Programming folder and Files documentation expands to its actual resources. Home presents the graphic, community purpose, recently added learning, BAS news, creator/contact and study progress; shareable collections and update history are available elsewhere.
 
-
 The Home credit section encourages visitors to follow and support the original creators and links directly to Recommended resources. That directory includes every video publisher represented in this library, with verified original channels or official homepages and consolidated collaboration/name aliases. The Controls Exchange organizes and links to their work; it does not claim authorship of their training. New to BAS remains a secondary Home link.
 
 VYKON Pro learning is under Station → Config → Services → VYKON Pro: ten original videos and ten public written references cover installation, BQL, sequencing, energy metering, batch tools, reporting, connection checks, history analysis and PX navigation. The shared installation lesson retains one resource ID and its Platform Software Manager placement. Historical references and practice-license conditions are explicit; module installers are not distributed.
 
-
 Edition 5.36 expands the original-source video selection with five VYKON Pro component tutorials and Tyrrell Products’ BQL background lesson. The VYKON Pro folder has 10 videos and 10 written references, with Niagara query background labeled separately. The directory contains 292 public resources, 235 direct videos and 48 documentation references, with 25 credited video publishers.
-
 
 Edition 5.37 replaces manufacturer icon artwork throughout the website with original SVG controller, gateway, generation-badge and programming drawings. Retired vendor image files are removed from the current publication. The layout, resource links and browser study records are preserved.
 
-
 Edition 5.38 restores manufacturer marks, adds verified logos for22 creators and retains generic video icons for three unverified/photo-only identities. Navigation, all292 resources, original source links and saved-study records are preserved.
-
 
 Edition 5.39 adds Communication protocols under General BAS Learning, with Wireless, BACnet, Modbus, Lon and N2. The collection contains 334 free resources, including 251 direct videos and 74 documentation references, credited to 32 publishers. Forty-two new resources and eight reused lessons cover wireless BAS gateways, IP and serial communication, Lon routing and legacy N2 integration. Original protocol/publisher logos, existing IDs, notes, true addition dates and the established layout are preserved.
 
-
 Edition 5.40 moves Communication protocols to the top of Drivers and organizes each protocol by connection type: LoRaWAN and LoRa radio for Wireless, IP and MS/TP for BACnet, TCP and RTU for Modbus, and FT-10 and IP-852 for Lon. BACnet, Modbus and Lon also have a General folder for resources that cover more than one connection type. Each protocol folder shows its protocol's identifying mark. The directory still contains 334 free resources, with their existing IDs, notes and addition dates.
-
 
 Edition 5.41 adds a LumenRadio folder under Wireless with six public videos and three manufacturer guides for W-BACnet and W-Modbus, shows the official LoRaWAN and LoRa marks on their folders, and adds a shareable Communication protocols page. Search also finds connection types by common spellings such as MSTP. The directory contains 343 free resources, including 257 direct videos and 77 documentation references, credited to 33 publishers.
 
-
 Edition 5.42 gives the desktop workbench the look of Honeywell Optimizer Workbench at its full sizes, redraws every interface icon in the colorful Niagara Lucid style, adds a small Change history dropdown at the bottom of Home, and lets the Nav tree and Learning palette scroll sideways so long names can be read. Phone layouts, the 343 free resources, IDs, notes and addition dates are unchanged.
-
 
 Edition 5.43 returns the workbench to its previous compact sizes while keeping the Optimizer colors and shapes, Lucid-style icons, Change history and side-scrolling. Every Nav tree folder that holds lessons or documents now opens to list them, and the unused square beside the Learning palette heading is gone. The 343 free resources, IDs, notes and addition dates are unchanged.
 
-
 Edition 5.44 displays the desktop workbench at 90% scale by default for a sleeker look and lets the CX logo blend into the title bar, Nav selector and collection-page headers. Phone layouts, the 343 free resources, IDs, notes and addition dates are unchanged.
-
 
 Edition 5.45 makes the gray arrows the only way to expand or collapse Nav folders; clicking a folder name opens it without changing the tree, and the Right and Left arrow keys expand and collapse. Lessons inside every expandable folder open their details. The 343 free resources, IDs, notes and addition dates are unchanged.
 
@@ -257,3 +245,10 @@ Edition 6.70 is for phones held sideways: the 3D trainers show the whole picture
 Edition 6.71 gives Home a whole building to explore: six floors, a basement and a roof, cut open, with the equipment and the rooms it serves. Click a machine to zoom in, switch between occupied and unoccupied hours, and show the chilled, hot and condenser water on their way. Addresses such as `#building/chiller` lead straight to a machine. It also corrects more than seventy errors that four AI reviewers found on all pages, gives every thing one name, and adds three BAS words, so there are now 231.
 
 Edition 6.72 adds the tenth 3D trainer, a four-pipe fan coil unit above the ceiling of a hotel room, with twenty parts and six faults to try. It also has a points list, a checkout sheet, a sequence of operation and three problems in the troubleshooting guide. The direct address is `#fan-coil`.
+
+Edition 6.73 lets a whole day pass in the building on Home. A clock leads from the early start to the night, a switch changes between a summer and a winter day, and one button shows what runs at that moment. "What happens if" shows what happens first when a machine stops, which rooms feel it and who notices nothing.
+
+Edition 6.74 adds the eleventh 3D trainer, a pump with its drive and three air handlers behind it, with twenty two parts, a live chart, a comparison of the power and six faults to try. The direct address is `#pump-and-drive`. Two free guides of the U.S. Department of Energy about pumps are new, so there are now 1,684 resources.
+
+Edition 6.75 makes technical words in the 3D trainers, the building, the troubleshooting guide and the sequence reader explain themselves on a tap, and leads from every picked fault to its steps in the troubleshooting guide. Nineteen more BAS words are new, every machine of the building has its own address, and many small errors that three AI testers found are corrected.
+

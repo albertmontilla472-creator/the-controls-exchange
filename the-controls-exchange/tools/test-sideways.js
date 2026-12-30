@@ -4,7 +4,7 @@
 // Run: node the-controls-exchange/tools/test-sideways.js
 const path = require('path'); const { chromium } = require('playwright');
 const BASE = 'file://' + path.resolve(__dirname, '../..') + '/index.html';
-const TRAINERS = { 'air-handler': 'belt', 'rooftop-unit': 'comp', 'vav-box': 0, 'fan-coil': 'cool', 'chilled-water-plant': 0, 'hot-water-plant': 0, 'mstp-bus': 0, 'control-loop': 0, 'inputs-and-outputs': 0, 'building-network': 0 };
+const TRAINERS = { 'air-handler': 'belt', 'rooftop-unit': 'comp', 'vav-box': 0, 'fan-coil': 'cool', 'chilled-water-plant': 0, 'pump-and-drive': 0, 'hot-water-plant': 0, 'mstp-bus': 0, 'control-loop': 0, 'inputs-and-outputs': 0, 'building-network': 0 };
 let passed = 0, failed = 0; const ok = (name, good, detail = '') => { if (good) passed++; else { failed++; console.log('FAIL', name, typeof detail === 'string' ? detail : JSON.stringify(detail)); } };
 (async () => {
   const browser = await chromium.launch(), errors = [];

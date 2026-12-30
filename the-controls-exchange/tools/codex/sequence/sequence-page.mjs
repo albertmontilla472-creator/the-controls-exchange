@@ -9,6 +9,7 @@ import {BEFORE} from '../points/checks.mjs';
 import {PROBLEMS} from '../guide/problems.mjs';
 import {PATTERNS} from '../trends/patterns.mjs';
 import {SEQUENCES,LESSONS} from './sequences.mjs';
+import {withWords,usedTips,TIPS_CSS,TIPS_JS} from '../words/tips.mjs';
 
 export const SEQUENCE_FILE='sequence-reader.html';
 const BASE='https://albertmontilla472-creator.github.io/the-controls-exchange/',read=file=>normalizeLf(fs.readFileSync(new URL(file,import.meta.url),'utf8'));
@@ -21,8 +22,9 @@ export const READER=SYSTEMS.map(s=>{
  return {id:s.id,link:s.link,name:s.name,file:s.file,h:s.h,prefix:s.prefix,parts:SEQUENCES[s.id].parts.map(([title,lines])=>({title,lines:lines.map(l=>({id:l.id,name:l.name,t:l.t,plain:l.plain,test:l.do,good:l.good,stop:l.stop||0,wrong:l.wrong.map(([text,key])=>[text,target(key)]),points:l.p.map(name=>{const hit=rows.get(name);if(!hit)throw new Error(`Sequence reader: ${s.id}/${l.id} needs the unknown point ${name}`);const [p,r]=hit;return {place:p.id,where:p.name,x:p.x,y:p.y,part:p.part,what:r[0],name,kind:r[2],signal:r[3],wire:r[4]};})}))}))};
 });
 export function buildSequencePage({version,items}){
- const title='Sequence reader',description='Read a sequence of operation sentence by sentence. Click a sentence and see its devices in a 3D picture, what it means in plain words, the points it needs and how to test it. Air handler, rooftop unit, VAV box, chilled water plant and hot water plant.';
- const css=withDark(read('sequence.css')+TOOL_FIND_CSS,read('dark.css')),js='(()=>{\nconst Reader='+JSON.stringify(READER)+',Before='+JSON.stringify(BEFORE)+';\n'+read('mark.js')+read('ui.js')+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
+ const title='Sequence reader',description='Read a sequence of operation sentence by sentence. Click a sentence and see its devices in a 3D picture, what it means in plain words, the points it needs and how to test it. Air handler, rooftop unit, VAV box, fan coil unit, chilled water plant and hot water plant.';
+ const marks={};for(const s of READER)for(const p of s.parts)for(const l of p.lines){const mark=withWords(l.name,{},4),said=[l.plain,l.test,l.good].map(text=>mark(e(text)));if(said.join('').includes('word-tip'))marks[s.id+'/'+l.id]=said;}
+ const css=withDark(read('sequence.css')+TIPS_CSS+TOOL_FIND_CSS,read('dark.css')),js='(()=>{\nconst Marks='+JSON.stringify(marks)+',Tips='+JSON.stringify(usedTips(Object.values(marks).flat().join('')))+',Reader='+JSON.stringify(READER)+',Before='+JSON.stringify(BEFORE)+';\n'+read('mark.js')+read('ui.js')+TIPS_JS+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Sequence reader: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};
  const pick=READER.map((s,i)=>`<label><input type="radio" name="system" value="${s.id}"${i?'':' checked'} autocomplete="off"><img src="icons/scene-${s.link}-s.webp" width="84" height="53" alt=""><span data-name="${e(s.name)}">${e(s.name)}</span></label>`).join('');
  const spec=READER.map((s,i)=>`<section class="spec" id="spec-${s.id}" aria-labelledby="title-${s.id}"${i?' hidden':''}><h2 id="title-${s.id}">${e(s.name)}</h2>${s.parts.map(p=>`<h3>${e(p.title)}</h3><ul>${p.lines.map(l=>`<li><a href="#${s.id}/${l.id}" data-line="${s.id}/${l.id}">${Marker.html(l.t)}</a></li>`).join('')}</ul>`).join('')}</section>`).join('');

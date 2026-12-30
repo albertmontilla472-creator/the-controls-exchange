@@ -89,10 +89,11 @@ document.addEventListener('focusout',event=>{if(event.target.matches('[data-fron
 document.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('.result textarea')){event.preventDefault();event.target.blur();}});
 // one entry: [passed, value, note], and the same text in the cells for the paper
 function enter(cell,at,value){
+ const seen=cell.getBoundingClientRect().top;
  const key=cell.dataset.key,name=nameOf(now),row=[...(mineOf(now)?.rows[key]||['','',''])];row[at]=value;
  if(!mineOf(now)&&full(row)&&!state[now].about[1]){state[now].about[1]=today();box(now).querySelector('[data-about="1"]').value=state[now].about[1];}
  keep(all=>{const sheet=all[name]||(all[name]={rows:{}});Object.assign(sheet,{t:Date.now(),on:[...state[now].on],about:[...state[now].about]});if(full(row))sheet.rows[key]=row;else delete sheet.rows[key];if(!Object.keys(sheet.rows).length)delete all[name];});
- const cells=[...cell.parentElement.querySelectorAll('.fill')];cells[0].textContent=row[1];cells[1].textContent={1:'Passed',0:'Failed'}[row[0]]||'';cells[1].classList.toggle('is-bad',row[0]===0);cells[2].textContent=row[2];sure=0;status(now);return row;
+ const cells=[...cell.parentElement.querySelectorAll('.fill')];cells[0].textContent=row[1];cells[1].textContent={1:'Passed',0:'Failed'}[row[0]]||'';cells[1].classList.toggle('is-bad',row[0]===0);cells[2].textContent=row[2];sure=0;status(now);const by=cell.getBoundingClientRect().top-seen;if(Math.abs(by)>1)scrollBy(0,by);return row;
 }
 document.addEventListener('click',event=>{
  const mark=event.target.closest('.mark');if(mark&&location.hash===mark.getAttribute('href')){event.preventDefault();go();}

@@ -1031,6 +1031,51 @@
    "width": 128,
    "height": 128
   },
+  "icons/pump-1000.webp": {
+   "sha256": "8cd6c93ae3684dea61e5119e89e10bbbf1cddae16320c7ace5b2596247f4dac2",
+   "width": 1000,
+   "height": 570
+  },
+  "icons/pump-2000.webp": {
+   "sha256": "208758365b6eec123d858d609aad8f4ecb3c9ebe0d256b8d6bf06676532b979b",
+   "width": 2000,
+   "height": 1140
+  },
+  "icons/pump-broken.webp": {
+   "sha256": "ecf8a5c1dec17425aa4d9ccd63d1cb5e9c88c99df49cf7f99b9b26473cb397ef",
+   "width": 84,
+   "height": 117
+  },
+  "icons/pump-covers-1000.webp": {
+   "sha256": "17c548b65540f611645f8962fc194bf090fec137f9dbc0df558f3bf3ac3f55bd",
+   "width": 1000,
+   "height": 570
+  },
+  "icons/pump-covers-2000.webp": {
+   "sha256": "c87f766abf126d108a1c52a404c252297e61acac658bfeb3befda29c9b91a7e8",
+   "width": 2000,
+   "height": 1140
+  },
+  "icons/pump-dirt.webp": {
+   "sha256": "df6a9f32517ab9eb8af63f71e363bd0f98d1795edac20be747f10ef8c016e26f",
+   "width": 102,
+   "height": 72
+  },
+  "icons/pump-turn.webp": {
+   "sha256": "b094fba89d1bf3b80e9d11f5ac8844adca850fb2c9cf25bf0b6c892fb84b2b31",
+   "width": 180,
+   "height": 776
+  },
+  "icons/pump-valve-covers.webp": {
+   "sha256": "fafcd0bdd37b1a276af634e46ae7d5e5e2a2a02b20eb8ba9f8caf7e1234ef4d7",
+   "width": 179,
+   "height": 138
+  },
+  "icons/pump-valve.webp": {
+   "sha256": "ac613de43b913d077dbe9c2460fec904739ed90ef184fc87d6493e6403af2b7f",
+   "width": 179,
+   "height": 138
+  },
   "icons/rooftop-unit-1000.webp": {
    "sha256": "519e57b9fcbf9e956c7fd3403dd36d95fdb7a3431092525e3d8339b5a4814d60",
    "width": 1000,
@@ -1198,6 +1243,21 @@
   },
   "icons/scene-mstp-bus-s.webp": {
    "sha256": "fdfbce4ed4715b5d5f862ba443afba3f133e9bbcdcad4510c1f27e7bbd78dc0f",
+   "width": 336,
+   "height": 210
+  },
+  "icons/scene-pump-and-drive-a.webp": {
+   "sha256": "9e81e111222d987667f0ec3764bd92e658bf4307b74834986a7b8f48254fbc95",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-pump-and-drive-b.webp": {
+   "sha256": "133462d5ed6c3e74b51072305e42376b4b79c5e822ad0f0dc460019a182c8f1a",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-pump-and-drive-s.webp": {
+   "sha256": "8c1022dbf141877f57cc70774774d1406973d15d97ad27f7f7d4deb1860aba6a",
    "width": 336,
    "height": 210
   },
