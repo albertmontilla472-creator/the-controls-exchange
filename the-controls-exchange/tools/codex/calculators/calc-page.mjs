@@ -74,7 +74,7 @@ export const CALCULATORS={
   how:'<p>The page uses the formulas for moist air from the ASHRAE Handbook of Fundamentals. Enthalpy is the heat in the air and its moisture, for each pound of dry air. An enthalpy economizer compares this number. Humidity sensors drift, so check them before you trust the comparison.</p>',
   more:[lesson('Lessons about economizers','library/general-bas-sequences-economizers-and-outside-air')]},
  reset:{name:'Reset schedule',icon:'seq-reset',also:'outside air reset setpoint supply temperature reset hot water linear',when:'Plan a setpoint that follows the weather, for example hot water that gets cooler when it is warm outside.',
-  fields:num('reset-x0','Cold day, outside','°F',0)+num('reset-y0','Setpoint then','°F',180)+num('reset-x1','Mild day, outside','°F',60)+num('reset-y1','Setpoint then','°F',120)+slider('reset-x','Outside now',-20,100,35,'°F'),
+  fields:num('reset-x0','Cold day, outside','°F',0)+num('reset-y0','Setpoint then','°F',160)+num('reset-x1','Mild day, outside','°F',55)+num('reset-y1','Setpoint then','°F',110)+slider('reset-x','Outside now',-20,100,35,'°F'),
   out:answer('reset-a')+picture('reset-d','Line of the setpoint over the outside temperature')+'<p id="reset-n"></p>',
   how:'<p>Between the two days the setpoint moves on a straight line. Outside of them it stays at the last value. Most tools call this block a reset or a linear converter with limits.</p>',
   more:[lesson('Lessons about resets and setpoints','library/general-bas-sequences-resets-and-setpoints'),lesson('Try it in the 3D hot water plant','hot-water-plant')]},
