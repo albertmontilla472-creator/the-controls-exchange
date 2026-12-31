@@ -3,6 +3,7 @@ import {WORDS} from './words.mjs';
 import {wordId} from './words-page.mjs';
 // [what the text says, word of the dictionary, how many of its first sentences]. The first bracket is an article that must stand before the word but gets no line.
 const LIST=[
+ ["()(energy wheels?)","Energy wheel",2],
  ["()(setpoints?)","SP",1],
  ["(the |a |its |this |room |heat )(load)","Load",1],
  ["()(actuators?)","Actuator",2],
