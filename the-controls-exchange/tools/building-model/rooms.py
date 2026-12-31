@@ -191,7 +191,7 @@ def safety():
     for n in (2,3):
         yy=F[n]; P=Part('rtn'); P.box(214,yy+112,ZB-1,274,yy+138,ZB+3,galv2,.3); [P.box(216,yy+114+i*3.6,ZB+2.6,272,yy+115+i*3.6,ZB+4.6,dark if i%2 else alu,.05) for i in range(7)]; P.box(275,yy+118,ZB,281,yy+130,ZB+6,slate,.5,3); P.done()
     P=Part('lv2')
-    for n,(a,b,z0,z1) in [(n,q) for n in (2,3) for q in ((88,116,-110,-40),)]+[(n,q) for n in () for q in ((14,72,-150,-80),(88,116,-245,-190))]+[(n,q) for n in (1,6,7) for q in (((118,136,58,94),(118,136,-100,-64)) if n>1 else ((138,155,58,94),(138,155,-100,-64)))]:
+    for n,(a,b,z0,z1) in [(n,q) for n in (2,3) for q in ((88,116,-110,-40),)]+[(n,q) for n in () for q in ((14,72,-150,-80),(88,116,-245,-190))]+[(n,q) for n in (1,6,7) for q in (((105,125,138,168),(118,136,-100,-64)) if n>1 else ((135,155,138,168),(138,155,-100,-64)))]:
         P.box(-14,F[n]+a,z0,-2,F[n]+b,z1,frame,.2); y_=F[n]+a+3
         while y_<F[n]+b-2: rbox(P,-14.4,y_,(z0+z1)/2,3.4,.4,z1-z0-6,alu,-35,'z',0); y_+=3.6
     P.done()

@@ -23,4 +23,5 @@ const D={
  airf:[9,3,R(0,0,9,3,'#f3f5f5','rx=".2"')+T(5.4,1.95,1.2,'#2b3034','AIR FLOW',b+' '+mid)+'<path d="M.5 1.5l1.3-.9v.55h1v.7h-1v.55z" fill="#b3241c"/>'],
  airr:[9,3,R(0,0,9,3,'#f3f5f5','rx=".2"')+T(3.6,1.95,1.2,'#2b3034','AIR FLOW',b+' '+mid)+'<path d="M8.5 1.5l-1.3-.9v.55h-1v.7h1v.55z" fill="#b3241c"/>']
 };
+for(const n of [2,3])for(const k of ['ctl','disc'])D[k+n]=[D[k][0],D[k][1],D[k][2].replace('ERV-1','ERV-'+n)];      // the second and the third unit of the building on Home
 (async()=>{const br=await chromium.launch(),meta={};await Promise.all(Object.entries(D).map(async([n,[w,h,svg]])=>{const S=Math.min(90,1100/w);const p=await br.newPage({viewport:{width:Math.round(w*S),height:Math.round(h*S)}});await p.setContent(`<style>*{margin:0}body{background:transparent}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w*S}" height="${h*S}" viewBox="0 0 ${w} ${h}" font-family="'Liberation Sans',Arial,sans-serif">${svg}</svg>`);await p.screenshot({path:'tex/'+n+'.png',omitBackground:true});meta[n]=[w,h];await p.close();}));fs.writeFileSync('tex/meta.json',JSON.stringify(meta));await br.close();console.log(Object.keys(meta).length,'faces');})();

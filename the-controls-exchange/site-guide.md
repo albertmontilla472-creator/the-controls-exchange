@@ -1047,6 +1047,19 @@ Albert, December 31, 2026: "Match the numbers". A setpoint that a visitor sees i
 - **Texts of 6.80**: one separate AI helper read the changed sentences twice (15 and 4 findings, all worked in). No person has checked them. Its most important lesson: when a test moves a start limit and a stop limit, the text says which one to move first, also on the way back. Otherwise both rules can be true at the same moment, and the machine is told to start and to stop.
 - **The test**: `test-sequence.js` reads the numbers from the code of the trainers in `index.html` and compares them with the sentences, the worked examples, the building on Home and the calculator. Whoever changes a number in a trainer sees there which sentence has to follow.
 
+## 7an. The detailed ventilators in the building (edition 6.81)
+
+Albert, December 31, 2026: "Upgrade the ventilators". The three energy recovery ventilators in the picture on Home (floors 5, 4 and 1: `erv7`, `erv6`, `erv1`) are now the model of the 3D trainer.
+
+- **One model for both.** `tools/energy-recovery-model/erv.py hang=1` makes the unit for the building: it hangs on strut and rods below the slab, its ducts leave at both ends and it has no base. `tools/building-model/coils.py` (`erv`) brings it in and adds the ducts, the dampers at the shaft, the controls beside the unit and a light. A change in the trainer model needs a new export with `build.sh`.
+- **The air.** Outside air comes through a louver in the front wall. The old air leaves through the wall at the back. Return and supply run at the back of the ceiling to the shaft. After hours the damper of the outside air is closed in the picture.
+- **Tags:** ERV-1 hangs on floor 1, ERV-2 on floor 4 and ERV-3 on floor 5. The printed numbers come from `decals.js` of the trainer model.
+- **Closeups.** Each ventilator has a sharp picture of its own for day, night, occupied and after hours (`icons/tower-<ventilator>-<day|night>-<on|off>.webp`, twelve files). `CLOSE` in the app script holds the place of each. The page loads one only after somebody zooms in on that ventilator, and lays it over the big picture. `building-model/close.py` works out the places.
+- **Only the changed strips were rendered again**, on the pixel grid of the big picture (`tower.py tiles=...`), and joined with a soft edge. `build.sh` still renders everything in one go.
+- **Parts:** `wheel`, `filter`, `supply`, `exhaust`, `damper`, `control`, for example `#building/erv7.wheel`. These addresses are permanent. They have no line of their own. A line shows only while the mouse is on the part or on its button.
+- **The picture stays in view** (`position:sticky`, only from 1,001 px of width): the text beside it is longer than a normal screen, and the button of a part shows its place in the picture.
+- **The test**: `test-building.js` checks the closeup, its place, its sharpness, the six parts and the lines.
+
 ## 7ae. One thing has one name (edition 6.71)
 
 Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:

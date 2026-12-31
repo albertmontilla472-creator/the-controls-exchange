@@ -1,5 +1,6 @@
 # Energy recovery ventilator with an energy wheel, in a small mechanical room at an outside wall. Every measure in inches.
 # Own design: the order of the parts and the sizes follow public drawings and guides, no product is copied.
+# hang=1: the same unit below a slab, for the building on Home. Its ducts leave at both ends, none on top, and it has no base.
 # erv.py pass=base|closed|frost|dirtwheel|dirtfilter|nobelt px=.. spp=.. out=..   base = doors off and ducts cut open, closed = as it stands in the room
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -8,6 +9,7 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 args=dict(a.split('=') for a in sys.argv[1:]); PASS=args.get('pass','base'); PX=int(args.get('px',1000)); SPP=int(args.get('spp',24)); OUT=args.get('out','out/'+PASS+'.png'); sc=bpy.context.scene
 random.seed(7); CLOSED=PASS=='closed'; SPOT={}; ONLY=args.get('only','').split('+') if args.get('only') else None
 on=lambda k:ONLY is None or k in ONLY
+HANG=args.get('hang')=='1'
 # ---------------------------------------------------------------- measures
 L,D=120,48; F,FI,M0,M1,TI,U=10,12,37,39,64,66                       # length, depth; heights: underside, floor, divider, inside top, top
 XW0,XW1,WY,WZ,WR=58.6,62.8,38,24,21                                  # the wheel: its two faces, its center, its radius
@@ -15,7 +17,7 @@ C0,C1=56.4,65.4                                                      # the casse
 WALL0,WALL1=-44,-32; TOP=106; BACK=-15; FRONT=60
 DX=10; OAY=(13,36); OAZ=(5,43)                                       # outdoor air damper: its middle, opening in height and depth
 FX0,FX1=22,26; RX0,RX1=92,96                                         # filter racks: outdoor air below, return air above
-EF=(18.6,51.6); SF=(104,22.9); FZ0,FZ1=13,35; K=.8                    # both fans: middle, depth, size
+EF=(20,53.2) if HANG else (18.6,51.6); SF=(104,22.9); FZ0,FZ1=13,35; K=.8                    # both fans: middle, depth, size
 # ---------------------------------------------------------------- materials
 skin=mat('eskin','#c9cecf',.42,.05,bump=.03,bscale=160); skin2=mat('eskin2','#b3b9bb',.45,.05); liner=mat('eliner','#d5dadc',.42,.5,bump=.05,bscale=30); post=mat('epost','#9aa2a7',.38,.75); galv=mat('egalv','#bcc3c7',.36,.85,bump=.06,bscale=26); galv2=mat('egalv2','#a2aaaf',.4,.8,bump=.05,bscale=26); alu=mat('ealu','#d6dadc',.32,.9)
 steel=mat('esteel','#b4babf',.28,1); dark=mat('edark','#0b0c0d',.8); black=mat('eblack','#1a1c1e',.5); gasket=mat('egasket','#1d2022',.85,bump=.5,bscale=200); foamb=mat('efoam','#e6d9a8',.9,bump=.3,bscale=90); housing=mat('ehousing','#b3babe',.38,.8,bump=.06,bscale=24); fanm=mat('efan','#c3cacd',.42,.5); motorm=mat('emotor','#4a5f6d',.42,.2,bump=.05,bscale=300); shaftm=mat('eshaft','#a9b0b4',.3,1); cast=mat('ecast','#3f474d',.55,.3); belt=mat('ebelt','#d2741a',.42); base_=mat('ebase','#5a646b',.5,.2)
@@ -141,23 +143,27 @@ def damper(open_):
     """Both dampers: blades on shafts that lie across the air, turned together. 0 closed, 1 open"""
     (y0,y1),(z0,z1)=OAY,OAZ; n=4; p=(y1-y0)/n; P=Part('oadb')
     for i in range(n): yy=y0+p*(i+.5); s=1 if i%2 else -1; rbox(P,DX,yy,(z0+z1)/2,.28,p*.99,z1-z0-1,alu,s*90*open_,'z',0); P.cyl(DX,yy,z0-1,z1+1.2,.34,shaftm,seg=14)
-    P.done(); ex0,ex1=EF[0]-13.9,EF[0]-2.6; n=2; p=(ex1-ex0)/n; P=Part('eadb')
+    P.done(); ex0,ex1=EF[0]-13.9,EF[0]-2.6; n=2; p=(ex1-ex0)/n
+    if HANG: return
+    P=Part('eadb')
     for i in range(n): xx=ex0+p*(i+.5); s=1 if i%2 else -1; rbox(P,xx,U+7.4,24,p*.99,.28,23,alu,s*90*open_,'z',0); P.cyl(xx,U+7.4,11.6,37,.34,shaftm,seg=14)
     P.done()
 def damperframes():
     (y0,y1),(z0,z1)=OAY,OAZ; P=Part('oadf'); plate_open(P,'x',DX-3,DX+3,FI,M0,2,46.4,[(y0,y1,z0,z1)],galv2); n=4; p=(y1-y0)/n
     for i in range(n+1): P.box(DX-.5,y0+p*i-.12,z0,DX+.5,y0+p*i+.12,z1,gasket,0) if 0<i<n else None
-    P.done(); smallact(DX,y0+p*1.5,z1+1.6,'oad'); ex0,ex1=EF[0]-13.9,EF[0]-2.6; smallact(ex0+(ex1-ex0)*.75,U+7.4,36.6,'eada',7,3.8)
+    P.done(); smallact(DX,y0+p*1.5,z1+1.6,'oad'); ex0,ex1=EF[0]-13.9,EF[0]-2.6; smallact(*((-6.6,46.4,38.4) if HANG else (ex0+(ex1-ex0)*.75,U+7.4,36.6)),'eada',7,3.8)
     wire([(DX+1.4,y0+p*1.5-4.8,z1+3),(DX+3,FI+1,z1+2),(DX+9,FI+.6,z1+1.4),(FX1+4,FI+.5,45.2),(C0-2,FI+.5,45.4)],gwire,.22,key='oadw')
 # ---------------------------------------------------------------- the cabinet
-def cabinet():
+def rail():
     P=Part('rail'); [P.box(-1.5,4.6,z,L+1.5,5.1,z+3,base_,.05) or P.box(-1.5,F-.5,z,L+1.5,F,z+3,base_,.05) or P.box(-1.5,4.6,z+(1.3 if z<20 else 1.3),L+1.5,F,z+1.8,base_,0) for z in (.6,D-3.6)]
     [P.box(x,4.6,.6,x+.5,F,D-.6,base_,0) for x in (-1.5,30,60,90,L+1)]; [P.box(x-3,3.6,z-.6,x+3,4.6,z+3.6,neo,.15) for x in (4,38,82,L-4) for z in (.6,D-3.6)]; P.done()
-    P=Part('cab'); P.box(0,F,0,L,FI-.12,D-1.6,skin,.1); P.box(2,FI-.1,2,L-2,FI,D-2,liner,0); P.box(0,F,0,L,U,1.9,skin,.1); P.box(2,FI,1.9,L-2,TI,2.05,liner,0)
+def cabinet():
+    if not HANG: rail()
+    P=Part('ecab' if HANG else 'cab'); P.box(0,F,0,L,FI-.12,D-1.6,skin,.1); P.box(2,FI-.1,2,L-2,FI,D-2,liner,0); P.box(0,F,0,L,U,1.9,skin,.1); P.box(2,FI,1.9,L-2,TI,2.05,liner,0)
     ex0,ex1=EF[0]-13.9,EF[0]-2.6
-    for t0,t1,m,e in ((TI,TI+.12,liner,2),(TI+.14,U,skin,0)): plate_open(P,'y',t0,t1,e,L-e,e,D-1.7,[(ex0,ex1,12,36),(100,117,7,41)],m)
-    for t0,t1,m,e in ((0,1.86,skin,0),(1.88,2,liner,2)): plate_open(P,'x',t0,t1,F+e,U-e,e,D-1.7,[(OAY[0],OAY[1],*OAZ)],m)
-    for t0,t1,m,e in ((L-1.86,L,skin,0),(L-2,L-1.88,liner,2)): plate_open(P,'x',t0,t1,F+e,U-e,e,D-1.7,[(24.6,37.4,12,36)],m)
+    for t0,t1,m,e in ((TI,TI+.12,liner,2),(TI+.14,U,skin,0)): plate_open(P,'y',t0,t1,e,L-e,e,D-1.7,[] if HANG else [(ex0,ex1,12,36),(100,117,7,41)],m)
+    for t0,t1,m,e in ((0,1.86,skin,0),(1.88,2,liner,2)): plate_open(P,'x',t0,t1,F+e,U-e,e,D-1.7,[(OAY[0],OAY[1],*OAZ)]+([(39.6,51.4,12,36)] if HANG else []),m)
+    for t0,t1,m,e in ((L-1.86,L,skin,0),(L-2,L-1.88,liner,2)): plate_open(P,'x',t0,t1,F+e,U-e,e,D-1.7,[(24.6,37.4,12,36)]+([(43,61,7,41)] if HANG else []),m)
     for a,b in ((2,C0),(C1,L-2)): P.box(a,M0,2,b,M1,D-2,liner,.05)
     P.done(); P=Part('posts')                                             # frame of aluminum sections around the doors
     for x in (0,54.6,65.6,L-1.9): P.box(x,F,D-2,x+1.9,U,D,post,.25,2)
@@ -244,7 +250,7 @@ def fanwheel(c,turn_):
         A=[W.bm.verts.new(v(x,y,FZ0+2)) for x,y in q]; B=[W.bm.verts.new(v(x,y,FZ1-1.3)) for x,y in q]; W._finish([W.bm.faces.new((A[j],A[j+1],B[j+1],B[j])) for j in range(4)],fanm,True)
     W.done()
 def fans():
-    blower(EF,180,U-EF[1],'ef'); blower(SF,90,L-SF[0],'sf'); P=Part('ffeet')
+    (blower(EF,270,EF[0],'ef') if HANG else blower(EF,180,U-EF[1],'ef')); blower(SF,90,L-SF[0],'sf'); P=Part('ffeet')
     for (cx,y,x0,x1) in ((EF[0],M1,EF[0]-9,EF[0]+9),(SF[0],FI,SF[0]-9,SF[0]+9)):
         for z in (FZ0+.6,FZ1-1.8): P.box(x0,y,z,x1,y+.25,z+1.4,galv2,0); [P.box(x-.15,y,z,x+.15,y+(3.4 if y==M1 else 2.4),z+1.4,galv2,0) for x in (x0+2,x1-2)]
     P.done()

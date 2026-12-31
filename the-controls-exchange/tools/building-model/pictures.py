@@ -9,5 +9,8 @@ for s,n in NAMES.items():
     a=Image.open(f).convert('RGBA'); W,H=a.size; r=[]
     for w,q in ((1100,82),(2200,78)): r.append(save(a.resize((w,round(w*1647.9/1479.5)),Image.LANCZOS),f'tower-{n}-{w}.webp',q))
     for i in range(BANDS): y0,y1=round(H*i/BANDS),round(H*(i+1)/BANDS); r.append(save(a.crop((0,y0,W,y1)).resize((W,round(W*1647.9/1479.5/BANDS))),f'tower-{n}-{i+1}.webp',76))
-    c=Image.open(src+'/car-'+s+'.png').convert('RGBA'); r.append(save(c,f'tower-{n}-car.webp',84)); print(n,r,'KB')
+    c=Image.open(src+'/car-'+s+'.png').convert('RGBA'); r.append(save(c,f'tower-{n}-car.webp',84))
+    for k in ('erv7','erv6','erv1'):                          # the closeups
+        if os.path.exists(f'{src}/{k}-{s}.png'): r.append(save(Image.open(f'{src}/{k}-{s}.png').convert('RGBA'),f'tower-{k}-{n}.webp',80))
+    print(n,r,'KB')
 print('total',total//1024,'KB')
