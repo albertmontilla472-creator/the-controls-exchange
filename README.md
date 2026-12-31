@@ -262,3 +262,5 @@ Edition 6.79 adds the energy recovery ventilator to the points list, the checkou
 
 Edition 6.80 matches the example numbers. A setpoint in a 3D trainer is now the same one that the sequence reader explains, for example 1.5 inches of duct pressure or hot water of 160 °F at 0 °F outside. A new test compares both, so they stay the same.
 
+Edition 6.81 puts the detailed energy recovery ventilators into the building on Home. They are easier to see, the picture zooms in closer, and six parts explain themselves and lead to the 3D trainer.
+

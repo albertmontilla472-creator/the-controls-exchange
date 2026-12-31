@@ -1,4 +1,4 @@
-# Four-pipe fan coils with their valves: ceiling cassettes that blow to four or three sides, a ducted unit above the ceiling, a console below the window, a tall unit in the corner; and the small ventilation unit with its heat wheel.
+# Four-pipe fan coils with their valves: ceiling cassettes that blow to four or three sides, a ducted unit above the ceiling, a console below the window, a tall unit in the corner; and the ventilator with its energy wheel.
 fcw=mat('fcw','#eef0f0',.38); fcg=mat('fcg','#9aa4aa',.4,.55); insb=mat('insb','#2a2e31',.95,bump=.3,bscale=90); finh=mat('finh','#d8b08c',.4,.6); fincb=mat('fincb','#8fb4c4',.38,.55); fanb=mat('fanb','#30363b',.45); filterm=mat('filterm','#e8eae6',.95,bump=.4,bscale=200)
 PY=dict(chws=113,chwr=118.2,hws=123.4,hwr=128.6)        # height of the four small pipes at a unit
 MY=dict(chws=112,chwr=117.5,hws=123,hwr=128); MZ=ZF-112      # the mains on a floor with fan coils: at the back, above the ceiling
@@ -74,11 +74,45 @@ def stack(n,x,z=ZB):
         xx=x+w-8.6+i*2; yy=y+12+i*7; tube([(xx,FC(n)+MY[k],MZ),(xx,FC(n)+MY[k]+.1,z+8),(xx,yy,z+8),(x+w-11,yy,z+d-6)],cop,.44,1.2,'cp'); 
         if i in(0,2): ball_valve((xx,yy+24,z+8),(0,1,0),.4,(0,0,1))
     zonevalve((x+w-6.4,y+27,z+12)); zonevalve((x+w-6.4,y+42,z+12),6)
+ERVX,ERVS=24,.64                                           # left end of the ventilator and its scale: the trainer model as a smaller unit of the same kind
+def tag(e,number):
+    """The printed name on the controller and on the disconnect switch of one more unit"""
+    for o in list(sc.objects):
+        if o.type!='MESH' or str(o.get('src',o.name)).split('.')[0] not in ('f_ctl','f_disc'): continue
+        r=o
+        while r.parent: r=r.parent
+        if r!=e: continue
+        o.data=o.data.copy()
+        for i,m in enumerate(o.data.materials):
+            old=[q for q in m.node_tree.nodes if q.type=='TEX_IMAGE' and q.image] if m else []
+            if not old: continue
+            m=o.data.materials[i]=m.copy(); im=bpy.data.images.load(bpy.path.abspath(old[0].image.filepath)[:-4]+str(number)+'.png')
+            for q in m.node_tree.nodes:
+                if q.type=='TEX_IMAGE': q.image=im
+            print('tag',o.name,number,flush=True)
 def erv(n,end=1040):
-    """Ventilation for the rooms with fan coils: outside air and exhaust air meet in a heat wheel"""
-    y=FC(n)+CLG+4; x,z1=10,ZF-86; z0=z1-34; P=Part('erv'); P.box(x,y,z0,x+66,y+20,z0+.8,fcg,.1); P.box(x,y+19.2,z0,x+66,y+20,z1,fcg,.1); P.box(x,y,z0,x+66,y+.8,z1,fcg,.1); [P.box(q,y,z0,q+.8,y+20,z1,fcg,.1) for q in (x,x+65.2)]; P.box(x,y+9.6,z0,x+66,y+10.2,z1-.2,fcg,0); [P.box(x+a,y+.8,z0+1,x+a+1.6,y+19.2,z1-.3,filterm,.05) for a in (8,)]; P.cyl(y+10,(z0+z1)/2,x+28,x+34,9,mat('whl','#c9b48a',.8,bump=1,bscale=160),axis='x',seg=60); P.cyl(y+10,(z0+z1)/2,x+27.6,x+34.4,1.4,blackm,axis='x',seg=20)
-    for a,b in ((50,14.6),(16,5)): P.cyl(x+a,y+b,z1-16,z1-1,3.7,galv2,axis='z',seg=32); P.cyl(x+a,y+b,z1-1,z1-.8,2.5,dark,axis='z',seg=28)
-    P.done(); [ductbox(-3,y+b,z0+6,x,y+b+7,z1-6,99) for b in (1.6,11.6)]; ductbox(x+66,y+11,z0+2,SH0-8,y+19,z0+16,56); ductbox(SH1+8,y+11,z0-8,end,y+19,z0+4,56)
+    """Ventilation for the rooms with fan coils: the trainer model (hang=1) below the slab. Outside air comes in through the facade, the old air leaves at the back of the building, far away from it. Supply and return go to both sides of the shaft"""
+    s=ERVS; c=FC(n)+CLG; b=c+3.2; x0=ERVX; x1=x0+120*s; z0=ZF-10-48*s; X=lambda q:x0+q*s; Y=lambda q:b+(q-10)*s; Z=lambda q:z0+q*s
+    bring('erv' if OCC else 'ervo',x0,b-10*s,z0,s); top=F[n+1]-10                  # after hours its damper is closed
+    for x in (X(1),X(119)): channel((x,b-STRUT/2,z0-3),(x,b-STRUT/2,z0+48*s+2.6),(0,-1,0))      # two pieces of strut on threaded rods
+    P=Part('erod'); [P.cyl(x,z,b-2.2,top,.26,galvp,axis='y',seg=10) or [P.cyl(x,z,q,q+.5,.6,galvp,axis='y',seg=6,smooth=False) for q in (b-2.2,b+.1)] for x in (X(1),X(119)) for z in (z0-1.8,z0+48*s+1.4)]; P.done()
+    ductbox(-3,Y(13),Z(5),x0-2.4,Y(36),Z(43),99); ductbox(14,Y(39.6),Z(12),x0-2.4,Y(51.4),Z(36),99); ductbox(2,Y(39.6),ZB,14,Y(51.4),Z(36),40)
+    P=Part('ecv'); [P.box(a+.0,Y(y0)-.4,Z(q0)-.4,a_,Y(y1)+.4,Z(q1)+.4,canv,.1) for a,a_,y0,y1,q0,q1 in ((x0-2.4,x0,13,36,5,43),(x0-2.4,x0,39.6,51.4,12,36),(x1,x1+2.4,43,61,7,41),(x1,x1+2.4,24.6,37.4,12,36))]; P.done()
+    ya,yb=c+23.6,c+35; xr=x1+4; xs=xr+17                    # return first, supply behind it: both rise above the pipes and turn to the back
+    ductbox(x1+2.4,Y(43),Z(7),xr,Y(61),Z(41),99); ductbox(xr,min(ya,Y(43)),40,xr+13,max(yb,Y(61)),Z(41),40)
+    ductbox(x1+2.4,Y(24.6),Z(12),xs,Y(37.4),Z(36),99); ductbox(xs,Y(24.6),Z(12),xs+13,yb,Z(36),99); ductbox(xs,ya,56,xs+13,yb,Z(12),40)
+    for q0,q1,x in ((40,53,xr+13),(56,70,xs+13)): ductbox(x,ya,q0,SH0-8,yb,q1,60); ductbox(SH1+8,ya,q0,end,yb,q1,60)
+    P=Part('esd')                                          # a damper on both ducts where they go through the walls of the shaft
+    for q0,q1 in ((40,53),(56,70)):
+        for a in (SH0-15,SH1+9): P.box(a,ya-1.4,q0-1.2,a+6,yb+1.4,q1+1.2,galv2,.2)
+    [P.box(a+1,ya+2,71.2,a+5,yb-2,74.4,slate,.4,3) for a in (SH0-15,SH1+9)]; P.done()
+    # controller, drive of the wheel and disconnect switch beside the unit, on strut from the slab
+    k=.56; a=xs+18; e=bring('ervc',a-157*k,c+5-38*k,ZF-22-22*k,k,keep=lambda k_,q:(k_ in ('enc','sub','tr','dw','vfd','disc','f_ctl','f_drive','f_disc') or k_[:3]=='w_e') and q[1]>36)
+    if n>1: tag(e,{6:2,7:3}[n])                                             # floor 4 has ERV-2 and floor 5 has ERV-3
+    emt([(a+5,c+5+39*k,ZF-20.4),(a+5,c+41.2,ZF-20.4),(X(104),c+41.2,ZF-20.4),(X(104),c+38.8,ZF-20.4)],.5,3)
+    for x in (a+2.4,a+15.4): channel((x,c+3.4,ZF-22),(x,top,ZF-22),(0,0,1))
+    for q in (39,50,66,76): channel((a+.4,c+5+(q-38)*k,ZF-22+STRUT*.8),(a+17.6,c+5+(q-38)*k,ZF-22+STRUT*.8),(0,0,1))
+canv=mat('canv','#2c2f32',.85,bump=.3,bscale=120)
 def big(n,x,z=ZF-22,s=1.3): return scaled(lambda: ducted(n,x,z),(x,FC(n)+CLG,z),s)
 def cas(n,x,z=108,ways=4,b='x+',s=1.12): scaled(lambda: cassette(n,x,z,ways,b),(x,FC(n)+CLG,z),s); return x+16.4*s
 def fan_floor(n):

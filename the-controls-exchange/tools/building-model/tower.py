@@ -206,6 +206,7 @@ for n in (0,)+FL:
         if n not in(0,8): yy=FC(n)+CLG+20; area(((a+b)/2,yy,ZF+58),((a+b)/2,yy,90),b-a-16,(b-a)*(3.4 if not NIGHT else 1.5 if OCC else .9),'#ffffff',22)         # above the ceilings
         if not OCC and n and not(n in(2,3) and a==0): x_=b-(b-a)/8; area((x_,y1_,100),(x_,y0,100),30,260 if NIGHT else 200,'#ffe2b0',20)                                    # emergency light
 area(((SH1+EL0)/2,PH-16,110),((SH1+EL0)/2,ROOF,110),520,5600*PK,'#fffaf0',110)
+for n in (1,6,7): y=FC(n)+CLG+22; q=area((ERVX+30,y+4,ZF+46),(ERVX+44,y,130),86,float(args.get('vl',1))*(620 if not NIGHT else 300 if OCC else 190),'#ffffff',30); q.visible_glossy=False       # the open ventilators
 for y0,y1,x0,x1,e in ((B,-14,0,W,.9),(F[2],F[4]-6,0,SH0,1.3),(ROOF,PH-12,SH1,EL0,1),(F[1]-10,PH-12,SH0,SH1,1.1),(F[1],PH-12,EL0+8,W,.35)):      # soft light from the front, so that the machines can be seen
     if NIGHT or not OCC: area(((x0+x1)/2,(y0+y1)/2,ZF+300),((x0+x1)/2,(y0+y1)/2,60),x1-x0,(x1-x0)*(y1-y0)*.05*e*(1 if OCC else .42 if NIGHT else .3),'#eef3ff',y1-y0)
 if NIGHT: [area((x,y,ZF+140),(x,y-120,60),120,p,'#ffe9c8',40) for x,y,p in ((180,ROOF+190,5200),(650,PH+300,7000))]
@@ -224,4 +225,8 @@ r=sc.render; r.engine='CYCLES'; sc.cycles.samples=SPP; sc.cycles.use_denoising=T
 K=PX/(X1-X0); r.resolution_x=PX; r.resolution_y=round((Y1-Y0)*K); r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=float(args.get('ev',0)); r.threads_mode='FIXED'; r.threads=int(args.get('threads',4))
 if args.get('mask'): masks()
 print('PLANE',[round(q,1) for q in (X0,Y0,X1,Y1)],r.resolution_x,r.resolution_y,flush=True)
-r.filepath=os.path.abspath(OUT); bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); print('DONE',OUT,flush=True); os._exit(0)
+for q in json.load(open(args['tiles'])) if 'tiles' in args else [None]:        # tiles=list.json: several parts of the picture in one run, [name, x0, y0, x1, y1, pixels for one inch]
+    if q:
+        x0,y0,x1,y1=q[1:5]; cam.ortho_scale=max(x1-x0,y1-y0)*S; co.location=RTV*((x0+x1)/2*S)+UPV*((y0+y1)/2*S)-FWD*2000; r.resolution_x=round((x1-x0)*q[5]); r.resolution_y=round((y1-y0)*q[5])
+    r.filepath=os.path.abspath(OUT.replace('*',q[0]) if q else OUT); bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); print('DONE',r.filepath.split('/')[-1],flush=True)
+os._exit(0)

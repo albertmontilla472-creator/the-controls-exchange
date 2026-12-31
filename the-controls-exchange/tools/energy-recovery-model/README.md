@@ -6,6 +6,7 @@ Our own 3D model of an energy recovery ventilator with an energy wheel. All meas
 | --- | --- |
 | `decals.js` | Draws the printed faces (name plate, drive, controller, gauges, duct labels) as pictures in `tex/`. Needs Playwright. |
 | `erv.py` | The whole scene. `pass=base` is open, `pass=closed` has its doors, duct fronts and panel door on. `pass=dirtfilter`, `dirtwheel`, `frost` and `nobelt` are the faults. `seq=wheel`, `ef`, `sf`, `oad` and `ead` render what moves. `area=` renders only that part of the picture, `crop=x0,y0,x1,y1` any other part. Writes `out/scene.json` with the camera, the positions and the areas. |
+| `erv.py hang=1` | The same unit for the building on Home: it hangs below a slab, its ducts leave at both ends, and it has no base. Used by `building-model/build.sh`. |
 | `pics.py` | Makes the WebP files and `out/site.json`. Outside the covers both pictures get the same light, and the moving parts are cut out, so that no edges show. |
 | `fittings.py`, `kit.py`, `parts.py`, `solids.py` | Materials, solids, pipes, hangers and fans. |
 
