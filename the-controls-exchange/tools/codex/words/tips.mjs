@@ -1,6 +1,6 @@
 // Edition 6.75: technical words that explain themselves on a tap. One list for the 3D trainers (index.html), the troubleshooting guide and the sequence reader.
 import {WORDS} from './words.mjs';
-import {wordId} from './words-page.mjs';
+import {wordId,units} from './words-page.mjs';
 // [what the text says, word of the dictionary, how many of its first sentences]. The first bracket is an article that must stand before the word but gets no line.
 const LIST=[
  ["()(energy wheels?)","Energy wheel",2],
@@ -81,7 +81,7 @@ const LIST=[
  ["()(BAS)","BAS",1],
 ];
 const by=new Map(WORDS.map(w=>[w[0],w]));
-export const WORD_TIPS=LIST.map(([find,short,n,root])=>{const w=by.get(short);if(!w)throw new Error('Explained words: '+short+' is not in the BAS words');return [find,wordId(short),short==='SP'?'Setpoint':w[1]&&/^[A-Z][a-z]{4,}/.test(short)?short+' ('+w[1][0].toLowerCase()+w[1].slice(1)+')':w[1]||short,w[2].split(/(?<=[.]) /).slice(0,n).join(' '),...(root?[root]:[])];});
+export const WORD_TIPS=LIST.map(([find,short,n,root])=>{const w=by.get(short);if(!w)throw new Error('Explained words: '+short+' is not in the BAS words');return [find,wordId(short),short==='SP'?'Setpoint':w[1]&&/^[A-Z][a-z]{4,}/.test(short)?short+' ('+w[1][0].toLowerCase()+w[1].slice(1)+')':w[1]||short,units(w[2].split(/(?<=[.]) /).slice(0,n).join(' ')),...(root?[root]:[])];});
 const TIP_RULES=WORD_TIPS.map(([find,id,,,root])=>({id,root:root||id,find:new RegExp('(^|[^\\w-])'+find+'(?![\\w-])','gi')}));
 const firstWord=(t,text)=>{for(const m of text.matchAll(t.find))if(!/^fan $/i.test(m[2]||''))return m;return null;};
 // Marks each word once per card, at most `left` of them, and never the word that the title itself names. `swap` gives a word its other meaning: in a panel a coil belongs to a relay.

@@ -1,6 +1,6 @@
 // One field for everything: a word filters the list, and a point name is read piece by piece. Nothing is saved or sent.
 const $=id=>document.getElementById('words-'+id),ask=$('ask'),list=$('list'),group=$('group'),plain=text=>text.toLowerCase().replace(/[^a-z0-9]/g,'');
-const words=[...list.querySelectorAll('.word')].map(node=>({node,group:node.dataset.group,keys:node.dataset.keys.split(' '),full:((node.querySelector('b')?.textContent||'')+(node.dataset.also?' '+node.dataset.also:'')).toLowerCase(),text:node.querySelector('p').textContent.toLowerCase()}));
+const words=[...list.querySelectorAll('.word')].map(node=>({node,group:node.dataset.group,keys:node.dataset.keys.split(' '),full:((node.querySelector('b')?.textContent||'')+(node.dataset.also?' '+node.dataset.also:'')).toLowerCase(),text:node.querySelector('p').textContent.replace(/\u00a0/g,' ').toLowerCase()}));
 const byKey=new Map();for(const w of words)for(const key of w.keys)if(!byKey.has(key))byKey.set(key,w);
 const wordOf=piece=>byKey.get(plain(piece.text))||(piece.id&&byKey.get(plain(piece.id)))||null,EXAMPLE='AHU1_SaTmpSp';
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text)node.textContent=text;return node;};
