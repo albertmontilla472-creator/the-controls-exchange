@@ -9,7 +9,7 @@ let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; 
   const { SYSTEMS, KINDS, LESSONS } = await import('./codex/points/points.mjs'), { Points } = await import('./codex/points/points-page.mjs'), { IDS } = await import('./codex/wiring/wiring-page.mjs'), { CHECKS, BEFORE, CHECK_LESSONS } = await import('./codex/points/checks.mjs');
   const testOf = (s, r) => CHECKS[s.id][r[1] + '/' + r[2]] || CHECKS[s.id][r[1]], plain = line => /^[A-Z].*[.]$/.test(line) && !/[—–;·→]/.test(line) && line.split(/(?<=[.?]) /).every(x => x.split(' ').length <= 34);
   const Reader = new Function(fs.readFileSync(path.join(__dirname, 'codex/words/reader.js'), 'utf8') + ';return Reader;')(), index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), all = s => s.places.flatMap(p => p.rows.map(r => [p, r]));
-  check('six systems, five lessons', SYSTEMS.map(s => s.id).join() === 'ahu,rtu,vav,fcu,plant,hot' && LESSONS.length === 5);
+  check('seven systems, five lessons', SYSTEMS.map(s => s.id).join() === 'ahu,rtu,vav,fcu,erv,plant,hot' && LESSONS.length === 5);
   for (const s of SYSTEMS) {
     const start = Points.start(s), names = Points.places(s, start).flatMap(p => p.rows.map(r => r[1]));
     check(s.id + ' every name only once', new Set(names).size === names.length, names.filter((n, i) => names.indexOf(n) !== i).join());
@@ -31,14 +31,20 @@ let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; 
   for (const s of SYSTEMS) {
     for (const [, r] of all(s)) { const c = testOf(s, r); check(`${s.id} ${r[1]} has a test and says when it is good`, c && plain(c[0]) && plain(c[1]) && c[0].length < 280 && c[1].length < 200, JSON.stringify(c)); }
     const used = new Set(all(s).map(([, r]) => CHECKS[s.id][r[1] + '/' + r[2]] ? r[1] + '/' + r[2] : r[1])); check(s.id + ' has no test without a point', Object.keys(CHECKS[s.id]).every(k => used.has(k)), Object.keys(CHECKS[s.id]).filter(k => !used.has(k)).join());
-    check(s.id + ' the tests that stop something say so', all(s).filter(([, r]) => /^(FRZ_ALM|DSP_HI_ALM|SMK_ALM|ESTOP_STS|CT1_VIB_ALM|CO_ALM)$/.test(r[1])).every(([, r]) => testOf(s, r)[2]));
+    check(s.id + ' the tests that stop something say so', all(s).filter(([, r]) => /^(FRZ_ALM|DSP_HI_ALM|SMK_ALM|ESTOP_STS|CT1_VIB_ALM|CO_ALM|LO_LMT_ALM)$/.test(r[1])).every(([, r]) => testOf(s, r)[2]));
   }
   check('three lines before the start, lessons that exist', BEFORE.length >= 3 && BEFORE.every(plain) && CHECK_LESSONS.every(id => index.includes('"id":"' + id + '"')));
   const link = JSON.parse(index.match(/const PART_POINTS=(\{.*?\}\]\});/)[1]); check('the trainers know the places of the lists', SYSTEMS.every(s => link[s.link]?.[0] === s.id && s.places.every(p => !p.part || link[s.link][1][p.part]) && Object.entries(link[s.link][1]).every(([part, place]) => s.places.some(p => p.id === place && p.part === part))) && Object.keys(link).length === SYSTEMS.length, JSON.stringify(link));
   const count = (id, change = []) => { const s = SYSTEMS.find(x => x.id === id), on = Points.start(s); for (const c of change) c[0] === '-' ? on.delete(c.slice(1)) : on.add(c); const n = Points.count(Points.places(s, on)); return [n.AI, n.BI, n.AO, n.BO, n.built].join(); };
-  check('the counts of the start', [['ahu', '5,6,6,1,0'], ['rtu', '6,5,2,5,0'], ['vav', '3,2,1,0,2'], ['fcu', '3,3,3,1,0'], ['plant', '7,10,4,4,0'], ['hot', '5,10,4,5,0']].every(([id, n]) => count(id) === n), ['ahu', 'rtu', 'vav', 'fcu', 'plant', 'hot'].map(x => count(x)).join(' / '));
+  check('the counts of the start', [['ahu', '5,6,6,1,0'], ['rtu', '6,5,2,5,0'], ['vav', '3,2,1,0,2'], ['fcu', '3,3,3,1,0'], ['erv', '7,6,1,5,0'], ['plant', '7,10,4,4,0'], ['hot', '5,10,4,5,0']].every(([id, n]) => count(id) === n), SYSTEMS.map(s => count(s.id)).join(' / '));
   check('without an economizer one damper is only open or closed', count('ahu', ['-econ']) === '4,6,3,2,0', count('ahu', ['-econ'])); check('one boiler less saves two outputs, three inputs and a setpoint', count('hot', ['-two']) === '5,7,3,3,0', count('hot', ['-two']));
-  const list = index.match(/for\(const \[id,name,also,art\]of (\[\[(?:(?!\]\]).)*\]\])\)\{const sheet=/); check('the search knows the same systems', list && eval(list[1]).map(x => x[0]).join() === SYSTEMS.map(s => s.id).join());
+  const sheet = fs.readFileSync(path.join(__dirname, 'codex/points/points.css'), 'utf8'); check('phone and desktop use the same words for a passed test', sheet.includes('Passes when: ') && !sheet.includes('Good when'));
+  const list = index.match(/for\(const \[id,name,also,art\]of (\[\[(?:(?!\]\]).)*\]\])\)\{const whose=/); check('the search knows the same systems', list && eval(list[1]).map(x => x[0]).join() === SYSTEMS.map(s => s.id).join());
+  { // the numbers in the tree are counted, never remembered (edition 6.79: the tree still said 33 problems when there were 35)
+    const said = index.match(/simulator:'Simulator',(calculators:'[^}]*)\}/)[1], size = async (file, name) => { const m = (await import(file))[name]; return Array.isArray(m) ? m.length : Object.keys(m).length; };
+    const real = { words: await size('./codex/words/words.mjs', 'WORDS'), patterns: await size('./codex/trends/patterns.mjs', 'PATTERNS'), diagrams: IDS.length, systems: SYSTEMS.length, problems: await size('./codex/guide/problems.mjs', 'PROBLEMS') };
+    for (const [key, n] of Object.entries(real)) check('the tree says ' + n + ' ' + key, said.includes(key + ":'" + n + ' ' + key + "'"), said); const { SEQUENCES } = await import('./codex/sequence/sequences.mjs'); check('and the right number of sequences', index.includes("pageUnit:'" + Object.keys(SEQUENCES).length + " sequences'"));
+    const { Reader: r } = { Reader }; for (const s of SYSTEMS.filter(x => x.id === 'erv')) for (const [p, row] of all(s)) check('the point name reader finds ' + row[1], (r.read(s.prefix + '_' + row[1]).spot || []).join('/') === 'erv/' + p.part, JSON.stringify(r.read(s.prefix + '_' + row[1]).spot)); }
   // the page
   const b = await chromium.launch(), errors = []; const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); p.on('request', r => /^https?:/.test(r.url()) && !r.url().startsWith(HOME.replace('index.html', '')) && errors.push(r.url())); return p; };
   await Promise.all([[1440, false], [900, true], [390, false], [320, true]].map(async ([width, dark]) => {

@@ -258,3 +258,5 @@ Edition 6.77 takes the yellow lines off the machines of the building on Home, so
 
 Edition 6.78 adds the twelfth 3D trainer, an energy recovery ventilator with its energy wheel. It has twenty two parts, a chart of the temperature behind the wheel, a comparison of the heating with and without it, and six faults to try. The direct address is `#energy-recovery`. The troubleshooting guide has two new problems, the BAS words two new words, and there are seven free lessons on energy recovery.
 
+Edition 6.79 adds the energy recovery ventilator to the points list, the checkout sheet and the sequence reader. That makes seven systems with a test for every point, and 82 sentences that are explained one by one. The search leads straight to the sequence of a system.
+
