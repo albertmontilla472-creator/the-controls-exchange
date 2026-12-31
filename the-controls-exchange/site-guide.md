@@ -1007,9 +1007,24 @@ Two more AI testers (no people) went through saving, backup, printing, the keybo
 - **Simulators:** messages move into the open window (`toast` in `wb-core.js`, `irm-ui.js` and `ebo-core.js`), because a window lies above the whole page. A window that must not close while something is being edited gets `stay` in `Wb.dialog`, which also holds the Escape key. The security rule of the pages forbids `data:` pictures, so a diagram of the EBO editor is saved as an SVG file instead of going to the clipboard. The IRM simulator keeps the values that an operator has set. In the QronoX simulator a new name of an object goes to every place that uses it (`moved` in `qx-find.js`), and a project with changes is never replaced without a question. Blocks may lie up to 20,000 pixels from the corner of a sheet.
 - **Tests:** `test-paper-and-saving.js` (about 30 seconds) and new lines in the tests of the IRM, EBO, Spyder, CCT, PPCL and QronoX simulators.
 - **Slider names (all trainers):** up to 1000 px wide the name of a slider never breaks (`white-space:nowrap`, `min-width:min-content`). A slider without room takes its own row. On phones the pause button and the covers button share the first row (`order`). `test-scenes.js` checks both at 16 window sizes.
-- **Troubleshooting guide on a slow phone:** a short script in the head marks the page with `is-early`, so the 33 problems are hidden before their pictures (92 KB each) can load. The mark goes away when the page has loaded. Without scripts all problems stay visible.
+- **Troubleshooting guide on a slow phone:** a short script in the head marks the page with `is-early`, so the problems are hidden before their pictures (92 KB each) can load. The mark goes away when the page has loaded. Without scripts all problems stay visible.
 - **Lists that follow a trainer text:** after a fault name or a part name changes, run `word-places.js`, build, `search-names.js`, build.
 - **Percent:** readings are written `45%` without a space, whole sentences say `45 percent`.
+
+
+## 7al. The energy recovery ventilator (edition 6.78)
+
+Albert picked it on December 30, 2026 ("Build the trainer"). It is the twelfth 3D trainer: `#energy-recovery`, with 22 parts (`#energy-recovery/wheel`) and six faults (`#energy-recovery/fault-belt`).
+
+- **The unit:** old air goes through the upper chambers and fresh air through the lower ones. The wheel stands between them in a slide-out cassette with its belt, motor, seals and rotation sensor. Around it are two fans, two filters, two dampers, the low limit, the ducts, the disconnect, the drive and the controller. The order of the parts follows public manuals, field guides and research reports. There is no maker's name on it.
+- **The program** (`plan` and `step` in the app script): 1,200 cfm, rooms at 72 °F, supply air goal 65 °F. A clean wheel at full speed gives back 75% of the difference. Below the goal the wheel runs as fast as needed, between 65 and 74 °F it stands still, above 74 °F it runs at full speed. Below the frost setpoint it slows down so that the exhaust air stays warm enough. Frost can grow below 0 °F at 20% humidity in the rooms, 5 °F at 30% and 10 °F at 40%. The low limit trips at 38 °F behind the wheel and has to be reset by hand.
+- **The chart** shows the temperature behind the wheel for every temperature outside, with the zones Frost, Full speed, Slower and Off. The two bars compare the heating or cooling with and without the wheel. The cooling figure counts heat and moisture, and its label says so.
+- **Faults:** broken belt, wheel held at 0% by hand, frost control set too high, dirty wheel, clogged filter, exhaust fan off. Two of them send no alarm on purpose, because that is what field studies found.
+- **Also new:** two problems in the troubleshooting guide (`erv-cold`, `erv-air`), two BAS words, seven lessons, a button on the ventilators of the building at Home.
+- **Dangerous advice to avoid** (found by the check): "Look at the disconnect switch" as the first step for a unit that does not run. A switch that is off may be the lockout of somebody inside. Always write: leave it and ask. The same check asked for "set it back to Off" after the try to start (now also in the pump trainer), for closed doors when measuring behind the wheel, and for a word about springs that close a damper when the power goes off.
+- **Sources that must not be used:** a maker's start list for ventilators that is marked confidential, and pages that refuse automated reading.
+- **Read by:** one separate AI helper for safety, accuracy and wording. It had 30 findings and all are worked in. No person has checked the texts yet.
+- **The model** is in `tools/energy-recovery-model/`. **Test:** `node the-controls-exchange/tools/test-energy-recovery.js`.
 
 
 ## 7ae. One thing has one name (edition 6.71)

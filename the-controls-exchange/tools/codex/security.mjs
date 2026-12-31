@@ -28,6 +28,7 @@ export const APPROVED_HOSTS=Object.freeze([
  'csrc.nist.gov',
  'wiki.wireshark.org',
  'www.aaon.com',
+  'www.mncee.org',
  'www.automatedbuildings.com',
  'www.beckhoff.com',
  'www.buildings.com',

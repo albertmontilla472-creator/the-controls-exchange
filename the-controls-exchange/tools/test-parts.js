@@ -2,7 +2,7 @@
 // NODE_PATH=$(npm root -g) node the-controls-exchange/tools/test-parts.js
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const HOME = 'file://' + path.resolve(__dirname, '../..') + '/', AXE = process.env.CONTROLS_EXCHANGE_AXE, SPOTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'codex/words/spots.json'), 'utf8'));
-const SCENES = { 'control-panel': 'panel', 'air-handler': 'ahu', 'rooftop-unit': 'rtu', 'vav-box': 'vav', 'fan-coil': 'fcu', 'chilled-water-plant': 'plant', 'pump-and-drive': 'pump', 'hot-water-plant': 'hot', 'control-loop': 'loop', 'inputs-and-outputs': 'io', 'mstp-bus': 'bus', 'building-network': 'net' };
+const SCENES = { 'control-panel': 'panel', 'air-handler': 'ahu', 'rooftop-unit': 'rtu', 'vav-box': 'vav', 'fan-coil': 'fcu', 'energy-recovery': 'erv', 'chilled-water-plant': 'plant', 'pump-and-drive': 'pump', 'hot-water-plant': 'hot', 'control-loop': 'loop', 'inputs-and-outputs': 'io', 'mstp-bus': 'bus', 'building-network': 'net' };
 let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; else { bad++; console.log('FAIL', name, more); } };
 (async () => {
   const b = await chromium.launch(), errors = [], page = async (width, dark) => { const phone = width < 600, c = await b.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); if (dark) await p.addInitScript(() => location.protocol === 'file:' && localStorage.setItem('controls-exchange-theme-v1', 'dark')); return p; };
