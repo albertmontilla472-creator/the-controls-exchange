@@ -1,4 +1,4 @@
-// Builds the sequence reader (edition 6.62, rooftop unit since 6.64, fan coil unit since 6.72): six sequences of operation, and for every sentence its devices in the 3D picture, its points and its test.
+// Builds the sequence reader (edition 6.62, rooftop unit since 6.64, fan coil unit since 6.72, ventilator since 6.79): seven sequences of operation, and for every sentence its devices in the 3D picture, its points and its test.
 import fs from 'node:fs';
 import {contentSecurityPolicy,normalizeLf,safeExternalUrl} from '../security.mjs';
 import {withDark,THEME_BOOT} from '../theme.mjs';
@@ -22,7 +22,7 @@ export const READER=SYSTEMS.map(s=>{
  return {id:s.id,link:s.link,name:s.name,file:s.file,h:s.h,prefix:s.prefix,parts:SEQUENCES[s.id].parts.map(([title,lines])=>({title,lines:lines.map(l=>({id:l.id,name:l.name,t:l.t,plain:l.plain,test:l.do,good:l.good,stop:l.stop||0,wrong:l.wrong.map(([text,key])=>[text,target(key)]),points:l.p.map(name=>{const hit=rows.get(name);if(!hit)throw new Error(`Sequence reader: ${s.id}/${l.id} needs the unknown point ${name}`);const [p,r]=hit;return {place:p.id,where:p.name,x:p.x,y:p.y,part:p.part,what:r[0],name,kind:r[2],signal:r[3],wire:r[4]};})}))}))};
 });
 export function buildSequencePage({version,items}){
- const title='Sequence reader',description='Read a sequence of operation sentence by sentence. Click a sentence and see its devices in a 3D picture, what it means in plain words, the points it needs and how to test it. Air handler, rooftop unit, VAV box, fan coil unit, chilled water plant and hot water plant.';
+ const title='Sequence reader',description='Read a sequence of operation sentence by sentence. Click a sentence and see its devices in a 3D picture, what it means in plain words, the points it needs and how to test it. Air handler, rooftop unit, VAV box, fan coil unit, energy recovery ventilator, chilled water plant and hot water plant.';
  const marks={};for(const s of READER)for(const p of s.parts)for(const l of p.lines){const mark=withWords(l.name,{},4),said=[l.plain,l.test,l.good].map(text=>mark(e(text)));if(said.join('').includes('word-tip'))marks[s.id+'/'+l.id]=said;}
  const css=withDark(read('sequence.css')+TIPS_CSS+TOOL_FIND_CSS,read('dark.css')),js='(()=>{\nconst Marks='+JSON.stringify(marks)+',Tips='+JSON.stringify(usedTips(Object.values(marks).flat().join('')))+',Reader='+JSON.stringify(READER)+',Before='+JSON.stringify(BEFORE)+';\n'+read('mark.js')+read('ui.js')+TIPS_JS+'})();',csp=contentSecurityPolicy({scripts:[THEME_BOOT,js],styles:[css]}),byId=new Map(items.map(r=>[r.id,r]));
  const lesson=id=>{const r=byId.get(id);if(!r)throw new Error('Sequence reader: unknown lesson '+id);return `<li><a href="${e(safeExternalUrl(r.url))}" target="_blank" rel="noopener noreferrer">${e(r.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span>${e(r.provider)}</span></li>`;};

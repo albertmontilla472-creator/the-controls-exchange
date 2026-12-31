@@ -101,7 +101,7 @@ const Reader=(()=>{
  }
  // and for a ventilator with an energy wheel
  function vent(has){
-  const part=has('FRZ')?'lowlimit':has('FLTR')?'filterpressure':has('WHL')?(has('DP','P')?'wheelpressure':has('SPD','CMD','O','POS','VFD','HZ')?'drive':has('ALM','STS','FAULT','RUN')?'turnsensor':'wheel'):has('OAT','OAH')||has('OA')&&has('T','H')?'outside':has('OAD')||has('OA')&&has('DMPR','POS','CMD','O')?'oadamper':has('EF')||has('EA')&&has('FAN')?'exhaustfan':has('SF')||has('SA')&&has('FAN')?'supplyfan':has('EAD')||has('EA')&&has('DMPR')?'exhaustduct':has('EA')?'exhaustsensor':has('RAT','RAH','RA')?'returnduct':has('F')||has('SA')&&has('CO2')?'supplyduct':has('SAT','SA')?'supplysensor':has('SPD','VFD')?'drive':'controller';
+  const part=has('FRZ')||has('LMT')&&has('LO')?'lowlimit':has('FLTR')?(has('RA')?'returnfilter':'filterpressure'):has('WHL')?(has('DP','P')?'wheelpressure':has('SPD','CMD','O','POS','VFD','HZ')?'drive':has('ALM','STS','FAULT','RUN')?'turnsensor':'wheel'):has('OAT','OAH')||has('OA')&&has('T','H')?'outside':has('OAD')||has('OA')&&has('DMPR','POS','CMD','O')?'oadamper':has('EF')||has('EA')&&has('FAN')?'exhaustfan':has('SF')||has('SA')&&has('FAN')?'supplyfan':has('EAD')||has('EA')&&has('DMPR','F')?'exhaustduct':has('EA')?'exhaustsensor':has('RAT','RAH','RA')?'returnduct':has('F')||has('SA')&&has('CO2')?'supplyduct':has('SAT','SA')?'supplysensor':has('SPD','VFD')?'drive':'controller';
   return ['erv',part];
  }
  // the scene and the part that belong to the point
