@@ -254,3 +254,5 @@ Edition 6.75 makes technical words in the 3D trainers, the building, the trouble
 
 Edition 6.76 is a second round of polishing. Pages come out clean on paper, notes are safe in a backup and in two tabs, a turned phone no longer clears a half filled tool, and errors in seven of the nine program simulators are corrected.
 
+Edition 6.77 takes the yellow lines off the machines of the building on Home, so a machine lights up only when the mouse is on it. On a phone the troubleshooting guide is the first job tool.
+

@@ -731,7 +731,7 @@ After a change of a model the pictures on the collection pages (`tools/collectio
 - **Search:** "vav points" or "ahu points list" leads with the list of that system.
 - **Test:** `node the-controls-exchange/tools/test-points.js`.
 
-**The row "On a job?" on Home (6.49).** The six field pages (six since 6.51) stand in one row with their icons, under "Learn from the people who made it", on a phone two in a row. Two rows of three on a desktop, one row from about 1,900 pixels. The list of Files shows how many calculators, words, patterns, diagrams and systems there are (`countLabel` in `app.js`); the test compares these numbers with the pages.
+**The row "On a job?" on Home (6.49).** The six field pages (six since 6.51) stand in one row with their icons, under "Learn from the people who made it", on a phone two in a row. Two rows of three on a desktop, one row from about 1,900 pixels. On a phone, also held sideways, the troubleshooting guide comes first (Albert, December 30, 2026; `order` in `styles.css`). The desktop keeps its order. The list of Files shows how many calculators, words, patterns, diagrams and systems there are (`countLabel` in `app.js`); the test compares these numbers with the pages.
 
 **Every word of the library must find something (6.49).** A search for each single word of all names showed four gaps: johnson, eia, ftt and optimum. The rules that simplify a word must also work when only a part of a name is typed. They stand in `app.js` and, letter by letter the same, in `tools/codex/search-matching.mjs`.
 
@@ -927,7 +927,8 @@ Albert asked for it on December 29, 2026: a building that is set up like a real 
 - **The page.** Block "Edition 6.71" in the app script. `FLOORS` lists every machine by floor, `TEXT` its name, its three sentences (what it is, occupied, unoccupied) and its links, `PARTS` the smaller parts, `WATER` the three systems. `OUTLINE`, `PART`, `EDGE`, `FLOW` and `SIZE` come from the model. Thin amber outlines are always there as the sign that a machine can be clicked. They disappear while a machine is open or water is shown.
 - **The zoom** moves one large picture (`.tower-world`). Zoomed in, the bands of the 4,440 px render that are in view load on top of the small picture. A machine keeps some of its surroundings, so small ones stay small on purpose.
 - **Addresses:** `#building/<machine>` and `#building/<machine>.<part>`, for example `#building/ahu1.v3`. They are permanent like all others.
-- **Motion (his wish, longer than 300 ms):** the zoom, the lights that go off floor by floor, the outlines that light up once, the elevator. The water moves only while its button is on. With `prefers-reduced-motion` everything changes at once.
+- **No permanent lines (Albert, December 30, 2026, edition 6.77):** a machine has no outline of its own. It gets a white one while the mouse is on it or on its name in the directory. "Click a machine to zoom in" and the directory tell that machines can be clicked. The green lines of "Show what runs now", the red one of a stopped machine and the lines around the small parts inside a machine stay.
+- **Motion (his wish, longer than 300 ms):** the zoom, the lights that go off floor by floor, the elevator. The water moves only while its button is on. With `prefers-reduced-motion` everything changes at once.
 - **Pictures:** `icons/tower-<day|night>-<on|off>-*.webp`: two whole sizes, eight bands and the elevator car for each state. Dark theme is night. The people are there while the building is occupied.
 - **Model:** `tools/building-model/` (README there). A change of a trainer model shows only after a new render.
 - **Do not claim:** tons, pipe sizes, code rules, or that this is a high-rise by code. It is a slice of a building, drawn to be read.
