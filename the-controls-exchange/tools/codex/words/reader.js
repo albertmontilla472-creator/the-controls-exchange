@@ -99,10 +99,15 @@ const Reader=(()=>{
   const cold=has('CHWV','CHW','CLG','CC'),hot=has('HWV','HW','HTG','HC','RHV','RHC'),part=has('ZN','ZNT','ZNH','TSTAT','OVR')?'stat':has('OCC')?'occ':has('WIN')?'window':has('PAN','DRAIN','COND','CNDS','LVL')?'float':has('FLTR')?'filter':has('SAT','SA')?'dat':has('RAT','RA')?'grille':has('SF','FAN','SPD')?'fan':cold?(has('VLV','CHWV','CMD','O','POS')?'cvalve':'cool'):hot?(has('VLV','HWV','RHV','CMD','O','POS')?'hvalve':'heat'):has('T')?'stat':'controller';
   return ['fcu',part];
  }
+ // and for a ventilator with an energy wheel
+ function vent(has){
+  const part=has('FRZ')?'lowlimit':has('FLTR')?'filterpressure':has('WHL')?(has('DP','P')?'wheelpressure':has('SPD','CMD','O','POS','VFD','HZ')?'drive':has('ALM','STS','FAULT','RUN')?'turnsensor':'wheel'):has('OAT','OAH')||has('OA')&&has('T','H')?'outside':has('OAD')||has('OA')&&has('DMPR','POS','CMD','O')?'oadamper':has('EF')||has('EA')&&has('FAN')?'exhaustfan':has('SF')||has('SA')&&has('FAN')?'supplyfan':has('EAD')||has('EA')&&has('DMPR')?'exhaustduct':has('EA')?'exhaustsensor':has('RAT','RAH','RA')?'returnduct':has('F')||has('SA')&&has('CO2')?'supplyduct':has('SAT','SA')?'supplysensor':has('SPD','VFD')?'drive':'controller';
+  return ['erv',part];
+ }
  // the scene and the part that belong to the point
  function spot(has,other){
   if(has('RTU'))return roof(has);
-  if(has('FCU'))return coil(has);
+  if(has('FCU'))return coil(has);if(has('ERU'))return vent(has);
   const box=has('VAV'),valve=has('VLV','CMD','O','POS');
   if(has('TOWER','CT'))return has('T','LWT','CWS')?['plant','basin']:has('FAN','SPD','DRV','VFD','STS','CMD','EF')?['plant','fan']:['plant','tower'];
   if(has('SUPPLY','RETURN','OA','MA','SA','EA')&&has('AIR','FAN')){const plain=has;has=(...ids)=>plain(...ids)||ids.includes('SA')&&plain('SUPPLY')||ids.includes('RA')&&plain('RETURN')&&!plain('FAN')||ids.includes('SF')&&plain('SUPPLY')&&plain('FAN');}

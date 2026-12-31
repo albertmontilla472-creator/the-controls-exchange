@@ -256,3 +256,5 @@ Edition 6.76 is a second round of polishing. Pages come out clean on paper, note
 
 Edition 6.77 takes the yellow lines off the machines of the building on Home, so a machine lights up only when the mouse is on it. On a phone the troubleshooting guide is the first job tool.
 
+Edition 6.78 adds the twelfth 3D trainer, an energy recovery ventilator with its energy wheel. It has twenty two parts, a chart of the temperature behind the wheel, a comparison of the heating with and without it, and six faults to try. The direct address is `#energy-recovery`. The troubleshooting guide has two new problems, the BAS words two new words, and there are seven free lessons on energy recovery.
+

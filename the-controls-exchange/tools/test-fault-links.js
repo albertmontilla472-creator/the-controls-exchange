@@ -1,7 +1,7 @@
 // Edition 6.75: a fault picked in a 3D trainer leads to its steps in the troubleshooting guide, or to its picture in a trend.
 //   node the-controls-exchange/tools/test-fault-links.js        (about 15 seconds)
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { pathToFileURL } = require('url');
-const root = path.join(__dirname, '..', '..'), HOME = pathToFileURL(path.join(root, 'index.html')).href, SCENES = { 'air-handler': 'ahu', 'rooftop-unit': 'rtu', 'vav-box': 'vav', 'fan-coil': 'fcu', 'chilled-water-plant': 'plant', 'pump-and-drive': 'pump', 'hot-water-plant': 'hot', 'mstp-bus': 'bus', 'control-loop': 'loop', 'inputs-and-outputs': 'io', 'building-network': 'net' };
+const root = path.join(__dirname, '..', '..'), HOME = pathToFileURL(path.join(root, 'index.html')).href, SCENES = { 'air-handler': 'ahu', 'rooftop-unit': 'rtu', 'vav-box': 'vav', 'fan-coil': 'fcu', 'energy-recovery': 'erv', 'chilled-water-plant': 'plant', 'pump-and-drive': 'pump', 'hot-water-plant': 'hot', 'mstp-bus': 'bus', 'control-loop': 'loop', 'inputs-and-outputs': 'io', 'building-network': 'net' };
 const NONE = ['io/ct', 'net/loop'];   // no problem and no pattern fits these two
 let passed = 0; const failed = [], ok = (c, name, info) => { if (c) passed++; else failed.push(name + (info === undefined ? '' : ' (' + JSON.stringify(info) + ')')); };
 (async () => {

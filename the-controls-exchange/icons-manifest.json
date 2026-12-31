@@ -536,6 +536,71 @@
    "width": 384,
    "height": 4096
   },
+  "icons/erv-1000.webp": {
+   "sha256": "ea29f5cdad0e9534bbbef0fd7eeb85af85b6cd813df8dc82687c43d52c6a4718",
+   "width": 1000,
+   "height": 558
+  },
+  "icons/erv-2000.webp": {
+   "sha256": "33801389aaaffccfe560b5e56d6d1445c962240dbc40512d2bd28f531107709a",
+   "width": 2000,
+   "height": 1115
+  },
+  "icons/erv-broken-belt.webp": {
+   "sha256": "d437df764b83a0d39dbe743c97588f92160f99f32802a615bdfd57d516364160",
+   "width": 248,
+   "height": 505
+  },
+  "icons/erv-covers-1000.webp": {
+   "sha256": "b5e104b8a601d902327e0259815e28c72bd1704d92ef5fb439746da1e5052403",
+   "width": 1000,
+   "height": 558
+  },
+  "icons/erv-covers-2000.webp": {
+   "sha256": "d58c144f000116a7d5c4bdf0952c3aa4e0870ecb57b1ad665d8035810d9344f2",
+   "width": 2000,
+   "height": 1115
+  },
+  "icons/erv-damper-exhaust.webp": {
+   "sha256": "0ada167bda51e42ed4f7c730628872698158b353b73d4425b2fc3fbc0d79c3cc",
+   "width": 195,
+   "height": 954
+  },
+  "icons/erv-damper-outdoor.webp": {
+   "sha256": "e9ec83850f304a8d279d505abc8fdf5ac8e9c078ee7860217e8a924995150618",
+   "width": 157,
+   "height": 2268
+  },
+  "icons/erv-dirty-filter.webp": {
+   "sha256": "c4c2e2945edf67d08b88926e73473630332bceb84c2d4b4ca6bc4076899d2f77",
+   "width": 178,
+   "height": 284
+  },
+  "icons/erv-dirty-wheel.webp": {
+   "sha256": "8d03626c5fd976eccf8bd1222b78ee5764e7da435aae109105a93b5228cc2021",
+   "width": 196,
+   "height": 420
+  },
+  "icons/erv-exhaust-fan.webp": {
+   "sha256": "c1e880d5e2516307143a1fed0fc548c55db3da388a432ae2b852688c7d576709",
+   "width": 141,
+   "height": 1287
+  },
+  "icons/erv-frost.webp": {
+   "sha256": "e7641d729f2e3d83afcc8b18c615fb5d8a949d38c5ae6fed1d046cf416c4e4e7",
+   "width": 196,
+   "height": 420
+  },
+  "icons/erv-supply-fan.webp": {
+   "sha256": "55830351b4d30e4349368fb55c04719bc0fb8aca33e973e131524554756b3764",
+   "width": 133,
+   "height": 1251
+  },
+  "icons/erv-wheel.webp": {
+   "sha256": "5044a34b0b7e06cc0d2d84967a36a41ceb312eee2a3a898ada409cc3090aa2b6",
+   "width": 196,
+   "height": 5040
+  },
   "icons/facility-explorer.png": {
    "sha256": "08ac021beda41bca9b1a278a260a6debf7a14d34266a8b01434d5cbd53587709",
    "width": 720,
@@ -1190,6 +1255,21 @@
    "sha256": "6f3512dfe92b44a0a93941f3f0cd707762f0815714a75123e00d9355c0fb549f",
    "width": 640,
    "height": 400
+  },
+  "icons/scene-energy-recovery-a.webp": {
+   "sha256": "07bd350a615a5df0a2109de4a8cec1afba4e2786f4adf1fdc1bfc18f48b933df",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-energy-recovery-b.webp": {
+   "sha256": "4b417a749ec9d0476fd724e24831bfc70a358d0b6688d6b2142b701f8977b369",
+   "width": 640,
+   "height": 400
+  },
+  "icons/scene-energy-recovery-s.webp": {
+   "sha256": "c19c3cb718c58bf31e6c45956c0e334510acdac7ea30ede3daec9278cfd19f1d",
+   "width": 336,
+   "height": 210
   },
   "icons/scene-fan-coil-a.webp": {
    "sha256": "9f1976ed91deb627faa4aa5915e81c837317b8d30fdb0bcf1b4c4a7d7cc85692",

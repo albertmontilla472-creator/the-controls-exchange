@@ -2363,6 +2363,118 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/erv-1000.webp": {
+    "width": 1000,
+    "height": 558,
+    "sha256": "ea29f5cdad0e9534bbbef0fd7eeb85af85b6cd813df8dc82687c43d52c6a4718",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-2000.webp": {
+    "width": 2000,
+    "height": 1115,
+    "sha256": "33801389aaaffccfe560b5e56d6d1445c962240dbc40512d2bd28f531107709a",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-broken-belt.webp": {
+    "width": 248,
+    "height": 505,
+    "sha256": "d437df764b83a0d39dbe743c97588f92160f99f32802a615bdfd57d516364160",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-covers-1000.webp": {
+    "width": 1000,
+    "height": 558,
+    "sha256": "b5e104b8a601d902327e0259815e28c72bd1704d92ef5fb439746da1e5052403",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-covers-2000.webp": {
+    "width": 2000,
+    "height": 1115,
+    "sha256": "d58c144f000116a7d5c4bdf0952c3aa4e0870ecb57b1ad665d8035810d9344f2",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-damper-exhaust.webp": {
+    "width": 195,
+    "height": 954,
+    "sha256": "0ada167bda51e42ed4f7c730628872698158b353b73d4425b2fc3fbc0d79c3cc",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-damper-outdoor.webp": {
+    "width": 157,
+    "height": 2268,
+    "sha256": "e9ec83850f304a8d279d505abc8fdf5ac8e9c078ee7860217e8a924995150618",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-dirty-filter.webp": {
+    "width": 178,
+    "height": 284,
+    "sha256": "c4c2e2945edf67d08b88926e73473630332bceb84c2d4b4ca6bc4076899d2f77",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-dirty-wheel.webp": {
+    "width": 196,
+    "height": 420,
+    "sha256": "8d03626c5fd976eccf8bd1222b78ee5764e7da435aae109105a93b5228cc2021",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-exhaust-fan.webp": {
+    "width": 141,
+    "height": 1287,
+    "sha256": "c1e880d5e2516307143a1fed0fc548c55db3da388a432ae2b852688c7d576709",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/erv-frost.webp": {
+    "width": 196,
+    "height": 420,
+    "sha256": "e7641d729f2e3d83afcc8b18c615fb5d8a949d38c5ae6fed1d046cf416c4e4e7",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/erv-supply-fan.webp": {
+    "width": 133,
+    "height": 1251,
+    "sha256": "55830351b4d30e4349368fb55c04719bc0fb8aca33e973e131524554756b3764",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/erv-wheel.webp": {
+    "width": 196,
+    "height": 5040,
+    "sha256": "5044a34b0b7e06cc0d2d84967a36a41ceb312eee2a3a898ada409cc3090aa2b6",
+    "type": "webp",
+    "alpha": false
+  },
+  "icons/scene-energy-recovery-a.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "07bd350a615a5df0a2109de4a8cec1afba4e2786f4adf1fdc1bfc18f48b933df",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-energy-recovery-b.webp": {
+    "width": 640,
+    "height": 400,
+    "sha256": "4b417a749ec9d0476fd724e24831bfc70a358d0b6688d6b2142b701f8977b369",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/scene-energy-recovery-s.webp": {
+    "width": 336,
+    "height": 210,
+    "sha256": "c19c3cb718c58bf31e6c45956c0e334510acdac7ea30ede3daec9278cfd19f1d",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,
