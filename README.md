@@ -266,3 +266,5 @@ Edition 6.81 puts the detailed energy recovery ventilators into the building on 
 
 Edition 6.82 removes the yellow lines around the small parts in the building. A part lights up only while the mouse is on it or on its button.
 
+Edition 6.83 keeps every number on the same line as its unit in the building, the trainer openings and the BAS words.
+
