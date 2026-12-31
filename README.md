@@ -264,3 +264,5 @@ Edition 6.80 matches the example numbers. A setpoint in a 3D trainer is now the 
 
 Edition 6.81 puts the detailed energy recovery ventilators into the building on Home. They are easier to see, the picture zooms in closer, and six parts explain themselves and lead to the 3D trainer.
 
+Edition 6.82 removes the yellow lines around the small parts in the building. A part lights up only while the mouse is on it or on its button.
+
