@@ -1033,6 +1033,20 @@ Albert picked it on December 30, 2026 ("Build the trainer"). It is the twelfth 3
 - **What the check taught us:** look at the picture before a test says "watch" or "press". In this unit the actuator of the outdoor air damper, the reset of the low limit and the arrow of the fans sit behind doors, so each of these tests needs the unit locked off or a value on the screen. A test of a program must not use an override, because an override beats the program. Anything that keeps a unit off until a reset has to say who resets it and when.
 
 
+## 7am. The same example numbers everywhere (edition 6.80)
+
+Albert, December 31, 2026: "Match the numbers". A setpoint that a visitor sees in a 3D trainer is the one that he or she reads in the sequence reader.
+
+- **The trainer is the reference**, because it calculates with its numbers and its texts, charts and tests depend on them. The sentences, their worked examples and the reset calculator follow.
+- **Air handler**: duct pressure 1.5 in., free cooling up to 70 °F outside, supply air 55 to 65 °F between 60 and 30 °F outside, freezestat 38 °F, valve open below 40 °F outside, night heating at 60 °F.
+- **Rooftop unit**: free cooling below 65 °F outside, compressors locked below 50 °F, damper 30 and 20 percent, night 60 and 85 °F.
+- **VAV box**: heating air 90 °F, night 60 and 85 °F, low airflow alarm below 70 percent for 10 minutes. **Fan coil unit**: 55 and 95 °F, night 65 and 80 °F, stops 2 °F inside the limit.
+- **Ventilator**: 65 °F, 74 °F, low limit 38 °F.
+- **Hot water plant**: 160 °F at 0 °F outside to 110 °F at 55 °F, off above 65 °F and on below 63 °F, pump 4 psi, second boiler above 80 and off below 70 percent of one boiler. **Chilled water plant**: 44 to 50 °F between 80 and 30 percent load, pump 15 psi, tower 75 °F.
+- **On purpose different**: the pump and drive trainer (10 psi, a smaller system with a slider), the control loop trainer, and the ranges in the troubleshooting guide ("often 50 to 55 °F"), because they speak about any building.
+- **Texts of 6.80**: one separate AI helper read the changed sentences twice (15 and 4 findings, all worked in). No person has checked them. Its most important lesson: when a test moves a start limit and a stop limit, the text says which one to move first, also on the way back. Otherwise both rules can be true at the same moment, and the machine is told to start and to stop.
+- **The test**: `test-sequence.js` reads the numbers from the code of the trainers in `index.html` and compares them with the sentences, the worked examples, the building on Home and the calculator. Whoever changes a number in a trainer sees there which sentence has to follow.
+
 ## 7ae. One thing has one name (edition 6.71)
 
 Four AI reviewers read every page on December 30, 2026 (no person). They found more than seventy errors and about sixty sentences that were hard to follow. The most common reason was two names for the same thing. These names are fixed now, on every page, in the menus and in the search:

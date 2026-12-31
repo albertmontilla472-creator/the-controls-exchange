@@ -260,3 +260,5 @@ Edition 6.78 adds the twelfth 3D trainer, an energy recovery ventilator with its
 
 Edition 6.79 adds the energy recovery ventilator to the points list, the checkout sheet and the sequence reader. That makes seven systems with a test for every point, and 82 sentences that are explained one by one. The search leads straight to the sequence of a system.
 
+Edition 6.80 matches the example numbers. A setpoint in a 3D trainer is now the same one that the sequence reader explains, for example 1.5 inches of duct pressure or hot water of 160 °F at 0 °F outside. A new test compares both, so they stay the same.
+
