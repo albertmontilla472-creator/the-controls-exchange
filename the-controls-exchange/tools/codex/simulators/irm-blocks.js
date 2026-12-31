@@ -277,6 +277,7 @@ const IRM=(()=>{
   PassThru:{label:'Pass Thru',name:'PassThru',cat:'Util',icon:'pass',help:'Passes In to Out unchanged. Use it to tidy a sheet or to give a signal a clear name.',slots:[inn('in','In'),out('out','Out')],exec:c=>{c.o.out=c.i.in;}},
   Error:{label:'Error',name:'Error',cat:'Util',icon:'err',help:'Shows the first error of the last cycle and the Execution number of the block that caused it. 1 is divide by zero, 5 is no valid inputs.',slots:[out('code','Out Error Code',N,{dec:0}),out('fb','Out Fb Execution',N,{dec:0})],exec:c=>{c.o.code=c.lastError.code;c.o.fb=c.lastError.exec;}},
   IrmFolder:{label:'Irm Folder',name:'IrmFolder',cat:'',icon:'folder',folder:true,help:'A folder with its own wire sheet. Double-click it to open it. Its contents run at the folder’s place in the execution order. Use Composite to show slots of the blocks inside on the folder itself.',slots:[]},
+  IrmSubFolder:{label:'Irm Sub Folder',name:'IrmSubFolder',cat:'',icon:'folder',folder:true,sub:true,help:'A folder for inside an IrmFolder. It works the same way, but it doesn’t count toward the number of folders the controller allows.',slots:[]},
   IrmWsTextBlock:{label:'Irm Ws Text Block',name:'IrmWsTextBlock',cat:'',icon:'text',any:true,noExec:true,textBlock:true,help:'A note on the wire sheet. It doesn’t run.',slots:[par('text','Text','s','Text')]}
  };
 
@@ -295,7 +296,10 @@ const IRM=(()=>{
   Sylk:['ControllerValue','OccupancyStatus','SystemStatus','TimeOfDay','SylkActuatorInput','CO2','HUMIDITY','OccupancyOverrideCommand','ROOMTEMP','SensorOffset','ValueFromWallModule','SylkActuatorOutput','BypassTime','FanCommand','NetworkSetpoint','SystemCommand','TimeField']};
  // Names the palette shows for the terminals; every other entry shows its type.
  const paletteLabels={BoTerminal:'BO Terminal',BiTerminal:'BI Terminal',CoTerminal:'CO Terminal',UiTerminal:'UI Terminal',AoTerminal:'AO Terminal',UioTerminal:'UIO Terminal',ServicePinTerminal:'Service Pin Terminal',FlowSensor:'Flow Sensor'};
- const palette=[['IrmFolder',null],['IrmWsTextBlock',null],...Object.entries(folders)];
+ const palette=[['IrmBacnetDevice',null],['BacnetDeviceFolder',null],['IrmProgram',null],['IrmFolder',null],['IrmSubFolder',null],['IrmWsTextBlock',null],...Object.entries(folders)];
+
+ // An IrmSubFolder can't be added straight to Periodic program or Event program, only inside an IrmFolder.
+ const place=(program,type,sheet)=>type==='IrmSubFolder'&&(sheet==='periodic'||sheet==='event')?'An IrmSubFolder only goes inside an IrmFolder. Open a folder and drop it there.':'';
 
  // Terminals need a pin, and a pin can serve one terminal.
  function faults(program){
@@ -313,7 +317,7 @@ const IRM=(()=>{
   return map;
  }
 
- const sheets=[{id:'periodic',label:'Periodic program',note:'Runs every 500 ms'},{id:'event',label:'Event program',note:'Runs every second and when a binary input changes'},{id:'io',label:'On board IO',note:'The terminals of the controller'},{id:'alarms',label:'Alarms',note:'The notification classes of the controller',locked:'Nothing can be added to Alarms. It holds the fixed notification classes of the controller.'}];
+ const sheets=[{id:'periodic',label:'Periodic program',note:'Runs every 500 ms'},{id:'event',label:'Event program',note:'Runs every second and when a binary input changes'},{id:'io',label:'On board IO',note:'The terminals of the controller'},{id:'alarms',label:'Alarms',note:'The notification classes of the controller',locked:'Nothing can be added to Alarms. Its notification classes are on its AX Property Sheet.'}];
  function schedule(controller,dt){
   const input=cell=>!!cell.def.input?.(controller.params(cell));
   controller.runSheet('io',dt,input);
@@ -324,6 +328,6 @@ const IRM=(()=>{
   controller.runSheet('periodic',dt);
   controller.runSheet('io',dt,cell=>!input(cell));
  }
- return {id:'honeywell-irm',blocks,palette,paletteLabels,clock:Date.UTC(2026,0,5,7,0),kit:{N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS,pinOpts,pinName},sheets,models:IrmModels.list,ioSheet:'io',maxNesting:5,maxBlocks:1500,cycle:0.5,schedule,faults,PINS,pinName,curves:CURVES,oldFile:IrmModels.oldFile,
+ return {id:'honeywell-irm',blocks,palette,paletteLabels,clock:Date.UTC(2026,0,5,7,0),kit:{N,B,E,out,inn,hid,par,sec,pct,whole,valid,finite,clamp,enabled,LETTERS,pinOpts,pinName},sheets,models:IrmModels.list,ioSheet:'io',maxNesting:5,maxBlocks:1500,cycle:0.5,schedule,faults,place,PINS,pinName,curves:CURVES,oldFile:IrmModels.oldFile,
   messages:{physical:'Physical points go on the On board IO sheet. Open On board IO in the Nav tree and drop it there.',logicOnIo:'Only PhysicalPoints go on On board IO. Open Periodic program or Event program for this block.',nesting:'IRM allows five levels of folders. This would be the sixth.',badFile:'That file isn’t a program saved from this simulator.'}};
 })();

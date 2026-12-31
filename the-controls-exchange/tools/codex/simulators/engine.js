@@ -98,6 +98,7 @@ const SimEngine=(()=>{
    const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
    const block={id:b.id,type:b.type,name:text(b.name,60)||def.name,sheet:b.sheet,x:num(b.x,20000),y:num(b.y,20000),exec:def.noExec?0:num(b.exec,9999),params:{}};
    if(text(b.note,200))block.note=text(b.note,200);
+   if(Number.isFinite(b.w)&&b.w>=90&&b.w<=600&&Math.round(b.w/15)*15!==180)block.w=Math.round(b.w/15)*15;
    if(b.vis&&typeof b.vis==='object')for(const s of def.slots)if(Object.hasOwn(b.vis,s.id))(block.vis??={})[s.id]=b.vis[s.id]?1:0;
    for(const s of def.slots){
     if(s.k!=='par'||!b.params||!Object.hasOwn(b.params,s.id))continue;
