@@ -28,7 +28,7 @@ export function normalizeControlsSearch(value){
 }
 
 export function controlsTermMatches(text,term,focusedText=text){
- if(['irm','cct','gfx','jci','vav','pid','ax','n4','n5','nrio','io','cov'].includes(term))return focusedText.split(/[^a-z0-9]+/).includes(term);
+ if(['irm','cct','gfx','jci','vav','erv','pid','ax','n4','n5','nrio','io','cov'].includes(term))return focusedText.split(/[^a-z0-9]+/).includes(term);
  if(text.includes(term))return true;
  if(term.length>3&&'niagara'.startsWith(term)&&/\b(?:n4|n5|ax)\b/.test(text))return true;
  if(!/^[a-z]{4,}$/.test(term))return false;
