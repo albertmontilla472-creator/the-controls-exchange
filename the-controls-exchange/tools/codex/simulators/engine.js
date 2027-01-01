@@ -26,16 +26,17 @@ const SimEngine=(()=>{
   }
   return list;
  }
- function uniqueName(program,base,sheet){
+ function uniqueName(program,base,sheet,max=60){
+  base=base.slice(0,max);
   const names=new Set(program.blocks.filter(b=>b.sheet===sheet).map(b=>b.name));
   if(!names.has(base))return base;
-  let n=1;while(names.has(base+n))n++;
-  return base+n;
+  const name=n=>base.slice(0,max-String(n).length)+n;let n=1;while(names.has(name(n)))n++;
+  return name(n);
  }
  function addBlock(lib,program,type,sheet,x,y,name,params={}){
   const def=lib.blocks[type];if(!def)throw Error('Unknown block '+type);
   const why=placement(lib,program,type,sheet);if(why)throw Error(why);
-  const block={id:'b'+(++program.seq),type,name:uniqueName(program,name||def.name,sheet),sheet,x,y,params:{...params}};
+  const block={id:'b'+(++program.seq),type,name:uniqueName(program,name||def.name,sheet,def.folder?lib.folderName:undefined),sheet,x,y,params:{...params}};
   block.exec=def.noExec?0:nextExec(program,sheet);
   if(def.folder)block.expose=[];
   program.blocks.push(block);lib.added?.(program,block);return block;
@@ -90,14 +91,15 @@ const SimEngine=(()=>{
   const ids=new Set();
   // Folders come before their contents, so every sheet a block names already exists.
   const waiting=raw.blocks.slice(0,lib.maxBlocks||400),ordered=[];
-  for(let pass=0;pass<8&&waiting.length;pass++)for(let k=waiting.length-1;k>=0;k--){const b=waiting[k];if(lib.sheets.some(s=>s.id===b?.sheet)||ordered.some(o=>o.id===b?.sheet&&lib.blocks[o.type]?.folder)){ordered.push(b);waiting.splice(k,1);}}
+  for(let pass=0;pass<8&&waiting.length;pass++)for(let k=0;k<waiting.length;){const b=waiting[k];if(lib.sheets.some(s=>s.id===b?.sheet)||ordered.some(o=>o.id===b?.sheet&&lib.blocks[o.type]?.folder)){ordered.push(b);waiting.splice(k,1);}else k++;}
   for(const b of ordered){
    const def=lib.blocks[b?.type];
-   if(!def||typeof b.id!=='string'||!/^b\d{1,6}$/.test(b.id)||ids.has(b.id)||placement(lib,program,b.type,b.sheet))continue;
+   if(!def||typeof b.id!=='string'||!/^b\d{1,9}$/.test(b.id)||+b.id.slice(1)>9e8||ids.has(b.id)||placement(lib,program,b.type,b.sheet))continue;
    ids.add(b.id);program.seq=Math.max(program.seq,Number(b.id.slice(1)));
    const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
    const block={id:b.id,type:b.type,name:text(b.name,60)||def.name,sheet:b.sheet,x:num(b.x,20000),y:num(b.y,20000),exec:def.noExec?0:num(b.exec,9999),params:{}};
    if(text(b.note,200))block.note=text(b.note,200);
+   if(Number.isFinite(b.w)&&b.w>=90&&b.w<=600&&Math.round(b.w/15)*15!==180)block.w=Math.round(b.w/15)*15;
    if(b.vis&&typeof b.vis==='object')for(const s of def.slots)if(Object.hasOwn(b.vis,s.id))(block.vis??={})[s.id]=b.vis[s.id]?1:0;
    for(const s of def.slots){
     if(s.k!=='par'||!b.params||!Object.hasOwn(b.params,s.id))continue;
@@ -111,7 +113,7 @@ const SimEngine=(()=>{
    program.blocks.push(block);
   }
   for(const block of program.blocks)lib.added?.(program,block);lib.extra?.(program,raw,text);
-  for(const l of raw.links.slice(0,2400)){
+  for(const l of raw.links.slice(0,lib.maxLinks||2400)){
    if(!Array.isArray(l?.from)||!Array.isArray(l?.to))continue;
    const from=[String(l.from[0]),String(l.from[1])],to=[String(l.to[0]),String(l.to[1])];
    if(!linkProblem(lib,program,from,to))program.links.push({from,to});
@@ -120,10 +122,10 @@ const SimEngine=(()=>{
   for(const sheet of [...lib.sheets.map(s=>s.id),...program.blocks.filter(b=>b.expose).map(b=>b.id)]){const list=program.blocks.filter(b=>b.sheet===sheet&&!lib.blocks[b.type].noExec).sort((a,b)=>a.exec-b.exec);list.forEach((b,i)=>{b.exec=i+1;});}
   return program;
  }
- // Blocks whose logic differs from the taught copy (added, edited, renamed, reordered or relinked), and how many were deleted. Moving a block on its sheet doesn't count.
+ // Blocks whose logic differs from the taught copy (added, edited, renamed, reordered or relinked), and how many were deleted. A moved block counts too, as in the tool.
  function differences(program,taught){
   const prints=p=>{const links=new Map();for(const l of p.links){const key=l.from.join('.')+'>'+l.to.join('.');for(const id of new Set([l.from[0],l.to[0]]))links.set(id,[...(links.get(id)||[]),key]);}
-   return new Map(p.blocks.map(b=>[b.id,JSON.stringify([b.type,b.name,b.sheet,b.exec,Object.entries(b.params).sort(),(links.get(b.id)||[]).sort()])]));};
+   return new Map(p.blocks.map(b=>[b.id,JSON.stringify([b.type,b.name,b.sheet,b.exec,b.x,b.y,b.w||0,Object.entries(b.params).sort(),(links.get(b.id)||[]).sort()])]));};
   const old=prints(taught),changed=new Set();
   for(const [id,now]of prints(program)){if(old.get(id)!==now)changed.add(id);old.delete(id);}
   return {changed,removed:old.size};
@@ -131,7 +133,7 @@ const SimEngine=(()=>{
 
  // ---- Simulated controller ------------------------------------------------
  class Controller{
-  constructor(lib,plant){this.lib=lib;this.plant=plant;this.time=0;this.clock=lib.clock||0;this.tick=0;this.cells=new Map();this.program={blocks:[],links:[]};this.order={};this.error={code:0,exec:0};this.load({tool:lib.id,v:1,seq:0,blocks:[],links:[]});}
+  constructor(lib,plant){this.lib=lib;this.plant=plant;this.time=0;this.clock=lib.clock||0;this.tick=0;this.cells=new Map();this.program={blocks:[],links:[]};this.order={};this.errors={};this.load({tool:lib.id,v:1,seq:0,blocks:[],links:[]});}
   // Replace the running program but keep the state of blocks that are still there, as a normal teach does.
   load(program){
    const previous=this.cells,old=new Map(this.program.blocks.map(b=>[b.id,b]));
@@ -154,8 +156,8 @@ const SimEngine=(()=>{
    this.plant?.release?.();
   }
   // A power cycle: timers, latches and priorities start over. Blocks that keep a value in flash say so with keep().
-  restart(){this.time=0;this.tick=0;this.eventTime=0;for(const cell of this.cells.values()){const kept=cell.def.keep?cell.def.keep(cell):null;cell.o={};cell.i={};cell.s={};if(cell.def.live)cell.live={...cell.def.live(),...kept};cell.boot=true;}}
-  params(cell){const p={};for(const s of cell.def.slots)if(s.k==='par')p[s.id]=Object.hasOwn(cell.block.params,s.id)?cell.block.params[s.id]:s.def;return p;}
+  restart(){this.errors={};this.time=0;this.tick=0;this.eventTime=0;for(const cell of this.cells.values()){const kept=cell.def.keep?cell.def.keep(cell):null;cell.o={};cell.i={};cell.s={};if(cell.def.live)cell.live={...cell.def.live(),...kept};cell.boot=true;}}
+  params(cell){const p={};for(const s of cell.def.slots)if(s.k==='par')p[s.id]=Object.hasOwn(cell.block.params,s.id)?cell.block.params[s.id]:s.def;if(this.lib.single)for(const id in p)p[id]=single(p[id]);return p;}
   pull(cell){
    for(const s of cell.def.slots){
     if(s.k!=='in')continue;
@@ -167,43 +169,48 @@ const SimEngine=(()=>{
   run(cell,dt){
    this.pull(cell);
    const p=this.params(cell),i=cell.i,controller=this;
-   const context={dt,p,i,o:cell.o,s:cell.s,live:cell.live,time:this.time,plant:this.plant,block:cell.block,fault:this.faults.get(cell.block.id)||'',lastError:this.error,boot:!!cell.boot,now:()=>new Date(controller.clock),
+   const context={dt,p,i,o:cell.o,s:cell.s,live:cell.live,time:this.time,plant:this.plant,block:cell.block,fault:this.faults.get(cell.block.id)||'',lastError:this.lastError(cell.block),boot:!!cell.boot,now:()=>new Date(controller.clock),
     linked:id=>!!cell.src[id],
     // "In & Par" slots: a linked value wins, the parameter is used when the input is null.
     v:id=>i[id]!==null&&i[id]!==undefined?i[id]:(p[id+'Par']===undefined?null:p[id+'Par']),
     b:id=>{const v=context.v(id);return v===null?null:v!==0;},
-    error:code=>{controller.found=controller.found||{code,exec:cell.block.exec};}};
+    error:code=>{const e=controller.errors[cell.block.sheet]??=[null,null];e[1]={code,exec:cell.block.exec};}};
    cell.def.exec(context);cell.boot=false;
-   for(const s of cell.def.slots)if(s.k==='out'){const v=cell.o[s.id];if(v===undefined||Number.isNaN(v))cell.o[s.id]=null;else if(typeof v==='boolean')cell.o[s.id]=v?1:0;}
+   for(const s of cell.def.slots)if(s.k==='out'){const v=cell.o[s.id];if(v===undefined||Number.isNaN(v))cell.o[s.id]=null;else if(typeof v==='boolean')cell.o[s.id]=v?1:0;else if(this.lib.single&&Number.isFinite(v)){const f=single(v);if(Number.isFinite(f))cell.o[s.id]=f;else{cell.o[s.id]=null;context.error(2);}}}
   }
+  // The last error on a block's sheet: from the blocks that ran before it, or from the previous cycle of the ones after it.
+  lastError(block){const [old,now]=this.errors[block.sheet]||[];return now||(old&&old.exec>block.exec?old:null)||{code:0,exec:0};}
   // A folder runs everything inside it at its own place in the order.
-  runSheet(id,dt,filter){for(const cell of this.order[id]||[])if(cell.def.folder)this.runSheet(cell.block.id,dt,filter);else if(!filter||filter(cell))this.run(cell,dt);}
+  runSheet(id,dt,filter){const e=this.errors[id];if(e){e[0]=e[1];e[1]=null;}for(const cell of this.order[id]||[])if(cell.def.folder)this.runSheet(cell.block.id,dt,filter);else if(!filter||filter(cell))this.run(cell,dt);}
   // One 500 ms controller cycle. The library decides which sheets run and when.
   step(){
-   const dt=this.lib.cycle;this.tick++;this.time+=dt;this.clock+=dt*1000;this.found=null;
+   const dt=this.lib.cycle;this.tick++;this.time+=dt;this.clock+=dt*1000;
    this.lib.schedule(this,dt);
-   this.error=this.found||{code:0,exec:0};
    this.plant?.step?.(dt);
   }
   output(id,slot){const cell=this.cells.get(id);return cell?cell.o[slot]??null:null;}
   input(id,slot){const cell=this.cells.get(id);return cell?cell.i[slot]??null:null;}
  }
 
+ // A library with single:true calculates with 32-bit numbers, as its controller does. Whole numbers stay exact up to 31 bits.
+ const single=v=>typeof v!=='number'||(Number.isInteger(v)&&Math.abs(v)<=2147483647)?v:Math.fround(v);
+
  // ---- Text ---------------------------------------------------------------
  function number(v,dec=2){
   if(v===null||v===undefined||Number.isNaN(v))return 'nan';
   if(v===Infinity)return '+inf';if(v===-Infinity)return '-inf';
-  const text=v.toFixed(dec);return Number(text)===0?text.replace('-',''):text;
+  // A tie goes to the even digit: 0.125 is 0.12.
+  let text=v.toFixed(dec);const n=Math.abs(v)*10**dec;if(n%1===0.5&&Math.floor(n)%2===0&&/50*$/.test(Math.abs(v).toFixed(dec+30).slice(-30)))text=(Math.sign(v)*Math.floor(n)/10**dec).toFixed(dec);return Number(text)===0?text.replace('-',''):text;
  }
  function show(slot,v,params){
   if(v===null||v===undefined)return '- {null}';
-  if(slot.t==='b')return (v?'true':'false')+' {ok}';
+  if(slot.t==='b')return (slot.text||['false','true'])[v?1:0]+(slot.plain?'':' {ok}');
   if(slot.t==='e'){const o=options(slot,params).find(([n])=>n===v);return (o?o[1]:number(v,2))+(slot.plain?'':' {ok}');}
   return number(v,slot.dec??2)+(slot.unit?' '+slot.unit:'')+' {ok}';
  }
  function showParam(slot,v,params){
   if(slot.t==='s')return v||'';
-  if(slot.t==='b')return v?'true':'false';
+  if(slot.t==='b')return (slot.text||['false','true'])[v?1:0];
   if(slot.t==='e')return options(slot,params).find(([n])=>n===v)?.[1]??'';
   return number(v,slot.dec??2)+(slot.unit&&v!==null?' '+slot.unit:'');
  }

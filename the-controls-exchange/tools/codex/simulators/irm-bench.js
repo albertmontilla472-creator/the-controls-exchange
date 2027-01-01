@@ -1,8 +1,8 @@
 // The test bench: the visitor plays the part of everything wired to the controller. Inputs are set by hand, outputs are only watched.
 const IrmBench=(()=>{
- const START={temp:72,knob:50,volts:5,contact:0,flow:0},LIMIT={temp:[-40,250],knob:[0,100],volts:[0,10],contact:[0,1],flow:[0,5000]};
+ const START={temp:72,knob:50,volts:5,amps:12,ohms:100,contact:0,flow:0},LIMIT={temp:[-40,250],knob:[0,100],volts:[0,10],amps:[0,20],ohms:[0,10000],contact:[0,1],flow:[0,5000]};
  // What the selected characteristic expects on the terminal.
- const kindOf=k=>k==='contact'?'contact':k===1||k===3?'volts':k===38?'knob':[32,33,36,40].includes(k)?'temp':'';
+ const kindOf=k=>k==='contact'?'contact':k===1||k===3?'volts':k===8||k===9?'amps':k===2?'ohms':k===38?'knob':k>=32&&k<=44&&k!==35?'temp':'';
  class Bench{
   constructor(curves){this.curves=curves;this.hand={};this.reset();}
   reset(){this.out={};this.pos=0;this.servicePin=false;}
@@ -12,7 +12,7 @@ const IrmBench=(()=>{
   set(pin,kind,change){const by={...this.at(pin,kind),...change},[lo,hi]=LIMIT[kind];by.value=Math.max(lo,Math.min(hi,by.value));this.hand[pin]=by;return by;}
   read(pin,k){
    const kind=kindOf(k);if(!pin||!kind)return {ohms:Infinity,volts:0};const by=this.at(pin,kind);
-   if(kind==='contact')return {ohms:by.value?0:Infinity};if(kind==='volts')return {volts:by.state==='good'?by.value:0};
+   if(kind==='contact')return {ohms:by.value?0:Infinity};if(kind==='volts')return {volts:by.state==='good'?by.value:0};if(kind==='amps')return {amps:by.value};if(kind==='ohms')return {ohms:by.value};
    if(by.state==='open')return {ohms:Infinity};if(by.state==='short')return {ohms:0};return {ohms:kind==='knob'?by.value*100:this.curves[k].ohms(by.value)};
   }
   write(pin,value){if(pin)this.out[pin]=value;}

@@ -741,6 +741,11 @@
    "width": 985,
    "height": 286
   },
+  "icons/icon-alarm.webp": {
+   "sha256": "c58db98130ef351deaa08a7074b5ea4a72b7956f7950357c52d9bb752af4541c",
+   "width": 64,
+   "height": 64
+  },
   "icons/icon-analytics.webp": {
    "sha256": "ad82be2816fb8a85f3fa83cd22d7d034d95a706a1959a70af7fab01370c8d191",
    "width": 64,
@@ -766,8 +771,18 @@
    "width": 64,
    "height": 64
   },
+  "icons/icon-config.webp": {
+   "sha256": "8887f1cbf1a0067a5dd96ead72582116309fe70bd96e33ba5c9cdd7aec425b06",
+   "width": 64,
+   "height": 64
+  },
   "icons/icon-document.webp": {
    "sha256": "67c581a24a9c0f52af84d6d107b464194883ee485464b46cba2759f7d71721c2",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-drivers.webp": {
+   "sha256": "7046ed02734d4c726f452a22fb4ebf194dd33f2d35da9dd44307681ab31cf06a",
    "width": 64,
    "height": 64
   },
@@ -821,6 +836,11 @@
    "width": 64,
    "height": 64
   },
+  "icons/icon-schedule.webp": {
+   "sha256": "9cd664ba2fc3f26364cb2f71c93cfac59128e0cfbc4d683cf1a54e9bb19086d9",
+   "width": 64,
+   "height": 64
+  },
   "icons/icon-seq-ahu.webp": {
    "sha256": "e73cc92e733b98838ed2652987cd1809d8f6007e376ed59c9f93bc279ceffeac",
    "width": 64,
@@ -853,6 +873,11 @@
   },
   "icons/icon-sequence-reader.webp": {
    "sha256": "1f4c340362a6e69b6b69aaaacd3afb596cb6efc7f74aa7b76e8d4409c4a1e9f6",
+   "width": 64,
+   "height": 64
+  },
+  "icons/icon-station.webp": {
+   "sha256": "c9e8f0fb01b615c3da86d66219e8b164c087e743606d06200c2c676671392f33",
    "width": 64,
    "height": 64
   },

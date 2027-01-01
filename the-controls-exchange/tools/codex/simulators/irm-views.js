@@ -8,13 +8,13 @@ const IrmViews=(()=>{
  // ---- Pieces ----
  // One editor for a setting: a list, a text or a number that also takes nan and inf.
  function field(s,value,p,id){
-  if(s.t==='b'){const input=h('select',{id},h('option',{value:'0'},'false'),h('option',{value:'1'},'true'),s.nan?h('option',{value:''},'nan'):null);input.value=value===null||value===undefined?(s.nan?'':'0'):value?'1':'0';return {el:input,input,read:()=>input.value===''?null:+input.value};}
+  if(s.t==='b'){const input=h('select',{id},h('option',{value:'0'},s.text?.[0]||'false'),h('option',{value:'1'},s.text?.[1]||'true'),s.nan?h('option',{value:''},'nan'):null);input.value=value===null||value===undefined?(s.nan?'':'0'):value?'1':'0';const el=h('span',{class:'flag'},input),say=()=>{el.dataset.on=String(input.value==='1');};say();input.addEventListener('input',say);return {el,input,read:()=>input.value===''?null:+input.value};}
   if(s.t==='e'){const opts=s.list||options(s,p);if(opts.length){const input=h('select',{id},opts.map(([n,l])=>h('option',{value:String(n)},l)));input.value=String(value??opts[0][0]);if(input.selectedIndex<0)input.selectedIndex=0;return {el:input,input,read:()=>+input.value};}}
   if(s.t==='s'){const input=h('input',{type:'text',id,maxlength:s.max||200,autocomplete:'off'});input.value=value||'';return {el:input,input,read:()=>input.value.trim()};}
   const input=h('input',{type:'text',id,autocomplete:'off',spellcheck:'false',class:'num'});input.value=value===null||value===undefined?'nan':value===Infinity?'+inf':value===-Infinity?'-inf':String(value);
   const read=()=>{
    const t=input.value.trim().toLowerCase().replace(',','.');let v;if(t===''||t==='nan'||t==='null')v=null;else if(/^\+?inf$/.test(t))v=Infinity;else if(t==='-inf')v=-Infinity;else v=Number(t);
-   const low=s.min??(s.unit==='s'?0:undefined),range=v!==null&&((low!==undefined&&v<low)||(s.max!==undefined&&v>s.max)),bad=Number.isNaN(v)||range||(!s.free&&v!==null&&!Number.isFinite(v))||(!s.free&&v===null&&!s.nan);input.setAttribute('aria-invalid',String(bad));
+   const low=s.min??(s.unit==='s'?0:undefined),range=v!==null&&((low!==undefined&&v<low)||(s.max!==undefined&&v>s.max)),bad=Number.isNaN(v)||range||(!s.free&&v!==null&&!Number.isFinite(v)&&v!==s.def)||(!s.free&&v===null&&!s.nan);input.setAttribute('aria-invalid',String(bad));
    if(bad){input.focus();x.toast(range?s.label+(s.max===undefined?' takes '+low+' or more.':low===undefined?' takes '+s.max+' or less.':' takes '+low+' to '+s.max+'.'):s.label+' needs a number'+(s.nan?', or nan for no value.':'.'),true);return undefined;}return v;};
   return {el:h('span',{class:'with-unit'},input,s.unit?h('span',{class:'dim'},s.unit):null),input,read};
  }
@@ -25,12 +25,14 @@ const IrmViews=(()=>{
  const dot=(good,text)=>{const e=h('span',{class:'ro dot'});live.push([e,()=>{const on=good();if(e.dataset.on!==String(on))e.dataset.on=on;return text(on);}]);return e;};
  const row=(art,label,value,{note,cls='',id}={})=>h('div',{class:'pr '+cls},h('span',{class:'tw'}),art,h(id?'label':'span',{for:id,class:'pl'},label),h('div',{class:'pv'},value,note?h('span',{class:'dim'},note):null));
  const top=(art,name,type)=>h('div',{class:'pr top'},art,h('b',{},name),h('span',{class:'dim'},'('+type+')'));
+ // The longest name in a list of rows decides where the values start.
+ const line=box=>{if(!box?.offsetWidth)return;box.style.setProperty('--names','max-content');box.style.setProperty('--names',Math.ceil(Math.max(0,...[...box.children].map(r=>(r.classList.contains('group')?r.firstElementChild:r).querySelector(':scope>.pl')?.getBoundingClientRect().width||0)))+'px');};
  // A row that opens and closes, with its value repeated on the right.
  function group(key,art,label,value,kids,open=true){
-  const now=()=>flipped.has(key)?!open:open,body=h('div',{class:'kids'},kids),tw=h('button',{type:'button',class:'tw','aria-label':label+' details'}),head=h('div',{class:'pr grp'},tw,art,h('span',{class:'pl'},label),h('div',{class:'pv'},value)),set=()=>{body.hidden=!now();tw.setAttribute('aria-expanded',String(now()));};
+  const now=()=>flipped.has(key)?!open:open,body=h('div',{class:'kids'},kids),tw=h('button',{type:'button',class:'tw','aria-label':label+' details'}),head=h('div',{class:'pr grp'},tw,art,h('span',{class:'pl'},label),h('div',{class:'pv'},value)),set=()=>{body.hidden=!now();tw.setAttribute('aria-expanded',String(now()));line(body);};
   head.addEventListener('click',e=>{if(e.target.closest('a,select,input,.link-to'))return;if(flipped.has(key))flipped.delete(key);else flipped.add(key);set();});set();return h('div',{class:'group'},head,body);
  }
- const later=(key,label,value,text='Not simulated.')=>group(key,cube(),label,h('span',{},value||label),[h('p',{class:'dim'},text)],false);
+ const later=(key,label,value,text='Not simulated.',art=cube())=>group(key,art,label,h('span',{},value||label),[h('p',{class:'dim'},text)],false);
  const touch=()=>{draft=true;const b=$('prop-save');if(b)b.disabled=false;};
  const use=(key,f)=>{fields.push([key,f]);f.input.addEventListener('input',touch);f.input.addEventListener('change',touch);return f.el;};
  const input=(key,s,value,p={})=>use(key,field({label:key,...s},value,p,'f-'+key));
@@ -45,7 +47,7 @@ const IrmViews=(()=>{
  }
 
  // ---- Property sheet of a block ----
- const facets=(s,p)=>s.t==='e'?'range={'+options(s,p).map(([n,l])=>l+'='+n).join(',')+'},default='+showParam(s,s.def,p):s.t==='b'?'trueText=true,falseText=false,default='+(s.def?'true':'false'):'min='+(s.min??(s.unit==='s'?'0.0':'-inf'))+',max='+(s.max??'+inf')+',default='+number(s.def,s.dec??2);
+ const facets=(s,p)=>s.t==='e'?'range={'+options(s,p).map(([n,l])=>l+'='+n).join(',')+'},default='+showParam(s,s.def,p):s.t==='b'?'trueText='+(s.text?.[1]||'true')+',falseText='+(s.text?.[0]||'false')+',default='+showParam(s,s.def,p):'min='+(s.min??(s.unit==='s'?'0.0':'-inf'))+',max='+(s.max??'+inf')+',default='+number(s.def,s.dec??2);
  const flash=b=>(b.name===x.def(b).name?0:b.name.length)+(b.note||'').length+(b.expose||[]).reduce((n,e)=>n+e[2].length,0);
  function links(b,s){return x.st.p.links.filter(l=>s.k==='in'?l.to[0]===b.id&&l.to[1]===s.id:l.from[0]===b.id&&l.from[1]===s.id).map(l=>{const o=blockOf(x.st.p,(s.k==='in'?l.from:l.to)[0]);return h('button',{type:'button',class:'link-to',onclick:()=>x.show(o.sheet,o.id)},(s.k==='in'?'from ':'to ')+o.name);});}
  // Only pins the selected controller has, with the terminal that uses each one.
@@ -54,27 +56,30 @@ const IrmViews=(()=>{
   return {...s,list:options(s,p).filter(([n,l])=>!n||m.has(l)||n===p.pin).map(([n,l])=>[n,l+(n&&!m.has(l)?' (not on '+m.label+')':by.has(l)?' ('+by.get(l)+')':'')])};
  }
  function blockPage(b){
-  const d=x.def(b),p=x.params(b),fault=x.st.faults.get(b.id),list=[top(x.blockIcon(b),b.name,d.label)],pars=d.slots.filter(s=>s.k==='par'),io=x.LIB.PINS[b.type]||b.type==='FlowSensor'||b.type==='ActuatorPositionFeedback'||b.type==='ServicePinTerminal';
+  const d=x.def(b),p=x.params(b),fault=x.st.faults.get(b.id),list=[top(x.blockIcon(b),b.name,d.label)],pars=d.slots.filter(s=>s.k==='par'&&(!s.old||Object.hasOwn(b.params,s.id))&&(!s.when||s.when(p))),io=x.LIB.PINS[b.type]||b.type==='FlowSensor'||b.type==='ActuatorPositionFeedback'||b.type==='ServicePinTerminal';
   const text=s=>()=>{const c=x.ctl.cells.get(b.id);return show(s,s.k==='out'?x.ctl.output(b.id,s.id):x.ctl.input(b.id,s.id),c?x.ctl.params(c):p);};
   if(io)list.push(row(cube(),'Fault Cause',ro(fault||'',fault?'bad-text':'')));
   if(b.exec)list.push(row(cube(),'Execution',ro(String(b.exec),'short')));
   list.push(row(cube(),'Function Block Name/Annotation/Composite Flash Memory Usage',ro(String(flash(b)),'short'),{note:'B [0 - 900]'}));
-  if(b.oid)list.push(row(cube(),'Bacnet Object Instance',ro(String(b.oid),'short'),{note:S.objectOf(b).type}));
-  for(const s of d.slots.filter(s=>s.k!=='par'))list.push(row(dash(s.t),s.label,[ro(text(s)),...links(b,s)]));
-  const editor=(s,label=s.label)=>{const f=field({...(s.id==='pin'?pins(b,s,p):s),label:s.label},p[s.id],p,'f-'+s.id);use(s.id,f);return {f,line:row(cube(),label,f.el,{id:'f-'+s.id,note:s.unit&&s.unit!=='%'?'['+(s.min??'0.0')+' - '+(s.max??'+inf')+']':''})};};
+  const about=pars.find(s=>s.id==='description');if(about){const f=field(about,p.description,p,'f-description');use('description',f);list.push(row(cube(),about.label,f.el,{id:'f-description'}));}
+  for(const s of d.slots.filter(s=>s.k!=='par'))list.push(row(s.plain&&!s.tone?cube():dash(s.tone||s.t),s.label,[ro(text(s)),...links(b,s)]));
+  const editor=(s,label=s.label)=>{const f=field({...(s.id==='pin'?pins(b,s,p):s),label:s.label},p[s.id],p,'f-'+s.id);use(s.id,f);return {f,line:row(cube(),label,f.el,{id:'f-'+s.id,note:s.unit&&s.unit!=='%'||s.max!==undefined?'['+(s.min??'0.0')+' - '+(s.max??'+inf')+']':''})};};
   const by=new Map();for(const s of pars)if(s.group)by.set(s.group,[...(by.get(s.group)||[]),s]);
   for(const s of pars){
+   if(s===about)continue;
+   if(s.quiet){list.push(s.id==='oid'?later(b.type+s.id,s.label,String(b.oid),'The number of the '+S.objectOf(b).type+' object on the network. This simulator hands them out in order.',x.icon('gear')):later(b.type+s.id,s.label,s.def,'This setting has no effect in the simulator.',x.icon('gear')));continue;}
    if(s.fixed){list.push(row(cube(),s.label,ro(showParam(s,p[s.id],p))));continue;}
    if(s.group){if(by.get(s.group)?.[0]===s)list.push(group(b.type+s.group,x.icon('gear'),s.group,h('span',{},s.group),by.get(s.group).map(o=>editor(o).line)));continue;}
    if(s.id==='pin'||s.t==='s'){list.push(editor(s).line);continue;}
-   const {f,line}=editor(s),now=h('span',{},showParam(s,p[s.id],p)),say=()=>{const v=f.input.value;now.textContent=f.input.tagName==='SELECT'?f.input.selectedOptions[0]?.textContent||'':v+(s.unit?' '+s.unit:'');},fact=ro(facets(s,p),'facets');f.input.addEventListener('input',say);
+   const {f,line}=editor(s),now=h('span',{},showParam(s,p[s.id],p)),say=()=>{const v=f.input.value;now.textContent=f.input.tagName==='SELECT'?f.input.selectedOptions[0]?.textContent||'':v+(s.unit?' '+s.unit:'');},fact=ro(facets(s,p),'facets');fact.title=fact.textContent;f.input.addEventListener('input',say);
    list.push(group(b.type+s.id,x.icon('gear'),s.label,now,[row(cube(),'Value Facets',fact),row(cube(),'Master Sync Enabled',h('span',{class:'ro dot','data-on':'true',title:'Master Sync isn’t simulated.'},'true')),line]));
    // The choices of some settings depend on another one, such as the characteristic of a UIO terminal.
    if(s.resets)f.input.addEventListener('change',()=>{const k=fields.findIndex(([id])=>id===s.resets),to=slotOf(d,s.resets),next={...p,[s.id]:f.read()},opts=options(to,next),fresh=field(to,opts.find(([n])=>n>=0)?.[0]??opts[0][0],next,'f-'+to.id);fresh.input.addEventListener('input',touch);fresh.input.addEventListener('input',()=>fresh.input.closest('.group').querySelector('.grp .pv').replaceChildren(fresh.input.selectedOptions[0].textContent));fields[k][1].el.replaceWith(fresh.el);fields[k]=[to.id,fresh];fresh.input.closest('.group').querySelector('.grp .pv').replaceChildren(fresh.input.selectedOptions[0].textContent);fresh.input.closest('.group').querySelector('.facets').textContent=facets(to,next);});
   }
+  if(d.folder){const all=x.st.p.blocks.filter(o=>o.sheet===b.id);list.push(row(cube(),'SubFolder Count',ro(String(all.filter(o=>x.def(o).sub).length),'short')),row(cube(),'Function Block Count',ro(String(all.filter(o=>!x.def(o).folder&&!x.def(o).textBlock).length),'short')));}
   if(d.folder)for(const [art,label,value,go]of sheetList(b.id))list.push(h('div',{class:'pr'},h('span',{class:'tw'}),art,h('button',{type:'button',class:'pl link-to',onclick:go},label),h('div',{class:'pv'},value)));
-  if(!io&&!b.oid&&!d.folder)list.push(later(b.type+'save','Out Save','Out Save Fields','Out Save isn’t simulated. After a restart the outputs start over.'));
-  return sheet(list,pars.some(s=>!s.fixed)?next=>{const ok=x.edit(q=>{const at=blockOf(q,b.id);for(const [id,v]of Object.entries(next)){if(v===slotOf(d,id).def)delete at.params[id];else at.params[id]=v;}});if(ok)x.toast('Saved.'+(x.inSync()?'':' Teach the program to use it in the controller.'));return ok;}:null);
+  if(!io&&!d.folder&&b.type!=='RefOut')list.push(later(b.type+'save','Out Save','Out Save Fields',/^Bacnet\w+Value$/.test(b.type)?'After a restart this block keeps the last written value.':'Out Save isn’t simulated. After a restart the outputs start over.',x.icon('gear')));
+  return sheet(list,pars.some(s=>!s.fixed&&!s.quiet)?next=>{const ok=x.edit(q=>{const at=blockOf(q,b.id);for(const [id,v]of Object.entries(next)){if(v===slotOf(d,id).def)delete at.params[id];else at.params[id]=v;}});if(ok)x.toast('Saved.'+(x.inSync()?'':' Teach the program to use it in the controller.'));return ok;}:null);
  }
 
  // ---- Control Manager ----
@@ -84,7 +89,7 @@ const IrmViews=(()=>{
  function sync(){const p=x.st.p.blocks.length,c=x.ctl.program.blocks.length;return !p&&!c?'Controller and Project empty':!c?'Controller is empty':!p?'Project is empty':x.inSync()?'In Sync':'Project has modifications';}
  const compatible=()=>![...x.st.faults.values()].some(why=>/ has no /.test(why));
  function managerPage(){
-  const {st}=x,p=st.p,m=IrmModels.of(p.model),folders=4+p.blocks.filter(b=>x.def(b).folder).length,share=folders*8/m.memory,names=p.blocks.reduce((n,b)=>n+flash(b),0),count=(label,n)=>row(cube(),label,ro(String(n),'short')),fixed=(label,value,note)=>row(cube(),label,ro(value),{note});
+  const {st}=x,p=st.p,m=IrmModels.of(p.model),folders=4+p.blocks.filter(b=>x.def(b).folder&&!x.def(b).sub).length,share=folders*8/m.memory,names=p.blocks.reduce((n,b)=>n+flash(b),0),count=(label,n)=>row(cube(),label,ro(String(n),'short')),fixed=(label,value,note)=>row(cube(),label,ro(value),{note});
   const text=(key,label,max)=>row(cube(),label,input(key,{t:'s',max,label},p[key]||''),{id:'f-'+key}),modelBox=h('select',{id:'f-model'},x.LIB.models.map(o=>h('option',{value:o.id},o.id))),about=h('span',{class:'dim'},m.unsure?'':m.about);modelBox.value=p.model;
   modelBox.addEventListener('change',()=>{const o=IrmModels.of(modelBox.value);about.textContent=o.unsure?'':o.about;});use('model',{el:modelBox,input:modelBox,read:()=>modelBox.value});
   const teaching=h('select',{id:'f-teach'},h('option',{value:'demand'},'On Demand'),h('option',{value:'immediate'},'Immediate'));teaching.value=p.teach||'demand';use('teach',{el:teaching,input:teaching,read:()=>teaching.value});
@@ -113,7 +118,7 @@ const IrmViews=(()=>{
  // ---- The controller and the IRM Program ----
  function devicePage(){
   const {st,ctl}=x,p=st.p,m=IrmModels.of((ctl.program.blocks.length&&ctl.program.model)||p.model),name=p.device||'IRM_1',text=(label,value,note)=>row(cube(),label,ro(value),{note}),flag=(label,on,yes='true',no='false')=>row(cube(),label,h('span',{class:'ro dot','data-on':String(on)},on?yes:no));
-  const link=d=>h('div',{class:'pr'},h('span',{class:'tw'}),x.icon(d.icon),h('button',{type:'button',class:'pl link-to',onclick:()=>d.id==='points'?x.visit('points',''):x.visit('note',d.id)},d.label),h('div',{class:'pv'},h('span',{},d.type)));
+  const link=d=>h('div',{class:'pr'},h('span',{class:'tw'}),x.artOf(d),h('button',{type:'button',class:'pl link-to',onclick:()=>d.id==='points'?x.visit('points',''):x.visit('note',d.id)},d.label),h('div',{class:'pv'},h('span',{},d.type)));
   return sheet([top(x.icon('device'),name,'Irm Bacnet Device'),text('Status','{ok}'),flag('Enabled',true),text('Fault Cause',''),
    group('d-health',cube(),'Health',h('span',{},'Ok'),[text('Running For',()=>x.duration(ctl.time)),text('Periodic Cycles',()=>String(ctl.tick)),text('Controller Clock',()=>x.stamp(ctl.clock))],false),
    ...IrmMenus.DEVICE.slice(0,7).map(link),
@@ -135,7 +140,7 @@ const IrmViews=(()=>{
  const pointList=folder=>S.inFolder(x.st.p,folder).map(p=>p.kind==='folder'?[x.icon('pfolder'),p.name,h('span',{},'Bacnet Point Folder'),()=>x.visit('points',p.id)]:[x.badge(p.t.toUpperCase()),p.name,ro(()=>x.station.text(p),'plain'),()=>x.visit('prop',p.id)]);
  function notePage(id){
   if(id==='notify')return sheet([top(x.icon('bell'),'Notification classes','Bacnet Notification Class'),h('p',{class:'about'},'The controller has four notification classes. Each one sets the priority of an alarm, whether someone must acknowledge it and who gets it.'),h('p',{class:'about dim'},'Alarm routing isn’t simulated. The Alarm block in DataFunction does run.')],null);
-  const d=IrmMenus.DEVICE.find(o=>o.id===id);return sheet([top(x.icon(d.icon),d.label,d.type),h('p',{class:'about'},d.note),h('p',{class:'about dim'},'Not simulated. Points, IRM Program and Control Manager work.')],null);
+  const d=IrmMenus.DEVICE.find(o=>o.id===id);return sheet([top(x.artOf(d),d.label,d.type),h('p',{class:'about'},d.note),h('p',{class:'about dim'},'Not simulated. Points, IRM Program and Control Manager work.')],null);
  }
 
  // ---- Terminal Assignment View ----
@@ -263,7 +268,7 @@ const IrmViews=(()=>{
   const {st}=x,box=$('prop'),key=st.view+st.focus,scroll=keep||key===shown?box.firstElementChild?.scrollTop||0:0;if(key!==shown){draft=false;shown=key;}
   live=[];fields=[];apply=null;const point=S.pointOf(st.p,st.focus),isSheet=x.LIB.sheets.find(s=>s.id===st.focus);
   const kids=st.view==='points'?pointsPage(st.focus):st.view==='terminals'?terminalsPage():st.view==='note'?notePage(st.focus):st.focus==='manager'?managerPage():st.focus==='device'?devicePage():st.focus==='program'?programPage():st.focus==='points'?listPage('points','Points','Bacnet Point Device Ext',pointList('')):point?.kind==='folder'?listPage(point.id,point.name,'Bacnet Point Folder',pointList(point.id)):isSheet?listPage(st.focus,isSheet.label,'Irm Folder',st.focus==='alarms'?[1,2,3,4].map(n=>[x.icon('bell'),'NotificationClass'+n,h('span',{},'Bacnet Notification Class'),()=>x.visit('note','notify')]):sheetList(st.focus)):point?pointPage(point):blockPage(blockOf(st.p,st.focus));
-  box.replaceChildren(...kids);box.firstElementChild.scrollTop=scroll;tick();
+  box.replaceChildren(...kids);for(const g of box.querySelectorAll('.prop-body,.kids'))line(g);box.firstElementChild.scrollTop=scroll;tick();
  }
  function tick(){for(const [e,fn]of live){const t=fn();if(e.textContent!==t)e.textContent=t;}}
  return {start,field,render,tick,save,actions,command,discover,newFolder,forget,sync,compatible,value,wrote,modelChanged,service,dirty:()=>draft,drop:()=>{draft=false;},chosen,managerTools:()=>mgr.tools};

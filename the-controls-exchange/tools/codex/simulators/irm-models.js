@@ -52,13 +52,21 @@ const IrmModels=(()=>{
  }
  function convert(b,type){
   const k=b.params.characteristic??-1;delete b.vis;
-  if(type==='UiTerminal')b.params={characteristic:k<0?-1:k+100};
+  if(type==='UiTerminal')b.params={characteristic:{0:100,1:101,2:103,3:102,4:100,5:101}[k]??-1};
   else if(b.type==='BoTerminal')b.params={typePar:1,charPar:1};
-  else{const ui=b.type==='UiTerminal';b.params=k<0?{}:ui&&k<100?{typePar:2,charPar:k}:{typePar:0,charPar:ui?k-100:k};}
+  else{const ui=b.type==='UiTerminal';b.params=k<0?{}:ui&&k<100?{typePar:2,charPar:k}:{typePar:0,charPar:ui?{100:0,101:1,102:3,103:2}[k]??1:k};}
   b.type=type;
  }
+ // Edition 6.84 took over the defaults and the fresh rows of the newer guide. What an older program left at a default is written out, so it runs as before.
+ const nan=ids=>Object.fromEntries(ids.map(id=>[id+'Par',null])),nine=k=>[1,2,3,4,5,6,7,8,9].map(n=>k+n),temps=['occCool','occHeat','stbyCool','stbyHeat','unoccCool','unoccHeat'];
+ const WAS={Compare:nan(['inB']),PidA:{bandPar:2.7},EnumSchedule:{wdOn:700,wdOff:1800},RefIn:{device:0,object:2,poll:1},RefOut:{device:0,object:2,interval:5},DateAndTimeOperation:{operation:2},BitAnd:nan(['mask']),BitOr:nan(['mask']),FlowVelocity:nan(['pressure','area','k']),
+  Encode:nan([...nine('in'),...nine('to')]),GeneralSetpointCalculator:nan(['resetInput','reset0','reset100','resetAmount','occ','stby','unocc']),TemperatureSetpointCalculator:nan(['heatRate','coolRate',...temps]),Floating:{powerUp:0,auto:0,repeat:0}};
+ const SHOWN={BinaryToNumeric:['valueFalse','valueTrue','valueNull'],Aggregation:['inA','inH'],Exponential:['exponent'],BitAnd:['mask'],BitOr:['mask'],GreaterThanEqual:['inB'],LessThanEqual:['inB'],PidA:['band','ti','td','deadband','dbDelay'],ValidSelectMultiPrio:['default1','default2']};
+ const HIDDEN={Encode:[...nine('in'),...nine('to')],BiTerminal:['char','reset'],SavePermanent:['saved'],RefIn:['units']};
+ const before684=b=>{if(!b||typeof b!=='object'||!(WAS[b.type]||SHOWN[b.type]||HIDDEN[b.type]))return b;const rows={};for(const id of SHOWN[b.type]||[])rows[id]=1;for(const id of HIDDEN[b.type]||[])rows[id]=0;return {...b,params:{...WAS[b.type],...b.params},...(Object.keys(rows).length?{vis:{...rows,...b.vis}}:{})};};
  // Programs saved before the real model names used three layouts with other pins.
  function oldFile(raw){
+  if(raw.rules!==2)raw={...raw,blocks:raw.blocks.map(before684)};
   const to={uio:'VA75I24NM',compact:'VA423B24N',unitary:DEFAULT}[raw.model];if(!to)return raw;
   const shift={uio:4,compact:16}[raw.model]||0;return {...raw,model:to,blocks:raw.blocks.map(b=>b?.type==='BoTerminal'&&b.params?.pin>=1&&b.params.pin<=4&&shift?{...b,params:{...b.params,pin:b.params.pin+shift}}:b)};
  }

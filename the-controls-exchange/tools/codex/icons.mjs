@@ -2559,6 +2559,41 @@ export const ICON_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
     "type": "webp",
     "alpha": true
   },
+  "icons/icon-station.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "c9e8f0fb01b615c3da86d66219e8b164c087e743606d06200c2c676671392f33",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-config.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "8887f1cbf1a0067a5dd96ead72582116309fe70bd96e33ba5c9cdd7aec425b06",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-drivers.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "7046ed02734d4c726f452a22fb4ebf194dd33f2d35da9dd44307681ab31cf06a",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-alarm.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "c58db98130ef351deaa08a7074b5ea4a72b7956f7950357c52d9bb752af4541c",
+    "type": "webp",
+    "alpha": true
+  },
+  "icons/icon-schedule.webp": {
+    "width": 64,
+    "height": 64,
+    "sha256": "9cd664ba2fc3f26364cb2f71c93cfac59128e0cfbc4d683cf1a54e9bb19086d9",
+    "type": "webp",
+    "alpha": true
+  },
   "icons/control-panel-parts.webp": {
     "width": 1440,
     "height": 1488,

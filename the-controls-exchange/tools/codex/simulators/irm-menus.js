@@ -17,16 +17,16 @@ const IrmMenus=(()=>{
  const NEW=['Folder','IconFolder','TextBlock','-','BooleanWritable','NumericWritable','EnumWritable','StringWritable'];
  // Everything below New, one list per separator.
  const REST=[['Edit Tags'],['Make Template'],['Cut','Copy','Paste','Paste Special','Duplicate','Delete'],['Find'],['Link Mark','Link From','Link To'],['Relation Mark','Relate From','Relate To'],['Rename','Set Display Name','Reorder','Composite'],['Export'],['Refresh Tree Node','Go Into']];
- const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Del',Rename:'F2',Find:'Ctrl+F','Guide Help':'F1'};
+ const KEYS={Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D',Delete:'Delete',Rename:'Ctrl+R',Find:'Ctrl+F','Guide Help':'F1'};
  // The folders every BACnet device has. Points works; the others explain what they are for.
  const DEVICE=[
   {id:'alarmsource',label:'Alarm Source Info',icon:'bell',type:'Alarm Source Info',note:'How the station raises an alarm when the controller itself goes down: the alarm class, the texts and the time delay.'},
   {id:'points',label:'Points',icon:'points',type:'Bacnet Point Device Ext'},
   {id:'virtual',label:'Virtual',icon:'virtual',type:'Bacnet Virtual Gateway',note:'Reads objects of the controller on demand, without adding points to the station. Graphics often use virtual points for values that nobody trends or alarms.'},
-  {id:'devalarms',label:'Alarms',icon:'bell',type:'Bacnet Alarm Device Ext',note:'Receives the BACnet event notifications this controller sends and passes them to an alarm class of the station.'},
-  {id:'schedules',label:'Schedules',icon:'calendar',type:'Bacnet Schedule Device Ext',note:'Brings in schedules that live in the controller, or sends a station schedule to it.'},
+  {id:'devalarms',label:'Alarms',icon:'bell',own:'alarm',type:'Bacnet Alarm Device Ext',note:'Receives the BACnet event notifications this controller sends and passes them to an alarm class of the station.'},
+  {id:'schedules',label:'Schedules',icon:'calendar',own:'schedule',type:'Bacnet Schedule Device Ext',note:'Brings in schedules that live in the controller, or sends a station schedule to it.'},
   {id:'trends',label:'Trend Logs',icon:'trend',type:'Bacnet History Device Ext',note:'Brings the trend logs that the controller records itself into the station as histories.'},
-  {id:'config',label:'Config',icon:'wheel',type:'Bacnet Config Device Ext',note:'The configuration objects of the controller, such as the device object and the four notification classes. This is where alarm recipients are set.'},
+  {id:'config',label:'Config',icon:'wheel',own:'config',type:'Bacnet Config Device Ext',note:'The configuration objects of the controller, such as the device object and the four notification classes. This is where alarm recipients are set.'},
   {id:'renamer',label:'Rename Bacnet Objects',icon:'cube',type:'Rename Bacnet Objects',note:'Rules for the names the BACnet objects get, such as adding the device or folder name in front. In the simulator an object has the name of its block, with the folder in front when two are the same.'},
   {id:'wizard',label:'Wizard Configuration',icon:'cube',type:'Wizard Configuration',note:'What the Honeywell Device Wizard stored when it built an application. A program you make by hand has nothing here.'},
   {id:'rules',label:'Rule Store',icon:'rules',type:'Rule Store',note:'The tag rules that the wizard and the graphics use to recognize the points of an application.'}];

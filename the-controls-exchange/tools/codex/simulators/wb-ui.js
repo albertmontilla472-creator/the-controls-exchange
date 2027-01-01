@@ -5,7 +5,7 @@
 // typeLabel(b), blockIcon(b,cls), typeIcon(type), text(b,slot,still), status(), side(), tick(dt), find(push), findHint.
 // It may add: caption(), locked(), changed(), opened(), compare(), block(b), mark(b), negated(b,slot), fill, added, afterAdd, copied, pasted, removed, linked, drop, refused.
 const Workbench=make=>{
- const {clone,blockOf,rows,slotOf,show,showParam,inside}=SimEngine,{make:draw,badge,warn}=SimIcons,{$,on,h,icon,plural,small,natural,toast,dialog,ask,menu,closeMenu,track,treeRow,fillTree,plain}=Wb;
+ const {clone,blockOf,rows,slotOf,show,showParam,inside}=SimEngine,{make:draw,badge,warn}=SimIcons,{$,on,h,icon,plural,small,natural,toast,dialog,ask,menu,closeMenu,treeRow,fillTree,plain}=Wb;
  const THEME='controls-exchange-theme-v1',VERSION=1;
  // Each tab above the wire sheet is a page with its own place, history, zoom and selection. The open page lives in `st` itself.
  const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'];
@@ -18,11 +18,11 @@ const Workbench=make=>{
  const look=()=>T.look;
 
  // ---- Saved work: this browser only. Opening the page writes nothing: `used` turns on with the visitor's first change. ----
- let saveTimer=0,storage=true,ready=false,used=false;
+ let saveTimer=0,storage=true,ready=false,used=false,waiting=false;
  const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,tool:T.record?.(),view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,panes:st.panes}});};
  const store=()=>{try{localStorage.setItem(T.key,record());storage=true;}catch{storage=false;}};
- function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{store();status();},300);}
- function erase(){return replace('Erase Saved Work',()=>{T.erase?.();open(T.empty());st.tab=T.tabs[0][0];clearTimeout(saveTimer);used=false;try{localStorage.removeItem(T.key);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
+ function save(){if(!ready)return;used=waiting=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{waiting=false;store();status();},300);}
+ function erase(){return replace('Erase Saved Work',()=>{T.erase?.();open(T.empty());st.tab=T.tabs[0][0];clearTimeout(saveTimer);used=waiting=false;try{localStorage.removeItem(T.key);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(T.key)||'null');}catch{return null;}}
 
  // ---- Changing the program ----
@@ -101,7 +101,7 @@ const Workbench=make=>{
  const keepScroll=()=>{if(st.view==='sheet')st.scroll[st.sheet]=[$('scroll').scrollLeft,$('scroll').scrollTop];};
  function keepPage(){for(const k of PAGE)st.pages[st.page][k]=st[k];}
  function newPage(){keepScroll();keepPage();st.pages.splice(++st.page,0,{id:++pageId});Object.assign(st,{scroll:{...st.scroll},trail:[],at:-1,sel:new Set(),wire:null});}
- function loadPage(k){st.page=k;for(const f of PAGE)st[f]=st.pages[k][f];st.wire=null;for(const id of [...st.sel])if(!blockOf(st.p,id))st.sel.delete(id);render();save();}
+ function loadPage(k){st.page=k;for(const f of PAGE)st[f]=st.pages[k][f];st.wire=null;for(const id of [...st.sel])if(blockOf(st.p,id)?.sheet!==st.sheet)st.sel.delete(id);render();save();}
  function toPage(k){if(k===st.page||!leaveDraft(()=>toPage(k)))return;keepScroll();keepPage();loadPage(k);}
  function closePage(k){
   if(st.pages.length<2)return;if(k===st.page&&!leaveDraft(()=>closePage(k)))return;
@@ -165,7 +165,7 @@ const Workbench=make=>{
  function renderNav(){
   const list=[],now=here(),branch=(id,level)=>{
    const n=node(id);if(!n)return;const under=kids(n),isOpen=st.nav.has(id);
-   list.push(treeRow({level,label:n.label,art:n.art(),title:n.tip,run:()=>openNode(n),selected:now===id,open:under.length?isOpen:undefined,twist:under.length?()=>flip(id):null,data:{'data-key':id},menuFor:(x,y,row)=>nodeMenu(id,x,y,row,{tree:true})}));
+   list.push(treeRow({level,label:n.label,art:n.art(id),title:n.tip,run:()=>openNode(n),selected:now===id,open:under.length?isOpen:undefined,twist:under.length?()=>flip(id):null,data:{'data-key':id},menuFor:(x,y,row)=>nodeMenu(id,x,y,row,{tree:true})}));
    if(under.length&&isOpen)for(const k of under)branch(k,level+1);
   };
   if(st.root)list.push(treeRow({level:0,label:'Back to '+node(T.top).label,art:icon('back'),run:()=>{st.root='';renderNav();},data:{'data-key':'nav-back'}}));
@@ -241,14 +241,14 @@ const Workbench=make=>{
   for(const l of c.links)p.links.push({from:[map.get(l.from[0]),l.from[1]],to:[map.get(l.to[0]),l.to[1]]});return fresh;
  }
  function paste(at,sheet=st.sheet,times=1){
-  const c=st.clip;if(!c)return;const shown=st.view==='sheet'&&st.sheet===sheet,all=[],{G}=look();
+  const c=st.clip;if(!c)return;const shown=st.view==='sheet'&&st.sheet===sheet,all=[],{G}=look();fresh=shown&&!$('left').contains(document.activeElement);
   const ok=edit(p=>{for(let k=0;k<times;k++){
    const tops=c.blocks.filter(b=>c.top.includes(b.id)),x0=Math.min(...tops.map(b=>b.x)),y0=Math.min(...tops.map(b=>b.y));
-   let dx=at?at[0]-x0+k*2*G:2*G,dy=at?at[1]-y0+k*2*G:2*G;if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=G;dy+=G;}
+   let dx=at?at[0]-x0+k*2*G:2*G,dy=at?at[1]-y0+k*2*G:2*G;if(!at&&shown){const s=$('scroll'),z=st.zoom,l=s.scrollLeft/z,t=s.scrollTop/z;if(x0+dx<l||y0+dy<t||x0+dx+G*4>l+s.clientWidth/z||y0+dy+G*3>t+s.clientHeight/z){dx=Math.ceil(l/G)*G+2*G-x0;dy=Math.ceil(t/G)*G+2*G-y0;}}if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=G;dy+=G;}
    all.push(...pour(p,c,sheet,{dx,dy}));}
    if(shown)st.sel=new Set(all);
   });
-  if(!ok)return;const note=T.pasted?.(all)||'';if(!shown||note||times>1)toast(plural(all.length,'block')+' pasted into '+title(sheet)+'.'+(note?' '+note:''));
+  fresh=false;if(!ok)return;const note=T.pasted?.(all)||'';if(!shown||note||times>1)toast(plural(all.length,'block')+' pasted into '+title(sheet)+'.'+(note?' '+note:''));
  }
  async function pasteSpecial(at,sheet){const n=Wb.numberBox(1,{lo:1,hi:50,whole:true,id:'ask-copies'});let count;if(await dialog({title:'Paste Special',body:[h('label',{for:'ask-copies'},'Number of copies'),n.el],buttons:[['OK',()=>(count=n.read())===undefined?undefined:true],['Cancel',false]],focus:n.el}))paste(at,sheet,count);}
  function duplicate(ids=[...st.sel]){const keep=st.clip,first=blockOf(st.p,ids[0]);if(!first)return;st.clip=clipOf(ids);paste(null,first.sheet);st.clip=keep;tools_();}
@@ -256,7 +256,7 @@ const Workbench=make=>{
  function removeSelected(){if(st.view!=='sheet')return;if(st.wire){const w=st.wire;edit(p=>{p.links=p.links.filter(l=>!same(l,w));});return;}if(st.sel.size)remove([...st.sel]);}
  function canUnlink(){return st.view==='sheet'&&!T.locked?.()&&(!!st.wire||!!st.p?.links.some(l=>st.sel.has(l.from[0])||st.sel.has(l.to[0])));}
  function unlink(){if(st.wire)return removeSelected();edit(p=>{p.links=p.links.filter(l=>!st.sel.has(l.from[0])&&!st.sel.has(l.to[0]));});}
- function selectAll(){if(st.view!=='sheet')return;st.sel=new Set(sheetBlocks(st.sheet).map(b=>b.id));st.wire=null;paint();}
+ function selectAll(){if(st.view!=='sheet')return;st.sel=new Set(sheetBlocks(st.sheet).map(b=>b.id));st.wire=null;paint();$('canvas').focus({preventScroll:true});}
  // Arrange: columns from left to right, each block one column after the blocks that feed it.
  function arrange(){
   const {G,W}=look(),list=sheetBlocks(st.sheet).filter(b=>!isText(b));if(!list.length)return;const host=new Map(list.flatMap(b=>inside(st.p,b.id).map(k=>[k,b.id]))),col=new Map(list.map(b=>[b.id,0]));
@@ -347,9 +347,10 @@ const Workbench=make=>{
    geo.set(b.id,{x:b.x,y:b.y,w:W,h:45+rs.length*G});put(el,b);list.push(el);
   }
   layer.replaceChildren(...list);layout();drawWires();paint();values(true);
-  if(held)focusBlock(held);
+  if(held||fresh){drawing=true;const to=st.sel.size&&!st.sel.has(held)?[...st.sel][0]:held;if(geo.has(to))focusBlock(to);else $('canvas').focus({preventScroll:true});drawing=false;}
  }
  const put=(el,at)=>{el.style.left=at.x+'px';el.style.top=at.y+'px';};
+ let drawing=false,fresh=false,holding=false;
  const focusBlock=id=>[...$('blocks').children].find(e=>e.dataset.id===id)?.focus({preventScroll:true});
  // The canvas is as big as the blocks plus some room, and never smaller than the window. Whether a scroll bar is needed
  // follows from the size of the window alone. If it depended on the bars, they could turn each other on and off forever.
@@ -379,14 +380,18 @@ const Workbench=make=>{
   if(quick){for(const w of list){const old=routes.get(w.id),e=old&&[old[0],old[old.length-1]];if(!old||e[0][0]!==w.x1||e[0][1]!==w.y1||e[1][0]!==w.x2||e[1][1]!==w.y2){const m=Math.max(w.x1+G/2,Math.round((w.x1+w.x2)/2/G)*G+G/2);routes.set(w.id,WireRouter.squeeze([[w.x1,w.y1],[m,w.y1],[m,w.y2],[w.x2,w.y2]]));}}routeKey='';}
   else if(key!==routeKey){routes=WireRouter.route(boxes,list,G);routeKey=key;}
   const svg=$('wires'),parts=[];
-  for(const w of wires){const d=WireRouter.draw(routes.get(w.id)),g=draw('g',{class:'wire'}),t=draw('title',{});t.textContent=slotName(w.l.from)+' to '+slotName(w.l.to);g.append(t);g.wire=w.l;for(const c of ['w1','w2','w3','hit'])g.append(draw('path',{d,class:c}));parts.push(g);}
+  for(const w of wires){const d=WireRouter.draw(routes.get(w.id)),g=draw('g',{class:'wire'}),t=draw('title',{});t.textContent=slotName(w.l.from)+' to '+slotName(w.l.to);g.append(t);g.wire=w.l;g.hosts=[w.a.host,w.b.host];for(const c of ['w1','w2','w3','hit'])g.append(draw('path',{d,class:c}));parts.push(g);}
   const count=new Map();
   for(const k of knobs){const key2=k.side+k.e.host+k.e.dy;if(count.has(key2)){count.get(key2).others.push(k);continue;}const [x,y]=spot(k.e),out=k.side==='out',g=draw('g',{class:'knob',tabindex:0,role:'button'});g.append(draw('path',{d:out?`M${x} ${y}h7`:`M${x} ${y}h-7`,class:'stub'}),draw('rect',{x:out?x+5:x-12,y:y-3.5,width:7,height:7,rx:2.5}),draw('rect',{x:out?x:x-14,y:y-7,width:14,height:14,class:'hit'}));g.others=[k];count.set(key2,g);parts.push(g);}
   for(const g of count.values()){const names=g.others.map(k=>{const b=blockOf(st.p,k.other[0]);return title(b.sheet)+' / '+b.name+' / '+slotOf(def(b),k.other[1]).label;}),t=draw('title',{});t.textContent=names.join('\n');g.append(t);g.setAttribute('aria-label','Linked to '+names.join(', ')+'. Go there');}
   svg.replaceChildren(...parts);paintWires();
  }
  function paint(){for(const el of $('blocks').children)el.classList.toggle('sel',st.sel.has(el.dataset.id));paintWires();tools_();overview();status();T.selected?.();}
- function paintWires(){for(const g of $('wires').children)if(g.wire)g.classList.toggle('sel',(!!st.wire&&same(g.wire,st.wire)));}
+ // Every link of a selected block is red and lies on top of the others, so it can be followed across the sheet.
+ function paintWires(){
+  const svg=$('wires'),top=[];for(const g of svg.children){const on=g.wire?(!!st.wire&&same(g.wire,st.wire))||g.hosts.some(id=>st.sel.has(id)):g.others.some(k=>st.sel.has(k.e.host));g.classList.toggle('sel',on);if(on&&g.wire)top.push(g);}
+  const knobs=[...svg.children].find(g=>!g.wire)||null;for(const g of top)svg.insertBefore(g,knobs);
+ }
  function jump(k){const b=blockOf(st.p,k.other[0]);go_(b.sheet,b.id);}
  function clickKnob(g,e){if(g.others.length===1)jump(g.others[0]);else menu(e.clientX||200,e.clientY||200,[{head:'Go to'},...g.others.map(k=>{const b=blockOf(st.p,k.other[0]);return {label:title(b.sheet)+' / '+b.name,run:()=>jump(k)};})]);}
  // Values are written only when the text changes. T.text gives the text and how to color it.
@@ -417,8 +422,8 @@ const Workbench=make=>{
    if(wire){st.wire=wire.wire;st.sel.clear();paint();canvas.focus({preventScroll:true});return;}
    if(!el){if(e.pointerType!=='touch')frame(e);else{st.sel.clear();st.wire=null;paint();}return;}
    const id=el.dataset.id,touch=e.pointerType==='touch',was=st.sel.has(id);
-   if(row&&(!touch||was)&&!T.locked?.()){if(!was)pickOne(id);drawLink(e,row);return;}
-   if(e.ctrlKey||e.metaKey||e.shiftKey){if(was)st.sel.delete(id);else st.sel.add(id);st.wire=null;paint();return;}
+   if(MAC&&e.ctrlKey)return;if(adds(e)){st.wire=null;if(!was)st.sel.add(id);paint();move(e,id,was,true);return;}
+   if(row&&(!touch||was)&&!T.locked?.()){if(!was)pickOne(id);drawLink(e,row,was);return;}
    if(!was)pickOne(id);if(touch&&!was)return;move(e,id,was);
   });
   on(canvas,'dblclick',e=>{const el=e.target.closest('.blk'),b=el&&blockOf(st.p,el.dataset.id);if(b)openBlock(b);});
@@ -431,35 +436,44 @@ const Workbench=make=>{
   on(canvas,'keydown',e=>{
    const {G}=look(),el=document.activeElement.closest?.('.blk'),b=el&&blockOf(st.p,el.dataset.id),knob=document.activeElement.closest?.('.knob');
    if(knob&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=knob.getBoundingClientRect();clickKnob(knob,{clientX:r.left,clientY:r.bottom});return;}
-   if(!b)return;const step={ArrowLeft:[-G,0],ArrowRight:[G,0],ArrowUp:[0,-G],ArrowDown:[0,G]}[e.key];
-   if(step&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const list=selected(),dx=Math.max(step[0],-Math.min(...list.map(x=>x.x))),dy=Math.max(step[1],-Math.min(...list.map(x=>x.y)));edit(p=>{for(const x of list){const y=blockOf(p,x.id);y.x+=dx;y.y+=dy;}},{layout:true});}
-   else if(e.key==='Enter'){e.preventDefault();openBlock(b);}else if(e.key===' '){e.preventDefault();if(st.sel.has(b.id))st.sel.delete(b.id);else st.sel.add(b.id);paint();}
+   const step={ArrowLeft:[-G,0],ArrowRight:[G,0],ArrowUp:[0,-G],ArrowDown:[0,G]}[e.key];
+   if(step&&!e.ctrlKey&&!e.metaKey){if(b&&!st.sel.size)pickOne(b.id);const list=selected();if(!list.length)return;e.preventDefault();const dx=Math.max(step[0],-Math.min(...list.map(x=>x.x))),dy=Math.max(step[1],-Math.min(...list.map(x=>x.y)));edit(p=>{for(const x of list){const y=blockOf(p,x.id);y.x+=dx;y.y+=dy;}},{layout:true});}
+   else if(!b)return;else if(e.key==='Enter'){e.preventDefault();openBlock(b);}else if(e.key===' '){e.preventDefault();if(st.sel.has(b.id)&&holding)st.sel.delete(b.id);else st.sel.add(b.id);holding=st.sel.size>0;paint();}
    else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const r=el.getBoundingClientRect();nodeMenu(b.id,r.left+30,r.top+30,el);}
   });
-  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
+  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!drawing&&!(holding&&st.sel.size)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
   on($('overview'),'pointerdown',e=>{const svg=$('overview').firstElementChild,to=x=>{const r=svg.getBoundingClientRect();s.scrollLeft=(x.clientX-r.left)/r.width*size[0]*st.zoom-s.clientWidth/2;s.scrollTop=(x.clientY-r.top)/r.height*size[1]*st.zoom-s.clientHeight/2;};e.preventDefault();to(e);track(e,to);});
   new ResizeObserver(()=>layout()).observe($('sheet-view'));
  }
- function pickOne(id){st.sel=new Set([id]);st.wire=null;paint();}
+ // Ctrl, Shift or the Mac's Cmd key adds a block to the selection or takes it out, anywhere on the block. On a Mac, Ctrl+click is the right-click.
+ const MAC=/^(Mac|iPhone|iPad)/.test(navigator.platform||''),adds=e=>e.shiftKey||e.metaKey||(e.ctrlKey&&!MAC);
+ function pickOne(id){holding=false;st.sel=new Set([id]);st.wire=null;paint();}
  function pan(e){const s=$('scroll'),x=s.scrollLeft+e.clientX,y=s.scrollTop+e.clientY;track(e,m=>{s.scrollLeft=x-m.clientX;s.scrollTop=y-m.clientY;});}
  function edge(e){const s=$('scroll'),r=s.getBoundingClientRect(),near=26;if(e.clientX>r.right-near)s.scrollLeft+=12;else if(e.clientX<r.left+near)s.scrollLeft-=12;if(e.clientY>r.bottom-near)s.scrollTop+=12;else if(e.clientY<r.top+near)s.scrollTop-=12;}
- function move(e,id,was){
+ // Follows the mouse until the button is up. Escape cancels; other keys and the right-click menu wait until then.
+ function track(e,move,end=()=>{}){
+  const m=x=>{if(x.pointerId===e.pointerId)move(x);},u=x=>{if(x.pointerId===e.pointerId)stop(x,x.type==='pointercancel');},
+   k=x=>{if(/^(Control|Shift|Alt|Meta)$/.test(x.key))return;x.preventDefault();x.stopPropagation();if(x.key==='Escape')stop(x,true);},c=x=>{x.preventDefault();x.stopPropagation();},
+   list=[['pointermove',m],['pointerup',u],['pointercancel',u],['keydown',k,true],['contextmenu',c,true]],stop=(x,off)=>{for(const l of list)removeEventListener(...l);end(x,off);};
+  for(const l of list)addEventListener(...l);
+ }
+ function move(e,id,was,add){
   const {G}=look(),[x0,y0]=point(e),start=new Map(selected().map(b=>[b.id,[b.x,b.y]])),minX=Math.min(...[...start.values()].map(v=>v[0])),minY=Math.min(...[...start.values()].map(v=>v[1]));let dx=0,dy=0,moved=false;
   track(e,m=>{const [x,y]=point(m);if(!moved&&Math.hypot(x-x0,y-y0)<4)return;moved=true;edge(m);const nx=Math.max(-minX,Math.round((x-x0)/G)*G),ny=Math.max(-minY,Math.round((y-y0)/G)*G);if(nx===dx&&ny===dy)return;dx=nx;dy=ny;
    for(const [k,[a,b]]of start){const g=geo.get(k),el=[...$('blocks').children].find(n=>n.dataset.id===k);g.x=a+dx;g.y=b+dy;put(el,g);}drawWires(true);overview();},
-  (u,cancel)=>{if(!moved){if(was&&!e.shiftKey&&!e.ctrlKey&&st.sel.size>1)pickOne(id);return;}if(cancel||(!dx&&!dy)){renderSheet();return;}edit(p=>{for(const [k,[a,b]]of start){const x=blockOf(p,k);x.x=a+dx;x.y=b+dy;}},{layout:true});});
+  (u,cancel)=>{if(cancel){renderSheet();return;}if(!moved){if(add){if(was){st.sel.delete(id);paint();}}else if(was&&st.sel.size>1)pickOne(id);return;}if(cancel||(!dx&&!dy)){renderSheet();return;}edit(p=>{for(const [k,[a,b]]of start){const x=blockOf(p,k);x.x=a+dx;x.y=b+dy;}},{layout:true});});
  }
  function frame(e){
-  const [x0,y0]=point(e),keep=e.shiftKey||e.ctrlKey?new Set(st.sel):new Set(),box=$('frame');st.sel=new Set(keep);st.wire=null;paint();$('canvas').focus({preventScroll:true});
-  track(e,m=>{edge(m);const [x,y]=point(m),a=Math.min(x,x0),b=Math.min(y,y0),w=Math.abs(x-x0),hh=Math.abs(y-y0);box.hidden=false;box.style.left=a+'px';box.style.top=b+'px';box.style.width=w+'px';box.style.height=hh+'px';st.sel=new Set(keep);for(const [id,g]of geo)if(g.x<a+w&&g.x+g.w>a&&g.y<b+hh&&g.y+g.h>b)st.sel.add(id);for(const el of $('blocks').children)el.classList.toggle('sel',st.sel.has(el.dataset.id));},()=>{box.hidden=true;paint();renderNav();});
+  const [x0,y0]=point(e),keep=adds(e)?new Set(st.sel):new Set(),box=$('frame');st.sel=new Set(keep);st.wire=null;paint();$('canvas').focus({preventScroll:true});
+  track(e,m=>{edge(m);const [x,y]=point(m),a=Math.min(x,x0),b=Math.min(y,y0),w=Math.abs(x-x0),hh=Math.abs(y-y0);box.hidden=false;box.style.left=a+'px';box.style.top=b+'px';box.style.width=w+'px';box.style.height=hh+'px';st.sel=new Set(keep);for(const [id,g]of geo)if(g.x<a+w&&g.x+g.w>a&&g.y<b+hh&&g.y+g.h>b)st.sel.add(id);for(const el of $('blocks').children)el.classList.toggle('sel',st.sel.has(el.dataset.id));paintWires();},(u,cancel)=>{box.hidden=true;if(cancel)st.sel=new Set(keep);paint();renderNav();});
  }
- function drawLink(e,row){
+ function drawLink(e,row,was){
   const key=row.dataset.slot,twin=slotOf(def(blockOf(st.p,key.split('.')[0])),key.slice(key.indexOf('.')+1))?.both,start=point(e),box=row.getBoundingClientRect();
   // On a Pass Thru row the right half starts a link and the left half ends one.
   const cut=k=>[k.slice(0,k.indexOf('.')),k.slice(k.indexOf('.')+1)],mine=twin&&e.clientX>box.left+box.width/2?cut(key)[0]+'.'+twin:key,from=ends.get(mine),[x1,y1]=spot(from),line=$('rubber');let live=false,over=null;
   const mark=el=>{if(over!==el){over?.classList.remove('over');over=el;over?.classList.add('over');}},target=m=>document.elementFromPoint(m.clientX,m.clientY)?.closest?.('.blk');
   track(e,m=>{const [x,y]=point(m);if(!live&&Math.hypot(x-start[0],y-start[1])<5)return;live=true;edge(m);line.removeAttribute('hidden');line.setAttribute('d',`M${x1} ${y1}L${x} ${y}`);const r=document.elementFromPoint(m.clientX,m.clientY)?.closest?.('[data-slot]'),b=target(m);mark(r&&r!==row?r:b&&b.dataset.id!==from.host?b:null);},
-  (u,cancel)=>{line.setAttribute('hidden','');mark(null);if(!live||cancel)return;const r=document.elementFromPoint(u.clientX,u.clientY)?.closest?.('[data-slot]'),b=target(u);
+  (u,cancel)=>{line.setAttribute('hidden','');mark(null);if(!live&&!cancel&&was&&st.sel.size>1)pickOne(from.host);if(!live||cancel)return;const r=document.elementFromPoint(u.clientX,u.clientY)?.closest?.('[data-slot]'),b=target(u);
    if(!b||b.dataset.id===from.host||!blockOf(st.p,b.dataset.id))return;const a=cut(mine);
    if(r){let c=cut(r.dataset.slot);const both=slotOf(def(blockOf(st.p,c[0])),c[1]).both;if(both&&from.side==='in')c=[c[0],both];const other=ends.get(c.join('.'));if(other.side===from.side){toast(from.side==='out'?'Drop the link on an input.':'Drop the link on an output.',true);return;}if(from.side==='out')link(a,c);else link(c,a);return;}
    const host=blockOf(st.p,from.host),other=blockOf(st.p,b.dataset.id);if(from.side==='out')linkDialog(host,other,{out:a[1]});else linkDialog(other,host,{in:a[1]});});
@@ -483,7 +497,7 @@ const Workbench=make=>{
   if(e.key==='F1'){e.preventDefault();const b=selected()[0];openHelp(b&&!isText(b)?b.type:'');return;}
   if(mod&&k==='f'){e.preventDefault();toSearch();return;}if(mod&&k==='s'){e.preventDefault();if(st.view!=='sheet'&&viewOf(st).dirty?.())viewOf(st).save();else saveCopy();return;}
   if(typing)return;
-  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b&&!isText(b))rename(b);},escape:()=>{st.sel.clear();st.wire=null;paint();}}[k];
+  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b&&!isText(b))rename(b);},escape:()=>{holding=false;st.sel.clear();st.wire=null;paint();}}[k];
   if(run&&(st.view==='sheet'||['z','y'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
  });
 
@@ -534,6 +548,6 @@ const Workbench=make=>{
  }catch(e){opened=false;}
  if(!opened)open(T.empty());
  layoutPanes();phone('sheet');render();
- setInterval(tick,250);ready=true;on(window,'pagehide',()=>{if(used)store();});
+ setInterval(tick,250);ready=true;on(window,'pagehide',()=>{if(waiting)store();});
  return wb;
 };
