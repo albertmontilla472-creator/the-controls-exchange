@@ -48,7 +48,7 @@ Workbench(wb=>{
  const T={
   lib:LIB,key:'controls-exchange-kitcontrol-sim-v1',ext:'.kitcontrol.json',top:'station',home:'logic',sheetHome:'stconfig',sheetView:'Wire Sheet',look:{G:15,W:210,exec:''},sorts:true,tabs:[['io','I/O'],['help','Help']],openAtStart:['station','stconfig','logic'],
   empty:()=>({tool:LIB.id,v:1,title:'Practice program',seq:0,blocks:[],links:[]}),fresh:()=>wb.replace('New Program',()=>wb.open(T.empty())),
-  node(id){const v=V[id];return v?{kind:'plain',label:v[0],art:()=>icon(v[1]),up:v[2]}:id==='logic'?{kind:'sheet',label:'Logic',art:()=>art('Folder'),up:'stconfig'}:null;},
+  node(id){const v=V[id];return v?{kind:'plain',label:v[0],art:slot=>OwnIcons.art(v[1],slot),up:v[2]}:id==='logic'?{kind:'sheet',label:'Logic',art:()=>art('Folder'),up:'stconfig'}:null;},
   kids:n=>({station:['stconfig'],stconfig:['logic']}[n.id]||null),
   openNode(n){if(n.b&&!B[n.b.type].pure){wb.visit(B[n.b.type].plan?'schedule':'props',n.id);return true;}return false;},openBlock(b){if(B[b.type].pure)return false;wb.visit(B[b.type].plan?'schedule':'props',b.id);return true;},
   menu,viewItems,views,typeLabel:b=>B[b.type].label,blockIcon:(b,cls)=>art(b.type,cls),typeIcon:t=>art(t),text,plainSlot:(b,q)=>q.id==='out',

@@ -268,3 +268,5 @@ Edition 6.82 removes the yellow lines around the small parts in the building. A 
 
 Edition 6.83 keeps every number on the same line as its unit in the building, the trainer openings and the BAS words.
 
+Edition 6.84 brings the practice simulator for Honeywell IRM closer to daily work: links light up with their block, Ctrl+click selects many blocks, templates, subfolders and palette tools work, and the blocks follow the public guide more closely. All simulators have the light and dark switch.
+

@@ -12,8 +12,8 @@
 
  // ---- State ----
  // Each tab above the wire sheet is a page with its own place, history, zoom and selection. The open page lives in `st` itself.
- const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'],EMPTY={tool:LIB.id,v:1,seq:0,blocks:[],links:[]};
- const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wires:[],mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],pages:[{id:1}],page:0,run:true,speed:1,jar:'blocks',tab:'io',help:'',root:'',roots:[],jars:['blocks','presets'],max:'',
+ const PAGE=['sheet','view','focus','zoom','scroll','trail','at','sel'],EMPTY={tool:LIB.id,v:1,rules:2,seq:0,blocks:[],links:[]};
+ const st={p:null,past:[],next:[],sheet:'periodic',view:'sheet',focus:'',sel:new Set(),wires:[],mark:null,clip:null,zoom:1,scroll:{},at:-1,trail:[],recent:[],marks:[],pages:[{id:1}],page:0,run:true,speed:1,jar:'blocks',tab:'io',help:'',root:'',roots:[],jars:['blocks','presets'],files:[],max:'',
   nav:new Set(['station','stconfig','drivers','network','device','points',ROOT]),pal:new Set(),panes:{nav:true,palette:true,practice:true,overview:true,look:false},diff:{changed:new Set(),removed:0},faults:new Map(),taughtAt:0,changedAt:0,snap:null};
  const bench=new IrmBench.Bench(LIB.curves),ctl=new SimEngine.Controller(LIB,bench),station=new IrmStation.Station(ctl);
  const def=b=>LIB.blocks[b.type],isSheet=id=>LIB.sheets.some(s=>s.id===id),title=id=>id===ROOT?'IRM Program':LIB.sheets.find(s=>s.id===id)?.label||blockOf(st.p,id)?.name||'';
@@ -25,10 +25,10 @@
 
  // ---- Saved work: this browser only ----
  // Opening the page writes nothing: `ready` turns on after the start, `used` with the visitor's first change.
- let saveTimer=0,storage=true,ready=false,used=false;
- const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,values:[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&c.live.pv!==undefined).map(c=>[c.block.id,c.live.pv]),hand:bench.hand,live:station.live,snap:st.snap||undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,jars:st.jars,panes:st.panes}});};
- function save(){if(!ready)return;used=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
- function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tab='io';clearTimeout(saveTimer);used=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
+ let saveTimer=0,storage=true,ready=false,used=false,waiting=false;
+ const record=()=>{keepPage();return JSON.stringify({v:VERSION,mine:st.mine,program:st.p,taught:ctl.program,values:[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&c.live.pv!==undefined).map(c=>[c.block.id,c.live.pv]),hand:bench.hand,live:station.live,snap:st.snap||undefined,files:st.files.length?st.files:undefined,marks:st.marks.length?st.marks:undefined,view:{pages:st.pages.map(({sheet,view,focus,zoom})=>({sheet,view,focus,zoom})),page:st.page,tab:st.tab,jar:st.jar,jars:st.jars,panes:st.panes}});};
+ function save(){if(!ready)return;used=waiting=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{waiting=false;try{localStorage.setItem(KEY,record());storage=true;}catch{storage=false;}status();},300);}
+ function erase(){return replace('Erase Saved Work',()=>{open(IrmPrograms.empty());st.snap=null;st.tab='io';clearTimeout(saveTimer);used=waiting=false;try{localStorage.removeItem(KEY);}catch{}render();toast('Your saved work is gone from this browser.');},'This removes your program, its points and the simulator’s settings from this browser. Save a copy first if you want to keep it.','Erase');}
  function restore(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
 
  // ---- Changing the program ----
@@ -43,7 +43,7 @@
   for(const id of [...st.sel])if(!blockOf(st.p,id))st.sel.delete(id);
   st.wires=st.wires.filter(w=>st.p.links.some(l=>same(l,w)));
   if(st.mark&&!blockOf(st.p,st.mark))st.mark=null;if(st.root&&!node(st.root))st.root='';st.roots=st.roots.filter(id=>node(id));
-  if(!title(st.sheet))st.sheet='periodic';if(!stands(st)){st.view='sheet';st.focus='';IrmViews.drop();}
+  if(!title(st.sheet))st.sheet='periodic';if(st.view==='sheet')for(const id of [...st.sel])if(blockOf(st.p,id)?.sheet!==st.sheet)st.sel.delete(id);if(!stands(st)){st.view='sheet';st.focus='';IrmViews.drop();}
   // A tab whose folder or block is gone closes.
   const now=st.pages[st.page];st.pages=st.pages.filter(q=>q===now||stands(q));st.page=st.pages.indexOf(now);for(const q of st.pages)if(q!==now&&!title(q.sheet))q.sheet='periodic';
   if(st.p.teach==='immediate')ctl.load(st.p);
@@ -74,12 +74,12 @@
   if(!leaveDraft(()=>teach(full)))return;
   const bad=[...st.faults].map(([id,why])=>[blockOf(st.p,id),why]).filter(([b])=>b&&b.params.pin);
   if(bad.length){await dialog({title:'Teach To Controller',body:[h('p',{},'The teach stopped. Fix this first:'),h('ul',{},bad.map(([b,why])=>h('li',{},b.name+': '+why)))],buttons:[['OK',true]]});return;}
-  const kept=[...ctl.cells.values()].filter(c=>{const b=blockOf(st.p,c.block.id);return b&&VALUE.test(b.type)&&c.live.pv!==null&&!c.src.in&&c.live.pv!==get(b,'defaultValue');});
-  let overwrite=full;
-  if(!full&&kept.length){const answer=await dialog({title:'Teach To Controller',body:[h('p',{},plural(kept.length,'BACnet value')+' changed in the controller since the last teach: '+kept.map(c=>c.block.name).join(', ')+'.')],buttons:[['Keep controller values','keep'],['Overwrite values in Device','over'],['Cancel',false]]});if(!answer)return;overwrite=answer==='over';}
-  if(full)ctl.load(clone(EMPTY));
+  const how=h('select',{id:'teach-option'},[['device','Overwrite BACnet object values in Device'],['program','Overwrite BACnet object values in Application']].map(([value,label])=>h('option',{value},label)));
+  if(!await dialog({title:full?'Teach Full Application To Controller':'Teach to Controllers',body:[h('div',{class:'args'},h('b',{},icon('cube'),full?'Teach Full Application Arguments':'Teach To Controller Arguments'),h('label',{for:'teach-option'},icon('cube'),'Teach Option'),how)],focus:how,wide:'teach'}))return;
+  const device=how.value==='device';if(!device)edit(copyValues);
+  if(full)ctl.load({...clone(EMPTY),model:st.p.model});
   ctl.load(st.p);if(full)ctl.restart();
-  if(overwrite)for(const c of ctl.cells.values())if(VALUE.test(c.block.type))c.live.pv=ctl.params(c).defaultValue;
+  for(const c of ctl.cells.values())if(VALUE.test(c.block.type)&&(device||full))c.live.pv=ctl.params(c).defaultValue;
   station.again(points());st.taughtAt=ctl.clock;compare();render();save();toast(full?'Full application taught. The controller restarted.':'Program taught to the controller.');
  }
  const VALUE=/^Bacnet(Numeric|Boolean|Enum)Value$/;
@@ -99,7 +99,10 @@
  async function clearProject(){if(!await dialog({title:'Clear Project',body:[h('p',{},'This removes every block and link from the program on your screen. The controller keeps running its own. You can undo it.')],buttons:[['Clear',true],['Cancel',false]]}))return;edit(p=>{p.blocks=[];p.links=[];});}
  function takeSnapshot(){st.snap={program:clone(st.p),at:ctl.clock};save();toast('Snapshot taken. Restore Snapshot brings this program back.');}
  async function restoreSnapshot(){if(!await dialog({title:'Restore Snapshot',body:[h('p',{},'This puts back the program from '+stamp(st.snap.at)+'. You can undo it.')],buttons:[['Restore',true],['Cancel',false]]}))return;const back=clone(st.snap.program);if(edit(p=>{for(const k of Object.keys(p))delete p[k];Object.assign(p,back);}))toast('Snapshot restored. Teach it to run it.');}
- function valuesToProgram(){const list=[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&blockOf(st.p,c.block.id)&&get(blockOf(st.p,c.block.id),'defaultValue')!==c.live.pv);if(edit(p=>{for(const c of list)blockOf(p,c.block.id).params.defaultValue=c.live.pv;}))toast(list.length?'Default Value updated: '+list.map(c=>c.block.name).join(', ')+'.':'Every Default Value already matches the controller.');}
+ // The values the controller holds become the Default Values of the program.
+ const newValues=()=>[...ctl.cells.values()].filter(c=>VALUE.test(c.block.type)&&c.live.pv!==null&&blockOf(st.p,c.block.id)?.type===c.block.type&&get(blockOf(st.p,c.block.id),'defaultValue')!==c.live.pv);
+ function copyValues(p){for(const c of newValues())blockOf(p,c.block.id).params.defaultValue=c.live.pv;}
+ function valuesToProgram(){const list=newValues();if(edit(copyValues))toast(list.length?'Default Value updated: '+list.map(c=>c.block.name).join(', ')+'.':'Every Default Value already matches the controller.');}
  function migrate(){let result;if(edit(p=>{result=IrmModels.migrate(p,true);}))IrmViews.modelChanged(result);}
 
  // ---- Small windows ----
@@ -128,6 +131,7 @@
  let menuBack=null,menuItems=[],subFrom=null,hover=0;
  const tidy=list=>{const out=[];for(const i of list)if(i&&(i!=='-'||(out.length&&out.at(-1)!=='-')))out.push(i);while(out.at(-1)==='-')out.pop();return out;};
  function fill(m,items){
+  m.classList.toggle('bare',!items.some(i=>i&&(i.icon||i.checked!==undefined)));
   m.replaceChildren(...tidy(items).map(i=>{
    if(i==='-')return h('hr');if(i.head)return h('div',{class:'menu-head',role:'presentation'},i.head);
    const off=!!i.off||(i.sub?!i.sub.length:!i.run),b=h('button',{type:'button',role:i.checked===undefined?'menuitem':'menuitemcheckbox','aria-checked':i.checked===undefined?null:String(i.checked),'aria-haspopup':i.sub?'menu':null,'aria-expanded':i.sub?'false':null,class:i.sub?'more':null,disabled:off,title:i.tip||null},h('span',{class:'mi'},i.checked?icon('check'):i.icon?icon(i.icon):''),h('span',{},i.label),i.key?h('kbd',{},i.key):null);
@@ -135,16 +139,17 @@
    if(m.id==='menu')on(b,'pointerenter',e=>{if(e.pointerType!=='mouse'||small())return;clearTimeout(hover);hover=setTimeout(()=>{if(i.sub&&!off)openSub(b,i);else closeSub();},120);});
    return b;}));
  }
+ const goesOn=m=>m.classList.toggle('long',m.scrollHeight-m.scrollTop-m.clientHeight>4);on($('menu'),'scroll',()=>goesOn($('menu')),{passive:true});
  function menu(x,y,items,back){
-  closeMenu();const m=$('menu');menuBack=back||document.activeElement;menuItems=items;fill(m,items);
-  m.hidden=false;const r=m.getBoundingClientRect();m.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px';m.scrollTop=0;
+  closeMenu();$('toast').hidden=true;const m=$('menu');menuBack=back||document.activeElement;menuItems=items;fill(m,items);
+  m.hidden=false;const r=m.getBoundingClientRect();m.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px';m.scrollTop=0;goesOn(m);
   m.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
  // A submenu opens to the right. A phone has no room for that, so there it takes the place of the menu.
  function openSub(b,i,focus){
   if(small()){fill($('menu'),[{label:i.label,icon:'back',stay:true,run:()=>{fill($('menu'),menuItems);$('menu').querySelector('button:not(:disabled)')?.focus();}},'-',...i.sub]);$('menu').scrollTop=0;return;}
   const m=$('submenu');closeSub();subFrom=b;b.setAttribute('aria-expanded','true');fill(m,i.sub);m.hidden=false;const r=b.getBoundingClientRect(),s=m.getBoundingClientRect();
-  m.style.left=(r.right-3+s.width>innerWidth-4?Math.max(4,r.left-s.width+3):r.right-3)+'px';m.style.top=Math.max(4,Math.min(r.top-5,innerHeight-s.height-4))+'px';m.scrollTop=0;if(focus)m.querySelector('button:not(:disabled)')?.focus();
+  m.style.left=(r.right-3+s.width>innerWidth-4?Math.max(4,r.left-s.width+3):r.right-3)+'px';m.style.top=Math.max(4,Math.min(r.top-5,innerHeight-s.height-4))+'px';m.scrollTop=0;const top=m.querySelector('button:not(:disabled)');if(focus)top?.focus();else top?.classList.add('first');
  }
  function closeSub(refocus){const m=$('submenu');if(m.hidden)return;m.hidden=true;subFrom?.setAttribute('aria-expanded','false');if(refocus)subFrom?.focus();subFrom=null;}
  function closeMenu(refocus){clearTimeout(hover);closeSub();const m=$('menu');if(m.hidden)return;m.hidden=true;for(const b of document.querySelectorAll('#menubar [aria-expanded=true]'))b.setAttribute('aria-expanded','false');if(refocus&&menuBack?.isConnected)menuBack.focus({preventScroll:true});}
@@ -158,42 +163,45 @@
   else if(e.key.length===1){const next=[...list.slice(k+1),...list.slice(0,k+1)].find(b=>b.children[1].textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(next)next.focus();}
   e.stopPropagation();
  });
- on($('submenu'),'pointerenter',()=>clearTimeout(hover));for(const id of ['menu','submenu'])on($(id),'contextmenu',e=>e.preventDefault());
+ on($('submenu'),'pointerenter',()=>{clearTimeout(hover);$('submenu').querySelector('.first')?.classList.remove('first');});for(const id of ['menu','submenu'])on($(id),'contextmenu',e=>e.preventDefault());
  // Press and hold is the right-click of a phone. Android sends the menu event itself, an iPhone doesn't.
  let press=0,held=false;const letGo=()=>clearTimeout(press);
  on(document,'touchstart',e=>{letGo();held=false;const p=e.touches[0],to=e.target.closest?.('.row,.blk,.wire,#canvas,.doc-tab,.mgr tr[data-key]');if(e.touches.length!==1||!to)return;press=setTimeout(()=>{held=true;to.dispatchEvent(new MouseEvent('contextmenu',{clientX:p.clientX,clientY:p.clientY,bubbles:true,cancelable:true}));},560);},{passive:true});
  for(const t of ['touchmove','touchcancel','contextmenu'])on(document,t,letGo,{passive:true});on(document,'touchend',e=>{letGo();if(held&&e.cancelable)e.preventDefault();held=false;},{passive:false});
  on(document,'pointerdown',e=>{if(!e.target.closest('#menu,#submenu,#menubar'))closeMenu();if(!e.target.closest('.find'))$('found').hidden=true;},true);
 
+ on(document,'wheel',e=>{const f=document.activeElement;if(f?.type==='number'&&f.contains(e.target))f.blur();},{passive:true,capture:true});
  const toSearch=()=>{$('find').focus();$('find').select();};
+ const helpOn=()=>((st.view==='sheet'?selected()[0]:st.view==='prop'&&blockOf(st.p,st.focus))||{}).type||'';
  const mainMenus={
   File:()=>[{label:'New Program…',icon:'fresh',run:newProgram},{label:'Open A Copy…',icon:'open',run:()=>$('file').click()},{label:'Save A Copy',icon:'save',key:'Ctrl+S',run:saveCopy},{label:'Rename Program…',run:renameProgram},'-',...pageItems(st.page),'-',{label:'Erase Saved Work…',off:!used,run:erase}],
   Edit:()=>[{label:'Undo',icon:'undo',key:'Ctrl+Z',off:!st.past.length,run:undo},{label:'Redo',icon:'redo',key:'Ctrl+Y',off:!st.next.length,run:redo},'-',...editItems(),'-',{label:'Select All',key:'Ctrl+A',off:st.view!=='sheet'||!!shut(st.sheet),run:selectAll}],
   Search:()=>[{label:'Find A Block Or Help Page',icon:'search',key:'Ctrl+F',run:toSearch}],
+  Bookmarks:()=>[{label:'Add To Bookmarks…',run:addMark},{label:'Manage Bookmarks…',off:!st.marks.length,run:manageMarks},'-',...st.marks.map(q=>placeItem(q,q.name))],
   Tools:()=>[{label:'Learn From Controller',icon:'learn',run:learn},'-',{label:st.run?'Pause Controller':'Run Controller',icon:st.run?'pause':'run',run:toggleRun},{label:'Restart Controller',run:restart},{label:'Set Controller Clock…',run:setClock}],
   Window:()=>[...[['nav','Nav'],['palette','Palette'],['practice','Simulator'],['overview','Wire Sheet Overview']].map(([id,label])=>({label,checked:st.panes[id],run:()=>togglePane(id)})),'-',{label:'Dark Mode',checked:document.documentElement.dataset.theme==='dark',run:toggleTheme}],
   'Wire Sheet':()=>[{label:'Zoom In',icon:'zoomin',key:'Ctrl++',run:()=>setZoom(st.zoom*1.2)},{label:'Zoom Out',icon:'zoomout',key:'Ctrl+-',run:()=>setZoom(st.zoom/1.2)},{label:'Reset Zoom',icon:'zoom',key:'Ctrl+0',run:()=>setZoom(1)},{label:'Fit To Window',run:fit},'-',{label:'Delete Links',icon:'unlink',off:!canUnlink(),run:unlink},{label:'Reorder…',off:!ordered(st.sheet).length,run:()=>reorderDialog(st.sheet)}],
   Manager:()=>IrmViews.managerTools().map(t=>({label:t.label,icon:t.icon,off:!t.on,run:t.run})),
-  Help:()=>[...IrmHelp.topics.map(([id,label])=>({label,run:()=>openHelp('#'+id)})),{label:'All Blocks',icon:'help',key:'F1',run:()=>openHelp('')},'-',{label:'Honeywell’s Block Guide (PDF)',run:()=>window.open(IrmHelp.url,'_blank','noopener')},{label:'Back To The Controls Exchange',run:()=>{location.href='./';}}]
+  Help:()=>[...IrmHelp.topics.map(([id,label])=>({label,run:()=>openHelp('#'+id)})),{label:'Help On Selected Block',icon:'help',key:'F1',off:!helpOn(),run:()=>openHelp(helpOn())},{label:'All Help Pages',run:()=>openHelp('')},'-',{label:'Honeywell’s Block Guide (PDF)',run:()=>window.open(IrmHelp.url,'_blank','noopener')},{label:'Back To The Controls Exchange',run:()=>{location.href='./';}}]
  };
- function editItems(){const n=st.sel.size,some=n>0&&st.view==='sheet';return [{label:'Cut',icon:'cut',key:'Ctrl+X',off:!some,run:cut},{label:'Copy',icon:'copy',key:'Ctrl+C',off:!some,run:()=>copy()},{label:'Paste',icon:'paste',key:'Ctrl+V',off:!canPaste(),run:()=>paste()},{label:'Duplicate',icon:'duplicate',key:'Ctrl+D',off:!some,run:()=>duplicate()},{label:'Delete',icon:'delete',key:'Del',off:!some&&!st.wires.length,run:removeSelected}];}
+ function editItems(){const n=st.sel.size,some=n>0&&st.view==='sheet';return [{label:'Cut',icon:'cut',key:'Ctrl+X',off:!some,run:cut},{label:'Copy',icon:'copy',key:'Ctrl+C',off:!some,run:()=>copy()},{label:'Paste',icon:'paste',key:'Ctrl+V',off:!canPaste(),run:()=>paste()},{label:'Duplicate',icon:'duplicate',key:'Ctrl+D',off:!some,run:()=>duplicate()},{label:'Delete',icon:'delete',key:'Delete',off:!some&&!st.wires.length,run:removeSelected}];}
  const canPaste=()=>!!st.clip?.blocks&&st.view==='sheet'&&!shut(st.sheet);
 
  // ---- Toolbar ----
  const below=(e,items)=>{const b=e.currentTarget,r=b.getBoundingClientRect();menu(r.left,r.bottom,items,b);};
  const tools=[
   ['back','Back',()=>go(-1),()=>st.at>0],['forward','Forward',()=>go(1),()=>st.at<st.trail.length-1],['up','Up one level',()=>openNode(node(node(here()).up)),()=>here()!=='device'],0,
-  ['panes','Show or hide the side panes',e=>below(e,mainMenus.Window())],['home','IRM Program',()=>show_(ROOT)],['refresh','Refresh',()=>render()],0,
-  ['fresh','New program',newProgram],['open','Open a copy',()=>$('file').click()],['save','Save a copy as a file',()=>saveCopy()],0,
+  ['panes','Show or hide the side panes',e=>below(e,mainMenus.Window())],['recent','Recent places',e=>below(e,recentItems()),()=>st.recent.length],['home','IRM Program',()=>show_(ROOT)],['refresh','Refresh',()=>render()],0,
+  ['open','Open a copy',()=>$('file').click()],['save','Save a copy as a file',()=>saveCopy()],0,
   ['cut','Cut',cut,()=>st.sel.size&&st.view==='sheet'],['copy','Copy',()=>copy(),()=>st.sel.size&&st.view==='sheet'],['paste','Paste',()=>paste(),canPaste],['duplicate','Duplicate',()=>duplicate(),()=>st.sel.size&&st.view==='sheet'],['delete','Delete',removeSelected,()=>st.view==='sheet'&&(st.sel.size||st.wires.length)],0,
   ['undo','Undo',undo,()=>st.past.length],['redo','Redo',redo,()=>st.next.length],0,
   ['zoomin','Zoom in',()=>setZoom(st.zoom*1.2)],['zoomout','Zoom out',()=>setZoom(st.zoom/1.2)],['zoom','Reset zoom',()=>setZoom(1)],['unlink','Delete links of the selected blocks',unlink,canUnlink],['overview','Wire sheet overview',()=>togglePane('overview'),null,()=>st.panes.overview]
  ];
  function buildChrome(){
   $('menubar').prepend(...Object.keys(mainMenus).map(name=>h('button',{type:'button','aria-haspopup':'menu','aria-expanded':'false','data-menu':name,onclick:e=>{const b=e.currentTarget,was=b.getAttribute('aria-expanded')==='true';closeMenu();if(was)return;const r=b.getBoundingClientRect();menu(r.left,r.bottom+2,mainMenus[name](),b);b.setAttribute('aria-expanded','true');},onpointerenter:e=>{if(!$('menu').hidden&&menuBack?.closest?.('#menubar')&&menuBack!==e.currentTarget)e.currentTarget.click();}},name)));
-  $('toolbar').append(...tools.map(t=>t?h('button',{type:'button',class:'tool','aria-label':t[1],title:t[1],'data-tool':t[0],onclick:t[2]},icon(t[0])):h('span',{class:'gap'})));
+  $('toolbar').append(...tools.map(t=>t?h('button',{type:'button',class:'tool','aria-label':t[1],title:t[1],'data-tool':t[0],onclick:t[2]},OWN[t[0]]?own(t[0]):icon(t[0])):h('span',{class:'gap'})));
   // The left panes
-  $('nav-sync').append(icon('refresh'));$('nav-clear').append(own('clear'));$('nav-art').append(own('net'));$('jar-open').append(icon('open'));$('jar-close').append(own('clear'));$('jar-look').append(own('look'));
+  $('nav-sync').append(icon('refresh'));$('nav-clear').append(own('clear'));$('close-tab').append(own('clear'));$('nav-art').append(own('net'));$('jar-open').append(icon('open'));$('jar-close').append(own('clear'));$('jar-look').append(own('look'));
   on($('nav-sync'),'click',syncTree);on($('nav-clear'),'click',()=>{st.roots=st.roots.filter(id=>id!==st.root);st.root='';renderNav();});on($('nav-pick'),'change',e=>{st.root=e.target.value;if(st.root)st.nav.add(st.root);renderNav();$('nav-tree').scrollTop=0;});
   on($('jar-open'),'click',openJar);on($('jar-close'),'click',closeJar);on($('jar-look'),'click',()=>{st.panes.look=!st.panes.look;look();save();});on($('palette-tree'),'focusin',e=>{const r=e.target.closest('.row');if(r&&r.dataset.key!==picked){picked=r.dataset.key;markPicked();}});
   for(const b of document.querySelectorAll('[data-fold]'))on(b,'click',e=>below(e,[{label:'Close',run:()=>togglePane(b.dataset.fold)}]));for(const b of document.querySelectorAll('[data-max]'))on(b,'click',()=>{st.max=st.max===b.dataset.max?'':b.dataset.max;layoutPanes();});
@@ -203,7 +211,7 @@
   splitter($('split-nav'),'--nav',true);
   on($('theme'),'click',toggleTheme);on($('teach-mode'),'change',e=>edit(p=>{if(e.target.value==='immediate')p.teach='immediate';else delete p.teach;}));
   on($('palette-pick'),'change',e=>{showJar(e.target.value);save();});on($('file'),'change',openFile);on($('find'),'input',find);on($('find'),'focus',find);on($('find'),'keydown',findKeys);
-  on($('view'),'click',e=>{const n=node(here());below(e,entries(IrmMenus.VIEWS[n.kind]||IrmMenus.VIEWS.plain,abilities(n)));});on($('close-tab'),'click',()=>closePage(st.page));
+  on($('view'),'click',e=>{const n=node(here());const all=IrmMenus.VIEWS[n.kind]||IrmMenus.VIEWS.plain;below(e,entries(all.slice(0,all.indexOf('New View')+1),abilities(n)));});on($('close-tab'),'click',()=>closePage(st.page));
   for(const t of $('tabs').children)on(t,'click',()=>showTab(t.dataset.tab));
   for(const list of ['tabs','pages'])on($(list),'keydown',e=>{const all=[...$(list).children],k=all.indexOf(document.activeElement);if(k>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const to=(k+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[to].click();$(list).children[to].focus();}});
  }
@@ -215,7 +223,7 @@
  }
  function toggleTheme(){const dark=document.documentElement.dataset.theme!=='dark';if(dark)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{if(dark)localStorage.setItem(THEME,'dark');else localStorage.removeItem(THEME);}catch{}render();}
  // Drawings that only this page needs.
- const OWN={clear:[['s','M2.2 2.2h11.6v11.6H2.2z'],['s2','M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6']],grow:[['s','M6.2 2.2h-4v11.6h11.6v-4'],['s2','M7.4 8.6l5.6-5.6M9 2.6h4.4V7']],shrink:[['s','M6.2 2.2h-4v11.6h11.6v-4'],['s2','M13.6 2.4L8.4 7.6M8 3.8V8h4.2']],look:[['s','M9 13.8H3V1.8h6.2L13 5.4v1.4M9 2v3.6h3.8'],['s','M9.8 12.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8zM11.6 12l2.4 2.6']],net:[['s','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12zM2 8h12M8 2c-4 4-4 8 0 12M8 2c4 4 4 8 0 12']]};
+ const OWN={recent:[['f','M1.5 3.2h4l1.3 1.6h7.7v8.4h-13z'],['w','M8 6.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM8 7.6V9l1 .7']],clear:[['s','M2.2 2.2h11.6v11.6H2.2z'],['s2','M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6']],grow:[['s','M6.2 2.2h-4v11.6h11.6v-4'],['s2','M7.4 8.6l5.6-5.6M9 2.6h4.4V7']],shrink:[['s','M6.2 2.2h-4v11.6h11.6v-4'],['s2','M13.6 2.4L8.4 7.6M8 3.8V8h4.2']],look:[['s','M9 13.8H3V1.8h6.2L13 5.4v1.4M9 2v3.6h3.8'],['s','M9.8 12.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8zM11.6 12l2.4 2.6']],net:[['s','M8 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12zM2 8h12M8 2c-4 4-4 8 0 12M8 2c4 4 4 8 0 12']]};
  const own=name=>{const s=make('svg',{viewBox:'0 0 16 16',class:'ic','aria-hidden':'true',focusable:'false'});for(const [mode,d]of OWN[name])s.append(make('path',{d,class:'p-'+mode}));return s;};
  function togglePane(id){st.panes[id]=!st.panes[id];layoutPanes();render();save();}
  function layoutPanes(){const a=$('app');a.classList.toggle('no-nav',!st.panes.nav);a.classList.toggle('no-palette',!st.panes.palette);a.classList.toggle('no-left',!st.panes.nav&&!st.panes.palette);a.classList.toggle('no-right',!st.panes.practice);
@@ -230,15 +238,25 @@
  const keepScroll=()=>{if(st.view==='sheet')st.scroll[st.sheet]=[$('scroll').scrollLeft,$('scroll').scrollTop];};
  function keepPage(){for(const k of PAGE)st.pages[st.page][k]=st[k];}
  function newPage(){keepScroll();keepPage();st.pages.splice(++st.page,0,{id:++pageId});Object.assign(st,{scroll:{...st.scroll},trail:[],at:-1,sel:new Set(),wires:[]});}
- function loadPage(k){st.page=k;for(const f of PAGE)st[f]=st.pages[k][f];st.wires=[];for(const id of [...st.sel])if(!blockOf(st.p,id))st.sel.delete(id);IrmViews.drop();render();save();}
+ function loadPage(k){st.page=k;for(const f of PAGE)st[f]=st.pages[k][f];st.wires=[];for(const id of [...st.sel])if(blockOf(st.p,id)?.sheet!==st.sheet)st.sel.delete(id);IrmViews.drop();render();save();}
  function toPage(k){if(k===st.page||!leaveDraft(()=>toPage(k)))return;keepScroll();keepPage();loadPage(k);}
  function closePage(k){
   if(st.pages.length<2)return;if(k===st.page&&!leaveDraft(()=>closePage(k)))return;
   if(k===st.page){st.pages.splice(k,1);loadPage(Math.min(k,st.pages.length-1));}else{st.pages.splice(k,1);if(k<st.page)st.page--;render();save();}
  }
+ // Bookmarks and the recent places: both open a page again.
+ const alike=(a,b)=>a.view===b.view&&(a.view==='sheet'?a.sheet===b.sheet:a.focus===b.focus),goTo=q=>{if(q.view==='sheet')show_(q.sheet);else visit(q.view,q.focus);},target=q=>node(q.view==='sheet'?q.sheet:q.view==='points'?q.focus||'points':q.view==='terminals'?'device':q.focus==='notify'?'alarms':q.focus);
+ const readMarks=raw=>(Array.isArray(raw)?raw:[]).slice(0,40).filter(q=>q&&Object.hasOwn(VIEW,q.view)&&[q.sheet,q.focus,q.name].every(s=>typeof s==='string')).map(q=>({view:q.view,sheet:q.sheet.slice(0,40),focus:q.focus.slice(0,40),name:q.name.slice(0,60)}));
+ const placeItem=(q,label)=>({label,off:!stands(q)||!target(q),tip:'',run:()=>goTo(q)});
+ const recentItems=()=>st.recent.filter(q=>stands(q)&&target(q)).map(q=>({...placeItem(q,chain(target(q).id).slice(6).map(n=>n.label).join(' / ')||target(q).label),checked:alike(q,place())}));
+ async function addMark(){const name=await ask('Add To Bookmarks','Name',target(place())?.label||'');if(!name)return;st.marks=[...st.marks.filter(q=>q.name!==name),{...place(),name}].slice(-40);save();toast('“'+name+'” is in the Bookmarks menu.');}
+ async function manageMarks(){
+  let list=st.marks.map(q=>({...q}));const box=h('div',{class:'marks'}),draw=()=>box.replaceChildren(...list.map(q=>{const name=h('input',{type:'text',maxlength:60,'aria-label':'Name of the bookmark'});name.value=q.name;on(name,'input',()=>{q.name=name.value;});return h('div',{},name,h('button',{type:'button',onclick:()=>{list=list.filter(o=>o!==q);draw();box.querySelector('input')?.focus();}},'Remove'));}),...(list.length?[]:[h('p',{class:'dim'},'No bookmarks left.')]));draw();
+  if(await dialog({title:'Manage Bookmarks',body:[box],focus:box.querySelector('input')})){st.marks=list.filter(q=>q.name.trim()).map(q=>({...q,name:q.name.trim()}));save();}
+ }
  function closeOthers(k){if(!leaveDraft(()=>closeOthers(k)))return;keepScroll();keepPage();st.pages=[st.pages[k]];loadPage(0);}
  function pageItems(k){return [{label:'New Tab',run:()=>{if(leaveDraft(()=>{newPage();remember();render();save();})){newPage();remember();render();save();}}},{label:'Close Tab',off:st.pages.length<2,run:()=>closePage(k)},{label:'Close Other Tabs',off:st.pages.length<2,run:()=>closeOthers(k)}];}
- function remember(){const now=place(),last=st.trail[st.at];if(last&&last.sheet===now.sheet&&last.view===now.view&&last.focus===now.focus)return;st.trail=st.trail.slice(0,st.at+1).slice(-40);st.trail.push(now);st.at=st.trail.length-1;}
+ function remember(){const now=place(),last=st.trail[st.at];st.recent=[now,...st.recent.filter(q=>!alike(q,now))].slice(0,12);if(last&&last.sheet===now.sheet&&last.view===now.view&&last.focus===now.focus)return;st.trail=st.trail.slice(0,st.at+1).slice(-40);st.trail.push(now);st.at=st.trail.length-1;}
  function go(step){const to=st.trail[st.at+step];if(!to||!leaveDraft(()=>go(step)))return;keepScroll();st.at+=step;if(!stands(to)||!title(to.sheet)){go(step);return;}Object.assign(st,to);st.sel=new Set();st.wires=[];render();save();}
  // Open a sheet or folder, and optionally point at one block on it.
  function show_(sheet,block,tab=ctrl){
@@ -262,10 +280,11 @@
  }
 
  // ---- Every object of the station: what it is, where it sits and what is under it ----
- const FIXED={station:['Practice station','station','','plain'],stconfig:['Config','config','station','plain'],drivers:['Drivers','drivers','stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','manager',ROOT,'manager']};
+ const SITE={},SITE_ART={station:'station',stconfig:'config',drivers:'drivers'},artOf=d=>d.own?OwnIcons.art(d.own):icon(d.icon);
+ const FIXED={station:['Practice station',SITE,'','plain'],stconfig:['Config',SITE,'station','plain'],drivers:['Drivers',SITE,'stconfig','plain'],network:['BacnetNetwork','network','drivers','network'],device:['','device','network','device'],[ROOT]:['IRM Program','program','device','program'],manager:['Control Manager','manager',ROOT,'manager']};
  function node(id){
-  if(!id)return null;const f=Object.hasOwn(FIXED,id)&&FIXED[id];if(f)return {id,kind:f[3],label:f[0]||device(),art:()=>icon(f[1]),up:f[2]};
-  const d=IrmMenus.DEVICE.find(o=>o.id===id);if(d)return {id,kind:id==='points'?'points':'note',label:d.label,art:()=>icon(d.icon),up:'device',tip:d.type};
+  if(!id)return null;const f=Object.hasOwn(FIXED,id)&&FIXED[id];if(f)return {id,kind:f[3],label:f[0]||device(),art:slot=>f[1]===SITE?OwnIcons.art(SITE_ART[id],slot):icon(f[1]),up:f[2]};
+  const d=IrmMenus.DEVICE.find(o=>o.id===id);if(d)return {id,kind:id==='points'?'points':'note',label:d.label,art:slot=>d.own?OwnIcons.art(d.own,slot):icon(d.icon),up:'device',tip:d.type};
   const s=LIB.sheets.find(o=>o.id===id);if(s)return {id,kind:'sheet',label:s.label,art:()=>icon('folder'),up:ROOT,tip:s.note};
   if(/^notify[1-4]?$/.test(id))return {id,kind:'notify',label:'NotificationClass'+id.slice(6),art:()=>icon('bell'),up:'alarms'};
   const b=blockOf(st.p,id);if(b)return {id,b,kind:def(b).folder?'folder':def(b).textBlock?'text':'block',label:b.name||'Text',art:()=>def(b).textBlock?icon('text'):blockIcon(b),up:b.sheet,tip:def(b).label};
@@ -299,17 +318,18 @@
   give('Guide Help',()=>openHelp(b?b.type:{points:'#points',pfolder:'#points',point:'#points',manager:'#controller',device:'#controller'}[kind]||(id==='io'?'#controller':'')));
   if(['network','device','program'].includes(kind))give('Ping',ping);if(kind==='device')give('Migrate Onboard Io',migrate);
   if(kind==='program'){
-   give('Reset Overrides',resetOverrides);give('Teach To Controller',()=>teach(),inSync()?'The controller already runs this program.':'');give('Teach Full Application To Controller',()=>teach(true));give('Learn From Controller',learn);
+   give('Reset Overrides',resetOverrides);give('Teach To Controller',()=>teach());give('Teach Full Application To Controller',()=>teach(true));give('Learn From Controller',learn);
    give('Check Hw Compatibility',checkHw);give('Check Application Compatibility',checkApp);give('Clear Controller',clearController);give('Clear Project',clearProject);give('Take Snapshot',takeSnapshot);give('Restore Snapshot',restoreSnapshot,st.snap?'':'Take a snapshot first.');give('Restart Controller',restart);give('Update All Bacnet Object Values From Controller To Application',valuesToProgram);
   }
   const into=kind==='sheet'||kind==='folder'?id:b?b.sheet:'',folder=kind==='pfolder'?id:p?p.folder:'',inPoints=kind==='points'||!!p,FIX='Part of the controller. It can’t be changed.';
   if(kind==='sheet'||kind==='folder')for(const [name,type]of [['Folder','IrmFolder'],['TextBlock','IrmWsTextBlock']])give(name,()=>add(type,...(at||freeSpot(type,id)),id),shut(id)||SimEngine.placement(LIB,st.p,type,id)||'');
   if(kind==='points'||kind==='pfolder')give('Folder',()=>IrmViews.newFolder(folder));
-  if(b){const ids=many?[...st.sel]:[id];give('Cut',()=>{copy(ids);remove(ids);});give('Copy',()=>copy(ids));give('Duplicate',()=>duplicate(ids));give('Delete',()=>remove(ids));}
+  if(b){const ids=many?[...st.sel]:[id],gone=()=>!tree&&st.view==='sheet'&&st.sel.has(id)?removeSelected():remove(ids);give('Cut',()=>{copy(ids);gone();});give('Copy',()=>copy(ids));give('Duplicate',()=>duplicate(ids));give('Delete',gone);}
   else if(p){const ids=IrmViews.chosen(id);give('Cut',()=>{copyPoints(ids);removePoints(ids);});give('Copy',()=>copyPoints(ids));give('Duplicate',()=>pastePoints(p.folder,pointsClip(ids)));give('Delete',()=>removePoints(ids));}
   else give(['Cut','Delete'],null,FIX);
   if(into){const off=shut(into)||(st.clip?.blocks?'':'Copy a block first.');give('Paste',()=>paste(at,into),off);give('Paste Special',()=>pasteSpecial(at,into),off);}
   if(inPoints)give('Paste',()=>pastePoints(folder,st.clip),st.clip?.points?'':'Copy a point first.');
+  if(b)give('Save As Template',()=>saveTemplate(many?[...st.sel]:[id]));
   give('Find',toSearch);
   if(b&&kind!=='text'){const mark=st.mark&&st.mark!==id?blockOf(st.p,st.mark):null,off=one||(mark?'':'Choose Link Mark on another block first.'),name=mark?' “'+mark.name+'”':'';
    give('Link Mark',()=>{st.mark=id;toast('“'+b.name+'” is marked. Right-click another block, here or in the Nav tree, and choose Link From or Link To.');},one);give('Link From',()=>linkDialog(mark,b),off,{label:'Link From'+name});give('Link To',()=>linkDialog(b,mark),off,{label:'Link To'+name});}
@@ -321,12 +341,14 @@
  }
  const entries=(names,can)=>names.map(name=>{if(name==='-')return name;const a=can[name];return {label:a?.label||name,key:IrmMenus.KEYS[name],off:!a||a.off,tip:a?a.tip:'Not simulated',run:a?.run,checked:a?.checked};});
  function nodeMenu(id,x,y,back,{tree=false,at=null}={}){
-  const n=node(id);if(!n)return;const {kind,b,p}=n,many=!tree&&!!b&&st.sel.size>1&&st.sel.has(id),can=abilities(n,{many,at,tree}),list=(names)=>entries(names,can),actions=p&&kind==='point'?IrmViews.actions(p):b&&!many?actionItems(b):IrmMenus.ACTIONS[kind]&&!b?list(IrmMenus.ACTIONS[kind]):[];
-  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':b&&!ctl.cells.has(id)?'Teach the program first: right-click IRM Program, Actions, Teach To Controller.':'No actions here.'},'-',{label:'New',sub:list(IrmMenus.NEW)}];
-  for(const g of tree?IrmMenus.REST:IrmMenus.REST.slice(0,-1))items.push('-',...list(g));
+  const n=node(id);if(!n)return;const {kind,b,p}=n,many=!tree&&!!b&&st.sel.size>1&&st.sel.has(id),can=abilities(n,{many,at,tree}),list=(names)=>entries(names,can),actions=p&&kind==='point'?IrmViews.actions(p):b&&!many&&kind!=='text'?actionItems(b):IrmMenus.ACTIONS[kind]&&!b?list(IrmMenus.ACTIONS[kind]):[];
+  const items=[{label:'Views',sub:list(IrmMenus.VIEWS[kind]||IrmMenus.VIEWS.plain)},{label:'Actions',sub:actions,tip:actions.length?'':'No actions here.'}];
+  if(tree||!b||kind==='folder')items.push('-',{label:'New',sub:list(IrmMenus.NEW)});
+  for(const g of tree?IrmMenus.REST:IrmMenus.REST.slice(0,-1)){items.push('-',...list(g));if(b&&!tree&&g[0]==='Make Template')items.push('-',...list(['Save As Template']));}
   if(b&&kind!=='folder'&&kind!=='text'&&!many)items.push('-',{label:'Pin Slots…',run:()=>slotsDialog(b)});
-  if(b&&kind!=='text'&&!many)items.push({label:'Annotation…',run:()=>annotate(b)});if(kind==='text')items.push('-',{label:'Edit Text…',run:()=>editText(b)});
+  if(kind==='text')items.push('-',{label:'Edit Text…',run:()=>editText(b)});
   if(!tree&&!b&&kind==='sheet')items.push('-',{label:'Select All',key:'Ctrl+A',off:!!shut(id),run:selectAll},{label:'Fit To Window',run:fit});
+  if(tree)for(const i of items)if(i!=='-'){delete i.key;if(Array.isArray(i.sub))for(const s of i.sub)if(s!=='-')delete s.key;}
   menu(x,y,items,back);
  }
 
@@ -354,11 +376,11 @@
   });
   on(tree,'focusin',e=>{if(e.target.getAttribute('role')==='treeitem')for(const r of tree.querySelectorAll('[tabindex="0"]'))if(r!==e.target)r.tabIndex=-1;e.target.tabIndex=0;});
  }
- function fillTree(tree,list){const old=tree.scrollTop,held=tree.contains(document.activeElement)?document.activeElement.dataset.key:'';tree.replaceChildren(...list);tree.scrollTop=old;const first=list.find(r=>r.classList.contains('on'))||list[0];if(first)first.tabIndex=0;if(held)list.find(r=>r.dataset.key===held)?.focus({preventScroll:true});}
+ function fillTree(tree,list){const old=tree.scrollTop,held=tree.contains(document.activeElement)?document.activeElement.dataset.key:'',at=held?[...tree.children].indexOf(document.activeElement):-1;tree.replaceChildren(...list);tree.scrollTop=old;const first=list.find(r=>r.classList.contains('on'))||list[0];if(first)first.tabIndex=0;if(held)(list.find(r=>r.dataset.key===held)||list[Math.min(at,list.length-1)])?.focus({preventScroll:true});}
  function renderNav(){
   const list=[],now=here(),branch=(id,level)=>{
    const n=node(id);if(!n)return;const under=kids(n),isOpen=st.nav.has(id);
-   list.push(treeRow({level,label:n.label,art:n.art(),title:n.tip,run:()=>openNode(n),selected:now===id,open:under.length?isOpen:undefined,twist:under.length?()=>flip(id):null,data:{'data-key':id},menuFor:(x,y,row)=>nodeMenu(id,x,y,row,{tree:true})}));
+   list.push(treeRow({level,label:n.label,art:n.art(id),title:n.tip,run:()=>openNode(n),selected:now===id,open:under.length?isOpen:undefined,twist:under.length?()=>flip(id):null,data:{'data-key':id},menuFor:(x,y,row)=>nodeMenu(id,x,y,row,{tree:true})}));
    if(under.length&&isOpen)for(const k of under)branch(k,level+1);
   };
   branch(st.root||'station',0);fillTree($('nav-tree'),list);navBar();
@@ -374,8 +396,8 @@
  }
  const ONBOARD='Onboard IO Package';
  function renderPalette(){
-  const box=$('palette-pick'),key=st.jars.join();if(box.dataset.key!==key){box.dataset.key=key;box.replaceChildren(...st.jars.map(j=>h('option',{value:j},JARS[j][0])));}box.value=st.jar;box.disabled=$('jar-close').disabled=!st.jar;
-  if(st.jar!=='blocks'){fillTree($('palette-tree'),st.jar?IrmPrograms.presets.map(programRow):[]);markPicked();return;}
+  const box=$('palette-pick'),key=st.jars.join();if(box.dataset.key!==key){box.dataset.key=key;box.replaceChildren(...st.jars.map(j=>h('option',{value:j},jars()[j][0])));}box.value=st.jar;box.disabled=$('jar-close').disabled=!st.jar;
+  if(st.jar!=='blocks'){fillTree($('palette-tree'),st.jar==='presets'?IrmPrograms.presets.map(programRow):(st.files.find(f=>'file:'+f.name===st.jar)?.list||[]).map(templateRow));markPicked();return;}
   const list=LIB.palette.filter(([,types])=>!types).map(([type])=>paletteRow(type,0)),turn=key=>()=>{if(st.pal.has(key))st.pal.delete(key);else st.pal.add(key);renderPalette();};
   const group=(key,label,level,art='category')=>{list.push(treeRow({level,label,art:icon(art),open:st.pal.has(key),twist:turn(key),run:turn(key),data:{'data-key':'cat-'+key}}));return st.pal.has(key);};
   for(const [cat,types]of LIB.palette){if(!types||!group(cat,cat,0))continue;for(const t of types)list.push(paletteRow(t,1));
@@ -388,7 +410,8 @@
  function look(){
   const box=$('look');box.hidden=!st.panes.look;$('jar-look').setAttribute('aria-pressed',String(st.panes.look));if(box.hidden)return;
   const key=picked.replace(/^p-/,''),say=text=>box.replaceChildren(h('p',{class:'dim'},text));let p={blocks:[],links:[]},b=null;
-  if(key.startsWith('program:')&&st.jar==='presets'){p=IrmPrograms.empty(st.p?.model);b=IrmPrograms.drop(p,key.slice(8),'periodic',0,0);}
+  if(key.startsWith('temp:')&&template(key)&&st.jar.startsWith('file:')){p=template(key).clip;b=p.blocks.find(o=>o.id===p.top[0]);if(def(b).textBlock)b=null;}
+  else if(key.startsWith('program:')&&st.jar==='presets'){p=IrmPrograms.empty(st.p?.model);b=IrmPrograms.drop(p,key.slice(8),'periodic',0,0);}
   else if(st.jar==='blocks'&&picked.startsWith('p-')&&LIB.blocks[key]&&!LIB.blocks[key].textBlock)b={id:'b0',type:key,name:LIB.blocks[key].name,params:{},expose:[]};
   if(!b){say(picked.startsWith('p-')&&st.jar?'Nothing to show for this item.':'Click a block in the palette to see it here.');return;}
   const d=def(b),pars=params(b);
@@ -396,7 +419,7 @@
  }
  const addButton=(label,run)=>h('button',{type:'button',class:'add',tabindex:'-1','aria-label':label,onclick:e=>{e.stopPropagation();run();}},'+');
  function paletteRow(type,level){
-  const d=LIB.blocks[type],later=IrmHelp.later[type],label=LIB.paletteLabels[type]||type,row=treeRow({level,label,dim:!d,art:!d?later[4]?icon(later[4]):badge(later[3]||'text','off'):d.folder?icon(folderArt(d)):d.textBlock?icon('text'):badge(d.icon),title:d?d.help:later[0]+': not simulated yet. Open its Help page.',data:{'data-key':'p-'+type,...(d?{'data-type':type}:{})},run:()=>{if(!d)openHelp(type);},menuFor:(x,y,r)=>menu(x,y,[d?{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)}:null,{label:'Help',icon:'help',run:()=>openHelp(type)}],r)});
+  const d=LIB.blocks[type],later=IrmHelp.later[type],label=LIB.paletteLabels[type]||type,row=treeRow({level,label,art:!d?later[4]?icon(later[4]):badge(later[3]||'text','off'):d.folder?icon(folderArt(d)):d.textBlock?icon('text'):badge(d.icon),title:d?d.help:later[0]+': not simulated yet. Open its Help page.',data:{'data-key':'p-'+type,...(d?{'data-type':type}:{})},run:()=>{if(!d)openHelp(type);},menuFor:(x,y,r)=>menu(x,y,[d?{label:'Add To Wire Sheet',run:()=>dropFromKeyboard(type)}:null,{label:'Help',icon:'help',run:()=>openHelp(type)}],r)});
   if(d){on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+label+' to the wire sheet',()=>dropFromKeyboard(type)));}
   return row;
  }
@@ -410,19 +433,19 @@
   on(row,'dblclick',()=>dropFromKeyboard(type));on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+q.label,()=>dropFromKeyboard(type)));return row;
  }
  // The palettes that can be opened, as the Open Palette window lists them.
- const JARS={blocks:['honIrmControl','The function blocks of the IRM tool'],presets:['Preset Programs','Finished programs, each one an IrmFolder']};
+ const jars=()=>({blocks:['honIrmControl','The function blocks of the IRM tool'],presets:['Preset Programs','Finished programs, each one an IrmFolder'],...Object.fromEntries(st.files.map(f=>['file:'+f.name,[f.name+'.palette',plural(f.list.length,'template')+' of yours, saved in this browser']]))});
  async function openJar(){
-  let to=Object.keys(JARS).find(j=>!st.jars.includes(j))||st.jar;
-  const ok=await dialog({title:'Open Palette',body:[h('div',{class:'jars',role:'radiogroup','aria-label':'Palettes'},Object.entries(JARS).map(([id,[label,about]])=>h('label',{},h('input',{type:'radio',name:'jar',value:id,checked:id===to,onchange:()=>{to=id;}}),h('b',{},label),h('span',{class:'dim'},about))))]});if(ok){showJar(to);save();}
+  let to=Object.keys(jars()).find(j=>!st.jars.includes(j))||st.jar;
+  const ok=await dialog({title:'Open Palette',body:[h('div',{class:'jars',role:'radiogroup','aria-label':'Palettes'},Object.entries(jars()).map(([id,[label,about]])=>h('label',{},h('input',{type:'radio',name:'jar',value:id,checked:id===to,onchange:()=>{to=id;}}),h('b',{},label),h('span',{class:'dim'},about))))]});if(ok){showJar(to);save();}
  }
  function closeJar(){st.jars=st.jars.filter(j=>j!==st.jar);st.jar=st.jars[0]||'';$('palette-tree').scrollTop=0;renderPalette();save();}
- function showJar(jar){if(!st.jars.includes(jar))st.jars=Object.keys(JARS).filter(j=>j===jar||st.jars.includes(j));st.jar=jar;$('palette-tree').scrollTop=0;renderPalette();}
- function openPrograms(id){showJar('presets');if(!st.panes.palette){st.panes.palette=true;layoutPanes();}if(small())phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.type==='program:'+id);row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});save();}
+ function showJar(jar){if(!st.jars.includes(jar))st.jars=Object.keys(jars()).filter(j=>j===jar||st.jars.includes(j));st.jar=jar;$('palette-tree').scrollTop=0;renderPalette();}
+ function openPrograms(id){showJar('presets');if(!st.panes.palette||st.max==='nav'){st.panes.palette=true;st.max='';layoutPanes();}if(small())phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.type==='program:'+id);row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});save();}
  // Open the palette at one of its folders or blocks.
  function openPalette(key,type){
   if(!st.jars.includes('blocks'))st.jars.unshift('blocks');st.jar='blocks';if(type)picked='p-'+type;
   const at=type?LIB.palette.find(([,types])=>types?.includes(type))?.[0]:'';for(const k of [at,...(key===ONBOARD?['PhysicalPoints',ONBOARD,IrmModels.presetFor(st.p.model)?.group]:[key])])if(k)st.pal.add(k);
-  if(!st.panes.palette){st.panes.palette=true;layoutPanes();}renderPalette();if(small()&&!type)phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.key===(type?'p-'+type:'cat-'+key));row?.scrollIntoView({block:type?'nearest':'start'});if(!type)row?.focus({preventScroll:true});
+  if(!st.panes.palette||st.max==='nav'){st.panes.palette=true;st.max='';layoutPanes();}renderPalette();if(small()&&!type)phone('palette');const row=[...$('palette-tree').children].find(r=>r.dataset.key===(type?'p-'+type:'cat-'+key));row?.scrollIntoView({block:type?'nearest':'start'});if(!type)row?.focus({preventScroll:true});
  }
  const folderArt=d=>d.sub?'category':'folder',blockIcon=(b,cls)=>def(b).folder?icon(folderArt(def(b)),cls):badge(def(b).icon,cls);
  const sheetBlocks=sheet=>st.p.blocks.filter(b=>b.sheet===sheet);
@@ -436,13 +459,13 @@
   const under=x=>document.elementFromPoint(x.clientX,x.clientY)?.closest?.('#nav-tree .row')?.dataset.key,target=x=>{if(onSheet(x))return st.sheet;const id=under(x);return id&&(id===ROOT||['sheet','folder'].includes(node(id)?.kind))?id:'';};
   const over=x=>preset?(onSheet(x)&&(st.sheet==='io'||st.sheet===ROOT))||['io',ROOT].includes(under(x)):!!target(x)&&!refused(type,target(x));
   const move=x=>{if(!ghost&&Math.hypot(x.clientX-x0,x.clientY-y0)>5){ghost=h('div',{class:'ghost'},h('b',{},row.querySelector('.name').textContent));document.body.append(ghost);document.body.classList.add('dragging');}if(ghost){ghost.style.left=x.clientX+8+'px';ghost.style.top=x.clientY+8+'px';ghost.classList.toggle('ok',over(x));}};
-  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(onSheet(x))toast('Drop the preset on On board IO.',true);return;}const to=target(x);if(!to)return;const at=onSheet(x)?point(x).map(v=>Math.floor(v/G)*G):freeSpot(type,to);if(type.startsWith('program:'))addProgram(type.slice(8),...at,to);else add(type,...at,to);};
+  const end=x=>{off();if(!ghost)return;ghost.remove();document.body.classList.remove('dragging');if(x.type!=='pointerup')return;if(preset){if(over(x))addPreset(preset);else if(!$('palette-tree').contains(document.elementFromPoint(x.clientX,x.clientY)))toast('Drop the preset on On board IO, in the Nav tree under IRM Program.',true);return;}const to=target(x);if(!to){if(!$('palette-tree').contains(document.elementFromPoint(x.clientX,x.clientY)))toast('Drop it on a wire sheet, or on a folder in the Nav tree.',true);return;}const at=onSheet(x)?point(x).map(v=>Math.floor(v/G)*G):freeSpot(type,to);if(type.startsWith('temp:'))addTemplate(type,...at,to);else if(type.startsWith('program:'))addProgram(type.slice(8),...at,to);else add(type,...at,to);};
   const off=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);};
   on(window,'pointermove',move);on(window,'pointerup',end);on(window,'pointercancel',end);row.focus({preventScroll:true});e.preventDefault();
  }
  // Why this block or preset program can't go on a sheet, or nothing.
- const refused=(type,sheet)=>shut(sheet)||(type.startsWith('program:')?SimEngine.placement(LIB,st.p,'And',sheet)||SimEngine.placement(LIB,st.p,'IrmFolder',sheet):SimEngine.placement(LIB,st.p,type,sheet));
- const tall=type=>type.startsWith('program:')?6+IrmPrograms.presets.find(q=>'program:'+q.id===type).slots:6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
+ const refused=(type,sheet)=>shut(sheet)||(type.startsWith('temp:')?template(type).clip.blocks.filter(b=>template(type).clip.top.includes(b.id)).map(b=>SimEngine.placement(LIB,st.p,b.type,sheet)).find(Boolean)||'':type.startsWith('program:')?SimEngine.placement(LIB,st.p,'And',sheet)||SimEngine.placement(LIB,st.p,'IrmFolder',sheet):SimEngine.placement(LIB,st.p,type,sheet));
+ const tall=type=>type.startsWith('temp:')?20:type.startsWith('program:')?6+IrmPrograms.presets.find(q=>'program:'+q.id===type).slots:6+(LIB.blocks[type].slots?.filter(x=>x.on||x.row).length||2)+4;
  // The first free place in view, or below everything on a sheet that isn't open.
  function freeSpot(type,sheet){
   if(st.view!=='sheet'||st.sheet!==sheet){const list=sheetBlocks(sheet);return [2*G,list.length?Math.max(...list.map(b=>b.y+(5+SimEngine.rows(LIB,st.p,b).length)*G)):2*G];}
@@ -452,7 +475,7 @@
  }
  function dropFromKeyboard(type){
   if(type.startsWith('preset:')){addPreset(type.slice(7));return;}
-  if(type.startsWith('program:')){const to=st.view==='sheet'&&!refused(type,st.sheet)?st.sheet:'periodic';addProgram(type.slice(8),...freeSpot(type,to),to);return;}
+  if(/^(program|temp):/.test(type)){const to=st.view==='sheet'&&!refused(type,st.sheet)?st.sheet:'periodic',at=freeSpot(type,to);if(type.startsWith('temp:'))addTemplate(type,...at,to);else addProgram(type.slice(8),...at,to);return;}
   if(st.view!=='sheet')show_(st.sheet);if(st.view!=='sheet')return;add(type,...freeSpot(type,st.sheet));
  }
  async function add(type,x,y,sheet=st.sheet){
@@ -483,32 +506,66 @@
 
  // ---- Cut, copy, paste, delete ----
  const selected=()=>[...st.sel].map(id=>blockOf(st.p,id)).filter(Boolean);
- function copy(list=[...st.sel]){const top=list.map(id=>blockOf(st.p,id)).filter(Boolean);if(!top.length)return;const ids=new Set(top.flatMap(b=>inside(st.p,b.id)));st.clip=clone({top:top.map(b=>b.id),blocks:st.p.blocks.filter(b=>ids.has(b.id)),links:st.p.links.filter(l=>ids.has(l.from[0])&&ids.has(l.to[0]))});tools_();toast(plural(top.length,'block')+' copied.');}
- function cut(){copy();removeSelected();}
+ // Blocks with everything inside them and the links between them.
+ function clipOf(list){const top=list.map(id=>blockOf(st.p,id)).filter(Boolean),ids=new Set(top.flatMap(b=>inside(st.p,b.id)));return clone({top:top.map(b=>b.id),blocks:st.p.blocks.filter(b=>ids.has(b.id)),links:st.p.links.filter(l=>ids.has(l.from[0])&&ids.has(l.to[0])),outer:st.p.links.filter(l=>!ids.has(l.from[0])&&ids.has(l.to[0]))});}
+ function copy(list=[...st.sel]){const c=clipOf(list);if(!c.top.length)return;st.clip=c;tools_();toast(plural(c.top.length,'block')+' copied.');}
+ function cut(){if(!st.sel.size)return;copy();removeSelected();}
  // Pasting on a sheet that isn't open leaves the open page alone.
- function paste(at,sheet=st.sheet,times=1){
-  const c=st.clip;if(!c?.blocks||shut(sheet))return;const shown=st.view==='sheet'&&st.sheet===sheet,all=[];
+ function paste(at,sheet=st.sheet,times=1,c=st.clip,keep=false){
+  if(!c?.blocks||shut(sheet))return false;const shown=st.view==='sheet'&&st.sheet===sheet,all=[];if(shown&&!$('left').contains(document.activeElement))busy_=2;
   const ok=edit(p=>{for(let k=0;k<times;k++){
    const map=new Map(),fresh=[];if(p.blocks.length+c.blocks.length>LIB.maxBlocks)throw Error('This practice controller holds '+LIB.maxBlocks+' blocks.');
    const tops=c.blocks.filter(b=>c.top.includes(b.id)),x0=Math.min(...tops.map(b=>b.x)),y0=Math.min(...tops.map(b=>b.y));
-   let dx=at?at[0]-x0+k*2*G:30,dy=at?at[1]-y0+k*2*G:30;if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=15;dy+=15;}
-   const order=[],wait=[...c.blocks];while(wait.length){const n=wait.findIndex(b=>c.top.includes(b.id)||order.some(o=>o.id===b.sheet));if(n<0)break;order.push(...wait.splice(n,1));}
+   let dx=at?at[0]-x0+k*2*G:30,dy=at?at[1]-y0+k*2*G:30;if(!at&&shown){const s=$('scroll'),z=st.zoom,l=s.scrollLeft/z,t=s.scrollTop/z;if(x0+dx<l||y0+dy<t||x0+dx+G*4>l+s.clientWidth/z||y0+dy+G*3>t+s.clientHeight/z){dx=Math.ceil(l/G)*G+2*G-x0;dy=Math.ceil(t/G)*G+2*G-y0;}}if(!at)while(tops.some(b=>p.blocks.some(o=>o.sheet===sheet&&o.x===b.x+dx&&o.y===b.y+dy))){dx+=15;dy+=15;}
+   const order=[],wait=[...c.blocks].sort((a,b)=>a.exec-b.exec);while(wait.length){const n=wait.findIndex(b=>c.top.includes(b.id)||order.some(o=>o.id===b.sheet));if(n<0)break;order.push(...wait.splice(n,1));}
    for(const b of order){const top=c.top.includes(b.id),home=top?sheet:map.get(b.sheet),n=SimEngine.addBlock(LIB,p,b.type,home,top?Math.max(0,b.x+dx):b.x,top?Math.max(0,b.y+dy):b.y,b.name,b.params);map.set(b.id,n.id);if(b.note)n.note=b.note;if(b.w)n.w=b.w;if(b.vis)n.vis={...b.vis};if(!top)n.exec=b.exec;if(def(b).physical)n.params.pin=0;if(top)fresh.push(n.id);}
    for(const b of c.blocks)if(b.expose)blockOf(p,map.get(b.id)).expose=b.expose.filter(x=>map.has(x[0])).map(x=>[map.get(x[0]),x[1],x[2]]);
-   for(const l of c.links)p.links.push({from:[map.get(l.from[0]),l.from[1]],to:[map.get(l.to[0]),l.to[1]]});all.push(...fresh);}
+   for(const l of c.links)p.links.push({from:[map.get(l.from[0]),l.from[1]],to:[map.get(l.to[0]),l.to[1]]});if(keep)for(const l of c.outer||[])if(blockOf(p,l.from[0]))p.links.push({from:[...l.from],to:[map.get(l.to[0]),l.to[1]]});all.push(...fresh);}
    if(shown)st.sel=new Set(all);
   });
-  if(!ok)return;const terminals=all.some(id=>def(blockOf(st.p,id)).physical);if(!shown||terminals||times>1)toast(plural(all.length,'block')+' pasted into '+title(sheet)+'.'+(terminals?' Give the new terminals a Pin.':''));
+  busy_=0;if(!ok)return false;const terminals=all.some(id=>def(blockOf(st.p,id)).physical);if(!shown||terminals||times>1)toast(plural(all.length,'block')+' pasted into '+title(sheet)+'.'+(terminals?' Give the new terminals a Pin.':''));return true;
  }
- async function pasteSpecial(at,sheet){const n=h('input',{type:'number',id:'ask-copies',min:1,max:50,step:1});n.value=1;if(await dialog({title:'Paste Special',body:[h('label',{for:'ask-copies'},'Number of copies'),n],focus:n}))paste(at,sheet,Math.max(1,Math.min(50,Math.round(+n.value)||1)));}
- function duplicate(ids=[...st.sel]){const keep=st.clip,first=blockOf(st.p,ids[0]);if(!first)return;copy(ids);paste(null,first.sheet);st.clip=keep;$('toast').hidden=true;tools_();}
+ async function pasteSpecial(at,sheet){const n=h('input',{type:'number',id:'ask-copies',min:1,max:50,step:1});n.value=1;const links=h('input',{type:'checkbox',id:'ask-links'});if(await dialog({title:'Paste Special',body:[h('label',{for:'ask-copies'},'Number of copies'),n,h('label',{class:'check'},links,'Keep all links')],focus:n}))paste(at,sheet,Math.max(1,Math.min(50,Math.round(+n.value)||1)),st.clip,links.checked);}
+ // Save As Template: the blocks go to a palette file. Open Palette above the palette shows it.
+ const template=id=>st.files.flatMap(f=>f.list).find(t=>'temp:'+t.id===id);
+ async function saveTemplate(ids){
+  const c=clipOf(ids),first=c.blocks.find(b=>b.id===c.top[0]);if(!first)return;let name=first.name||'Text';
+  for(;;){
+   const box=h('input',{type:'text',id:'ask-file',maxlength:40,spellcheck:false,autocomplete:'off'});box.value=name;
+   const old=st.files.length?h('div',{class:'files'},st.files.map(f=>h('button',{type:'button',onclick:()=>{box.value=f.name;box.focus();}},f.name+'.palette'))):null;
+   if(!await dialog({title:'Save As Template',body:[h('label',{for:'ask-file'},'File name'),h('div',{class:'file-name'},box,'.palette'),old,h('p',{class:'dim'},'The file stays in this browser. Open Palette, the first button above the palette, shows it.')],focus:box}))return;
+   name=box.value.replace(/\.palette$/i,'').replace(/[\u0000-\u001f\\/:*?"<>|]/g,'').trim();if(!name){name=first.name||'Text';continue;}
+   const same=st.files.find(f=>f.name.toLowerCase()===name.toLowerCase());let how='new';
+   if(same){how=await dialog({title:'File Exists',body:[h('p',{},same.name+'.palette exists.'),h('p',{},'Overwrite replaces what is in it. Append adds the new blocks. Back lets you choose another name.')],buttons:[['Overwrite','new'],['Append','add'],['Back','back'],['Cancel',false]]});if(!how)return;if(how==='back')continue;}
+   const id=1+Math.max(0,...st.files.flatMap(f=>f.list.map(t=>t.id))),item={id,name:first.name||'Text',clip:{top:c.top,blocks:c.blocks,links:c.links}},f=same||{name,list:[]};
+   if(how==='add')f.list.push(item);else f.list=[item];if(!same)st.files.push(f);renderPalette();save();toast(f.name+'.palette is saved with '+plural(f.list.length,'template')+'.');return;
+  }
+ }
+ function addTemplate(type,x,y,sheet){const t=template(type),why=refused(type,sheet);if(why){toast(why,true);return;}paste([x,y],sheet,1,t.clip);if(st.view==='sheet'&&st.sheet===sheet){if(small())phone('sheet');focusBlock([...st.sel][0]);}else grow([...st.p.blocks].reverse().find(b=>b.sheet===sheet).id);}
+ // Files from an earlier visit. A damaged one is left out.
+ function readFiles(list){
+  const out=[];for(const f of Array.isArray(list)?list.slice(0,60):[]){
+   const items=[];for(const t of Array.isArray(f?.list)?f.list.slice(0,60):[])try{
+    const home=t.clip.blocks.some(b=>t.clip.top.includes(b.id)&&LIB.blocks[b.type]?.physical)?LIB.ioSheet:'periodic',p=SimEngine.sanitize(LIB,{...EMPTY,tool:LIB.id,blocks:t.clip.blocks.map(b=>t.clip.top.includes(b.id)?{...b,sheet:home}:b),links:t.clip.links}),top=p.blocks.filter(b=>b.sheet===home).map(b=>b.id);
+    if(top.length)items.push({id:1+out.reduce((n,o)=>n+o.list.length,0)+items.length,name:String(t.name).slice(0,60),clip:{top,blocks:p.blocks,links:p.links}});
+   }catch{}
+   if(items.length&&typeof f.name==='string'&&f.name.trim())out.push({name:f.name.slice(0,40),list:items});
+  }return out;
+ }
+ function templateRow(t){
+  const type='temp:'+t.id,one=t.clip.top.length===1&&t.clip.blocks.find(b=>b.id===t.clip.top[0]),put=()=>dropFromKeyboard(type);
+  const row=treeRow({level:0,label:t.name,art:one&&!def(one).textBlock?blockIcon(one):icon(one?'text':'category'),title:plural(t.clip.blocks.length,'block'),data:{'data-key':'p-'+type,'data-type':type},run:()=>{},menuFor:(x,y,r)=>menu(x,y,[{label:'Add To Wire Sheet',run:put},'-',{label:'Delete',run:()=>{for(const f of st.files)f.list=f.list.filter(o=>o!==t);const gone=st.files.filter(f=>!f.list.length).map(f=>'file:'+f.name);st.files=st.files.filter(f=>f.list.length);st.jars=st.jars.filter(j=>!gone.includes(j));if(gone.includes(st.jar))st.jar=st.jars[0]||'';renderPalette();save();}}],r)});
+  on(row,'dblclick',put);on(row,'pointerdown',e=>dragFromPalette(e,type,row));row.append(addButton('Add '+t.name,put));return row;
+ }
+ function duplicate(ids=[...st.sel]){const keep=st.clip,first=blockOf(st.p,ids[0]);if(!first)return;copy(ids);if(paste(null,first.sheet))$('toast').hidden=true;st.clip=keep;tools_();}
  const remove=ids=>edit(p=>SimEngine.removeBlocks(p,ids));
  const lit=l=>st.wires.some(w=>same(l,w));
  function removeSelected(){if(st.view!=='sheet'||!(st.sel.size||st.wires.length))return;edit(p=>{p.links=p.links.filter(l=>!lit(l));if(st.sel.size)SimEngine.removeBlocks(p,[...st.sel]);});}
  function canUnlink(){return st.view==='sheet'&&(!!st.wires.length||!!(!!st.sel.size&&wires.some(w=>st.sel.has(w.a.host)||st.sel.has(w.b.host)))||[...$('wires').children].some(g=>g.others&&g.others.some(k=>k.l&&st.sel.has(k.e.host))));}
+ function dropLinks(gone){const n=st.p.links.filter(gone).length;if(n&&edit(p=>{p.links=p.links.filter(l=>!gone(l));}))toast(plural(n,'link')+' deleted. Undo brings '+(n===1?'it':'them')+' back.');}
  // Delete Links: the selected links, and every link of the selected blocks. A folder counts with its composite slots.
- function unlink(){const ours=new Set([...st.sel].flatMap(id=>[id,...(blockOf(st.p,id)?.expose||[]).map(x=>x[0]+'.'+x[1])])),hit=([id,slot])=>ours.has(id)||ours.has(id+'.'+slot),inner=l=>[...st.sel].some(id=>{const all=inside(st.p,id);return all.length>1&&all.includes(l.from[0])&&all.includes(l.to[0]);});edit(p=>{p.links=p.links.filter(l=>!lit(l)&&!((hit(l.from)||hit(l.to))&&!inner(l)));});}
- function selectAll(){st.sel=new Set(sheetBlocks(st.sheet).map(b=>b.id));st.wires=[];paint();}
+ function unlink(){const ours=new Set([...st.sel].flatMap(id=>[id,...(blockOf(st.p,id)?.expose||[]).map(x=>x[0]+'.'+x[1])])),hit=([id,slot])=>ours.has(id)||ours.has(id+'.'+slot),inner=l=>[...st.sel].some(id=>{const all=inside(st.p,id);return all.length>1&&all.includes(l.from[0])&&all.includes(l.to[0]);});dropLinks(l=>lit(l)||((hit(l.from)||hit(l.to))&&!inner(l)));}
+ function selectAll(){st.sel=new Set(sheetBlocks(st.sheet).map(b=>b.id));st.wires=[];paint();if(st.view==='sheet')$('canvas').focus({preventScroll:true});}
  // The same for points and point folders.
  function pointsClip(ids){const all=new Set(ids);for(let n=0;n<6;n++)for(const p of points())if(all.has(p.folder))all.add(p.id);return {points:clone(points().filter(p=>all.has(p.id))),top:ids};}
  function copyPoints(ids){st.clip=pointsClip(ids);toast(plural(ids.length,'point')+' copied.');}
@@ -520,15 +577,16 @@
  // ---- Block actions and settings ----
  const cellOf=b=>ctl.cells.get(b.id);
  function actionItems(b){
-  const c=cellOf(b),t=b.type,items=[],live=c?.live,set=(label,slot,fn,value)=>({label,run:async()=>{const v=await askValue(label.replace('…',''),{...slot,label:b.name},value,params(b));if(v!==undefined){fn(v);tick(true);}}});
-  if(!c||!live)return items;
+  const c=cellOf(b),t=b.type,items=[],live=c?.live,set=(label,slot,fn,value)=>({label,run:async()=>{const v=await askValue(label.replace('…',''),{...slot,label:b.name},value,params(b));if(v!==undefined){fn(v);tick(true);}}}),own=def(b).folder?[]:LIB.blocks[t].slots.filter(s=>s.k==='par'&&s.id!=='pin'&&Object.hasOwn(b.params,s.id));
+  const always=[{label:'Annotation',run:()=>annotate(b)},...(def(b).folder?[]:[{label:'Set Parameters To Default',off:!own.length,tip:own.length?'':'Every setting has its default value.',run:()=>edit(p=>{for(const s of own)delete blockOf(p,b.id).params[s.id];})}])];
+  if(!c||!live)return always;
   const main=slotOf(def(b),/Output$/.test(t)?'pv':'out');
   if(/^Bacnet\w+Output$/.test(t))items.push(set('Override At Priority 8…',main,v=>{live.prio[8]=v;},c.o.pv),{label:'Release Override',off:live.prio[8]===undefined||live.prio[8]===null,run:()=>{live.prio[8]=null;tick(true);}});
-  if(/^Bacnet\w+Value$/.test(t))items.push({...set('Set Present Value…',main,v=>{live.pv=v;},live.pv),off:!!c.src.in&&!live.oos,tip:c.src.in&&!live.oos?'In is linked, so the program sets the value.':''});
+  if(/^Bacnet\w+Value$/.test(t))items.push({...set('Set Present Value…',main,v=>{live.pv=v;live.writes=(live.writes||0)+1;},live.pv),off:!!c.src.in&&!live.oos,tip:c.src.in&&!live.oos?'In is linked, so the program sets the value.':''});
   if(/^Bacnet\w+Input$/.test(t))items.push({...set('Set Present Value…',main,v=>{live.pv=v;},live.pv),off:!live.oos,tip:live.oos?'':'Switch on Out Of Service first.'});
   if(t==='RefIn')items.push(set('Set Remote Value…',main,v=>{live.remote=v;},live.remote));
   if('oos'in live)items.push({label:'Out Of Service',checked:!!live.oos,run:()=>{if(live.oos===false&&/Value$/.test(t))live.pv=c.o.out;live.oos=!live.oos;tick(true);}});
-  return items;
+  return items.length?[...items,'-',...always]:always;
  }
  async function rename(b){const name=await ask('Rename','Name',b.name,def(b).folder?SHORT:{});if(name&&name!==b.name){if(st.p.blocks.some(o=>o!==b&&o.sheet===b.sheet&&o.name===name)){toast('This sheet already has a block named '+name+'.',true);return;}edit(p=>{blockOf(p,b.id).name=name;});}}
  async function annotate(b){const note=await ask('Annotation','Note shown in the yellow bar of '+b.name,b.note||'',{max:200});if(note!==null)edit(p=>{const x=blockOf(p,b.id);if(note)x.note=note;else delete x.note;});}
@@ -573,23 +631,55 @@
   const ok=await dialog({title:'Pin Slots',body:[h('p',{class:'dim'},'Choose the slots '+b.name+' shows on the wire sheet. Linked slots always show.'),h('div',{class:'checks'},checks.map(([s,box])=>h('label',{},box,s.label)))]});
   if(ok)edit(p=>{const x=blockOf(p,b.id);for(const [s,box]of checks){if(box.disabled)continue;if(box.checked===!!s.on){if(x.vis)delete x.vis[s.id];}else(x.vis??={})[s.id]=box.checked?1:0;}if(x.vis&&!Object.keys(x.vis).length)delete x.vis;});
  }
+ // The Composite Editor: blocks and their slots on the left, the slots the folder shows on the right.
  async function compositeDialog(f){
-  const list=inside(st.p,f.id).slice(1).map(id=>blockOf(st.p,id)).filter(b=>b&&!def(b).folder&&!def(b).textBlock);
-  if(!list.length){toast('Put blocks in the folder first. Then you can show their slots on it.',true);return;}
-  const checks=[],groups=list.map(b=>h('fieldset',{},h('legend',{},b.name),h('div',{class:'checks'},def(b).slots.filter(s=>s.k!=='par'&&!s.noLink).map(s=>{const now=f.expose.find(x=>x[0]===b.id&&x[1]===s.id),box=h('input',{type:'checkbox'});box.checked=!!now;checks.push([b,s,box,now]);return h('label',{class:'k-'+s.k},box,s.label);}))));
-  const ok=await dialog({title:'Composite',wide:true,body:[h('p',{class:'dim'},'Choose the slots of the inner blocks to show on '+f.name+'. A link to a composite slot goes to the real block.'),...groups]});
-  if(ok)edit(p=>{const names=new Set();blockOf(p,f.id).expose=checks.filter(([,,box])=>box.checked).map(([b,s,,now])=>{let label=now?.[2]||(s.k==='out'&&/^(Out|Present Value)$/.test(s.label)?b.name:b.name+' '+s.label);while(names.has(label+s.k))label+=' 2';names.add(label+s.k);return [b.id,s.id,label];}).sort((a,b)=>(slotOf(def(blockOf(p,a[0])),a[1]).k==='out'?0:1)-(slotOf(def(blockOf(p,b[0])),b[1]).k==='out'?0:1));});
+  const under=id=>st.p.blocks.filter(b=>b.sheet===id&&!def(b).textBlock).sort((a,b)=>(a.exec||999)-(b.exec||999)),slots=b=>def(b).slots.filter(s=>s.k!=='par'&&!s.noLink),MOST=40;
+  if(!inside(st.p,f.id).slice(1).some(id=>slots(blockOf(st.p,id)).length)){toast('Put blocks in the folder first. Then you can show their slots on it.',true);return;}
+  const plain=text=>text.replace(/\s/g,''),way=x=>{const list=[plain(slotOf(def(blockOf(st.p,x.id)),x.slot).label)];for(let b=blockOf(st.p,x.id);b&&b.id!==f.id;b=blockOf(st.p,b.sheet))list.unshift(b.name);return list.join('/');};
+  const list=f.expose.map(([id,slot,label])=>({id,slot,label})),open=new Set(under(f.id).length===1?[under(f.id)[0].id]:[]);for(const x of list)for(let b=blockOf(st.p,x.id);b&&b.id!==f.id;b=blockOf(st.p,b.sheet))open.add(b.id);
+  let from='',at=list[0]||null;
+  // A name that is taken gets 1, 2 and 3 behind it: Out, Out1, Out12.
+  const free=(name,x)=>{const used=new Set(list.filter(o=>o!==x).map(o=>o.label.toLowerCase()));let n=name;for(let k=1;used.has(n.toLowerCase());k++)n+=k;return n;};
+  const tree=h('div',{class:'tree',role:'tree','aria-label':'Blocks and slots'}),rowsBox=h('div',{class:'comp-rows',role:'listbox','aria-label':'Slots on '+f.name});treeKeys(tree);
+  const button=(name,label,run)=>h('button',{type:'button','data-do':name,onclick:run},label);
+  const add=button('add','Add',()=>put()),reverse=button('reverse','Reverse'),rename=button('rename','Rename',()=>retype()),remove=button('remove','Remove',()=>drop()),up=button('up','Move Up',()=>move(-1)),down=button('down','Move Down',()=>move(1));reverse.disabled=true;reverse.title='Not simulated. A slot keeps the direction it has on its block.';
+  const there=()=>list.some(x=>x.id+'.'+x.slot===from),tools=()=>{add.disabled=!from||there()||list.length>=MOST;add.title=there()?'This slot is on the folder already.':'';rename.disabled=remove.disabled=!at;up.disabled=!at||list[0]===at;down.disabled=!at||list.at(-1)===at;};
+  const drawTree=()=>{
+   const out=[treeRow({level:0,label:f.name,art:blockIcon(f),run:()=>{},data:{'data-key':'comp-'},open:true})],walk=(id,level)=>{for(const b of under(id)){
+    const isOpen=open.has(b.id),turn=()=>{if(isOpen)open.delete(b.id);else open.add(b.id);drawTree();};out.push(treeRow({level,label:b.name,art:blockIcon(b),open:isOpen,twist:turn,run:()=>choose(''),data:{'data-key':'comp-'+b.id}}));if(!isOpen)continue;
+    for(const s of slots(b)){const key=b.id+'.'+s.id;out.push(treeRow({level:level+1,label:s.label,art:h('i',{class:'dash t-'+s.t}),selected:from===key,run:()=>choose(key),title:(s.k==='out'?'Output of ':'Input of ')+b.name,data:{'data-key':'comp-'+key,'data-from':key}}));}
+    walk(b.id,level+1);}};
+   walk(f.id,1);fillTree(tree,out);};
+  const choose=key=>{from=key;for(const r of tree.children){const on=!!key&&r.dataset.from===key;r.classList.toggle('on',on);r.setAttribute('aria-selected',String(on));}tools();};
+  const draw=focus=>{const top=rowsBox.scrollTop;rowsBox.replaceChildren(...list.map(x=>{const s=slotOf(def(blockOf(st.p,x.id)),x.slot),r=h('div',{class:'comp-row',role:'option',tabindex:x===at?0:-1,'aria-selected':String(x===at)},h('span',{class:'way '+s.k},s.k==='out'?'Out':'In'),h('span',{class:'slot'},x.label),h('span',{},way(x)));on(r,'click',e=>{if(e.target.tagName!=='INPUT'&&at!==x){at=x;draw(true);}});return r;}));rowsBox.scrollTop=top;const r=rowsBox.children[list.indexOf(at)];r?.scrollIntoView({block:'nearest'});if(focus)r?.focus({preventScroll:true});tools();};
+  const put=()=>{if(add.disabled)return;const [id,slot]=from.split('.'),x={id,slot,label:''};x.label=free(plain(slotOf(def(blockOf(st.p,id)),slot).label).slice(0,50),x);list.push(x);at=x;draw();};
+  const drop=()=>{const k=list.indexOf(at);if(k<0)return;list.splice(k,1);at=list[k]||list[k-1]||null;draw(true);},move=step=>{const k=list.indexOf(at),to=k+step;if(k<0||to<0||to>=list.length)return;[list[k],list[to]]=[list[to],list[k]];draw();};
+  const retype=()=>{
+   const x=at,cell=rowsBox.children[list.indexOf(x)]?.querySelector('.slot');if(!cell||cell.firstElementChild)return;const box=h('input',{type:'text',maxlength:60,'aria-label':'Slot name',spellcheck:false,autocomplete:'off'});box.value=x.label;cell.replaceChildren(box);box.focus();box.select();let done=false;
+   const end=(keep,focus)=>{if(done)return;done=true;const name=box.value.trim();if(keep&&name)x.label=free(name,x);draw(focus);};on(box,'blur',()=>end(true));on(box,'keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter',true);}});};
+  on(tree,'dblclick',e=>{if(e.target.closest('.row')?.dataset.from)put();});tree.addEventListener('keydown',e=>{const key=e.target.dataset?.from;if(e.key==='Enter'&&key){e.preventDefault();e.stopImmediatePropagation();choose(key);put();}},true);
+  on(rowsBox,'dblclick',e=>{if(e.target.closest('.slot'))retype();});on(rowsBox,'keydown',e=>{const k=list.indexOf(at),step={ArrowUp:-1,ArrowDown:1}[e.key];if(step){e.preventDefault();if(e.altKey){move(step);draw(true);}else{at=list[Math.max(0,Math.min(list.length-1,k+step))];draw(true);}}else if(e.key==='Delete'){e.preventDefault();drop();}else if(e.key==='F2'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r')){e.preventDefault();retype();}});
+  drawTree();draw();
+  const ok=await dialog({title:'Composite Editor',wide:'composite',body:[h('p',{class:'dim'},'Show slots of the blocks inside '+f.name+' on the folder itself.'),h('div',{class:'comp'},h('div',{class:'comp-side'},h('div',{class:'comp-bar'},add),tree),h('div',{class:'comp-main'},h('div',{class:'comp-bar'},reverse,rename,remove,h('span',{class:'gap'}),up,down),h('div',{class:'comp-head','aria-hidden':'true'},h('span',{},'Direction'),h('span',{},'Slot'),h('span',{},'Ord')),rowsBox))],focus:tree.querySelector('[data-from]')||tree.children[1]});
+  if(ok)edit(p=>{blockOf(p,f.id).expose=list.map(x=>[x.id,x.slot,x.label]);});
  }
 
  // ---- Links ----
- function link(from,to){const ok=edit(p=>SimEngine.addLink(LIB,p,from,to));if(ok){const [a,b]=[slotOf(def(blockOf(st.p,from[0])),from[1]),slotOf(def(blockOf(st.p,to[0])),to[1])];if(a.t!==b.t&&(a.t==='b'||b.t==='b'))toast(a.t==='b'?'Linked. true counts as 1 and false as 0.':'Linked. Any number except 0 counts as true.');}return ok;}
+ // What a new link does, when that isn't obvious.
+ function linkNote(from,to){
+  const x=blockOf(st.p,from[0]),y=blockOf(st.p,to[0]),a=slotOf(def(x),from[1]),b=slotOf(def(y),to[1]),p=params(y),terminal=def(y).physical&&to[1]==='in';
+  if(terminal&&y.type==='UioTerminal'&&(p.typePar===0||p.typePar===2))return 'Linked, but '+y.name+' is set up as an input, so In does nothing.';
+  if(terminal&&a.t==='b'&&(y.type==='AoTerminal'||p.typePar===3))return 'Linked. '+y.name+' works in percent, so true gives only 1 %. For 100 %, put a BinaryToNumeric between them and set its Value True Par to 100.';
+  return a.t!==b.t&&(a.t==='b'||b.t==='b')?a.t==='b'?'Linked. true counts as 1 and false as 0.':'Linked. Any number except 0 counts as true.':'';
+ }
+ function link(from,to){const ok=edit(p=>SimEngine.addLink(LIB,p,from,to)),note=ok&&linkNote(from,to);if(note)toast(note);return ok;}
  // Pick one output and one input. Folders offer their composite slots.
  async function linkDialog(a,b,preset={}){
   const side=(x,k)=>def(x).folder?(x.expose||[]).map(([id,slot,label])=>({ref:[id,slot],s:slotOf(def(blockOf(st.p,id)),slot),label})).filter(e=>e.s?.k===k):def(x).slots.filter(s=>s.k===k&&!s.noLink).map(s=>({ref:[x.id,s.id],s,label:s.label}));
   const outs=side(a,'out'),ins=side(b,'in');if(!outs.length||!ins.length){toast(!outs.length?a.name+' has no output to link.':b.name+' has no input to link.'+(def(b).folder?' Use Composite to show one.':''),true);return;}
-  const pick=(list,want,name,other)=>{const box=h('div',{class:'pick',role:'radiogroup','aria-label':name});for(const e of list){const taken=other&&st.p.links.some(l=>l.to[0]===e.ref[0]&&l.to[1]===e.ref[1]),r=h('input',{type:'radio',name,disabled:taken});r.entry=e;r.checked=!taken&&want===e.ref[1];box.append(h('label',{},r,h('i',{class:'dash t-'+e.s.t}),e.label,taken?h('span',{class:'dim'},'linked'):null));}if(!box.querySelector(':checked')&&!want){const first=box.querySelector('input:not(:disabled)');if(first)first.checked=true;}return box;};
+  const pick=(list,want,name,other)=>{const box=h('div',{class:'pick',role:'radiogroup','aria-label':name});for(const e of list){const taken=other&&st.p.links.some(l=>l.to[0]===e.ref[0]&&l.to[1]===e.ref[1]),r=h('input',{type:'radio',name,disabled:taken});r.entry=e;r.checked=!taken&&want===e.ref[1];box.append(h('label',{},r,h('i',{class:'dash t-'+e.s.t}),e.label,taken?h('span',{class:'dim'},'linked'):null));}if(!box.querySelector(':checked')&&!want){const first=box.querySelector('input');if(first&&!first.disabled)first.checked=true;}return box;};
   const left=pick(outs,preset.out,'Source',false),right=pick(ins,preset.in,'Target',true);
-  const ok=await dialog({title:'Link',wide:true,body:[h('div',{class:'linker'},h('div',{},h('b',{},a.name),h('span',{class:'dim'},'Source'),left),h('div',{},h('b',{},b.name),h('span',{class:'dim'},'Target'),right))],buttons:[['OK',()=>left.querySelector(':checked')&&right.querySelector(':checked')?true:(toast('Pick one source and one target slot.',true),undefined)],['Cancel',false]],focus:right.querySelector(':checked')||right.querySelector('input:not(:disabled)')||undefined});
+  const ok=await dialog({title:'Link',wide:true,body:[h('div',{class:'linker'},h('div',{},h('b',{},a.name),h('span',{class:'dim'},'Source'),left),h('div',{},h('b',{},b.name),h('span',{class:'dim'},'Target'),right))],buttons:[['OK',()=>left.querySelector(':checked')&&right.querySelector(':checked')?true:(toast(left.querySelector(':checked')&&ins[0]&&st.p.links.some(l=>l.to[0]===ins[0].ref[0]&&l.to[1]===ins[0].ref[1])?ins[0].label+' of '+b.name+' already has a link. Delete that link first, or pick another target slot.':'Pick one source and one target slot.',true),undefined)],['Cancel',false]],focus:right.querySelector(':checked')||right.querySelector('input:not(:disabled)')||undefined});
   if(ok)link(left.querySelector(':checked').entry.ref,right.querySelector(':checked').entry.ref);
  }
 
@@ -622,9 +712,10 @@
    geo.set(b.id,{x:b.x,y:b.y,w:b.w||W,h:45+rs.length*G});put(el,b);if(b.w)el.style.width=b.w+'px';list.push(el);
   }
   layer.replaceChildren(...list);layout();drawWires();paint();values(true);
-  if(held)focusBlock(held);
+  if(held||busy_===2){drawing=true;const to=st.sel.size&&!st.sel.has(held)?[...st.sel][0]:held;if(geo.has(to))focusBlock(to);else $('canvas').focus({preventScroll:true});drawing=false;}
  }
  const put=(el,at)=>{el.style.left=at.x+'px';el.style.top=at.y+'px';};
+ let drawing=false,busy_=0;
  const focusBlock=id=>[...$('blocks').children].find(e=>e.dataset.id===id)?.focus({preventScroll:true});
  // The canvas is 120 by 120 squares, grows with the blocks, and is never smaller than the window. Whether a scroll bar is needed
  // follows from the size of the window alone. If it depended on the bars, they could turn each other on and off forever.
@@ -676,7 +767,7 @@
  // Live values from the simulated controller, written only when the text changes.
  function values(force){
   if(st.view!=='sheet')return;
-  for(const c of cells){const [el,b,s,old]=c,v=s.k==='out'?ctl.output(b.id,s.id):ctl.input(b.id,s.id),cell=ctl.cells.get(b.id);let text=show(s,v,cell?ctl.params(cell):params(b));
+  for(const c of cells){const [el,b,s,old]=c,v=s.k==='out'?ctl.output(b.id,s.id):ctl.input(b.id,s.id),cell=ctl.cells.get(b.id);let text=s.id==='state'&&v===null?s.opts[0][1]:show(s,v,cell?ctl.params(cell):params(b));
    if(cell?.live&&v!==null&&(s.id==='pv'||s.id==='out')&&'oos'in cell.live){if(cell.live.oos)text=text.replace('{ok}','{oos}');else if(cell.live.prio&&cell.live.prio[8]!==undefined&&cell.live.prio[8]!==null)text=text.replace('{ok}','{overridden}');}
    if(!force&&text===old)continue;c[3]=text;el.textContent=text;el.className='v'+(text.includes('{overridden}')?' ov':text.includes('{oos}')?' oos':'');}
  }
@@ -719,20 +810,23 @@
   on(canvas,'dblclick',e=>{const el=e.target.closest('.blk'),b=el&&blockOf(st.p,el.dataset.id);if(b)openBlock(b);});
   on(canvas,'contextmenu',e=>{
    e.preventDefault();const el=e.target.closest('.blk'),wire=e.target.closest('.wire');if(shut(st.sheet)){nodeMenu(el?.dataset.id||st.sheet,e.clientX,e.clientY,el);return;}
-   if(wire&&st.wires.length>1&&lit(wire.wire)){menu(e.clientX,e.clientY,[{head:plural(st.wires.length,'link')},{label:'Delete Links',icon:'delete',key:'Del',run:removeSelected}]);return;}
-   if(wire){st.wires=[wire.wire];st.sel.clear();paint();const l=wire.wire,a=blockOf(st.p,l.from[0]),b=blockOf(st.p,l.to[0]);menu(e.clientX,e.clientY,[{head:a.name+' '+slotOf(def(a),l.from[1]).label+' to '+b.name+' '+slotOf(def(b),l.to[1]).label},{label:'Go To '+a.name,run:()=>show_(a.sheet,a.id)},{label:'Go To '+b.name,run:()=>show_(b.sheet,b.id)},{label:'Delete Link',icon:'delete',key:'Del',run:removeSelected}]);return;}
+   const knob=e.target.closest('.knob');if(knob){
+    const cut=list=>dropLinks(l=>list.some(k=>k.l&&same(k.l,l))),of=k=>{const o=blockOf(st.p,k.other[0]);return {name:title(o.sheet)+' / '+o.name,go:{label:'Go To '+o.name,run:()=>jump(k)}};};
+    menu(e.clientX,e.clientY,knob.others.length===1?[{head:'Link with '+of(knob.others[0]).name},of(knob.others[0]).go,{label:'Delete Link',icon:'delete',run:()=>cut(knob.others)}]:[{head:plural(knob.others.length,'link')},...knob.others.map(k=>({label:of(k).name,sub:[of(k).go,{label:'Delete Link',icon:'delete',run:()=>cut([k])}]})),'-',{label:'Delete Links',icon:'delete',run:()=>cut(knob.others)}]);return;}
+   if(wire&&st.wires.length>1&&lit(wire.wire)){menu(e.clientX,e.clientY,[{head:plural(st.wires.length,'link')},{label:'Delete Links',icon:'delete',run:()=>dropLinks(lit)}]);return;}
+   if(wire){st.wires=[wire.wire];st.sel.clear();paint();const l=wire.wire,a=blockOf(st.p,l.from[0]),b=blockOf(st.p,l.to[0]);menu(e.clientX,e.clientY,[{head:a.name+' '+slotOf(def(a),l.from[1]).label+' to '+b.name+' '+slotOf(def(b),l.to[1]).label},{label:'Go To '+a.name,run:()=>show_(a.sheet,a.id)},{label:'Go To '+b.name,run:()=>show_(b.sheet,b.id)},{label:'Delete Link',icon:'delete',key:'Delete',run:removeSelected}]);return;}
    if(el){const b=blockOf(st.p,el.dataset.id);if(!st.sel.has(b.id))pickOne(b.id);nodeMenu(b.id,e.clientX,e.clientY,el,{at:def(b).folder?null:point(e).map(v=>Math.floor(v/G)*G)});return;}
    nodeMenu(st.sheet,e.clientX,e.clientY,canvas,{at:point(e).map(v=>Math.floor(v/G)*G)});
   });
   on(canvas,'keydown',e=>{
    if(shut(st.sheet))return;const el=document.activeElement.closest?.('.blk'),b=el&&blockOf(st.p,el.dataset.id),knob=document.activeElement.closest?.('.knob');
    if(knob&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=knob.getBoundingClientRect();clickKnob(knob,{clientX:r.left,clientY:r.bottom});return;}
-   if(!b)return;const step={ArrowLeft:[-G,0],ArrowRight:[G,0],ArrowUp:[0,-G],ArrowDown:[0,G]}[e.key];
-   if(step&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const list=selected(),dx=Math.max(step[0],-Math.min(...list.map(x=>x.x))),dy=Math.max(step[1],-Math.min(...list.map(x=>x.y)));edit(p=>{for(const x of list){const y=blockOf(p,x.id);y.x+=dx;y.y+=dy;}});}
-   else if(e.key==='Enter'){e.preventDefault();openBlock(b);}else if(e.key===' '){e.preventDefault();if(st.sel.has(b.id))st.sel.delete(b.id);else st.sel.add(b.id);paint();}
+   const step={ArrowLeft:[-G,0],ArrowRight:[G,0],ArrowUp:[0,-G],ArrowDown:[0,G]}[e.key];
+   if(step&&!e.ctrlKey&&!e.metaKey){if(b&&!st.sel.size)pickOne(b.id);const list=selected();if(!list.length)return;e.preventDefault();const dx=Math.max(step[0],-Math.min(...list.map(x=>x.x))),dy=Math.max(step[1],-Math.min(...list.map(x=>x.y)));edit(p=>{for(const x of list){const y=blockOf(p,x.id);y.x+=dx;y.y+=dy;}});}
+   else if(!b)return;else if(e.key==='Enter'){e.preventDefault();openBlock(b);}else if(e.key===' '){e.preventDefault();if(st.sel.has(b.id)&&st.holding)st.sel.delete(b.id);else st.sel.add(b.id);st.holding=st.sel.size>0;paint();}
    else if(e.key==='ContextMenu'||(e.key==='F10'&&e.shiftKey)){e.preventDefault();if(!st.sel.has(b.id))pickOne(b.id);const r=el.getBoundingClientRect();nodeMenu(b.id,r.left+30,r.top+30,el);}
   });
-  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!shut(st.sheet)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
+  on(canvas,'focusin',e=>{const el=e.target.closest('.blk');if(el&&!drawing&&!(st.holding&&st.sel.size)&&!shut(st.sheet)&&e.target.matches(':focus-visible')&&!st.sel.has(el.dataset.id)){pickOne(el.dataset.id);reveal(el.dataset.id);}});
   on($('overview'),'pointerdown',e=>{const svg=$('overview').firstElementChild,to=x=>{const r=svg.getBoundingClientRect();s.scrollLeft=(x.clientX-r.left)/r.width*size[0]*st.zoom-s.clientWidth/2;s.scrollTop=(x.clientY-r.top)/r.height*size[1]*st.zoom-s.clientHeight/2;};e.preventDefault();to(e);track(e,to);});
   new ResizeObserver(()=>layout()).observe($('sheet-view'));
  }
@@ -747,19 +841,25 @@
   track(e,m=>{edge(m);const d=Math.round((point(m)[0]-x0)/G)*G;if(side==='out')g.w=Math.max(NARROW,Math.min(WIDE,w1+d));else{g.x=Math.max(0,x1+w1-WIDE,Math.min(x1+w1-NARROW,x1+d));g.w=x1+w1-g.x;}put(el,g);el.style.width=g.w+'px';drawWires(true);grips();overview();},
   (u,cancel)=>{const {x,w}=g;if(cancel||(x===x1&&w===w1)){renderSheet();return;}edit(p=>{const b=blockOf(p,id);b.x=x;if(w===W)delete b.w;else b.w=w;});});
  }
- function pickOne(id){st.sel=new Set([id]);st.wires=[];paint();}
- function track(e,move,end=()=>{}){const m=x=>{if(x.pointerId===e.pointerId)move(x);},u=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',m);removeEventListener('pointerup',u);removeEventListener('pointercancel',u);end(x,x.type==='pointercancel');};on(window,'pointermove',m);on(window,'pointerup',u);on(window,'pointercancel',u);}
+ function pickOne(id){st.holding=false;st.sel=new Set([id]);st.wires=[];paint();}
+ // Follows the mouse until the button is up. Escape cancels; other keys and the right-click menu wait until then.
+ function track(e,move,end=()=>{}){
+  const m=x=>{if(x.pointerId===e.pointerId)move(x);},u=x=>{if(x.pointerId===e.pointerId)stop(x,x.type==='pointercancel');},
+   k=x=>{if(/^(Control|Shift|Alt|Meta)$/.test(x.key))return;x.preventDefault();x.stopPropagation();if(x.key==='Escape')stop(x,true);},c=x=>{x.preventDefault();x.stopPropagation();},
+   list=[['pointermove',m],['pointerup',u],['pointercancel',u],['keydown',k,true],['contextmenu',c,true]],stop=(x,off)=>{for(const l of list)removeEventListener(...l);end(x,off);};
+  for(const l of list)addEventListener(...l);
+ }
  function pan(e){const s=$('scroll'),x=s.scrollLeft+e.clientX,y=s.scrollTop+e.clientY;track(e,m=>{s.scrollLeft=x-m.clientX;s.scrollTop=y-m.clientY;});}
  function edge(e){const s=$('scroll'),r=s.getBoundingClientRect(),near=26;if(e.clientX>r.right-near)s.scrollLeft+=12;else if(e.clientX<r.left+near)s.scrollLeft-=12;if(e.clientY>r.bottom-near)s.scrollTop+=12;else if(e.clientY<r.top+near)s.scrollTop-=12;}
  function move(e,id,was,add){
   const [x0,y0]=point(e),start=new Map(selected().map(b=>[b.id,[b.x,b.y]])),minX=Math.min(...[...start.values()].map(v=>v[0])),minY=Math.min(...[...start.values()].map(v=>v[1]));let dx=0,dy=0,moved=false;
   track(e,m=>{const [x,y]=point(m);if(!moved&&Math.hypot(x-x0,y-y0)<4)return;moved=true;edge(m);const nx=Math.max(-minX,Math.round((x-x0)/G)*G),ny=Math.max(-minY,Math.round((y-y0)/G)*G);if(nx===dx&&ny===dy)return;dx=nx;dy=ny;
    for(const [k,[a,b]]of start){const g=geo.get(k),el=[...$('blocks').children].find(n=>n.dataset.id===k);g.x=a+dx;g.y=b+dy;put(el,g);}drawWires(true);grips();overview();},
-  (u,cancel)=>{if(!moved){if(add){if(was){st.sel.delete(id);paint();}}else if(was&&(st.sel.size>1||st.wires.length))pickOne(id);return;}if(cancel||(!dx&&!dy)){renderSheet();return;}edit(p=>{for(const [k,[a,b]]of start){const x=blockOf(p,k);x.x=a+dx;x.y=b+dy;}});});
+  (u,cancel)=>{if(cancel){renderSheet();return;}if(!moved){if(add){if(was){st.sel.delete(id);paint();}}else if(was&&(st.sel.size>1||st.wires.length))pickOne(id);return;}if(!dx&&!dy){renderSheet();return;}edit(p=>{for(const [k,[a,b]]of start){const x=blockOf(p,k);x.x=a+dx;x.y=b+dy;}});});
  }
  function frame(e){
   const [x0,y0]=point(e),keep=adds(e)?new Set(st.sel):new Set(),box=$('frame');st.sel=new Set(keep);if(!adds(e))st.wires=[];paint();$('canvas').focus({preventScroll:true});
-  track(e,m=>{edge(m);const [x,y]=point(m),a=Math.min(x,x0),b=Math.min(y,y0),w=Math.abs(x-x0),hh=Math.abs(y-y0);box.hidden=false;box.style.left=a+'px';box.style.top=b+'px';box.style.width=w+'px';box.style.height=hh+'px';st.sel=new Set(keep);for(const [id,g]of geo)if(g.x<a+w&&g.x+g.w>a&&g.y<b+hh&&g.y+g.h>b)st.sel.add(id);for(const el of $('blocks').children)el.classList.toggle('sel',st.sel.has(el.dataset.id));paintWires();grips();},()=>{box.hidden=true;paint();renderNav();});
+  track(e,m=>{edge(m);const [x,y]=point(m),a=Math.min(x,x0),b=Math.min(y,y0),w=Math.abs(x-x0),hh=Math.abs(y-y0);box.hidden=false;box.style.left=a+'px';box.style.top=b+'px';box.style.width=w+'px';box.style.height=hh+'px';st.sel=new Set(keep);for(const [id,g]of geo)if(g.x<a+w&&g.x+g.w>a&&g.y<b+hh&&g.y+g.h>b)st.sel.add(id);for(const el of $('blocks').children)el.classList.toggle('sel',st.sel.has(el.dataset.id));paintWires();grips();},(u,cancel)=>{box.hidden=true;if(cancel)st.sel=new Set(keep);paint();renderNav();});
  }
  function drawLink(e,row,was){
   const key=row.dataset.slot,from=ends.get(key),[x1,y1]=spot(from,from.side),line=$('rubber'),start=point(e);let live=false,over=null;
@@ -788,10 +888,11 @@
   const box=$('found'),q=plain($('find').value);if(!q){box.hidden=true;return;}const hits=[];
   for(const b of st.p.blocks)if(!def(b).textBlock&&plain(b.name).includes(q))hits.push([plain(b.name)===q?-1:plain(b.name).startsWith(q)?0:2,blockIcon(b),b.name,title(b.sheet),()=>show_(b.sheet,b.id)]);
   for(const id of ['manager','device',ROOT,...LIB.sheets.map(s=>s.id),...IrmMenus.DEVICE.map(d=>d.id),...points().map(p=>p.id)]){const n=node(id);if(plain(n.label).includes(q))hits.push([plain(n.label)===q?-0.8:plain(n.label).startsWith(q)?0.5:2.5,n.art(),n.label,n.p?'Points':'Nav tree',()=>openNode(n)]);}
-  for(const m of IrmModels.presets)if(plain(m.label+' preset points').includes(q)||plain(m.model).includes(q))hits.push([2.8,icon('onboard'),m.label,'Palette',()=>openPalette(ONBOARD)]);
+  for(const m of IrmModels.presets)if(plain(m.label).includes(q)||(q.length>2&&('presetpoints'.startsWith(q)||'onboardio'.startsWith(q)))||plain(m.model).includes(q))hits.push([2.8,icon('onboard'),m.label,'Palette',()=>openPalette(ONBOARD)]);
   for(const m of IrmPrograms.presets)if(plain(m.label).includes(q)||plain('preset programs '+m.about).includes(q))hits.push([plain(m.label).startsWith(q)?-0.6:plain(m.label).includes(q)?1.5:3.5,icon('folder'),m.label,'Preset Programs',()=>openPrograms(m.id)]);
-  for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon(folderArt(d)):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)openPalette(cat,t);openHelp(t);}]);}
-  for(const [id,label,text]of IrmHelp.topics)if(plain(label+text.join(' ')).includes(q))hits.push([4,icon('help'),label,'Help',()=>openHelp('#'+id)]);
+  for(const [cat,types]of LIB.palette)for(const t of types||[cat]){const d=LIB.blocks[t],label=d?.label||IrmHelp.later[t][0];if(plain(t).includes(q)||plain(label).includes(q))hits.push([plain(t)===q||plain(label)===q?-0.5:plain(t).startsWith(q)?1:3,d?d.folder?icon(folderArt(d)):badge(d.icon):badge('text','off'),label,'Block and Help page',()=>{if(types)openPalette(cat,t);openHelp(t);},t]);}
+  for(const [id,label,text]of IrmHelp.topics)if(plain(label+text.join(' ')).includes(q))hits.push([plain(label).startsWith(q)?-0.7:plain(label).includes(q)?0.7:4,icon('help'),label,'Help',()=>openHelp('#'+id)]);
+  if(q.length>3)for(const [t,page]of Object.entries(IrmHelp.pages)){const d=LIB.blocks[t];if(d&&!hits.some(x=>x[5]===t)&&plain([d.help,...page[1],page[2]||''].join(' ')).includes(q))hits.push([5,d.folder?icon(folderArt(d)):badge(d.icon),d.label,'In its Help page',()=>openHelp(t),t]);}
   hits.sort((a,b)=>a[0]-b[0]);box.replaceChildren(...(hits.length?hits.slice(0,12).map((x,k)=>h('button',{type:'button',role:'option','aria-selected':String(!k),class:k?'':'on',onclick:()=>{box.hidden=true;$('find').value='';x[4]();}},x[1],h('span',{},x[2]),h('span',{class:'dim'},x[3]))):[h('p',{class:'dim'},'Nothing found. Try a block name such as Pid or TimeDelay.')]));box.hidden=false;
  }
  function findKeys(e){const list=[...$('found').querySelectorAll('button')],k=list.findIndex(b=>b.classList.contains('on'));if(e.key==='Enter'){list[Math.max(0,k)]?.click();}else if(e.key==='Escape'){$('found').hidden=true;e.target.value='';}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&list.length){e.preventDefault();list[k]?.classList.remove('on');const n=list[(k+(e.key==='ArrowDown'?1:-1)+list.length)%list.length];n.classList.add('on');n.scrollIntoView({block:'nearest'});}}
@@ -799,15 +900,15 @@
  // ---- The keyboard anywhere on the page ----
  on(document,'keydown',e=>{
   if($('dialog').open||!$('menu').hidden)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range',mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
-  if(e.key==='F1'){e.preventDefault();const b=selected()[0]||(st.view==='prop'&&blockOf(st.p,st.focus));openHelp(b?b.type:'');return;}
+  if(e.key==='F1'){e.preventDefault();openHelp(helpOn());return;}
   if(mod&&k==='f'){e.preventDefault();$('find').focus();return;}if(mod&&k==='s'){e.preventDefault();if(IrmViews.dirty())IrmViews.save();else saveCopy();return;}
   if(typing)return;
-  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,r:st.view==='sheet'&&!e.shiftKey&&selected().length===1?()=>rename(selected()[0]):null,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.sel.clear();st.wires=[];paint();}}[k];
+  const run=mod?{z:e.shiftKey?redo:undo,y:redo,c:()=>copy(),x:cut,v:()=>paste(),d:()=>duplicate(),a:selectAll,r:st.view==='sheet'&&!e.shiftKey&&selected().length===1?()=>rename(selected()[0]):null,'=':()=>setZoom(st.zoom*1.2),'+':()=>setZoom(st.zoom*1.2),'-':()=>setZoom(st.zoom/1.2),0:()=>setZoom(1)}[k]:{delete:removeSelected,backspace:removeSelected,f2:()=>{const b=selected()[0];if(b)rename(b);},escape:()=>{st.holding=false;st.sel.clear();st.wires=[];paint();}}[k];
   if(run&&(st.view==='sheet'||['z','y'].includes(k))){if(mod&&k==='c'&&String(getSelection()))return;e.preventDefault();run();}
  });
 
  // ---- Drawing the page ----
- function tools_(){for(const t of tools)if(t){const b=$('toolbar').querySelector('[data-tool="'+t[0]+'"]');if(t[3])b.disabled=!t[3]();if(t[4])b.setAttribute('aria-pressed',String(t[4]()));}}
+ function tools_(){for(const t of tools)if(t){const b=$('toolbar').querySelector('[data-tool="'+t[0]+'"]');if(/^zoom|^unlink|^overview/.test(t[0]))b.hidden=st.view!=='sheet';if(t[3])b.disabled=!t[3]();if(t[4])b.setAttribute('aria-pressed',String(t[4]()));}}
  function status(){
   const n=st.diff.changed.size,m=st.diff.removed,box=$('state'),none=!ctl.program.blocks.length&&inSync(),text=!ctl.program.blocks.length?'No program in the controller yet':inSync()?'Device online, In Sync':'Out Of Sync: '+[n?plural(n,'block')+' changed':'',m?plural(m,'block')+' deleted':''].filter(Boolean).join(', ');
   if(box.dataset.text!==text+inSync()){box.dataset.text=text+inSync();box.replaceChildren(none?'':inSync()?icon('check'):warn('sync'),text);box.className=none?'none':inSync()?'good':'out';}
@@ -821,10 +922,10 @@
  function drawPages(){
   keepPage();$('pages').replaceChildren(...st.pages.map((q,k)=>{const n=node(q.view==='sheet'?q.sheet:q.view==='points'?q.focus||'points':q.view==='terminals'?'device':q.focus==='notify'?'alarms':q.focus),b=h('button',{type:'button',class:'doc-tab',role:'tab','aria-selected':String(k===st.page),tabindex:k===st.page?0:-1,title:chain(n.id).slice(4).map(o=>o.label).join(' / ')+', '+VIEW[q.view],onclick:()=>toPage(k)},n.art(),h('span',{},n.label));
    on(b,'contextmenu',e=>{e.preventDefault();menu(e.clientX,e.clientY,pageItems(k),b);});on(b,'mousedown',e=>{if(e.button===1)e.preventDefault();});on(b,'auxclick',e=>{if(e.button===1)closePage(k);});return b;}));
-  $('close-tab').hidden=st.pages.length<2;$('pages').children[st.page].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('close-tab').disabled=st.pages.length<2;$('pages').children[st.page].scrollIntoView({block:'nearest',inline:'nearest'});
  }
  function render(){
-  const flat=st.view!=='sheet';$('sheet-view').hidden=flat;$('prop').hidden=!flat;$('sheet-tab').textContent=!flat?'Wire Sheet':st.view==='prop'||st.view==='note'?'Property Sheet':st.view==='points'?'Bacnet Point Manager':'Terminal Assignment';
+  const flat=st.view!=='sheet';$('sheet-view').hidden=flat;document.querySelector('.state-row').hidden=flat;$('prop').hidden=!flat;$('sheet-tab').textContent=!flat?'Wire Sheet':st.view==='prop'||st.view==='note'?'Property Sheet':st.view==='points'?'Bacnet Point Manager':'Terminal Assignment';
   for(const [name,view]of [['Wire Sheet','sheet'],['Manager','points']])$('menubar').querySelector('[data-menu="'+name+'"]').hidden=st.view!==view;
   drawPages();locator();renderNav();if(flat)IrmViews.render(IrmViews.dirty());else{const at=st.scroll[st.sheet]||[0,0],s=$('scroll'),key=st.pages[st.page].id+st.sheet,moved=s.dataset.sheet!==key;renderSheet();if(moved){s.dataset.sheet=key;s.scrollLeft=at[0];s.scrollTop=at[1];overview();}}
   tools_();status();IrmPanel.render();
@@ -842,7 +943,7 @@
  }
 
  const showTab=tab=>{st.tab=tab;IrmPanel.render();save();},openHelp=page=>{st.help=page;st.tab='help';if(!st.panes.practice){st.panes.practice=true;layoutPanes();}IrmPanel.render();$('panel').scrollTop=0;if(small())phone('tool');};
- const shared={st,ctl,bench,station,LIB,h,$,icon,badge,get,params,def,edit,inSync,openHelp,toggleRun,setClock,tick:()=>tick(true),save,show:show_,visit,clockText,stamp,duration,blockIcon,folderArt,toast,dialog,ask,device,openPalette,menuOf:(id,x,y)=>nodeMenu(id,x,y,null,{tree:true}),removePoints,actions:p=>IrmViews.actions(p),valueText:(p,v)=>IrmViews.value(p,v),wrote:(p,text)=>{if(p)IrmViews.wrote(p,text);else{IrmPanel.render();refresh();}}};
+ const shared={st,ctl,bench,station,LIB,h,$,icon,artOf,badge,get,params,def,edit,inSync,openHelp,toggleRun,setClock,tick:()=>tick(true),save,show:show_,visit,clockText,stamp,duration,blockIcon,folderArt,toast,dialog,ask,device,openPalette,menuOf:(id,x,y)=>nodeMenu(id,x,y,null,{tree:true}),removePoints,actions:p=>IrmViews.actions(p),valueText:(p,v)=>IrmViews.value(p,v),wrote:(p,text)=>{if(p)IrmViews.wrote(p,text);else{IrmPanel.render();refresh();}}};
  IrmViews.start(shared);IrmPanel.start(shared);
 
  // ---- Start ----
@@ -850,7 +951,7 @@
  const old=restore();let opened=false;
  if(old?.program)try{
   const p=SimEngine.sanitize(LIB,old.program),taught=old.taught?.blocks?.length?SimEngine.sanitize(LIB,{...old.taught,tool:LIB.id}):null,v=old.view||{};
-  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(['help','points'].includes(v.tab))st.tab=v.tab;if(v.tool==='points')st.tab='points';if(Array.isArray(v.jars)){st.jars=Object.keys(JARS).filter(j=>v.jars.includes(j));st.jar=st.jars.includes(v.jar)?v.jar:st.jars[0]||'';}else if(v.jar==='presets')st.jar='presets';renderPalette();
+  for(const k of Object.keys(st.panes))if(typeof v.panes?.[k]==='boolean')st.panes[k]=v.panes[k];if(['help','points'].includes(v.tab))st.tab=v.tab;if(v.tool==='points')st.tab='points';st.files=readFiles(old.files);st.marks=readMarks(old.marks);if(Array.isArray(v.jars)){st.jars=Object.keys(jars()).filter(j=>v.jars.includes(j));st.jar=st.jars.includes(v.jar)?v.jar:st.jars[0]||'';}else if(v.jar==='presets')st.jar='presets';renderPalette();
   used=true;open(p,{taught,keep:true});for(const [id,pv]of Array.isArray(old.values)?old.values.slice(0,400):[]){const c=ctl.cells.get(id);if(c&&VALUE.test(c.block.type)&&typeof pv==='number'&&Number.isFinite(pv))c.live.pv=pv;}st.mine=old.mine!==false;bench.load(old.hand);bench.reset();station.load(old.live,points());station.again(points());
   if(old.snap?.program)try{st.snap={program:SimEngine.sanitize(LIB,old.snap.program),at:+old.snap.at||ctl.clock};}catch{}
   // Older saves had one page.
@@ -860,5 +961,5 @@
  }catch{opened=false;}
  if(!opened)open(IrmPrograms.empty());
  layoutPanes();phone('sheet');render();
- setInterval(tick,250);ready=true;on(window,'pagehide',()=>{if(used)try{localStorage.setItem(KEY,record());}catch{}});
+ setInterval(tick,250);ready=true;on(window,'pagehide',()=>{if(waiting)try{localStorage.setItem(KEY,record());}catch{}});
 })();

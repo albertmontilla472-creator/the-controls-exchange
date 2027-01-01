@@ -1,4 +1,6 @@
 // Shows the notice each time a visitor opens the page. A reload, or coming back with the Back button, doesn't show it again.
+// The dark mode switch tells screen readers whether it is on.
+(()=>{const b=document.getElementById('theme'),root=document.documentElement,say=()=>b.setAttribute('aria-pressed',String(root.dataset.theme==='dark'));if(!b)return;say();new MutationObserver(say).observe(root,{attributes:true,attributeFilter:['data-theme']});})();
 (()=>{
  const box=document.getElementById('unofficial'),way=performance.getEntriesByType('navigation')[0]?.type;if(!box)return;
  if(way==='reload'||way==='back_forward'||!box.showModal){box.remove();return;}

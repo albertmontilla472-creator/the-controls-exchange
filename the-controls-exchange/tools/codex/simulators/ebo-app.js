@@ -50,7 +50,7 @@ const App=(()=>{
   $('theme').addEventListener('click',theme);$('side-open').addEventListener('click',()=>toggleSide());Ui.splitter($('side-split'),'--side',{min:240,max:()=>innerWidth-420,sign:-1,done:d=>d&&save()});
   for(const b of $('phone').querySelectorAll('button'))b.addEventListener('click',()=>pane(b.dataset.go));
   addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();if(!$('dialog').open)help(app.win==='ws'?'ws':app.win==='se'?Se.helpAt():Fbe.cur?.sim?'fb-sim':Fbe.cur?.sel.size===1?Fbe.helpId(P.get(Fbe.cur.prog,[...Fbe.cur.sel][0]).type):'fbe');}else if(e.key==='F5'&&app.win==='ws'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();Ws.tree();Ws.work();}});
-  addEventListener('pagehide',()=>{if(seen)write();});let last=performance.now();
+  addEventListener('pagehide',()=>{if(seen)write();});addEventListener('storage',e=>{if(e.key===KEY)seen=false;});let last=performance.now();
   setInterval(()=>{const now=performance.now(),dt=Math.min(1000,now-last);last=now;if(!clock.run)return;app.A.tick(Math.round(dt)*clock.speed);if(document.hidden)return;Ws.refresh();Se.refresh();if(app.side)Side.tick();if(now-changedAt>15000){changedAt=now;if(seen)save();}},250);ready=true;
  }
  // ---- Windows

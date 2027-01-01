@@ -14,6 +14,7 @@ const IrmStation=(()=>{
  };
  // What a saved program may carry besides blocks and links: the Control Manager texts, the device name and the points.
  IRM.extra=(program,raw,text)=>{
+  program.rules=2;
   for(const [key,max]of [['author',60],['description',200],['appType',60],['device',40]])if(text(raw[key],max))program[key]=text(raw[key],max);
   const list=[];for(let pass=0;pass<6;pass++)for(const p of Array.isArray(raw.points)?raw.points.slice(0,600):[]){
    if(!p||typeof p.id!=='string'||!/^p\d{1,5}$/.test(p.id)||list.some(o=>o.id===p.id)||(p.folder&&!list.some(o=>o.id===p.folder&&o.kind==='folder'))||!text(p.name,60))continue;
@@ -68,7 +69,7 @@ const IrmStation=(()=>{
    if(point.prop==='outOfService'){if(valid(v))this.serve(c,!!v);return;}
    const role=TYPE[point.object.split(':')[0]].role;
    if(role==='output'){const at=Math.min(n,16);if(s.wrote&&s.wrote!==at)c.live.prio[s.wrote]=null;if(at)c.live.prio[at]=v;s.wrote=at;}
-   else if(valid(v)&&(role!=='input'||c.live.oos))c.live.pv=v;
+   else if(valid(v)&&(role!=='input'||c.live.oos)){c.live.pv=v;c.live.writes=(c.live.writes||0)+1;}
   }
   // Why a write would not reach the program right now.
   blocked(point){

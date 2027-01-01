@@ -3,7 +3,7 @@
 const IrmPrograms=(()=>{
  const G=15;
  // Like the tool: Control Manager, the program folders and an empty On board IO.
- const empty=(model=IrmModels.DEFAULT)=>({tool:IRM.id,v:1,title:'Untitled program',model,seq:0,blocks:[],links:[]});
+ const empty=(model=IrmModels.DEFAULT)=>({tool:IRM.id,v:1,rules:2,title:'Untitled program',model,seq:0,blocks:[],links:[]});
  function kit(p){
   const add=(type,sheet,cx,cy,name,params)=>SimEngine.addBlock(IRM,p,type,sheet.id||sheet,cx*G,cy*G,name,params);
   const link=(a,out,b,inp)=>SimEngine.addLink(IRM,p,[a.id,out],[b.id,inp]);
@@ -21,7 +21,7 @@ const IrmPrograms=(()=>{
   const inputs=add('IrmFolder',f,3,3,'Inputs'),occupancy=add('IrmFolder',f,3,17,'Occupancy'),setpoints=add('IrmFolder',f,20,3,'Setpoints'),heat=add('IrmFolder',f,37,17,'Heating'),cool=add('IrmFolder',f,37,3,'Cooling');
   const temp=add('BacnetNumericInput',inputs,3,3,'RoomTemp'),duct=add('BacnetNumericInput',inputs,3,11,'DischargeTemp'),flow=add('BacnetNumericInput',inputs,3,19,'Airflow'),knob=add('LinearGraph',inputs,3,27,'KnobOffset',{x1Par:0,y1Par:-3,x2Par:100,y2Par:3});
   show(inputs,temp,'out','RoomTemp');show(inputs,flow,'out','Airflow');show(inputs,knob,'out','KnobOffset');show(inputs,temp,'in','RoomSensor');show(inputs,duct,'in','DischargeSensor');show(inputs,flow,'in','FlowSensor');show(inputs,knob,'in','SetpointKnob');
-  const week=add('EnumSchedule',occupancy,3,3,'OccSchedule'),occ=add('BacnetBooleanInput',occupancy,3,16,'OccSensor'),hold=add('TimeDelay',occupancy,20,16,'OffDelay15min',{operation:2,presetPar:900}),num=add('BinaryToNumeric',occupancy,37,16,'SensorState',{valueFalsePar:1,valueTruePar:0,valueNullPar:255}),arb=add('OccupancyArbitrator',occupancy,54,3,'OccState');
+  const week=add('EnumSchedule',occupancy,3,3,'OccSchedule',{wdOn:700,wdOff:1800}),occ=add('BacnetBooleanInput',occupancy,3,16,'OccSensor'),hold=add('TimeDelay',occupancy,20,16,'OffDelay15min',{operation:2,presetPar:900}),num=add('BinaryToNumeric',occupancy,37,16,'SensorState',{valueFalsePar:1,valueTruePar:0,valueNullPar:255}),arb=add('OccupancyArbitrator',occupancy,54,3,'OccState');
   link(occ,'out',hold,'in');link(hold,'out',num,'in');link(num,'out',arb,'sensor');link(week,'current',arb,'schedule');
   show(occupancy,arb,'eff','OccState');show(occupancy,arb,'override','OccOverride');show(occupancy,week,'next','NextState');show(occupancy,week,'toNext','TimeToNext');show(occupancy,occ,'in','OccContact');
   const calc=add('TemperatureSetpointCalculator',setpoints,3,3,'ZoneSetpoints',{occCoolPar:74,occHeatPar:70,stbyCoolPar:77,stbyHeatPar:67,unoccCoolPar:85,unoccHeatPar:60,heatRatePar:4,coolRatePar:4}),showCool=add('BacnetNumericValue',setpoints,21,3,'EffCoolSp'),showHeat=add('BacnetNumericValue',setpoints,21,11,'EffHeatSp');
