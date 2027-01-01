@@ -270,3 +270,5 @@ Edition 6.83 keeps every number on the same line as its unit in the building, th
 
 Edition 6.84 brings the practice simulator for Honeywell IRM closer to daily work: links light up with their block, Ctrl+click selects many blocks, templates, subfolders and palette tools work, and the blocks follow the public guide more closely. All simulators have the light and dark switch.
 
+Edition 6.85 turns the energy recovery ventilator in 3D into a complete rooftop unit with gas heat, its own cooling, hot gas reheat, a bypass damper and a recirculation damper. It has 41 parts and ten faults, and the points list, the checkout sheet, the sequence reader (89 sentences) and the troubleshooting guide (37 problems) follow it.
+

@@ -67,6 +67,8 @@ function open(id){
 function go(){
  // #ahu, #ahu/oat, #ahu/checkout or #ahu/checkout/oat
  const parts=location.hash.slice(1).split('/'),sheet=parts.includes('checkout');let [id,place='']=parts.filter(p=>p!=='checkout');if(sheet&&!id)id=now;if(!ids.includes(id))return;open(id);if(sheet)show(true);else if(!place)show(false);chosen=place||'';light(id,chosen);if(sheet&&!place)requestAnimationFrame(()=>box(id).querySelector('.top').nextElementSibling.scrollIntoView({block:'start'}));
+ // a link to a place that only some units have switches its option on
+ const extra=place&&system(id).places.find(p=>p.id===place);if(extra&&!box(id).querySelector('tr[data-place="'+place+'"]')){const option=extra.rows.map(r=>r[6]).find(Boolean);if(option){options(id,[...state[id].on,option]);draw(id);light(id,chosen);}}
  if(place){const row=document.querySelector('#system-'+id+' tr[data-place="'+place+'"]');if(row){row.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});const cell=row.querySelector('th');cell.tabIndex=-1;cell.focus({preventScroll:true});}}
 }
 function say(text){$('say').textContent=text;clearTimeout(timer);timer=setTimeout(()=>{$('say').textContent='';},6000);}
