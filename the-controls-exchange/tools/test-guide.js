@@ -6,7 +6,7 @@ let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; 
   const { PROBLEMS, GROUPS, GUIDE_LESSONS } = await import('./codex/guide/problems.mjs'), { IDS, PLACES, FAULTS, SCENES, linkOf } = await import('./codex/guide/guide-page.mjs'), { guide } = require('./word-places.js');
   const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'troubleshooting.html'), 'utf8'), pages = {}, page = f => pages[f] ||= fs.readFileSync(path.join(ROOT, f), 'utf8');
   const plain = (text, words = 26) => /^[A-Z0-9]/.test(text) && /[.]$/.test(text) && !/[—–;·→]/.test(text) && text.split(/(?<=[.?:]) /).every(x => x.split(' ').length <= words);
-  check('35 problems, every one in one group', IDS.length === 35 && new Set(IDS).size === 35 && Object.keys(PROBLEMS).every(id => IDS.includes(id)) && GROUPS.length === 7);
+  check('37 problems, every one in one group', IDS.length === 37 && new Set(IDS).size === 37 && Object.keys(PROBLEMS).every(id => IDS.includes(id)) && GROUPS.length === 7);
   for (const id of IDS) {
     const p = PROBLEMS[id]; check(id + ' has a name, a scene and a last word', p.name && !/[.?]$/.test(p.name) && SCENES[p.scene] && plain(p.end) && plain(p.about) && (!p.safe || plain(p.safe)), JSON.stringify([p.about, p.end, p.safe]));
     check(id + ' has three to nine questions', p.steps.length >= 3 && p.steps.length <= 9, p.steps.length); check(id + ' asks every question only once', new Set(p.steps.map(s => s[0])).size === p.steps.length);
@@ -26,7 +26,7 @@ let good = 0, bad = 0; const check = (name, ok, more = '') => { if (ok) good++; 
   const now = await guide(b), near = (a, c) => Object.keys(a).every(s => Object.keys(a[s]).join() === Object.keys(c[s]).join() && Object.keys(a[s]).every(k => ['x', 'y', 'w', 'h'].every(q => Math.abs(a[s][k][q] - c[s][k][q]) < .3))); check('the places are the ones of the trainers', near(now.places, PLACES)); check('the faults are the ones of the trainers', JSON.stringify(now.faults) === JSON.stringify(FAULTS));
   await Promise.all([[1440, false], [900, true], [390, false], [320, true]].map(async ([width, dark]) => {
     const at = width + (dark ? ' dark ' : ' '), small = width < 500, c = await b.newContext({ viewport: { width, height: small ? 844 : 1000 }, isMobile: small, hasTouch: small, reducedMotion: 'reduce' }), p = watch(await c.newPage()); if (dark) await p.addInitScript(() => localStorage.setItem('controls-exchange-theme-v1', 'dark'));
-    await p.goto(PAGE); check(at + 'starts with the list of problems', await p.locator('#start a:visible').count() === 35 && !await p.locator('.problem:visible').count());
+    await p.goto(PAGE); check(at + 'starts with the list of problems', await p.locator('#start a:visible').count() === 37 && !await p.locator('.problem:visible').count());
     const axe = async name => { if (!AXE || ![1440, 320].includes(width)) return; await p.evaluate(fs.readFileSync(AXE, 'utf8')); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); check(at + name + ' accessibility', !r.violations.length, r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target + ' ' + n.failureSummary?.slice(0, 160)).join(' / ')).join(' | ')); }; await axe('start');
     for (const id of IDS) {
       await p.evaluate(id => { location.hash = id; }, id); await p.waitForSelector('#' + id, { state: 'visible' }); const steps = PROBLEMS[id].steps;
