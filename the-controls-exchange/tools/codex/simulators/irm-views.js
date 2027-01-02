@@ -118,13 +118,13 @@ const IrmViews=(()=>{
  // ---- The controller and the IRM Program ----
  function devicePage(){
   const {st,ctl}=x,p=st.p,m=IrmModels.of((ctl.program.blocks.length&&ctl.program.model)||p.model),name=p.device||'IRM_1',text=(label,value,note)=>row(cube(),label,ro(value),{note}),flag=(label,on,yes='true',no='false')=>row(cube(),label,h('span',{class:'ro dot','data-on':String(on)},on?yes:no));
-  const link=d=>h('div',{class:'pr'},h('span',{class:'tw'}),x.artOf(d),h('button',{type:'button',class:'pl link-to',onclick:()=>d.id==='points'?x.visit('points',''):x.visit('note',d.id)},d.label),h('div',{class:'pv'},h('span',{},d.type)));
+  const has=IrmMenus.deviceOf(p.model),cut=has.findIndex(d=>d.id==='config')+1,link=d=>h('div',{class:'pr'},h('span',{class:'tw'}),x.artOf(d),h('button',{type:'button',class:'pl link-to',onclick:()=>d.id==='points'?x.visit('points',''):x.visit('note',d.id)},d.label),h('div',{class:'pv'},h('span',{},d.type)));
   return sheet([top(x.icon('device'),name,'Irm Bacnet Device'),text('Status','{ok}'),flag('Enabled',true),text('Fault Cause',''),
    group('d-health',cube(),'Health',h('span',{},'Ok'),[text('Running For',()=>x.duration(ctl.time)),text('Periodic Cycles',()=>String(ctl.tick)),text('Controller Clock',()=>x.stamp(ctl.clock))],false),
-   ...IrmMenus.DEVICE.slice(0,7).map(link),
+   ...has.slice(0,cut).map(link),
    flag('Use Cov',false),row(cube(),'Device Label',input('device',{t:'s',max:40,label:'Device Label'},name),{id:'f-device'}),text('Irm Family','IrmControl 2.0.0.0'),text('Irm Program Name','IRM Program'),text('Irm Application Type',p.appType||''),
    flag('Communication Status',true,'Online'),text('Irm Synch Status',sync),text('Irm Last Change',()=>st.changedAt?x.stamp(st.changedAt):''),text('Irm Master Sync','None'),text('Application Status',()=>ctl.program.blocks.length?'Application teach is success and running':'No application in the controller'),text('Device Model Name',m.id,m.unsure?'':m.about),
-   ...IrmMenus.DEVICE.slice(7).map(link),h('div',{class:'pr'},h('span',{class:'tw'}),x.icon('program'),h('button',{type:'button',class:'pl link-to',onclick:()=>x.show('program')},'IRM Program'),h('div',{class:'pv'},h('span',{},'Irm Program')))],
+   ...has.slice(cut).map(link),h('div',{class:'pr'},h('span',{class:'tw'}),x.icon('program'),h('button',{type:'button',class:'pl link-to',onclick:()=>x.show('program')},'IRM Program'),h('div',{class:'pv'},h('span',{},'Irm Program')))],
    next=>x.edit(q=>{if(next.device&&next.device!=='IRM_1')q.device=next.device;else delete q.device;}));
  }
  function programPage(){
@@ -140,7 +140,7 @@ const IrmViews=(()=>{
  const pointList=folder=>S.inFolder(x.st.p,folder).map(p=>p.kind==='folder'?[x.icon('pfolder'),p.name,h('span',{},'Bacnet Point Folder'),()=>x.visit('points',p.id)]:[x.badge(p.t.toUpperCase()),p.name,ro(()=>x.station.text(p),'plain'),()=>x.visit('prop',p.id)]);
  function notePage(id){
   if(id==='notify')return sheet([top(x.icon('bell'),'Notification classes','Bacnet Notification Class'),h('p',{class:'about'},'The controller has four notification classes. Each one sets the priority of an alarm, whether someone must acknowledge it and who gets it.'),h('p',{class:'about dim'},'Alarm routing isn’t simulated. The Alarm block in DataFunction does run.')],null);
-  const d=IrmMenus.DEVICE.find(o=>o.id===id);return sheet([top(x.artOf(d),d.label,d.type),h('p',{class:'about'},d.note),h('p',{class:'about dim'},'Not simulated. Points, IRM Program and Control Manager work.')],null);
+  const d=IrmMenus.noteOf(id);return sheet([top(x.artOf(d),d.label,d.type),h('p',{class:'about'},d.note),h('p',{class:'about dim'},'Not simulated. Points, IRM Program and Control Manager work.')],null);
  }
 
  // ---- Terminal Assignment View ----
