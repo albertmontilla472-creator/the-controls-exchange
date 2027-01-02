@@ -35,7 +35,7 @@ dialog.composite{width:min(720px,96vw)}.comp{display:grid;grid-template-columns:
 dialog{border-radius:2px;border:1px solid #8d8d8d;box-shadow:0 8px 26px #0006}dialog::backdrop{background:none}
 .dlg-head{background:var(--strip);color:var(--ink);border-bottom:1px solid var(--line)}.dlg-head b{font-weight:400}.dlg-head .ic{color:var(--ink)}
 /* Menus */
-#menu,#submenu{border-color:#0009;padding:3px 0;color:#f2f2f2}#menu hr,#submenu hr{border-color:#8d8d8d}
+#menu,#submenu{border-color:#0009;padding:3px 0;color:#f2f2f2}#menu hr,#submenu hr{border-color:#8d8d8d}#menu kbd,#submenu kbd{box-sizing:content-box;min-width:68px;color:inherit}#menu u,#submenu u{text-decoration-thickness:1px;text-underline-offset:2px}
 #menu button,#submenu button{padding-left:10px}#menu.bare .mi,#submenu.bare .mi{width:4px}
 #menu button:hover:not(:disabled),#submenu button:hover:not(:disabled),#menu button:focus-visible,#submenu button:focus-visible,#menu button.more[aria-expanded=true],#submenu button.first{background:#ebebeb;color:#222}
 #menu button:hover:not(:disabled) :is(.ic,kbd),#submenu button:hover:not(:disabled) :is(.ic,kbd),#menu button:focus-visible :is(.ic,kbd),#submenu button:focus-visible :is(.ic,kbd){color:#333}
